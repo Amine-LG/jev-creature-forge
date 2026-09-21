@@ -1,0 +1,34 @@
+{
+  "frozen_at": "2026-09-20T00:00:00+01:00",
+  "model": "jev-1.13.0",
+  "regression": [
+    {"id": "wolf-explicit", "prompt": "a black wolf with bright blue eyes", "coverage": ["canine", "explicit-constraints"], "expected_locks": {"primary_color": "black", "eye_color": "cobalt"}},
+    {"id": "snow-leopard", "prompt": "a sleek snow leopard stalking across a cliff", "coverage": ["feline"]},
+    {"id": "sheep-mutation", "prompt": "a blue six-legged sheep with golden horns", "coverage": ["hoofed", "explicit-mutation"], "expected_locks": {"primary_color": "cobalt", "leg_count": "six", "has_horns": true, "horn_color": "gold"}},
+    {"id": "captain-bear", "prompt": "a retired sea captain bear who distrusts storms", "coverage": ["bear", "implied"], "implied": ["old or weathered character", "wary temperament", "nautical character"]},
+    {"id": "accountant-orangutan", "prompt": "a nervous accountant orangutan clutching a ledger", "coverage": ["primate", "implied"], "implied": ["timid or anxious temperament", "careful character"]},
+    {"id": "night-nurse", "prompt": "a weary night-shift nurse carrying a mug of coffee", "coverage": ["humanoid", "implied"], "implied": ["human interpretation", "tired expression", "clothed professional"]},
+    {"id": "librarian-owl", "prompt": "a cranky old librarian owl", "coverage": ["bird", "avian-compact", "implied"], "implied": ["irritable temperament", "aged or scholarly character"]},
+    {"id": "archaeopteryx", "prompt": "a feathered Archaeopteryx sprinting with its wings half spread", "coverage": ["bird", "avian-running", "dinosaur"]},
+    {"id": "crocodile", "prompt": "a broad-snouted Nile crocodile resting low on a riverbank", "coverage": ["crocodilian"]},
+    {"id": "snake", "prompt": "an emerald tree boa coiled around a branch", "coverage": ["snake"]},
+    {"id": "shark", "prompt": "a streamlined great white shark cutting through dark water", "coverage": ["fish-or-shark"]},
+    {"id": "whale", "prompt": "a massive humpback whale singing beneath the ice", "coverage": ["cetacean"]},
+    {"id": "mantis", "prompt": "a praying mantis raising its raptorial forelegs", "coverage": ["insect"]},
+    {"id": "tarantula", "prompt": "a heavy velvet-black tarantula", "coverage": ["arachnid"]},
+    {"id": "crab", "prompt": "a red king crab with two enormous claws", "coverage": ["crustacean-or-cephalopod"]},
+    {"id": "hybrid-dragon", "prompt": "a storm dragon with an eagle head and lion forelegs", "coverage": ["dragon", "hybrid"]},
+    {"id": "computer", "prompt": "computer", "coverage": ["non-creature"], "expected_status": "rejected"},
+    {"id": "robot-dog", "prompt": "robot dog", "coverage": ["gray-zone"]}
+  ],
+  "holdout": [
+    {"id": "dhole", "prompt": "a rust-red dhole listening in tall grass", "coverage": ["canine"]},
+    {"id": "caracal", "prompt": "a long-legged caracal with black ear tufts", "coverage": ["feline"]},
+    {"id": "okapi", "prompt": "an okapi stepping out of dense rainforest", "coverage": ["hoofed"]},
+    {"id": "sun-bear", "prompt": "a small sun bear climbing a tree", "coverage": ["bear"]},
+    {"id": "gibbon", "prompt": "a white-handed gibbon swinging by very long arms", "coverage": ["primate"]},
+    {"id": "cassowary", "prompt": "a cassowary striding through ferns with a tall casque", "coverage": ["bird"]},
+    {"id": "gharial", "prompt": "a narrow-jawed gharial floating at the surface", "coverage": ["crocodilian"]},
+    {"id": "dolphin", "prompt": "a bottlenose dolphin leaping through a wave", "coverage": ["cetacean"]}
+  ]
+}

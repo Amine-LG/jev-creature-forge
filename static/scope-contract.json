@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "inherit": [
+    "color",
+    "material",
+    "transparency",
+    "finish"
+  ],
+  "slots": {
+    "body": {
+      "parent": null,
+      "fields": {
+        "color": "primary_color",
+        "material": "surface",
+        "transparency": "translucent",
+        "finish": "finish",
+        "size": "size",
+        "bulk": "bulk",
+        "length": "torso_length",
+        "width": "torso_width",
+        "shape": "body_shape",
+        "source_family": "body_family"
+      }
+    },
+    "head": {
+      "parent": "body",
+      "fields": {
+        "size": "head_ratio",
+        "source_family": "head_family"
+      }
+    },
+    "face": {
+      "parent": "head",
+      "fields": {
+        "color": "face_color",
+        "material": "face_surface",
+        "shape": "face_structure",
+        "source_family": "face_source_family"
+      }
+    },
+    "muzzle": {
+      "parent": "face",
+      "fields": {
+        "length": "muzzle_length",
+        "width": "muzzle_width",
+        "source_family": "muzzle_source_family"
+      }
+    },
+    "nose": {
+      "parent": "face",
+      "fields": {
+        "color": "nose_color",
+        "source_family": "nose_source_family"
+      }
+    },
+    "mouth": {
+      "parent": "face",
+      "fields": {
+        "color": "mouth_color",
+        "source_family": "mouth_source_family"
+      }
+    },
+    "neck": {
+      "parent": "body",
+      "fields": {
+        "length": "neck_length",
+        "source_family": "neck_source_family"
+      }
+    },
+    "eye": {
+      "parent": "face",
+      "fields": {
+        "color": "eye_color",
+        "count": "eye_count",
+        "source_family": "eye_source_family",
+        "size": "eye_scale"
+      }
+    },
+    "ear": {
+      "parent": "head",
+      "fields": {
+        "color": "ear_color",
+        "size": "ear_scale",
+        "shape": "ear_style",
+        "source_family": "ear_source_family"
+      }
+    },
+    "arm": {
+      "parent": "body",
+      "fields": {
+        "color": "arm_color",
+        "material": "arm_surface",
+        "length": "arm_length",
+        "count": "arm_count",
+        "source_family": "arm_source_family"
+      }
+    },
+    "leg": {
+      "parent": "body",
+      "fields": {
+        "color": "leg_color",
+        "material": "leg_surface",
+        "length": "leg_length",
+        "count": "leg_count",
+        "source_family": "leg_source_family"
+      }
+    },
+    "hand": {
+      "parent": "arm",
+      "fields": {
+        "color": "hand_color",
+        "size": "hand_scale",
+        "shape": "hands",
+        "source_family": "hand_source_family"
+      }
+    },
+    "foot": {
+      "parent": "leg",
+      "fields": {
+        "color": "foot_color",
+        "shape": "feet",
+        "source_family": "foot_source_family"
+      }
+    },
+    "tail": {
+      "parent": "body",
+      "fields": {
+        "color": "tail_color",
+        "material": "tail_surface",
+        "length": "tail_length",
+        "shape": "tail_style",
+        "source_family": "tail_source_family"
+      }
+    },
+    "wing": {
+      "parent": "body",
+      "fields": {
+        "color": "wing_color",
+        "material": "wing_surface",
+        "size": "wing_scale",
+        "count": "wing_count",
+        "shape": "wing_style",
+        "orientation": "wing_pose",
+        "source_family": "wing_source_family"
+      }
+    },
+    "horn": {
+      "parent": "head",
+      "fields": {
+        "color": "horn_color",
+        "finish": "horn_finish",
+        "size": "horn_scale",
+        "shape": "horn_style",
+        "source_family": "horn_source_family"
+      }
+    },
+    "tusk": {
+      "parent": "face",
+      "fields": {
+        "color": "tusk_color",
+        "size": "tusk_scale",
+        "source_family": "tusk_source_family"
+      }
+    },
+    "back": {
+      "parent": "body",
+      "fields": {
+        "color": "back_color"
+      }
+    },
+    "belly": {
+      "parent": "body",
+      "fields": {
+        "color": "belly_color"
+      }
+    },
+    "hair": {
+      "parent": "head",
+      "fields": {
+        "color": "hair_color",
+        "shape": "hair_style"
+      }
+    },
+    "clothing": {
+      "parent": "body",
+      "fields": {
+        "color": "clothing_color",
+        "shape": "clothing"
+      }
+    },
+    "marking": {
+      "parent": "body",
+      "fields": {
+        "color": "marking_color",
+        "shape": "pattern",
+        "placement": "pattern_placement"
+      }
+    },
+    "claw": {
+      "parent": "foot",
+      "fields": {
+        "color": "claw_color",
+        "source_family": "claw_source_family"
+      }
+    }
+  }
+}

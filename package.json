@@ -1,0 +1,23 @@
+{
+  "name": "jev-creature-forge",
+  "version": "1.2.0",
+  "description": "A recursive semantic creature compiler using Jev decisions and deterministic procedural SVG anatomy.",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Amine-LG/Jev-creature-forge.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node tests/renderer.test.mjs && node --test tests/transport.test.mjs tests/genome.test.mjs tests/scopes.test.mjs tests/readme.test.mjs",
+    "test:browser": "node tests/browser-smoke.mjs",
+    "test:responsive": "node tests/responsive-browser.mjs",
+    "test:settings": "node tests/settings-browser.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
+  }
+}

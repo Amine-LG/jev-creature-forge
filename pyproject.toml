@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jev-creature-forge"
+version = "1.2.0"
+description = "A semantic-first Jev creature compiler with deterministic SVG anatomy"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+  "typesafe-sdk==0.7.0",
+  "fastapi==0.141.1",
+  "uvicorn==0.53.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.0.2", "httpx==0.28.1"]
+
+[tool.setuptools.packages.find]
+include = ["backend*", "jev_lab*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

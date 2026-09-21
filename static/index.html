@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Jev Creature Forge</title>
+  <meta name="description" content="Compile creature descriptions into inspectable semantic genomes and deterministic procedural SVG anatomy with Jev.">
+  <meta name="theme-color" content="#080a10">
+  <link rel="stylesheet" href="/static/style.css?v=6">
+  <link rel="stylesheet" href="/static/studio.css?v=6">
+</head>
+<body>
+  <main class="shell">
+    <aside class="workbench">
+      <header class="brandbar">
+        <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div><p class="eyebrow">RECURSIVE SEMANTIC DESIGN</p><h1>Creature Forge</h1></div>
+        <span class="status" id="status"><b></b> Ready</span>
+      </header>
+
+      <section class="prompt-panel">
+        <div class="prompt-heading">
+          <label for="prompt">Describe a creature</label>
+          <button class="settings-button" id="open-settings" type="button" title="Settings" aria-label="Open settings" aria-haspopup="dialog" aria-controls="settings-dialog"><span aria-hidden="true">⚙</span></button>
+        </div>
+        <textarea id="prompt" rows="4" maxlength="500" spellcheck="true" placeholder="A tiny glass spider with a glowing blue heart…"></textarea>
+        <div class="prompt-actions">
+          <span><kbd>⌘</kbd><kbd>↵</kbd> to forge</span>
+          <button class="primary" id="generate"><span>Forge creature</span><b>↗</b></button>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="Forge details">
+        <button class="active" data-tab="genome">Genome <span id="gene-count">0</span></button>
+        <button data-tab="editor">Sculpt</button>
+        <button data-tab="timeline">Decisions <span id="decision-count">0</span></button>
+        <button data-tab="calls">Raw calls <span id="call-count">0</span></button>
+      </nav>
+      <section class="details-pane" id="genome-pane" data-pane="genome">
+        <div class="empty-list"><div class="helix"></div><p>The semantic genome will assemble here, one decision at a time.</p></div>
+      </section>
+      <section class="details-pane hidden" id="timeline-pane" data-pane="timeline"></section>
+      <section class="details-pane hidden" id="calls-pane" data-pane="calls"></section>
+      <section class="details-pane hidden" id="editor-pane" data-pane="editor">
+        <h3>Make it yours.</h3><p class="editor-note">Local geometry and appearance edits. No API calls. The original Jev genome and trace stay untouched.</p>
+        <label class="override"><input type="checkbox" id="override-locks"> Allow local overrides of explicit prompt locks</label>
+        <div id="editor-fields">Forge a creature to begin.</div>
+        <p id="edit-note" class="editor-note"></p><button class="subtle" id="reset-edits">Restore original genome</button>
+      </section>
+      <footer class="method-note"><i></i><span>Jev chooses meaning. Deterministic SVG code draws geometry.</span></footer>
+    </aside>
+
+    <section class="playground">
+      <div class="ambient"><i></i><i></i><i></i></div>
+      <header class="playbar">
+        <div><p class="eyebrow">LIVE SPECIMEN</p><h2 id="specimen-name">Empty forge</h2></div>
+        <div class="telemetry">
+          <span><small>MODEL</small><b id="model">Jev</b></span>
+          <span><small>CALLS</small><b id="calls">0</b></span>
+          <span><small>LATENCY</small><b id="latency">—</b></span>
+          <span><small>EST. COST</small><b id="cost">—</b></span>
+        </div>
+      </header>
+      <div class="stage-wrap">
+        <div class="stage-caption"><span>CONCEPT → DECISIONS → FORM</span><small>Procedural anatomy / no image model</small></div>
+        <div class="stage-grid"></div>
+        <div class="empty-stage" id="empty-stage">
+          <div class="empty-orbit"><i></i><i></i><i></i><b>+</b></div>
+          <h3>Nothing exists yet.</h3>
+          <p>Describe a creature and watch its semantic genome become form.</p>
+        </div>
+        <div id="creature-stage" class="creature-stage" aria-live="polite"></div>
+        <div class="view-controls" aria-label="Canvas view controls">
+          <button id="zoom-out" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+          <button id="fit-view" type="button" title="Fit creature" aria-label="Fit creature">⌂</button>
+          <button id="zoom-in" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+        </div>
+        <div class="part-inspector hidden" id="part-inspector">
+          <button id="close-inspector" aria-label="Close inspection">×</button>
+          <small>SELECTED ANATOMY</small><h3 id="part-name">Body part</h3>
+          <p><span id="part-gene">Genome field</span><b id="part-origin">Inferred</b></p>
+          <strong id="part-value">Value</strong><em id="part-evidence"></em>
+        </div>
+        <div class="wave-chip hidden" id="wave-chip"><i></i><span>Resolving identity</span></div>
+      </div>
+      <div class="construction-bar">
+        <div><span id="step-label">AWAITING STRUCTURE</span><small>Dependent Jev stages · paced decision playback</small></div>
+        <label>Speed <select id="speed" aria-label="Construction playback speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label>
+        <button id="stop-replay" class="subtle hidden">End replay</button>
+        <div id="construction-progress"></div>
+      </div>
+      <div class="controls hidden" id="controls">
+        <button id="replay" title="Replay without an API call"><span>↻</span> Replay</button>
+        <button id="import" title="Import a Creature Forge JSON export">Import</button>
+        <input id="import-file" class="hidden" type="file" accept="application/json,.json">
+        <button id="export" title="Export genome and all receipts">Export</button>
+      </div>
+    </section>
+  </main>
+  <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+    <form id="api-key-form" method="dialog">
+      <header>
+        <div><p class="eyebrow">LOCAL CONNECTION</p><h2 id="settings-title">API settings</h2></div>
+        <button class="dialog-close" id="close-settings" type="button" aria-label="Close settings">×</button>
+      </header>
+      <div class="key-status" id="key-status"><i></i><span>Checking configuration…</span></div>
+      <label for="api-key">TypeSafe API key</label>
+      <div class="secret-field">
+        <input id="api-key" type="password" maxlength="4096" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste a TypeSafe key">
+        <button id="reveal-api-key" type="button" aria-label="Show API key" aria-pressed="false">Show</button>
+      </div>
+      <p class="settings-copy">Used by your local server to connect to Jev. Kept for this server session; forgotten when you stop it.</p>
+      <p class="settings-copy environment-note">Already using <code>TYPESAFE_API_KEY</code> in your terminal? No need to paste it again.</p>
+      <p class="settings-feedback" id="settings-feedback" role="status" aria-live="polite"></p>
+      <footer>
+        <button class="subtle danger hidden" id="clear-api-key" type="button">Forget session key</button>
+        <button class="subtle" id="cancel-settings" type="button">Cancel</button>
+        <button class="primary" id="save-api-key" type="submit">Save key</button>
+      </footer>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="/static/app.js?v=6"></script>
+</body>
+</html>
