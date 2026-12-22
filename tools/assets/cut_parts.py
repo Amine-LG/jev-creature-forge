@@ -107,8 +107,11 @@ def cut(donor):
     make(f"trunk_{donor}", trunk, ["pelvis", "spine1", "spine2", "chest", "neck1", "neck2", "scapula.L", "scapula.R"], dict(kind="trunk", sockets=dict(fore=B[ix["humerus.L"]]["head"], hind=B[ix["femur.L"]]["head"], tail=B[ix["tail1"]]["head"], head=B[ix["head"]]["head"])))
     for k, bs in LIMB.items(): make(f"{k}_{donor}", (limbw[(k, ".L")] > .32) & (v[:, 0] > 0), [b + ".L" for b in bs], dict(kind="limb", root=k))
     make(f"tail_{donor}", tailw > .40, list(TAIL), dict(kind="tail"))
+    # The same trunk without its neck, for bodies where something else rises from the chest.
+    make(f"barrel_{donor}", trunk & (W[:, ix["neck1"]] + neck2 < .5), ["pelvis", "spine1", "spine2", "chest", "neck1", "neck2", "scapula.L", "scapula.R"], dict(kind="trunk", sockets=dict(fore=B[ix["humerus.L"]]["head"], hind=B[ix["femur.L"]]["head"], tail=B[ix["tail1"]]["head"], head=B[ix["neck1"]]["head"])))
     d = donor_deltas
     make(f"head_{donor}", headw + neck2 * .9 > .30, ["neck2", "head", "ear.L", "ear.R"], dict(kind="head", eye=[float(x) for x in z["eye"]], rim=[[float(x) for x in r] for r in np.atleast_2d(z["rim"])], **{k: extras[k] for k in ("eyeRadius", "gaze", "squint", "horn") if k in extras}), {k: d[k] for k in HEAD_AXES if k in d})
 
 
-for q in sys.argv[1:] or ["canine", "feline", "ungulate", "equine", "bear"]: cut(q)
+if __name__ == "__main__":
+    for q in sys.argv[1:] or ["canine", "feline", "ungulate", "equine", "bear"]: cut(q)
