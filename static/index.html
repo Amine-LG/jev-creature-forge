@@ -4,98 +4,97 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Jev Creature Forge</title>
-  <meta name="description" content="Compile creature descriptions into inspectable semantic genomes and deterministic procedural SVG anatomy with Jev.">
-  <meta name="theme-color" content="#080a10">
+  <meta name="description" content="Describe a creature. Jev judges what it means, code builds a living 3D animal, and every part can say why it looks the way it does.">
+  <meta name="theme-color" content="#14150f">
   <link rel="stylesheet" href="/static/style.css?v=6">
   <link rel="stylesheet" href="/static/studio.css?v=6">
+  <link rel="stylesheet" href="/static/wild.css?v=7">
+  <script type="importmap">{"imports":{"three":"/static/vendor/three/three.module.js","three/addons/":"/static/vendor/three/addons/"}}</script>
 </head>
-<body>
+<body data-mode="empty">
   <main class="shell">
-    <aside class="workbench">
-      <header class="brandbar">
-        <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div><p class="eyebrow">RECURSIVE SEMANTIC DESIGN</p><h1>Creature Forge</h1></div>
+    <section class="playground" aria-label="Creature">
+      <div class="wild"><canvas id="wild" aria-label="Living creature. Drag to look around, scroll to move closer, click a part to see why it looks that way."></canvas></div>
+      <div id="creature-stage" class="creature-stage" aria-live="polite"></div>
+      <div class="empty-stage" id="empty-stage"><h3>Describe a creature.</h3><p>What it does, where it lives, what it is made of. Jev decides the rest.</p></div>
+      <div class="construction-bar" aria-hidden="true"><div id="construction-progress"></div></div>
+    </section>
+
+    <header class="topbar">
+      <div class="title"><h1>Creature Forge</h1><h2 id="specimen-name"></h2><p id="specimen-kind"></p></div>
+      <div class="tools">
         <span class="status" id="status"><b></b> Ready</span>
-      </header>
+        <button id="walk" type="button" class="only-3d" aria-pressed="false">Walk</button>
+        <button id="plain" type="button" class="only-3d" aria-pressed="false" title="The same request with neutral defaults in place of every answer from Jev. Your own words stay. No call.">Without Jev</button>
+        <button id="look" type="button" class="only-3d" title="Send this picture to Jev and ask what it shows. Costs one call and never changes the creature.">Ask Jev to look</button>
+        <button id="open-details" type="button" aria-expanded="false" aria-controls="details">Why it looks this way</button>
+        <button class="settings-button" id="open-settings" type="button" title="Settings" aria-label="Open settings" aria-haspopup="dialog" aria-controls="settings-dialog"><span aria-hidden="true">⚙</span></button>
+      </div>
+    </header>
 
-      <section class="prompt-panel">
-        <div class="prompt-heading">
-          <label for="prompt">Describe a creature</label>
-          <button class="settings-button" id="open-settings" type="button" title="Settings" aria-label="Open settings" aria-haspopup="dialog" aria-controls="settings-dialog"><span aria-hidden="true">⚙</span></button>
-        </div>
-        <textarea id="prompt" rows="4" maxlength="500" spellcheck="true" placeholder="A tiny glass spider with a glowing blue heart…"></textarea>
-        <div class="prompt-actions">
-          <span><kbd>⌘</kbd><kbd>↵</kbd> to forge</span>
-          <button class="primary" id="generate"><span>Forge creature</span><b>↗</b></button>
-        </div>
-      </section>
+    <div class="part-inspector hidden" id="part-inspector" role="region" aria-label="Selected part">
+      <button id="close-inspector" aria-label="Close">×</button>
+      <h3 id="part-name">Body part</h3>
+      <ul id="part-why"></ul>
+      <div class="flat-why"><p><span id="part-gene">Genome field</span><b id="part-origin">Inferred</b></p><strong id="part-value">Value</strong><em id="part-evidence"></em></div>
+      <button id="part-trail" class="subtle" type="button">See the decisions behind it</button>
+    </div>
 
+    <section class="composer" aria-label="Forge">
+      <div id="unsure" class="unsure" aria-live="polite"></div>
+      <div class="wave-chip hidden" id="wave-chip"><i></i><span>Reading your words</span></div>
+      <p id="flat-note" class="flat-note" role="status"></p>
+      <div class="ask">
+        <div class="ask-mode" id="ask-mode" role="group" aria-label="What your words do"><button type="button" data-ask="new" aria-pressed="true">New creature</button><button type="button" data-ask="edit" aria-pressed="false">Change this one</button></div>
+        <label class="sr" for="prompt">Describe a creature</label>
+        <textarea id="prompt" rows="1" maxlength="500" spellcheck="true" placeholder="Something that guards a drowned church"></textarea>
+        <label class="sr" for="change">Change this creature</label>
+        <textarea id="change" class="hidden" rows="1" maxlength="400" spellcheck="true" placeholder="Older, thinner, longer legs"></textarea>
+        <button class="primary" id="generate"><span>Forge creature</span><b aria-hidden="true">↗</b></button>
+        <button class="primary hidden" id="apply-change"><span>Change it</span></button>
+      </div>
+      <div class="understage">
+        <div class="view-controls" aria-label="View controls">
+          <button id="zoom-out" type="button" title="Move back" aria-label="Move back">−</button>
+          <button id="fit-view" type="button" title="Whole creature" aria-label="Whole creature">Whole creature</button>
+          <button id="zoom-in" type="button" title="Move closer" aria-label="Move closer">+</button>
+          <label class="only-3d quality">Quality <select id="quality" aria-label="Picture quality"><option value="auto">Auto</option><option value="lite">Lightest</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label><span id="fps" class="only-3d"></span>
+        </div>
+        <div class="controls hidden" id="controls">
+          <button id="picture" class="only-3d" title="Save a full-quality picture">Save picture</button>
+          <button id="replay" title="Watch it being built again. No Jev call.">Replay</button>
+          <button id="export" title="Save this creature with all its receipts">Export</button>
+        </div>
+        <button id="import" class="plain" title="Open a creature you exported, old or new">Open file</button>
+        <input id="import-file" class="hidden" type="file" accept="application/json,.json">
+        <button id="stop-replay" class="plain hidden">End replay</button>
+      </div>
+    </section>
+
+    <aside class="workbench" id="details" aria-label="Why it looks this way">
+      <header class="drawer-head"><h2>Why it looks this way</h2><button id="close-details" type="button" aria-label="Close">×</button></header>
       <nav class="tabs" aria-label="Forge details">
-        <button class="active" data-tab="genome">Genome <span id="gene-count">0</span></button>
+        <button class="active" data-tab="body">Body</button>
+        <button data-tab="genome">Genome <span id="gene-count">0</span></button>
         <button data-tab="editor">Sculpt</button>
         <button data-tab="timeline">Decisions <span id="decision-count">0</span></button>
         <button data-tab="calls">Raw calls <span id="call-count">0</span></button>
       </nav>
-      <section class="details-pane" id="genome-pane" data-pane="genome">
-        <div class="empty-list"><div class="helix"></div><p>The semantic genome will assemble here, one decision at a time.</p></div>
-      </section>
+      <section class="details-pane" id="body-pane" data-pane="body"><p class="editor-note">Forge a creature and every part will say where it came from.</p></section>
+      <section class="details-pane hidden" id="genome-pane" data-pane="genome"></section>
       <section class="details-pane hidden" id="timeline-pane" data-pane="timeline"></section>
       <section class="details-pane hidden" id="calls-pane" data-pane="calls"></section>
       <section class="details-pane hidden" id="editor-pane" data-pane="editor">
-        <h3>Make it yours.</h3><p class="editor-note">Local geometry and appearance edits. No API calls. The original Jev genome and trace stay untouched.</p>
-        <label class="override"><input type="checkbox" id="override-locks"> Allow local overrides of explicit prompt locks</label>
+        <p class="editor-note">Move a gene by hand. No Jev call; the original answers stay on record.</p>
+        <label class="override"><input type="checkbox" id="override-locks"> Also allow genes you fixed in your own words</label>
         <div id="editor-fields">Forge a creature to begin.</div>
-        <p id="edit-note" class="editor-note"></p><button class="subtle" id="reset-edits">Restore original genome</button>
+        <p id="edit-note" class="editor-note"></p><button class="subtle" id="reset-edits">Undo hand edits</button>
       </section>
-      <footer class="method-note"><i></i><span>Jev chooses meaning. Deterministic SVG code draws geometry.</span></footer>
+      <footer class="receipt">
+        <span><small>Model</small><b id="model">Jev</b></span><span><small>Calls</small><b id="calls">0</b></span><span><small>Time</small><b id="latency">—</b></span><span><small>Est. cost</small><b id="cost">—</b></span>
+        <label>Replay speed <select id="speed" aria-label="Replay speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label><span id="step-label"></span>
+      </footer>
     </aside>
-
-    <section class="playground">
-      <div class="ambient"><i></i><i></i><i></i></div>
-      <header class="playbar">
-        <div><p class="eyebrow">LIVE SPECIMEN</p><h2 id="specimen-name">Empty forge</h2></div>
-        <div class="telemetry">
-          <span><small>MODEL</small><b id="model">Jev</b></span>
-          <span><small>CALLS</small><b id="calls">0</b></span>
-          <span><small>LATENCY</small><b id="latency">—</b></span>
-          <span><small>EST. COST</small><b id="cost">—</b></span>
-        </div>
-      </header>
-      <div class="stage-wrap">
-        <div class="stage-caption"><span>CONCEPT → DECISIONS → FORM</span><small>Procedural anatomy / no image model</small></div>
-        <div class="stage-grid"></div>
-        <div class="empty-stage" id="empty-stage">
-          <div class="empty-orbit"><i></i><i></i><i></i><b>+</b></div>
-          <h3>Nothing exists yet.</h3>
-          <p>Describe a creature and watch its semantic genome become form.</p>
-        </div>
-        <div id="creature-stage" class="creature-stage" aria-live="polite"></div>
-        <div class="view-controls" aria-label="Canvas view controls">
-          <button id="zoom-out" type="button" title="Zoom out" aria-label="Zoom out">−</button>
-          <button id="fit-view" type="button" title="Fit creature" aria-label="Fit creature">⌂</button>
-          <button id="zoom-in" type="button" title="Zoom in" aria-label="Zoom in">+</button>
-        </div>
-        <div class="part-inspector hidden" id="part-inspector">
-          <button id="close-inspector" aria-label="Close inspection">×</button>
-          <small>SELECTED ANATOMY</small><h3 id="part-name">Body part</h3>
-          <p><span id="part-gene">Genome field</span><b id="part-origin">Inferred</b></p>
-          <strong id="part-value">Value</strong><em id="part-evidence"></em>
-        </div>
-        <div class="wave-chip hidden" id="wave-chip"><i></i><span>Resolving identity</span></div>
-      </div>
-      <div class="construction-bar">
-        <div><span id="step-label">AWAITING STRUCTURE</span><small>Dependent Jev stages · paced decision playback</small></div>
-        <label>Speed <select id="speed" aria-label="Construction playback speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label>
-        <button id="stop-replay" class="subtle hidden">End replay</button>
-        <div id="construction-progress"></div>
-      </div>
-      <div class="controls hidden" id="controls">
-        <button id="replay" title="Replay without an API call"><span>↻</span> Replay</button>
-        <button id="import" title="Import a Creature Forge JSON export">Import</button>
-        <input id="import-file" class="hidden" type="file" accept="application/json,.json">
-        <button id="export" title="Export genome and all receipts">Export</button>
-      </div>
-    </section>
   </main>
   <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
     <form id="api-key-form" method="dialog">

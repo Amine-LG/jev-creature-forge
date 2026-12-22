@@ -9,7 +9,7 @@ ivec2 at(float id) { int i = int(id + .5); return ivec2(i % CW, i / CW); }
 // skin at an angle and lies down along the groom direction, heavier hair more so.
 export const HAIR = /* glsl */`
 uniform float uTime, uRaise, uWind;
-float hairLift(float len) { return .24 + .50 * smoothstep(.006, .055, len) + uRaise; }
+float hairLift(float len) { return .22 + .28 * smoothstep(.006, .055, len) + uRaise; }
 vec3 hairPoint(vec3 n, vec3 d, float len, float t, vec3 rnd) {
   float lift = clamp(hairLift(len) * (.8 + .4 * rnd.x), 0., .95), flat_ = sqrt(1. - lift * lift);
   vec3 side = cross(n, d);
@@ -27,6 +27,8 @@ export const LIGHT = /* glsl */`
 uniform vec3 sunDir, sunColor, sh[9];
 uniform highp sampler2DShadow tShadow; uniform mat4 shadowMatrix; uniform float shadowSoft;
 uniform sampler2D tEnv; uniform float envRotation; uniform vec3 envGain;
+uniform vec4 highlight; uniform float highlightR;
+vec3 spot(vec3 c, vec3 p) { if (highlight.w <= .001) return c; float k = 1. - smoothstep(.70, 1.35, distance(p, highlight.xyz) / highlightR); return c * mix(1. - .52 * highlight.w, 1. + .16 * highlight.w, k); }
 vec3 ambient(vec3 n) {
   return max(vec3(0.), sh[0] + sh[1] * n.y + sh[2] * n.z + sh[3] * n.x + sh[4] * (n.x * n.y) + sh[5] * (n.y * n.z)
     + sh[6] * (3. * n.z * n.z - 1.) + sh[7] * (n.x * n.z) + sh[8] * (n.x * n.x - n.y * n.y));
@@ -35,12 +37,15 @@ vec3 env(vec3 d, float lod) {
   float u = atan(d.z, d.x) / 6.2831853 + .5 + envRotation, v = acos(clamp(-d.y, -1., 1.)) / 3.14159265;
   return textureLod(tEnv, vec2(u, v), lod).rgb * envGain;
 }
+uniform float water, clock;
+// Light bent by moving water, projected along the sun.
+float caustic(vec3 p) { vec2 q = (p.xz - sunDir.xz / max(sunDir.y, .2) * p.y) * 9.; float a = 0.; for (int i = 0; i < 3; i++) { float k = float(i); q += vec2(sin(q.y * 1.1 + clock * .7 + k * 2.), cos(q.x * 1.2 - clock * .6 + k)) * .8; a += abs(sin(q.x * .9 + k) + cos(q.y * .8 - k)) * .5; } return .45 + 2.2 * pow(max(0., 1.15 - a * .55), 5.); }
 float hash12(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float sunVisible(vec3 p, float bias) {
-  vec4 q = shadowMatrix * vec4(p, 1.); if (any(lessThan(q.xy, vec2(0.))) || any(greaterThan(q.xy, vec2(1.)))) return 1.;
+  vec4 q = shadowMatrix * vec4(p, 1.); if (any(lessThan(q.xy, vec2(0.))) || any(greaterThan(q.xy, vec2(1.)))) return water > 0. ? mix(1., caustic(p), water * .8) : 1.;
   float a = hash12(gl_FragCoord.xy) * 6.283, s = 0.;
   for (int i = 0; i < SHADOW_TAPS; i++) { float r = sqrt((float(i) + .5) / float(SHADOW_TAPS)); s += texture(tShadow, vec3(q.xy + r * shadowSoft * vec2(cos(a), sin(a)), q.z - bias)); a += 2.39996; }
-  return s / float(SHADOW_TAPS);
+  s /= float(SHADOW_TAPS); return water > 0. ? s * mix(1., caustic(p), water * .8) : s;
 }
 vec3 hairLight(vec3 albedo, vec3 T, vec3 N, vec3 V, float ao, float vis, float shine) {
   vec3 L = sunDir, H = normalize(L + V);

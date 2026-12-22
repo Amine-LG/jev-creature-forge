@@ -32,7 +32,7 @@ def planned_default(key, genome):
     if key == "anatomy_family" and genome.get("archetype") in ROUTES and len(ROUTES[genome["archetype"]])==1:
         return ROUTES[genome["archetype"]][0]
     if key == "anatomy_mode" and kind:
-        return "natural" if kind in {"ordinary","described","modified"} else "modified"
+        return "natural" if kind in {"ordinary","modified"} else "modified"
     if key in SLOT_FIELDS and kind and kind != "hybrid":
         return family
     if key in {"head_like", "coat_like", "limb_like"} and kind and (kind != "hybrid"):
@@ -47,7 +47,7 @@ def planned_default(key, genome):
         gene = GENES[key]
         if "inherit" in (gene.options or {}):
             return "inherit"
-    appearance = kind in {"invented", "hybrid"} or bool(genome.get("needs_appearance"))
+    appearance = kind not in {"ordinary", "modified"} or bool(genome.get("needs_appearance"))
     if key in {"secondary_color", "primary_color"} and not appearance:
         return "gray"  # A neutral phenotype is deterministic when appearance is irrelevant.
     if key == "pattern" and not appearance:
@@ -69,7 +69,7 @@ def planned_default(key, genome):
             return 2.
     # Only explicit hybrid concepts unlock independent anatomy source questions.
     # Family defaults preserve one coherent organism for indirect descriptions.
-    if key.startswith("has_") and family and kind in {"ordinary","described","modified"}:
+    if key.startswith("has_") and family and kind in {"ordinary","modified"}:
         # Missing means genuinely variable within this broad family. Let Jev
         # decide it from the named/described animal instead of silently forcing
         # absence (e.g. insect wings or an arachnid tail).

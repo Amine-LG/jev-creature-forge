@@ -157,14 +157,14 @@ def family_value(key, genome):
     # Head-scoped presence follows the resolved head source even in a modified
     # composite.  A canine head carries canine ears unless the prompt explicitly
     # removes them; the torso family must not silently erase head anatomy.
-    if key in {"has_ears", "has_visible_eyes"}:
+    if key in {"has_ears", "has_visible_eyes"} and genome.get("concept_type") not in {"described", "invented", "unclear"}:
         head_family = genome.get("head_family") or genome.get("anatomy_family")
         value = PRESENCE_DEFAULTS.get(head_family, {}).get(key)
         if value is not None:
             return value
         if key == "has_visible_eyes":
             return True
-    if key == "eye_count":
+    if key == "eye_count" and genome.get("concept_type") not in {"described", "invented", "unclear"}:
         return "two"
     if key in SLOT_FIELDS and genome.get("concept_type") != "hybrid" and genome.get("anatomy_family") != "generalized":
         return genome.get("anatomy_family")
@@ -202,9 +202,7 @@ def specialize(gene, genome, question):
         from .species import options, plan_of
         plan = genome.get(slot) if genome.get("concept_type") != "hybrid" else None
         if genome.get("concept_type") == "invented" and gene.id == "species_like":
-            # An imagined creature has no true species: choose among animals whose bodies can be built.
-            from .phenotype import buildable
-            question["criteria"] = buildable()
+            question["instructions"] = "If one real animal clearly lent its body to the invented creature in `description`, which one? Otherwise choose none."
             return question
         if gene.id == "species_like" and genome.get("concept_type") == "hybrid":
             question["instructions"] = "Which real animal supplies the main body in `description`, before parts borrowed from other animals are added?"

@@ -38,6 +38,7 @@ q = v * mir - eye; near = np.linalg.norm(q - (q @ out)[:, None] * out, axis=1) <
 if surf != 0: eye = eye + out * np.clip(np.percentile((q @ out)[near & (np.abs(q @ out) < RE * 1.6)], 85), -RE, RE)
 eyec = (T(C['seat']) if 'seat' in C else eye) - out * RE * C.get('eye_in', .80)
 if 'seat' in C: eye = T(C['seat'])
+if 'globe' in C: eyec = T(C['globe']); eye = eyec + out * RE
 
 n0 = normals(v, tri); np.savez_compressed(WORK + name + "_mesh.npz", v=v, f=f); json.dump(dict(bones=bones), open(WORK + name + "_skel.json", "w"))
 subprocess.run([ROOT + "/.tools/blender/blender", "-b", "-noaudio", "-P", HERE + "/autoweights.py", "--", WORK + name + "_mesh.npz", WORK + name + "_skel.json", WORK + name + "_w.npz"], check=True, stdout=open(WORK + "aw.log", "w"), stderr=subprocess.STDOUT)

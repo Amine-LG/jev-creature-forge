@@ -99,7 +99,7 @@ def test_routing_prunes_irrelevant_questions_and_preserves_scope(protocol,kind,p
 
 
 def test_functional_description_unlocks_ordered_morphology_not_random_sources(protocol):
-    protocol.overrides={'concept_type':'described','needs_morphology':.98,'archetype':'ungulate','anatomy_family':'ungulate'}
+    protocol.overrides={'concept_type':'described','needs_morphology':.98,'archetype':'ungulate','anatomy_family':'ungulate','leg_count':'four'}
     done=collect(forge.generate('an animal adapted to browsing vegetation high above the ground'))[-1]
     qs={k:q for call in protocol.calls for k,q in call['questions'].items()}
     assert qs['neck_length']['type']=='score'

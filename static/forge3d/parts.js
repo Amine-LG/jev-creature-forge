@@ -97,8 +97,9 @@ void main() { vec3 V = normalize(cameraPosition - vP), N = normalize(vN); if (do
   else if (kind == 3) { float g = vn(vO * 34.), w = vn(vec3(vD.x * 5., t * 60., vD.z)); col = mainColor * (.65 + .5 * g) * (.85 + .3 * w); N = normalize(N + (vec3(w, g, vn(vO * 90.)) - .5) * .35); rough = .5; thin = .45; }
   else { float g = vn(vO * 90.); col = mix(mainColor, tipColor, .3 * smoothstep(.75, 1., t)) * (.75 + .45 * g); col *= mix(.45, 1., smoothstep(0., .10, t)) * mix(.6, 1., smoothstep(1., .92, t)); N = normalize(N + (vec3(g, vn(vO * 90. + 7.), vn(vO * 90. + 19.)) - .5) * .18); rough = .30; }
   if (glass.x > 0. && kind != 2) { vec3 a = refract(-V, N, 1. / 1.35); float nv = clamp(dot(N, V), 0., 1.), F = .04 + .96 * pow(1. - nv, 5.); vec3 H = normalize(sunDir + V), tint = kind == 1 || kind == 3 ? mainColor * 2.2 + .15 : glassTint; o = vec4(env(a, 1.) * pow(clamp(tint, .02, 1.), vec3(.35 + 1.5 * nv)) * .9 + env(reflect(-V, N), .5) * F * 1.4 + sunColor * vis * pow(max(0., dot(N, H)), 500.) * 6. + sunColor * tint * pow(max(0., dot(-N, sunDir)), 2.) * .3, mix(glass.y, 1., clamp(F * 2. + (1. - nv) * .6, 0., 1.))); return; }
-  vec3 c = wetLight(col, N, V, rough, vis, .85); c += col * thin * (sunColor * vis * max(0., dot(-N, sunDir)) + .4 * ambient(-N)); o = vec4(c, clamp(alpha, 0., 1.)); }`;
+  vec3 c = wetLight(col, N, V, rough, vis, .85); c += col * thin * (sunColor * vis * max(0., dot(-N, sunDir)) + .4 * ambient(-N)); o = vec4(spot(c, vP), clamp(alpha, 0., 1.)); }`;
 
+const heads0 = F => { const b = F.bones[F.boneIndex.head]; return b ? b.head.clone().lerp(b.tail, .35).add(V(.03 * F.unit, .07 * F.unit, 0)) : V(0, F.height, 0); };
 export class Parts {
   constructor(creature) { this.creature = creature; this.group = new THREE.Group(); this.items = []; creature.group.add(this.group); }
   clear() { for (const i of this.items) { this.group.remove(i.mesh); if (!i.shared) i.mesh.geometry.dispose(); i.mesh.material.dispose(); } this.items = []; }
@@ -113,9 +114,9 @@ export class Parts {
     }
   }
   async set(parts) {
-    this.clear(); const C = this.creature, F = C.family, U = F.unit, h = F.meta.horn ? V(F.meta.horn[0], F.meta.horn[2], -F.meta.horn[1]) : V(.028, .92 * F.height / .75 * .94, .50); this.casters = null;
+    this.clear(); const C = this.creature, F = C.family, U = F.unit, h = F.sockets.horn || heads0(F); this.casters = null;
     if (parts?.horns) {
-      const H = parts.horns, s = H.scale * U / 1.6 * (F.meta.hornScale || 1); let g, shared = false;
+      const H = parts.horns, s = H.scale * U / 1.6; let g, shared = false;
       if (H.kind === 'antlers') { g = await antlerGeometry(); shared = true; } else { const b = new Builder(); if (H.kind === 'crown') { for (const [x, z, l] of [[0, 0, 1], [.03, -.05, .9], [.045, -.11, .75], [.05, -.17, .6]]) b.sweep([0, .25, .5, .75, 1].map(t => V(x + .03 * t, .16 * l * t, z - .07 * t * t * l)), t => [.016 * (1 - t) + .001, .016 * (1 - t) + .001], 'horn', { sides: 10 }); } else horn(b, H.kind); g = b.build(); }
       this.add(g, 'horns', 'head', h, s, H, { sink: .012 * U, shared, gloss: H.gloss ?? .2 });
     }
@@ -136,7 +137,7 @@ export class Parts {
     const C = this.creature, p = C.shape.pos, n = C.shape.normal, base = C.family.base, o = V(), nn = V(), M = new THREE.Matrix4();
     for (const k of this.items) {
       o.set(p[k.i] - base[k.i] + k.socket.x, p[k.i + 1] - base[k.i + 1] + k.socket.y, p[k.i + 2] - base[k.i + 2] + k.socket.z); if (k.middle) o.x = 0; nn.fromArray(n, k.i); if (!k.middle && k.name === 'horns') { o.fromArray(p, k.i); } if (k.rigid) o.copy(C.shape.heads[k.bone]); else o.addScaledVector(nn, -k.sink); const e = k.pose(t, k.side) || [0, 0, 0];
-      M.makeRotationFromEuler(new THREE.Euler(e[0], e[1], e[2], 'YXZ')); M.scale(V(k.scale, k.scale, k.scale)); M.setPosition(o); if (k.side < 0) M.premultiply(new THREE.Matrix4().makeScale(-1, 1, 1));
+      M.makeRotationFromEuler(new THREE.Euler(e[0], e[1], e[2], 'YXZ')); const g = k.scale * (k.rigid ? 1 : Math.max(.001, this.growth ?? 1)); M.scale(V(g, g, g)); M.setPosition(o); if (k.side < 0) M.premultiply(new THREE.Matrix4().makeScale(-1, 1, 1));
       k.mesh.matrix.multiplyMatrices(matrices[k.bone], M); k.mesh.matrixWorldNeedsUpdate = true;
     }
   }

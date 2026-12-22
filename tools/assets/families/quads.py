@@ -28,3 +28,12 @@ HORSE = dict(
     eye=(.112, -1.113, 2.123), stop=(0, -1.16, 2.18), nosepad=((0, -1.38, 1.93), (.0, .0, .0)), ear_facing=(.45, -.85, .1), ear_floor=2.24,
     lip=[(.045, -1.27, 1.835), (.045, -1.32, 1.832), (.03, -1.37, 1.835), (0, -1.385, 1.84)], mouth_z=1.835, brow_z=2.12, muzzle_front=.6, mane=.020, paw_top=.20, hoof_z=.092, pads=False, relax=((-.45, 1.2), 1.22), squint=.10, eye_in=.86, horn=(.06, -1.05, 2.27))
 ALL = dict(feline=LION, ungulate=DEER, equine=HORSE)
+BEAR = dict(
+    base="bear_base", y0=0, scale=1.10, height=1.10, eye_radius=.0385, gaze=(.45, -.88, .08), stance="plantigrade", pupil="round",
+    J=dict(nose=(0, -.80, .655), head=(0, -.50, .80), neck1=(0, -.33, .74), chest=(0, -.18, .72), spine3=(0, -.02, .78), spine2=(0, .15, .77), spine1=(0, .32, .77), pelvis=(0, .47, .76),
+           tail1=(0, .74, .66), tail2=(0, .765, .62), tail3=(0, .775, .58), tail4=(0, .785, .54), tail5=(0, .79, .50), ear=(.115, -.50, .865), ear_tip=(.14, -.515, .92),
+           scapula=(.10, -.17, .88), shoulder=(.19, -.27, .58), elbow=(.23, -.10, .42), carpus=(.235, -.135, .15), fetlock=(.24, -.17, .06), toe=(.25, -.29, .025),
+           hip=(.14, .47, .66), stifle=(.26, .40, .40), hock=(.29, .52, .11), metatarsus=(.30, .38, .045), hindtoe=(.30, .285, .025)),
+    eye=(.0613, -.6506, .767), globe=(.0613, -.6506, .767), lid_rim=1.10, stop=(0, -.66, .80), nosepad=((0, -.80, .645), (.046, .040, .034)), ear_facing=(.2, -.97, .1), ear_floor=.855,
+    lip=[(0, -.79, .608), (.03, -.775, .604), (.045, -.74, .600), (.052, -.70, .607), (.055, -.655, .615)], mouth_z=.61, brow_z=.74, muzzle_front=.35, mane=None, paw_top=.10, pads=True, squint=.16, horn=(.075, -.545, .895))
+ALL["bear"] = BEAR

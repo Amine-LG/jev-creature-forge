@@ -1,0 +1,26 @@
+// Body coverings other than fur, evaluated in the animal's rest space so they never swim or need seams hidden.
+export const COVERS = { fur: 0, wool: 0, skin: 1, wet: 2, scales: 3, stone: 4, chitin: 5, shell: 5, plates: 5, metal: 6, bark: 7, feathers: 8 };
+export const COVER = /* glsl */`
+uniform int cover; uniform float moss, scaleSize;
+vec3 bump(vec3 N, vec3 P, float h) { vec3 dx = dFdx(P), dy = dFdy(P); float hx = dFdx(h), hy = dFdy(h); vec3 a = cross(dy, N), b = cross(N, dx); float det = dot(dx, a); vec3 g = sign(det) * (hx * a + hy * b); float gl = length(g); g *= min(1., 1.1 * abs(det) / max(gl, 1e-20)); vec3 n = abs(det) * N - g; float l = length(n); return l > 1e-12 ? n / l : N; }
+float fbm(vec3 p) { return pn(p) * .5 + pn(p * 2.03 + 7.1) * .27 + pn(p * 4.1 + 3.7) * .15 + pn(p * 8.3 + 9.) * .08; }
+// Returns colour; bends the normal, sets roughness and cavity shade.
+vec3 covering(vec3 col, vec3 tip, vec3 rest, vec3 P, vec3 T, float face, inout vec3 N, inout float rough, inout float ao, float wetness) {
+  vec3 q = rest / unit; float h = 0.; vec3 N0 = N;
+  if (cover == 4) {                                   // stone: strata, pits, cracks, lichen and moss where rain settles
+    float big = fbm(q * 9.), fine = fbm(q * 46. + big * 3.), grain = pn(q * 300.); vec3 c = cells(q * 7. + big * 1.7); float crack = (1. - smoothstep(.0, .035, c.y)) * smoothstep(.45, .62, pn(q * 5.3 + 2.)), strata = pn(vec3(q.x * 3., q.y * 38. + big * 7., q.z * 3.));
+    float g = dot(col, vec3(.3, .5, .2)); col = mix(vec3(g), col, .72) * (.55 + .55 * big + .45 * (fine - .5) + .22 * (strata - .5)) * (.86 + .28 * grain); col *= 1. - .75 * crack; float pit = smoothstep(.62, .72, pn(q * 85. + 4.)); col *= 1. - .35 * pit;
+    float lichen = smoothstep(.54, .70, fbm(q * 13. + 21.)) * (1. - face); col = mix(col, vec3(.27, .27, .20) * (.7 + .6 * fine), lichen * .34 * (1. - .4 * wetness));
+    float m = moss * smoothstep(.35, 1.0, N0.y + (fine - .5) * 1.2) * smoothstep(.46, .62, big + .06 * moss) * (1. - face); col = mix(col, vec3(.035, .062, .014) * (.55 + 1.1 * pn(q * 210.)), m); h = unit * (.0035 * fine + .0008 * grain - .0032 * crack - .0012 * pit + .0032 * m * pn(q * 160.)); rough = mix(mix(.85, .26 + .20 * grain, wetness), .8, m * .8); col *= 1. - .42 * wetness * (1. - m); ao *= 1. - .5 * crack; }
+  else if (cover == 2 || cover == 1) {                // bare skin: creases, pores, mottling; wet skin adds beads and gloss
+    float big = fbm(q * 13.), fine = pn(q * 130.), pore = pn(q * 420.); vec3 c = cells(q * mix(95., 60., float(cover - 1))); float crease = 1. - smoothstep(.0, .16, c.y), bead = float(cover - 1) * (1. - smoothstep(.05, .42, c.x)); col = mix(col, tip, smoothstep(.50, .66, big) * .55); col *= (.82 + .36 * fine) * (1. - .22 * crease) * (.93 + .14 * pore); h = unit * (-.0009 * crease + .0011 * bead + .0006 * fine); rough = cover == 2 ? mix(.42, .20, wetness) + .10 * pore : .55; col *= 1. - .25 * wetness; col += col * vec3(.35, .10, .06) * pow(1. - ao, 1.5) * .5; }
+  else if (cover == 3) {                              // overlapping scales, larger on the back, each lifted at its free edge
+    float f = scaleSize; vec3 s = q * f + .20 * pn(q * 30.); vec3 b = floor(s - .5), best = vec3(9.); float second = 9., lift = 0.; for (int k = 0; k < 8; k++) { vec3 e = b + vec3(k & 1, (k >> 1) & 1, k >> 2), o = e + .5 + (ph3(e) - .5) * .40, r = s - o; float along = dot(r, T), d = length(r - T * along * .28) - along * .18; if (d < best.x) { second = best.x; best = vec3(d, 0., ph(e + 3.1)); lift = along; } else second = min(second, d); } float gap = second - best.x, edge = 1. - smoothstep(.0, .13, gap);
+    h = unit * .0028 * (62. / f) * (lift * .55 + smoothstep(.0, .30, gap)); col = mix(col, tip, smoothstep(.45, .7, fbm(q * 11.)) * .6) * (.74 + .5 * best.z) * (1. - .62 * edge); col *= .85 + .30 * smoothstep(-.4, .5, lift); rough = mix(.40, .22, wetness) + .12 * best.z; ao *= 1. - .45 * edge; }
+  else if (cover == 5) {                              // hard shell: smooth lacquer, fine punctures, growth lines
+    float big = fbm(q * 8.), pit = smoothstep(.0, 1., 1. - smoothstep(.10, .26, cells(q * 70.).x)), line = pn(vec3(q.x * 9., q.y * 9., q.z * 60.) + big * 3.); col *= (.70 + .55 * big) * (1. - .35 * pit) * (.88 + .24 * line); h = unit * (-.0011 * pit + .0009 * line + .002 * big); rough = .20 + .12 * line; float v = clamp(dot(N, normalize(cameraPosition - P)), 0., 1.); col = mix(col, col.gbr * 1.1 + .01, pow(1. - v, 2.5) * .35); }
+  else if (cover == 6) { float big = fbm(q * 10.), scratch = pn(vec3(q.x * 300., q.y * 12., q.z * 12.)); col *= .7 + .5 * big; h = unit * (.0006 * scratch); rough = .30 + .2 * big; col = mix(col, vec3(.16, .055, .02), smoothstep(.56, .68, fbm(q * 15. + 4.)) * .7); }
+  else if (cover == 7) { float big = pn(q * vec3(16., 5., 16.)), rid = abs(pn(vec3(q.x * 26., q.y * 6., q.z * 26.) + big * 2.) * 2. - 1.), fine = pn(q * 120.); col *= (.45 + .9 * rid) * (.8 + .4 * fine); h = unit * (.007 * smoothstep(.0, .5, rid) + .001 * fine); rough = .8; float m = moss * smoothstep(.5, .7, fbm(q * 8.) + .15 * N0.y) * (1. - face); col = mix(col, vec3(.05, .09, .02) * (.5 + fine), m); }
+  N = bump(N, P, h); vec3 w = fwidth(N); rough = sqrt(rough * rough + min(.30, .45 * dot(w, w))); return col;
+}
+`;

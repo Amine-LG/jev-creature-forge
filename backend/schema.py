@@ -280,7 +280,7 @@ GENES["archetype"] = replace(GENES["archetype"], instructions=(
 ))
 extend("head_shape", trunk="Head with a long flexible trunk", flat="Broad flattened head")
 extend("tail_style", flukes="Paired horizontal cetacean tail flukes")
-extend("surface", metal="Exposed metal, ceramic, or mechanical panels")
+extend("surface", stone="Living stone or rock", bark="Bark or wood", metal="Exposed metal, ceramic, or mechanical panels")
 extend("expression", tired="Visibly weary, tired, or exhausted")
 extend("ear_style", fan="Broad fan-shaped ears")
 extend("feet", pads="Broad columnar feet with small toenails")
@@ -362,7 +362,7 @@ GENES["limb_like"] = C("limb_like", "Leg likeness", "Which real animal do the le
 GENES["appendage_like"] = C("appendage_like", "Appendage likeness", "Which real animal supplies the horns, antlers, wings, tail or stinger named in `description`?", **_all_species)
 GENES["habitat"] = C("habitat", "Habitat", "Which habitat does `description` place this creature in?", unspecified="No habitat is stated or implied",
     forest="Forest or woodland", savanna="Savanna", grassland="Grassland, meadow or farmland", desert="Desert or dry scrub", mountain="Mountain or cliff", tundra="Open snow, ice or tundra",
-    swamp="Swamp, marsh or wetland", river="River or lake", coast="Sea coast", ocean="Open sea", cave="Cave or underground", urban="Town or home")
+    swamp="Swamp, marsh or wetland", river="River or lake", coast="Sea coast", ocean="Open sea", cave="Cave or underground", ruins="Ruins or an abandoned building", urban="Town or home")
 GENES["climate"] = C("climate", "Climate or season", "Which climate or season does `description` state or imply?", unspecified="No climate or season is stated or implied",
     arctic="Polar cold", cold="Cold climate or winter", temperate="Mild climate, spring or autumn", hot="Hot and dry climate or summer", tropical="Hot and humid climate")
 GENES["diet"] = C("diet", "Way of feeding", "Which way of feeding does `description` state or imply?", unspecified="No way of feeding is stated or implied",
@@ -372,10 +372,25 @@ GENES["lifestyle"] = C("lifestyle", "Way of moving through life", "Which way of 
     stealth="Stalks, hides or ambushes", sprinting="Short fast chases or flight", endurance="Long-distance travel", climbing="Climbs trees or rocks", burrowing="Digs or lives in burrows", swimming="Swims", soaring="Flies or soars", guarding="Stands its ground, guards or fights")
 GENES["condition"] = C("condition", "Body condition", "Which body condition does `description` state or imply?", unspecified="No condition is stated or implied",
     pristine="Healthy and sleek", scarred="Scarred or battle-worn", thin="Thin, starved or gaunt", wet="Wet or soaked", muscular="Strong or heavily muscled", fat="Fat or well fed")
+# --- v5: what the creature does and needs. Code turns these answers into anatomy. ---
+GENES["role"] = C("role", "Way of life", "What does the creature in `description` mainly do?", ambusher="Hides and strikes at close range", chaser="Runs prey down", scavenger="Finds and eats remains", grazer="Eats plants and watches for danger", gatherer="Searches for small food", guardian="Protects a place, a person or a thing", companion="Keeps others company", wanderer="Travels without settling", lurker="Waits, watches and is rarely seen", ruler="Dominates everything around it")
+GENES["medium"] = C("medium", "Where its body works", "Through what must the body in `description` move?", land="Firm ground", shallow_water="Shallow water, mud or flooded places", deep_water="Deep open water", air="Air", treetops="Branches", underground="Soil or tight tunnels", cliffs="Steep rock or walls")
+GENES["light_level"] = C("light_level", "Light it lives in", "How much light does the creature in `description` live in?", bright="Full daylight", dappled="Broken light under cover", dusk="Twilight or gloom", night="Night", lightless="Total darkness")
+GENES["main_sense"] = C("main_sense", "Leading sense", "Which sense would the creature in `description` depend on most?", sight="Daylight sight", night_sight="Sight in very little light", hearing="Hearing", smell="Smell", touch="Touch or whiskers", echolocation="Echoes of its own calls", vibration="Vibration through ground or water")
+GENES["mouth"] = C("mouth", "Work of the mouth", "What must the mouth in `description` do?", tear="Bite and tear flesh", crush="Crush bone, shell or stone", hook="Grip and rip with a hooked tip", graze="Crop plants", probe="Reach into narrow places", strain="Sieve food from water or mud", swallow="Swallow food whole")
+GENES["defence"] = C("defence", "Defence", "How would the creature in `description` defend itself?", teeth_claws="Teeth and claws", horns="Horns or antlers", armour="Armour", spines="Spines", venom="Venom", grip="Crushing grip", size="Sheer size", hiding="Not being seen", speed="Escape", display="Looking terrifying")
+GENES["contact"] = C("contact", "Grip", "What must the feet or limb ends in `description` do?", pads="Tread quietly", claws="Hook into prey, bark or earth", hooves="Run on hard open ground", webbed="Push against water or mud", suckers="Cling to smooth wet surfaces", hands="Hold and handle things")
+GENES["bearing"] = C("bearing", "Bearing", "How does the creature in `description` hold itself?", low="Low, close to the ground", level="Level and ordinary", high="Head high", reared="Raised at the front, towering")
+GENES["display"] = C("display", "Purpose of its colours", "What should the colours in `description` achieve?", hide="Blend into its surroundings", warn="Warn others away", attract="Attract or impress", glow="Make its own light", plain="Nothing in particular")
+GENES["menace"] = S("menace", "Menace", "How frightening would the creature in `description` look to an animal facing it?", "Harmless", "Slightly unsettling", "Commands caution", "Frightening", "Terrifying")
+GENES["comfort"] = S("comfort", "Comfort", "How comforting would the creature in `description` look to a child?", "Repellent", "Cold", "Neutral", "Friendly", "Deeply comforting")
+GENES["wear"] = S("wear", "Wear", "How worn by time and weather is the body in `description`?", "New and flawless", "Healthy", "Weathered", "Old and marked", "Ancient, eroded and overgrown")
+GENES["quickness"] = S("quickness", "Quickness", "How fast does the body in `description` need to move?", "Almost still", "Slow", "Ordinary", "Fast", "Extremely fast")
+LIFE_GENE_IDS = ("role", "medium", "light_level", "main_sense", "mouth", "defence", "contact", "bearing", "display", "menace", "comfort", "wear", "quickness")
 LIKENESS_GENE_IDS = ("species_like", "head_like", "coat_like", "limb_like", "appendage_like")
 ECOLOGY_GENE_IDS = ("habitat", "climate", "diet", "life_stage", "lifestyle", "condition")
 
-_concept = "concept_type needs_morphology needs_appearance archetype anatomy_family temperament size bulk strangeness"
+_concept = "concept_type needs_morphology needs_appearance " + " ".join(LIFE_GENE_IDS) + " archetype anatomy_family temperament size bulk strangeness"
 _routing = "anatomy_mode head_family body_family limb_family appendage_family species_like habitat climate diet life_stage lifestyle condition"
 _structure = "body_plan has_wings has_tail has_horns has_tusks has_ears has_fins has_visible_eyes surface primary_color secondary_color neck_adornment finish translucent head_like coat_like limb_like appendage_like"
 _morphology = "body_shape posture stance leg_count arm_count segmentation symmetry limb_layout muzzle_length brow torso_length torso_width shoulder_width hip_width head_ratio neck_length"

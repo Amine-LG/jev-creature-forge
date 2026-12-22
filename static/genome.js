@@ -1,9 +1,9 @@
 import {validateProperties} from './scopes.js';
-export const CURRENT_GENOME_VERSION = 3;
+export const CURRENT_GENOME_VERSION = 4;
 const slots = ['head_family','body_family','limb_family','appendage_family'];
 export function migrateGenome(genome = {}, version = null) {
   const migrated = {...genome};
-  const source = version ?? (Object.hasOwn(migrated,'needs_appearance') && Object.hasOwn(migrated,'neck_adornment') ? 3 : slots.every(key=>Object.hasOwn(migrated,key)) ? 2 : 1);
+  const source = version ?? (Object.hasOwn(migrated,'species_like') ? 4 : Object.hasOwn(migrated,'needs_appearance') && Object.hasOwn(migrated,'neck_adornment') ? 3 : slots.every(key=>Object.hasOwn(migrated,key)) ? 2 : 1);
   if(source > CURRENT_GENOME_VERSION) throw new Error('Genome version is newer than this renderer');
   if(source < 2) for(const key of slots) migrated[key] ??= migrated.anatomy_family || 'generalized';
   if(source < 3) {
@@ -38,6 +38,11 @@ export function validateImport(payload, schema) {
   const genome = migrateGenome(payload.genome, payload.genome_schema_version);
   const validateValue = (key, value) => {
     if(key === 'scoped_properties') {validateProperties(value);return;}
+    if(key === 'likeness') {
+      const animals=definitions.get('species_like')?.options || {};
+      if(!value || typeof value!=='object' || Object.values(value).some(p=>!p || typeof p!=='object' || Object.entries(p).some(([k,x])=>!Object.hasOwn(animals,k) || typeof x!=='number' || !(x>=0 && x<=1)))) throw new Error('Invalid likeness');
+      return;
+    }
     const def = definitions.get(key);
     if (!def) throw new Error(`Unknown genome field: ${key}`);
     if (def.primitive === 'choice' && (typeof value !== 'string' || !Object.hasOwn(def.options || {}, value)))
@@ -60,7 +65,7 @@ export function validateImport(payload, schema) {
   for (const decision of payload.decisions || []) {
     if (!decision || typeof decision !== 'object' || !definitions.has(decision.gene)) throw new Error('Invalid semantic decision');
     const def = definitions.get(decision.gene);
-    if (decision.primitive !== def.primitive || !['explicit','inferred','creative','derived','manual'].includes(decision.origin))
+    if (decision.primitive !== def.primitive || !['explicit','inferred','creative','derived','manual','edit','switched'].includes(decision.origin))
       throw new Error(`Invalid semantic decision metadata: ${decision.gene}`);
     if (!decision.probabilities || typeof decision.probabilities !== 'object' || Array.isArray(decision.probabilities) ||
         Object.values(decision.probabilities).some(p => typeof p !== 'number' || !Number.isFinite(p) || p < 0 || p > 1))

@@ -1,6 +1,6 @@
 """Versioned, deterministic genome migration; provenance records stay untouched."""
 
-CURRENT_GENOME_VERSION = 4
+CURRENT_GENOME_VERSION = 5
 SLOT_FIELDS = ("head_family", "body_family", "limb_family", "appendage_family")
 
 
@@ -15,9 +15,15 @@ FAMILY_ANIMAL = {
 }
 
 
+# Version 5 asks how a creature lives. Older creatures get the plainest answer their recorded diet and way of life allow.
+LIFE = {"role": "wanderer", "medium": "land", "light_level": "bright", "main_sense": "sight", "mouth": "tear", "defence": "teeth_claws", "contact": "pads", "bearing": "level", "display": "plain", "menace": 2.0, "comfort": 2.0, "wear": 1.0, "quickness": 2.0}
+FROM_PLAN = {"aquatic": {"medium": "deep_water", "contact": "webbed"}, "tentacular": {"contact": "suckers"}}
+FROM_FAMILY = {"ungulate": {"mouth": "graze", "contact": "hooves"}, "avian": {"mouth": "hook", "contact": "claws"}, "cephalopod": {"mouth": "hook", "contact": "suckers"}}
+
+
 def migrate_genome(genome: dict, version: int | None = None) -> tuple[dict, int]:
     migrated = dict(genome)
-    source_version = version or (4 if "species_like" in migrated else 3 if "needs_appearance" in migrated and "neck_adornment" in migrated else 2 if all(key in migrated for key in SLOT_FIELDS) else 1)
+    source_version = version or (5 if "role" in migrated and "medium" in migrated else 4 if "species_like" in migrated else 3 if "needs_appearance" in migrated and "neck_adornment" in migrated else 2 if all(key in migrated for key in SLOT_FIELDS) else 1)
     if source_version < 2:
         family = migrated.get("anatomy_family", "generalized")
         for key in SLOT_FIELDS:
@@ -34,6 +40,9 @@ def migrate_genome(genome: dict, version: int | None = None) -> tuple[dict, int]
         for key in ECOLOGY:
             migrated.setdefault(key, "unspecified")
         migrated.setdefault("likeness", {})
+    if source_version < 5:
+        for key, value in {**LIFE, **FROM_FAMILY.get(migrated.get("anatomy_family"), {}), **FROM_PLAN.get(migrated.get("body_plan"), {})}.items():
+            migrated.setdefault(key, value)
     if source_version > CURRENT_GENOME_VERSION:
         raise ValueError("Genome version is newer than this renderer")
     return migrated, CURRENT_GENOME_VERSION

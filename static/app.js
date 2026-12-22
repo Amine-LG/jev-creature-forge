@@ -3,6 +3,8 @@ import {addressForField,addressForRegion,resolveProperty,slots,applyManual} from
 import { readEvents, responseError } from "/static/transport.js?v=6";
 import { EXPORT_FORMAT, EXPORT_SCHEMA_VERSION, CURRENT_GENOME_VERSION, validateImport } from "/static/genome.js?v=6";
 
+import { Stage3D } from "/static/stage3d.js?v=7";
+
 const $ = (s) => document.querySelector(s);
 const DRAWN_ADAPTATIONS = new Set(["none", "mane", "spines", "ice", "whiskers"]);
 // Optional geometry inspection mode; never affects semantic decisions.
@@ -64,7 +66,10 @@ const state = {
   activeController: null,
   completionTimer: null,
   view: { scale: 1, x: 0, y: 0 },
+  phenotype: null,
+  alternatives: [],
 };
+let stage3d = null;
 const escape = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -77,6 +82,7 @@ const title = (s) =>
   String(s ?? "")
     .replaceAll("_", " ")
     .replace(/\b\w/g, (c) => c.toUpperCase());
+const spoken = (s) => { const t = String(s ?? "").trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
 const fmt = (v) =>
   typeof v === "boolean"
     ? v
@@ -352,8 +358,34 @@ function zoomView(factor, clientX=null, clientY=null) {
   state.view.scale=next;
   applyView();
 }
+function adopt(result) {
+  // A creature changed by an edit or a runner-up: same creature, new genome and history.
+  state.genome = result.genome; state.phenotype = result.phenotype; state.alternatives = result.alternatives || []; state.manual = {};
+  const known = state.decisions.length;
+  for (const decision of result.decisions.slice(known)) { state.decisions.push(decision); addDecision(decision); }
+  state.snapshots.push({ ...state.genome });
+  renderGenome(); renderEditor(); stage3d?.update(state, { settled: true }); draw(); setStep(state.decisions.length - 1);
+}
+async function change(instruction) {
+  if (state.busy || !state.genome.body_plan) return;
+  busy(true, "Working out the change");
+  try {
+    await stream("/api/edit", { prompt: state.prompt || "creature", instruction, genome: state.genome, history: state.decisions }, async (event) => {
+      if (event.type !== "done") return; addCall(event.receipt); adopt(event);
+      toast(event.changes.length ? `Changed ${event.changes.map(c => c.label.toLowerCase()).join(", ")}. Everything else stayed the same.` : "Jev found nothing in those words to change, so nothing changed.");
+      if (event.changes.length) $("#change").value = "";
+    });
+  } catch (error) { toast(error.message); if (error.status === 503) { await openSettings(); els.settingsFeedback.textContent = error.message; } }
+  finally { busy(false); draw(); }
+}
+async function useRunnerUp(gene, value) {
+  const response = await fetch("/api/switch", { method: "POST", headers: { "content-type": "application/json", "x-creature-forge": "1" }, body: JSON.stringify({ genome: state.genome, history: state.decisions, gene, value }) });
+  if (!response.ok) { toast((await responseError(response)).message); return; }
+  adopt(await response.json()); toast("Switched using Jev's stored probabilities. No new call.");
+}
 function draw() {
   const exists = !!state.genome.body_plan;
+  if (stage3d?.owns(state)) { els.empty.classList.add("hidden"); els.controls.classList.toggle("hidden", state.busy || !exists); return; }
   els.empty.classList.toggle("hidden", exists);
   els.controls.classList.toggle("hidden", !exists || state.busy);
   renderCreature(
@@ -399,6 +431,8 @@ function reset() {
   state.manual = {};
   state.manualHistory = [];
   state.view = { scale: 1, x: 0, y: 0 };
+  state.phenotype = null; state.alternatives = [];
+  stage3d?.reading(state);
   els.timeline.innerHTML = "";
   els.callsPane.innerHTML = "";
   els.inspector.classList.add("hidden");
@@ -420,7 +454,7 @@ function captureCreature() {
   return structuredClone({prompt:state.prompt,genome:state.genome,decisions:state.decisions,calls:state.calls,
     snapshots:state.snapshots,branches:state.branches,warnings:state.warnings,constraints:state.constraints,
     constraintSupport:state.constraintSupport,resolvedAnatomy:state.resolvedAnatomy,provenance:state.provenance,
-    manual:state.manual,manualHistory:state.manualHistory,view:state.view});
+    manual:state.manual,manualHistory:state.manualHistory,view:state.view,phenotype:state.phenotype,alternatives:state.alternatives});
 }
 function restoreCreature(saved) {
   reset();
@@ -431,8 +465,9 @@ function restoreCreature(saved) {
   state.view=saved.view || {scale:1,x:0,y:0};
   for(const receipt of saved.calls)addCall(receipt);
   for(const decision of saved.decisions){state.decisions.push(decision);addDecision(decision);}
-  els.name.textContent=title(saved.prompt||"Restored creature");
-  renderGenome(); renderEditor(); draw(); setStep(state.decisions.length-1);
+  els.name.textContent=spoken(saved.prompt||"Restored creature");
+  state.phenotype=saved.phenotype; state.alternatives=saved.alternatives||[];
+  renderGenome(); renderEditor(); stage3d?.update(state,{settled:true}); draw(); setStep(state.decisions.length-1);
 }
 
 function selectAnatomy(element, gene) {
@@ -486,7 +521,7 @@ function showPart(part, gene, element=null) {
     els.partValue.textContent=[address.side,address.axis,address.target,address.index].filter(x=>x!=null).join(' · ');
     els.partEvidence.textContent=details.join('\n\n');
     els.partEvidence.style.whiteSpace='pre-line';
-    els.inspector.classList.remove('hidden');
+    els.inspector.classList.remove('hidden', 'is-3d');
     return;
   }
   if (Object.hasOwn(state.manual, gene)) {
@@ -496,7 +531,7 @@ function showPart(part, gene, element=null) {
     els.partOrigin.className = "manual";
     els.partValue.textContent = fmt(state.manual[gene]);
     els.partEvidence.textContent = `Local edit; no Jev call. Original: ${fmt(state.genome[gene])}`;
-    els.inspector.classList.remove("hidden");
+    els.inspector.classList.remove("hidden", "is-3d");
     return;
   }
   const decision = [...state.decisions].reverse().find((d) => d.gene === gene),
@@ -513,7 +548,7 @@ function showPart(part, gene, element=null) {
     : decision.origin === "derived"
       ? `${decision.evidence} → ${decision.renderer_rule_id || `geometry:${decision.gene}`} · no Jev probability`
       : `${parents ? `${parents} → ` : ""}Jev decision ${decision.index} → ${decision.renderer_rule_id || `geometry:${decision.gene}`} · open Decisions for its distribution`;
-  els.inspector.classList.remove("hidden");
+  els.inspector.classList.remove("hidden", "is-3d");
 }
 
 async function stream(url, payload, onEvent, signal) {
@@ -604,7 +639,7 @@ async function generate() {
       }
       if (event.type === "start") {
         els.model.textContent = event.model;
-        els.name.textContent = title(prompt);
+        els.name.textContent = spoken(prompt);
         return;
       }
       if (event.type === "validity") {
@@ -638,6 +673,10 @@ async function generate() {
         }
         return;
       }
+      if (event.type === "wave_complete") {
+        if (event.phenotype) { state.phenotype = event.phenotype; stage3d?.update(state); }
+        return;
+      }
       if (event.type === "wave_start") {
         els.chip.querySelector("span").textContent =
           `Jev call · ${event.wave_label}`;
@@ -657,11 +696,14 @@ async function generate() {
         renderGenome();
         draw();
         setStep(state.decisions.length - 1);
-        if (state.genome.body_plan) await constructionPaint();
+        if (state.genome.body_plan && !stage3d?.owns(state)) await constructionPaint();
         return;
       }
       if (event.type === "done") {
-        els.name.textContent = title(prompt);
+        els.name.textContent = spoken(prompt);
+        state.genome = { ...state.genome, ...(event.genome || {}) };
+        state.phenotype = event.phenotype || null; state.alternatives = event.alternatives || [];
+        stage3d?.update(state, { settled: true });
         state.resolvedAnatomy = event.resolved_anatomy || null;
         state.provenance = event.provenance || null;
         state.constraintSupport = event.constraint_support || state.constraintSupport;
@@ -713,7 +755,8 @@ async function replay() {
   $("#stop-replay").classList.remove("hidden");
   state.genome = {};
   state.manual = {};
-  draw();
+  if (stage3d?.owns(state)) stage3d.replay(state);
+  else draw();
   setStep(-1);
   await pause(180);
   for (let i = 0; i < state.snapshots.length && !state.stopReplay; i++) {
@@ -835,6 +878,7 @@ function renderEditor() {
         });
         draw();
         renderGenome();
+        stage3d?.sculpt(state);
         $("#edit-note").textContent =
           `${Object.keys(state.manual).length} local overrides · no Jev calls`;
       });
@@ -846,7 +890,8 @@ function renderEditor() {
 $("#override-locks").addEventListener("change", renderEditor);
 $("#reset-edits").addEventListener("click", () => {
   state.manual = {};
-  $("#edit-note").textContent = "Original semantic genome restored";
+  $("#edit-note").textContent = "Hand edits undone";
+  stage3d?.sculpt(state);
   draw();
   renderGenome();
   renderEditor();
@@ -907,22 +952,24 @@ $("#import-file").addEventListener("change", async event => {
     for (const receipt of calls) addCall(receipt);
     const decisions = restored.decisions || [];
     for (const decision of decisions) { state.decisions.push(decision); addDecision(decision); }
-    els.name.textContent = title(restored.prompt || "Imported creature");
+    els.name.textContent = spoken(restored.prompt || "Imported creature");
+    if (stage3d) await stage3d.reopen(state);
     renderGenome(); renderEditor(); draw(); setStep(state.decisions.length - 1);
-    toast("Creature restored locally · no Jev call");
+    toast("Creature opened. No Jev call.");
   } catch (error) {
     toast(`Import rejected · ${error.message}`);
   }
 });
 
 async function init() {
+  stage3d = await Stage3D.create({ $, els, state, title, escape, toast, geneDef, change, useRunnerUp, addCall, openTab: (name) => document.querySelector(`[data-tab="${name}"]`).click() });
   try {
     const info = await fetch("/api/info").then((r) => r.json());
     state.schema = info.schema;
     updateKeyStatus(info);
     els.model.textContent = info.model;
     if (!info.key_configured) {
-      toast("Backend ready · open ⚙ API settings to add your key.");
+      toast("Add your TypeSafe key in settings to forge.");
     }
   } catch {
     toast("Could not load forge schema.");
@@ -960,9 +1007,9 @@ els.prompt.addEventListener("keydown", (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key === "Enter") generate();
 });
 els.replay.addEventListener("click", replay);
-$("#zoom-in").addEventListener("click",()=>zoomView(1.2));
-$("#zoom-out").addEventListener("click",()=>zoomView(1/1.2));
-$("#fit-view").addEventListener("click",fitView);
+$("#zoom-in").addEventListener("click",()=>stage3d?.owns(state)?stage3d.view.zoom(1/1.35):zoomView(1.2));
+$("#zoom-out").addEventListener("click",()=>stage3d?.owns(state)?stage3d.view.zoom(1.35):zoomView(1/1.2));
+$("#fit-view").addEventListener("click",()=>stage3d?.owns(state)?stage3d.whole():fitView());
 els.stage.addEventListener("wheel",event=>{
   if(!els.stage.querySelector("#specimen"))return;
   event.preventDefault();
@@ -1027,6 +1074,7 @@ els.genome.addEventListener("click", (event) => {
     showPart(geneDef(card.dataset.geneCard).label, card.dataset.geneCard);
 });
 $("#close-inspector").addEventListener("click", () => {
+  stage3d?.whole();
   els.inspector.classList.add("hidden");
   document
     .querySelectorAll(".selected-part")
@@ -1051,5 +1099,6 @@ window.CreatureForge = {
   addDecision,
   addCall,
   setStep,
+  get stage3d() { return stage3d; },
 };
 init();

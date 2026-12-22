@@ -16,7 +16,7 @@ from .edits import edit, switch
 from .forge import generate, mutate
 from .looks import decode_image, look
 from .migrations import migrate_genome
-from .phenotype import alternatives, build
+from .phenotype import alternatives, build, without_jev
 from .runtime_settings import (
     api_key_status,
     clear_runtime_api_key,
@@ -83,6 +83,11 @@ class GenomeBody(BaseModel):
             if gene.primitive == "score" and (isinstance(value, bool) or not isinstance(value, (float, int)) or not math.isfinite(value) or not 0 <= value <= len(gene.scale)-1):
                 raise ValueError(f"Invalid score: {key}")
         return v
+
+
+class PhenotypeRequest(GenomeBody):
+    without_jev: bool = False
+
 
 class MutateRequest(PromptRequest, GenomeBody):
     mode: str
@@ -231,9 +236,11 @@ async def plain_edit(settings: EditRequest):
 
 
 @app.post("/api/phenotype")
-async def phenotype(settings: GenomeBody):
-    """Open any creature, old or new. Pure code: no Jev call."""
+async def phenotype(settings: PhenotypeRequest):
+    """Open any creature, old or new, or draw it without Jev's answers. Pure code: no Jev call."""
     genome, version = migrate_genome(settings.genome)
+    if settings.without_jev:
+        return {"genome": genome, "genome_schema_version": version, "phenotype": without_jev(genome, settings.history), "alternatives": []}
     return {"genome": genome, "genome_schema_version": version, "phenotype": build(genome, settings.history), "alternatives": alternatives(genome, settings.history)}
 
 

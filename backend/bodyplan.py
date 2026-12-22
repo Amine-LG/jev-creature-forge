@@ -1,0 +1,266 @@
+"""From Jev's answers to a body plan: pure code, no model call, no animal names in the result.
+
+Jev says what a creature does, where it lives, what it senses, eats, fears and is made of.
+This module turns those answers into anatomy: which kinds of part, how many, how large, where they join.
+Real animals appear only as measurements for single parts (how long a wolf's leg is), never as a whole body.
+
+Every line of `why` says who decided it:
+  words  the user's own words, which always win
+  jev    an answer Jev gave
+  code   a rule or default in this file
+"""
+from __future__ import annotations
+
+from .species import NONE, library
+
+# What each sculpted part is good at. Parts are chosen by these numbers, not by a name.
+HEADS = {"canine": (.75, .35, .50), "feline": (.30, .60, .75), "bear": (.50, .85, .90), "ungulate": (.88, .28, .20), "equine": (1.0, .45, .25)}                 # length, breadth, bite
+TRUNKS = {"canine": (.45, .35, .65), "feline": (.40, .60, .45), "bear": (.95, .75, .15), "ungulate": (.45, .20, .85), "equine": (.80, .30, .70)}                # weight, reach, speed
+LEGS = {"canine": (.35, .8, 0), "feline": (.50, .5, 0), "bear": (.95, .15, 0), "ungulate": (.25, .9, 1), "equine": (.70, .7, 1)}                                 # strength, speed, hoof
+MEASURED = {"canine": "grey_wolf", "feline": "lion", "ungulate": "red_deer", "equine": "horse", "bear": "brown_bear"}                                          # whose proportions each part was sculpted to
+# Library animals whose own parts are not in the kit lend only numbers and features to the nearest part.
+FEATURES = {
+    "avian": {"head": (.10, .60, .40), "beak": .085, "disc": 0, "cover": "feathers", "contact": "claws"}, "ratite": {"head": (.3, .3, .2), "beak": .10, "cover": "feathers"}, "penguin": {"head": (.3, .3, .2), "beak": .09, "cover": "feathers"},
+    "cephalopod": {"limbs": "tentacle", "cover": "skin", "head": (.05, .9, .3)}, "crustacean": {"cover": "chitin"}, "insect": {"cover": "chitin"}, "arachnid": {"cover": "chitin"},
+    "squamate": {"head": (.6, .6, .5), "cover": "scales"}, "crocodilian": {"head": (1.0, .5, 1.0), "cover": "scales"}, "serpent": {"head": (.6, .7, .5), "cover": "scales"}, "fish": {"head": (.5, .8, .5), "cover": "scales"}, "cetacean": {"head": (.7, .8, .3), "cover": "skin"},
+    "amphibian": {"head": (.2, 1.0, .2), "cover": "skin"}, "ape": {"head": (.25, .7, .7)}, "tailed_primate": {"head": (.25, .5, .4)}, "bovine": {"head": (.85, .7, .2)},
+}
+WORDS_ORIGIN = {"explicit", "edit"}
+
+# The neutral answer to every question this module reads: what the forge builds when nobody has judged anything.
+DEFAULTS = {
+    "role": "wanderer", "medium": "land", "light_level": "bright", "main_sense": "sight", "mouth": "tear", "defence": "teeth_claws", "contact": "pads", "bearing": "level", "display": "plain",
+    "menace": 2.0, "comfort": 2.0, "wear": 1.0, "quickness": 2.0, "temperament": "curious", "size": 2.0, "bulk": 2.0, "strangeness": 0.0, "habitat": "unspecified", "climate": "unspecified", "diet": "unspecified", "life_stage": "unspecified", "lifestyle": "unspecified", "condition": "unspecified",
+    "species_like": NONE, "head_like": NONE, "coat_like": NONE, "limb_like": NONE, "appendage_like": NONE, "concept_type": "invented", "leg_count": "four", "arm_count": "none", "eye_count": "two", "wing_count": "two", "limb_layout": "muscular",
+    "has_wings": False, "has_tail": True, "has_horns": False, "has_tusks": False, "has_ears": True, "has_fins": False, "has_visible_eyes": True, "surface": "fur", "primary_color": "brown", "secondary_color": "tan", "tail_style": "whip", "tail_length": 2.0, "horn_style": "curved", "wing_style": "feathered",
+    "wing_scale": 2.0, "horn_scale": 2.0, "ear_scale": 2.0, "eye_scale": 2.0, "head_ratio": 2.0, "neck_length": 2.0, "torso_length": 2.0, "torso_width": 2.0, "leg_length": 2.0, "arm_length": 2.0, "muzzle_length": 2.0, "muzzle_width": 2.0, "head_shape": "blunt", "neck_adornment": "none", "adaptation": "none", "pattern": "solid",
+    "cranial_detail": "plain", "movement": "walk", "body_plan": "quadruped", "expression": "alert", "translucent": False, "likeness": {},
+}
+COUNT = {k: i for i, k in enumerate(("none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"))} | {"many": 8}
+EXPLICIT, IMAGINED = (.45, .72, 1.0, 1.35, 1.7), (.68, .84, 1.0, 1.18, 1.38)
+
+
+def clamp(v, a, b): return min(max(v, a), b)
+
+
+def interpolate(table, v: float) -> float:
+    v = clamp(float(v), 0, len(table) - 1); i = min(int(v), len(table) - 2)
+    return table[i] + (table[i + 1] - table[i]) * (v - i)
+
+
+def nearest(options: dict, want: tuple) -> str:
+    return min(options, key=lambda k: sum((a - b) ** 2 for a, b in zip(options[k], want)))
+
+
+class Answers:
+    """Reads the genome and remembers who gave each answer."""
+    def __init__(self, genome: dict, decisions: list[dict] | None):
+        self.g = genome; self.origin = {d.get("gene"): d.get("origin") for d in decisions or []}; self.legacy = not decisions
+        self.why: dict[str, list[dict]] = {}
+
+    def __getitem__(self, key):
+        v = self.g.get(key); return DEFAULTS.get(key) if v is None else v
+
+    def said(self, key) -> bool: return self.origin.get(key) in WORDS_ORIGIN
+
+    def judged(self, key) -> bool: return key in self.g and self.origin.get(key) in {"inferred", "creative"}
+
+    def source(self, key) -> str: return "words" if self.said(key) else "jev" if self.judged(key) else "code"
+
+    def because(self, part: str, text: str, gene: str | None = None, kind: str | None = None):
+        row = {"text": text, "kind": kind or (self.source(gene) if gene else "code"), "gene": gene}
+        if row not in self.why.setdefault(part, []): self.why[part].append(row)
+
+    def factor(self, key) -> float:
+        """A score as a proportion: strong when the user said it, gentler when Jev imagined it."""
+        v = self[key]
+        if isinstance(v, bool) or not isinstance(v, (int, float)): return 1.0
+        if self.said(key): return interpolate(EXPLICIT, v)
+        return interpolate(IMAGINED, v) if self.judged(key) and self["concept_type"] in {"invented", "hybrid", "described"} else 1.0
+
+
+def lead(answers: Answers, key: str) -> dict | None:
+    """The real animal whose measurements inform one part, if Jev saw a likeness there."""
+    name = answers[key]
+    if name in {None, NONE} and key != "species_like": name = answers["species_like"]
+    return library().get(name)
+
+
+def ratio(animal: dict, donor: str) -> dict[str, float]:
+    """How one animal's part differs from the animal the donor part was sculpted to."""
+    from .phenotype import axes_of
+    key = next(k for k, v in library().items() if v is animal)
+    return axes_of(key, MEASURED[donor]) if animal["measures"].get("body_cm") else {k: v for k, v in animal["axes"].items() if isinstance(v, (int, float))}
+
+
+def design(genome: dict, decisions: list[dict] | None = None) -> tuple[dict, Answers, dict]:
+    """The plan the assembler follows, the reasons, and the state other code needs (covering, posture, wear)."""
+    a = Answers(genome, decisions); note = a.because
+    natural = a["concept_type"] in {"ordinary", "modified"}
+    state = {"crouch": 0.0, "wet": 0.0, "moss": 0.0, "scars": 0.0, "grey": 0.0, "hair": 1.0, "cover": None, "spines": 0}
+    menace, comfort, quick = float(a["menace"]), float(a["comfort"]), float(a["quickness"]); bulk = a.factor("bulk") * a.factor("torso_width") ** .5
+    head_from, limb_from, body_from = lead(a, "head_like"), lead(a, "limb_like"), lead(a, "species_like")
+    horn_from = lead(a, "appendage_like")
+    if body_from and limb_from and horn_from and not a.said("limb_like") and limb_from["family"] == horn_from["family"] != body_from["family"]: limb_from = body_from      # an animal borrowed for its antlers does not also lend its legs
+    if not natural and a["concept_type"] != "hybrid": head_from = limb_from = body_from = None                       # an invented creature copies nobody
+    # How far real measurements count: a named animal keeps them, a cross keeps them part by part.
+    trust = .85 if natural else .7
+
+    # --- head: what must the mouth do, and which sense leads?
+    mouth = {"tear": (.52, .55, .72), "crush": (.35, .95, 1.0), "hook": (.10, .60, .45), "graze": (.92, .38, .2), "probe": (1.0, .15, .1), "strain": (.55, 1.0, .2), "swallow": (.55, .95, .55)}[a["mouth"]]
+    want = list(mouth); sense = a["main_sense"]
+    if sense == "smell": want[0] += .25
+    if sense in {"sight", "night_sight", "hearing"}: want[0] -= .12
+    want[1] += .06 * (comfort - 2); want[0] -= .07 * (comfort - 2); want[2] += .08 * (menace - 2)
+    trait = FEATURES.get(head_from["family"], {}) if head_from else {}
+    if head_from:
+        own = HEADS.get(head_from["family"]) or trait.get("head")
+        if own: want = [w + (o - w) * trust for w, o in zip(want, own)]
+    head_part = nearest(HEADS, tuple(want)); size = a.factor("head_ratio"); axes = {k: 0.0 for k in ("muzzle_length", "muzzle_width", "cheek_width", "ear_length", "ear_width")}
+    note("head", {"tear": "A tearing mouth: strong jaw, medium muzzle", "crush": "A crushing mouth: short broad jaw, heavy cheeks", "hook": "A hooked mouth for gripping and ripping", "graze": "A grazing mouth: long narrow face", "probe": "A probing mouth: long thin snout", "strain": "A straining mouth: wide jaw", "swallow": "A gulping mouth: wide gape"}[a["mouth"]], "mouth")
+    if a["mouth"] == "crush": axes["cheek_width"] += .22
+    if a["mouth"] == "probe": axes["muzzle_length"] += .35; axes["muzzle_width"] -= .25
+    if a["mouth"] in {"strain", "swallow"}: axes["muzzle_width"] += .30
+    if head_from and head_from["family"] in HEADS:
+        r = ratio(head_from, head_part)
+        for k in axes: axes[k] += (r.get(k, 1) - 1) * (1 if natural else trust)
+        size *= 1 + (r.get("head_size", 1) - 1) * trust; note("head", f"Measured like the head of a {head_from['name'].lower()}", "head_like" if a.judged("head_like") else "species_like")
+    axes["muzzle_length"] += (a.factor("muzzle_length") - 1) * 1.3; axes["muzzle_width"] += a.factor("muzzle_width") - 1
+    if comfort >= 2.6 and not a.said("head_ratio"):
+        c = min(comfort, 4) - 2; size *= 1 + .09 * c; axes["muzzle_length"] -= .20 * c; note("head", "Meant to comfort: larger rounder head, shorter face", "comfort")
+    if menace >= 2.8: axes["cheek_width"] += .07 * (menace - 2); note("head", "Meant to frighten: heavier jaw", "menace")
+    head = {"part": f"head_{head_part}", "size": size, "axes": axes}
+    disc = 0.0; beaked = a["head_shape"] == "beaked" or a["mouth"] == "hook" and not natural or bool(trait.get("beak"))
+    if beaked:
+        hook = 1.0 if a["mouth"] in {"hook", "tear", "crush"} else .45; head["beak"] = {"size": round(trait.get("beak", .09) * (1.25 if a["mouth"] == "probe" else 1), 3), "hook": hook, "depth": 1.2 if a["mouth"] == "crush" else 1.05}; axes["muzzle_length"] = -1.0; note("muzzle", "A horn beak set into a flat face" + (", hooked for tearing" if hook > .8 else ""), "mouth" if a["mouth"] == "hook" else "head_shape" if a["head_shape"] == "beaked" else "head_like")
+    if a["cranial_detail"] == "facial_disc" or head_from and "owl" in head_from["name"].lower(): disc = 1.0; note("head", "Dish-shaped face that funnels sound to the ears", "cranial_detail" if a["cranial_detail"] == "facial_disc" else "head_like")
+
+    # --- eyes: how much light is there, and is sight the leading sense?
+    light = a["light_level"]; n = COUNT.get(a["eye_count"], 2) if a["has_visible_eyes"] else 0; asked = a.said("eye_count") or a.said("has_visible_eyes") or a.said("eye_scale") or a.said("eye_color")
+    if light == "lightless" and sense not in {"sight", "night_sight"} and not asked and not (natural and body_from): n = 0; note("eyes", "Total darkness and another leading sense: the eyes have closed over with skin", "light_level")
+    if not n and light != "lightless": note("eyes", "No visible eyes", "eye_count" if a["eye_count"] == "none" else "has_visible_eyes")
+    eye = a.factor("eye_scale") * (1 if natural and body_from else {"bright": 1.0, "dappled": 1.05, "dusk": 1.18, "night": 1.38, "lightless": 1.45 if sense in {"sight", "night_sight"} else .8}[light])
+    if n and light in {"dusk", "night"}: note("eyes", "Large eyes to gather little light", "light_level")
+    if sense == "night_sight" and not (natural and body_from): eye *= 1.12; note("eyes", "Night sight leads: enlarged eyes", "main_sense")
+    if disc: eye = max(eye, 1.65)
+    if comfort >= 2.6 and not a.said("eye_scale"): eye *= 1 + .10 * (comfort - 2); note("eyes", "Larger, softer eyes to comfort", "comfort")
+    if menace > 3 and comfort < 2.4 and not a.said("eye_scale"): eye *= .9; note("eyes", "Small deep-set eyes to threaten", "menace")
+    if n > 2 or n == 1: note("eyes", f"{'One eye' if n == 1 else f'{n} eyes'}, each with its own lids", "eye_count")
+    forward = .75 if disc else clamp(.25 * (a["role"] in {"ambusher", "chaser"}) + .1 * (menace - 2), 0, .6) if not natural else 0
+    eyes = {"count": min(n, 11), "size": round(clamp(eye, .6, 2.1), 3), "disc": disc, "forward": round(forward, 2)}
+
+    # --- ears and whiskers
+    ears = bool(a["has_ears"]) and not (beaked and not a.said("has_ears"))
+    if trait.get("beak") or head_from and head_from["family"] in {"cephalopod", "fish", "serpent", "squamate", "crocodilian", "amphibian"}: ears = a.said("has_ears") and bool(a["has_ears"])
+    if not ears and not natural and not beaked and sense in {"hearing", "echolocation"} and not a.said("has_ears"): ears = True
+    if ears:
+        f = a.factor("ear_scale")
+        if f != 1: note("ears", f"Ears {'larger' if f > 1 else 'smaller'} than usual", "ear_scale")
+        if sense in {"hearing", "echolocation"} and not natural: f *= 1.75; axes["ear_width"] += .45; note("ears", "Hearing leads: tall wide ears that turn towards sound", "main_sense")
+        if light == "lightless" and not natural and sense not in {"hearing", "echolocation"}: f *= .8
+        axes["ear_length"] += f - 1; axes["ear_width"] += (f - 1) * .55
+    else: head["ears"] = 0; note("ears", "No outer ears", "has_ears")
+    whiskers = None
+    if sense in {"touch", "vibration"} or a["adaptation"] == "whiskers": whiskers = 2.1; note("muzzle", "Touch leads: long stiff whiskers", "main_sense" if sense in {"touch", "vibration"} else "adaptation")
+    elif head_part in {"feline", "canine"} and not beaked: whiskers = 1.0 if head_part == "feline" else .55
+
+    # --- trunk: weight, reach, speed
+    role = a["role"]; w = .5 + .42 * (bulk - 1) / .4 * .8 + (.18 if a["defence"] in {"size", "armour"} else 0) + (.12 if role == "guardian" else 0); t = (w, .5 + (.15 if role in {"ambusher"} or a["contact"] == "claws" else 0), .25 + .16 * quick)
+    if body_from and body_from["family"] in TRUNKS: t = tuple(x + (o - x) * .95 for x, o in zip(t, TRUNKS[body_from["family"]]))
+    trunk_part = nearest(TRUNKS, t); trunk = {"part": f"trunk_{trunk_part}", "length": a.factor("torso_length"), "width": 1.0, "depth": 1.0, "chest": 1.0, "hips": 1.0, "arch": 0.0, "pitch": 0.0}; neck = {"length": a.factor("neck_length"), "girth": 1.0, "pitch": 0.0}
+    note("body", {"canine": "A light trunk built for distance", "feline": "A supple trunk built to spring", "bear": "A massive trunk that stands its ground", "ungulate": "A light, deep-chested trunk built for speed", "equine": "A long, strong trunk built to run"}[trunk_part], "role" if a.judged("role") else "bulk")
+    r = {}
+    if body_from and body_from["family"] in TRUNKS:
+        r = ratio(body_from, trunk_part); trunk["length"] *= r.get("torso_length", 1); trunk["width"] *= r.get("bulk", 1); trunk["depth"] *= r.get("chest_depth", 1) * r.get("bulk", 1) ** .4; neck["length"] *= r.get("neck_length", 1); neck["girth"] *= r.get("neck_thickness", 1); note("body", f"Proportions measured from a {body_from['name'].lower()}", "species_like")
+    trunk["width"] *= bulk; trunk["depth"] *= bulk ** .55; neck["girth"] *= bulk ** .5
+    if abs(bulk - 1) > .05: note("body", f"{'Heavier' if bulk > 1 else 'Slighter'} build", "bulk")
+    if a.factor("torso_length") != 1: note("body", f"{'Longer' if a.factor('torso_length') > 1 else 'Shorter'} body", "torso_length")
+    if a.factor("neck_length") != 1: note("neck", f"{'Longer' if a.factor('neck_length') > 1 else 'Shorter'} neck", "neck_length")
+    if role == "guardian" and not natural: trunk["chest"] = 1.14; neck["girth"] *= 1.12; note("body", "A guardian: broad chest and thick neck set in front of what it protects", "role")
+    if role == "ambusher": state["crouch"] = .55; note("body", "An ambusher: held low, head level with the back", "role")
+    if role == "chaser" and not natural: trunk["hips"] = .92; trunk["chest"] = 1.08; note("body", "A chaser: deep chest, narrow waist", "role")
+    if a["bearing"] == "low" and not natural: neck["pitch"] = -.28; state["crouch"] = max(state["crouch"], .35); note("neck", "Carries its head low", "bearing")
+    elif a["bearing"] == "high": neck["pitch"] = .22 if natural else .34; note("neck", "Carries its head high", "bearing")
+    elif a["bearing"] == "reared" and not natural: trunk["pitch"] = .30; neck["pitch"] = .16; note("body", "Rears up: the front of the body is raised", "bearing")
+
+    # --- limbs: how many, and how must they hold the ground or the prey?
+    limb_trait = FEATURES.get(limb_from["family"], {}) if limb_from else {}
+    legs, arms = COUNT.get(a["leg_count"], 4), COUNT.get(a["arm_count"], 0); contact = a["contact"]
+    soft = a["limb_layout"] == "tentacles" or limb_trait.get("limbs") == "tentacle" or (contact == "suckers" and not natural)
+    if soft and legs + arms < 4: legs, arms = 8 if limb_trait.get("limbs") == "tentacle" else max(legs + arms, 6), 0
+    elif soft: legs, arms = legs + arms, 0
+    swims = not legs and not soft and a["medium"] in {"deep_water", "shallow_water"} and a["movement"] != "slither"
+    if not legs and not arms and not soft and not swims and not a.said("leg_count") and not natural and a["body_plan"] != "serpentine" and a["movement"] != "slither": legs = 4; note("legs", "It still has to carry itself over ground, so the trunk stands on four limbs", "contact", "code")
+    if legs % 2: note("legs", f"{legs} legs were asked for; joints are built in pairs, so the body has {legs + 1}", "leg_count", "code"); legs += 1
+    if arms and legs >= 4 and a["concept_type"] == "hybrid" and not a.said("arm_count") and not any(x and x["family"] in {"ape", "tailed_primate", "humanoid", "insect", "arachnid", "crustacean", "cephalopod"} for x in (body_from, head_from, limb_from)): arms = 0      # neither parent has free arms
+    arms += arms % 2; hoofed = contact == "hooves"; power = .45 + .5 * (bulk - 1) + (.2 if role == "guardian" else 0) + (.15 if contact == "claws" and menace > 2.5 else 0) + (.35 if contact == "webbed" else 0); wanted = (power, .2 + .17 * quick, 1.0 if hoofed else 0.0)
+    if limb_from and limb_from["family"] in LEGS: wanted = tuple(x + (o - x) * .95 for x, o in zip(wanted, LEGS[limb_from["family"]]))
+    leg_part = min(LEGS, key=lambda k: sum((x - y) ** 2 for x, y in zip(LEGS[k], wanted)) + (0 if k == trunk_part else .09)) if not (limb_from and limb_from["family"] in LEGS) else nearest(LEGS, wanted); lr = ratio(limb_from, leg_part) if limb_from and limb_from["family"] in LEGS else {}
+    length = a.factor("leg_length") * lr.get("leg_length", 1); thick = lr.get("leg_thickness", 1) * bulk ** .6; foot = lr.get("paw_size", 1)
+    if not natural:
+        length *= .88 + .06 * quick; note("legs", f"{'Long' if quick > 2.5 else 'Short' if quick < 1.5 else 'Medium'} legs for its speed", "quickness")
+        if contact == "claws" or a["defence"] == "teeth_claws" and menace > 2.5: foot *= 1.16 + .05 * max(0, menace - 2); note("feet", "Large clawed feet", "contact" if contact == "claws" else "defence")
+        if a["medium"] == "deep_water" and not a.said("leg_length"): length *= .78; note("legs", "Short paddle-like limbs for water", "medium")
+        if contact == "webbed": foot *= 1.3; note("feet", "Broad webbed feet", "contact")
+    if a.factor("leg_length") != 1: note("legs", f"{'Longer' if a.factor('leg_length') > 1 else 'Shorter'} legs", "leg_length")
+    limbs, tall, pairs = [], legs // 2, max(1, legs // 2)
+    if swims:                                                      # no legs in water: steering flippers in front, a driving tail behind
+        limbs.append({"part": "flipper", "at": .94, "role": "arm", "length": round(clamp(.95 * length, .7, 1.4), 3), "thick": round(clamp(thick, .8, 1.4), 3)})
+        trunk.update(hips=.92, pitch=min(trunk["pitch"], .20)); neck["girth"] *= 1.28
+        note("legs", "No legs: it swims, steered by two broad flippers", "leg_count" if a.source("leg_count") != "code" else "medium"); arms = 0
+    elif soft:
+        length = max(length, .92); state["crouch"] = 0; neck["pitch"] = max(neck["pitch"], .12)
+        for i in range(tall): u = i / max(1, tall - 1); limbs.append({"part": "tentacle", "at": round(1 - .95 * u, 3), "role": "leg", "aim": round(.80 - 1.65 * u, 3), "length": round(length * (1 + .06 * ((i * 7) % 3 - 1)), 3), "thick": round(clamp(thick * (1.05 if tall <= 3 else .95 if tall == 4 else .72), .5, 1.5), 3), "suckers": contact == "suckers" or limb_trait.get("limbs") == "tentacle"})
+        note("legs", f"{legs} flexible arms carry the body and grip" + (" with suckers" if limbs and limbs[0]["suckers"] else ""), "limb_layout" if a["limb_layout"] == "tentacles" else "contact" if contact == "suckers" else "limb_like"); trunk["length"] *= .72 if not a.said("torso_length") else 1; neck["length"] *= .7
+    else:
+        biped = legs == 2 and not natural or legs == 2 and arms >= 2
+        if legs == 2: trunk["pitch"] = max(trunk["pitch"], .75 if arms or biped else .35); neck["pitch"] -= .25; arms = arms or (0 if a["has_wings"] else 2 if not natural else 0)
+        for i in range(tall):
+            at = 0.0 if legs == 2 else 1 - i / (tall - 1); splay = clamp(.09 * (legs - 4) + (.18 if a["movement"] in {"scuttle", "climb"} else 0), 0, .55)
+            limbs.append({"part": f"{'hind' if at < .3 else 'fore'}_{leg_part}", "at": round(at, 3), "role": "leg", "length": round(length, 3), "thick": round(thick * (.9 if legs > 4 else 1), 3), "foot": round(foot, 3), "splay": round(splay, 3), "spread": 1.0})
+        if legs > 4: trunk["length"] *= 1 + .10 * (tall - 2)
+        if legs: note("legs", f"{legs} jointed legs" + (", stepping in a wave from back to front" if legs > 4 else ""), "leg_count"); note("feet", {"hooves": "Hooves for hard open ground", "pads": "Soft pads for quiet steps", "claws": "Claws that grip", "webbed": "Webbed feet", "suckers": "Gripping feet", "hands": "Grasping feet"}.get("hooves" if leg_part in {"ungulate", "equine"} else contact if contact != "hooves" else "pads", "Feet"), "contact")
+        reach = a.factor("arm_length")
+        for i in range(arms // 2): limbs.append({"part": f"fore_{'feline' if leg_part in {'ungulate', 'equine'} else leg_part}", "at": round(1.0 - .16 * i, 3), "role": "arm", "length": round(.92 * reach, 3), "thick": round(thick * .92, 3), "foot": round(foot * 1.08, 3), "swing": .55 - .2 * i, "spread": 1.25})
+        if arms: note("legs", f"{arms} free arms", "arm_count")
+
+    # --- tail
+    plan = {"unit": .75, "trunk": trunk, "heads": [head], "limbs": limbs, "eyes": eyes, "back": []}; tail = None; parts = {}
+    if (a["has_tail"] or swims) and not soft:
+        style = a["tail_style"]; tr = r.get("tail_length", 1); by_style = {"whip": ("feline", 1.0, .9), "fluffy": ("canine", 1.1, 1.3), "short": ("ungulate", .8, 1.0), "feathered": ("canine", 1.1, 1.1), "fish": ("feline", .95, 1.7), "flukes": ("feline", .95, 1.8), "armored": ("feline", 1.0, 1.6), "tentacles": ("feline", 1.15, 1.6)}
+        if style == "scorpion": tail = {"part": "tail_ungulate", "length": .3, "thick": 1.6, "lift": .6}; parts["stinger"] = True; note("tail", "A jointed tail that ends in a sting", "tail_style")
+        else:
+            donor, ln, th = (body_from["family"], tr, r.get("tail_thickness", 1)) if natural and body_from and body_from["family"] in TRUNKS and not a.said("tail_style") else by_style.get(style, by_style["whip"]); ln *= a.factor("tail_length"); tail = {"part": f"tail_{donor}", "length": round(clamp(ln, .15, 2.4), 3), "thick": round(th, 3), "lift": round(.30 + .10 * (a["temperament"] in {"playful", "noble", "fierce"}), 2)}
+            note("tail", {"feline": "A long balancing tail", "canine": "A full brush tail", "ungulate": "A short tail", "equine": "A tail of long hair", "bear": "A stub of a tail"}[donor], "tail_style" if a.source("tail_style") != "code" else "has_tail")
+        if not natural and tail and (style in {"fish", "flukes"} or a["medium"] == "deep_water") and style != "scorpion": tail.update(fin="flukes" if style == "flukes" or comfort > menace else "fish", thick=round(max(tail["thick"], 2.6), 3), length=round(clamp(tail["length"], .8, 1.1), 3), lift=.45); note("tail", "The tail ends in a broad fin that drives it through water", "tail_style" if style in {"fish", "flukes"} else "medium")
+        if swims and tail: tail = {"part": "stalk", "length": 1.0, "thick": 1.0, "fin": tail.get("fin") or "fish"}; plan["stand"] = .55
+        plan["tail"] = tail
+    # A flying body on two legs is short, deep and balanced over its feet, whoever it belongs to.
+    if a["has_wings"] and not soft and legs == 2 and not arms:
+        trunk.update(length=round(trunk["length"] * .56, 3), width=round(trunk["width"] * 1.20, 3), depth=round(trunk["depth"] * 1.05, 3), pitch=.62); neck.update(length=round(min(neck["length"], 1) * .50, 3), girth=round(neck["girth"] * 1.05, 3), pitch=-.45); head["size"] *= .74; plan["back"] = []; eyes["size"] = round(max(eyes["size"], 1.5), 3)
+        if head.get("beak"): head["beak"]["size"] = round(head["beak"]["size"] * 1.3, 3)
+        for l in limbs: l.update(at=.42, length=round(l["length"] * .56, 3), thick=round(l["thick"] * .62, 3), foot=round(l.get("foot", 1) * 1.15, 3), spread=1.05)
+        if tail and not tail.get("fin"): tail.update(part="tail_canine", length=.62, thick=1.5, lift=.95)
+        note("body", "A flying body on two legs: short, deep and balanced over the feet", "has_wings")
+    # --- defence along the back
+    if a["defence"] == "spines" or a["adaptation"] == "spines": plan["back"].append({"kind": "spine", "from": 0.0, "to": .88, "count": 18, "size": round(.10 + .02 * menace, 3)}); note("body", "Defends itself with a ridge of spines", "defence" if a["defence"] == "spines" else "adaptation")
+    elif a["defence"] == "armour" and not natural: plan["back"].append({"kind": "plate", "from": 0.0, "to": .85, "count": 13, "size": .085}); note("body", "Defends itself with overlapping back plates", "defence")
+    elif menace >= 3.2 and not natural and not soft and a["adaptation"] != "dorsal_sail" and a["medium"] != "deep_water": plan["back"].append({"kind": "spine", "from": .45, "to": .92, "count": 9, "size": .06}); note("body", "Frightening outline: short spines raised over the shoulders", "menace")
+    if a["adaptation"] == "dorsal_sail" or (a["has_fins"] or a["medium"] in {"deep_water"}) and not natural and not plan["back"]: plan["back"].append({"kind": "sail", "from": .15, "to": .70, "size": .30 if a["adaptation"] == "dorsal_sail" else .17}); note("body", "A fin along the back steadies it in water" if a["adaptation"] != "dorsal_sail" else "A tall sail on the back", "adaptation" if a["adaptation"] == "dorsal_sail" else "has_fins" if a["has_fins"] else "medium")
+
+    # --- young, thin, worn
+    stage, shape = a["life_stage"], a["condition"]
+    if stage == "young": head["size"] *= 1.26; axes["muzzle_length"] -= .24; [l.update(foot=round(l.get("foot", 1) * 1.2, 3), thick=round(l["thick"] * 1.1, 3)) for l in limbs]; eyes["size"] = round(eyes["size"] * 1.18, 3); note("head", "Young: large head, short face, big feet", "life_stage")
+    if stage == "old": trunk["width"] *= .94; state["grey"] = .45; note("body", "Old: muscle has thinned, hair has greyed", "life_stage")
+    if shape == "thin": trunk["width"] *= .80; trunk["depth"] *= .93; [l.update(thick=round(l["thick"] * .86, 3)) for l in limbs]; note("body", "Thin: little fat or muscle", "condition")
+    if shape in {"muscular", "fat"}: trunk["width"] *= 1.12 if shape == "muscular" else 1.24; note("body", "Muscular build" if shape == "muscular" else "Well fed", "condition")
+    if shape == "scarred" or float(a["wear"]) >= 3.2 and not natural: state["scars"] = 1.0; note("coat", "Old wounds where hair no longer grows", "condition" if shape == "scarred" else "wear")
+    state["wet"] = 1.0 if shape == "wet" else .85 if a["medium"] in {"deep_water", "shallow_water"} else .4 if a["habitat"] in {"swamp", "river"} else 0.0
+    if state["wet"] > .5: note("coat", "Wet from the water it lives in" if shape != "wet" else "Soaked through", "condition" if shape == "wet" else "medium")
+    for d, lo, hi in ((trunk, .45, 1.9), (neck, .35, 2.6)):
+        for k, v in d.items():
+            if isinstance(v, float) and k not in {"arch", "pitch"}: d[k] = round(clamp(v, lo, hi), 3)
+    trunk["neck"] = neck; head["size"] = round(clamp(head["size"], .55, 1.75), 3); limit = {"muzzle_length": (-1.0, .7), "muzzle_width": (-.45, .8), "cheek_width": (-.4, .8), "ear_length": (-.6, 2.2), "ear_width": (-.45, 1.3)}
+    head["axes"] = {k: round(clamp(v, *limit[k]), 3) for k, v in axes.items()}
+    state.update(whiskers=whiskers, stinger=parts.get("stinger", False), soft=soft, natural=natural)
+    return plan, a, state

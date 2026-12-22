@@ -4,6 +4,7 @@ import { SkinCache, CW } from './skin-cache.js';
 import { FETCH, HAIR, LIGHT } from './glsl.js';
 import { Rig } from './rig.js';
 import { Parts } from './parts.js';
+import { COVER, COVERS } from './covers.js';
 import { PATTERN, PATTERNS, patternAmount, noiseTexture } from './pattern.js';
 
 const G3 = THREE.GLSL3, HEAD = 'precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DShadow; precision highp sampler3D;\n';
@@ -11,7 +12,8 @@ export const TIERS = {
   ultra: { shells: 24, strands: 170000, seg: 5, taps: 12, samples: 4, scale: 1 },
   high: { shells: 16, strands: 100000, seg: 4, taps: 8, samples: 4, scale: 1 },
   medium: { shells: 11, strands: 50000, seg: 3, taps: 5, samples: 2, scale: .85 },
-  low: { shells: 7, strands: 18000, seg: 2, taps: 3, samples: 0, scale: .7 },
+  lite: { shells: 5, strands: 30000, seg: 2, taps: 2, samples: 0, scale: .62, lite: 1 },
+  low: { shells: 7, strands: 42000, seg: 3, taps: 3, samples: 0, scale: .8, lite: 1 },
 };
 
 function scatter(family, count, lengths) {
@@ -37,26 +39,27 @@ function scatter(family, count, lengths) {
 export class Creature {
   constructor(renderer, family, shared, tier = 'high') {
     this.renderer = renderer; this.family = family; this.shared = shared; this.tier = TIERS[tier]; this.group = new THREE.Group(); this.cache = new SkinCache(renderer, family); this.rig = new Rig(family);
-    this.uniforms = { ...shared, ...this.cache.uniforms, uTime: { value: 0 }, uRaise: { value: .10 }, uWind: { value: .05 }, highlight: { value: new THREE.Vector4(0, 0, 0, 0) }, grow: { value: 1 }, unit: { value: family.unit }, wet: { value: 0 }, patternKind: { value: 0 }, tNoise: { value: noiseTexture() }, patternInk: { value: new THREE.Color(.012, .009, .007) }, patternSize: { value: family.unit }, scarAmount: { value: 0 }, scarA: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, scarB: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, glass: { value: new THREE.Vector4(0, 0, 0, 0) }, glassTint: { value: new THREE.Color(1, 1, 1) } };
+    this.uniforms = { ...shared, ...this.cache.uniforms, scaleSize: { value: 110 }, uTime: { value: 0 }, uRaise: { value: .10 }, uWind: { value: .05 }, grow: { value: 1 }, unit: { value: family.unit }, wet: { value: 0 }, patternKind: { value: 0 }, tNoise: { value: noiseTexture() }, patternInk: { value: new THREE.Color(.012, .009, .007) }, patternSize: { value: family.unit }, scarAmount: { value: 0 }, cover: { value: 0 }, moss: { value: 0 }, vane: { value: 0 }, scarA: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, scarB: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, glass: { value: new THREE.Vector4(0, 0, 0, 0) }, glassTint: { value: new THREE.Color(1, 1, 1) } };
     this.ids = new THREE.BufferAttribute(new Float32Array(family.count).map((_, i) => i), 1); this.rest = new THREE.BufferAttribute(family.base, 3); this.index = new THREE.BufferAttribute(family.index, 1);
-    this.squint = family.meta.squint ?? .05; this.eyeYaw = family.meta.gaze ? Math.atan2(family.gaze.x, family.gaze.z) * .8 : .52; this.defines = { SHADOW_TAPS: this.tier.taps }; this.buildSkin(); this.buildEyes(); this.parts = new Parts(this);
+    this.squint = family.squint; this.defines = { SHADOW_TAPS: this.tier.taps, LITE: this.tier.lite || 0 }; this.buildSkin(); this.buildEyes(); this.parts = new Parts(this);
   }
   material(vs, fs, extra = {}) { const { uniforms = {}, defines = {}, ...rest } = extra; return new THREE.RawShaderMaterial({ glslVersion: G3, vertexShader: HEAD + vs, fragmentShader: HEAD + fs, uniforms: { ...this.uniforms, ...uniforms }, defines: { ...this.defines, ...defines }, ...rest }); }
   buildSkin() {
     const g = new THREE.BufferGeometry(); g.setAttribute('id', this.ids); g.setAttribute('position', this.rest); g.setIndex(this.index);
     const vs = `in vec3 position; in float id; uniform mat4 viewMatrix, projectionMatrix; uniform float grow; ${FETCH} out vec3 vP, vN, vT, vR; out vec4 vA, vB, vC; out float vO, vG, vK;`;
     this.skin = new THREE.Mesh(g, this.material(vs + `void main() { ivec2 q = at(id); vec4 pp = texelFetch(tPos, q, 0), dd = texelFetch(tDir, q, 0); vP = pp.xyz; vG = pp.w; vK = dd.w; vec4 nn = texelFetch(tNor, q, 0); vN = nn.xyz; vO = nn.w; vT = dd.xyz; vA = texelFetch(tMain, q, 0); vB = texelFetch(tTip, q, 0); vC = texelFetch(tRoot, q, 0); vR = position; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`,
-      `in vec3 vP, vN, vT, vR; in vec4 vA, vB, vC; in float vO, vG, vK; uniform vec3 cameraPosition, glassTint; uniform vec4 glass; uniform float unit, wet; ${LIGHT}${PATTERN} layout(location=0) out vec4 o;
+      `in vec3 vP, vN, vT, vR; in vec4 vA, vB, vC; in float vO, vG, vK; uniform vec3 cameraPosition, glassTint; uniform vec4 glass; uniform float unit, wet; ${LIGHT}${PATTERN}${COVER} layout(location=0) out vec4 o;
       float n3(vec3 p) { return pn(p); }
       void main() { vec3 V = normalize(cameraPosition - vP), N = normalize(vN); float len = vA.w;
         if (glass.x > 0.) { if (!gl_FrontFacing) N = -N; float nv = clamp(dot(N, V), 0., 1.), facet = glass.z; if (facet > 0.) N = normalize(mix(N, normalize(cross(dFdx(vP), dFdy(vP))), facet)); vec3 a = refract(-V, N, 1. / 1.35), b = refract(-V, N, 1. / 1.39); vec3 seen = vec3(env(a, 1.).r, env(mix(a, b, .5), 1.).g, env(b, 1.).b); float thick = pow(nv, .7); vec3 inside = seen * pow(glassTint, vec3(.35 + 1.9 * thick * vO)); float F = .04 + .96 * pow(1. - clamp(dot(N, V), 0., 1.), 5.); vec3 H = normalize(sunDir + V); float vis = sunVisible(vP + N * .006, .002);
-          vec3 c = inside * (.35 + .65 * vO) + env(reflect(-V, N), .5) * F * 1.4 + sunColor * vis * (pow(max(0., dot(N, H)), 700.) * 7. + pow(max(0., dot(N, H)), 60.) * .18) + sunColor * glassTint * pow(max(0., dot(-N, sunDir)), 2.) * .35; o = vec4(c + glassTint * glass.w, mix(glass.y, 1., clamp(F * 2.5 + (1. - nv) * .6, 0., 1.))); return; }
+          vec3 c = inside * (.35 + .65 * vO) + env(reflect(-V, N), .5) * F * 1.4 + sunColor * vis * (pow(max(0., dot(N, H)), 700.) * 7. + pow(max(0., dot(N, H)), 60.) * .18) + sunColor * glassTint * pow(max(0., dot(-N, sunDir)), 2.) * .35; o = vec4(spot(c + glassTint * glass.w, vP), mix(glass.y, 1., clamp(F * 2.5 + (1. - nv) * .6, 0., 1.))); return; }
         float scar = scarred(vR); len *= 1. - scar; float bare = 1. - smoothstep(.0008, .0035, len);
         float vis = sunVisible(vP + N * .004, .0015), ao = vO * vO * mix(1., clamp(.35 + vP.y * 1.3, .35, 1.), clamp(.5 - N.y, 0., 1.));
         if (bare > .02 && vC.w > .01) { float s = 900. / unit, e = .35; float h = n3(vR * s), hx = n3(vR * s + vec3(e, 0., 0.)), hy = n3(vR * s + vec3(0., e, 0.)), hz = n3(vR * s + vec3(0., 0., e)); N = normalize(N - (vec3(hx, hy, hz) - h) * .32 * bare); }
-        vec3 fur = hairLight(patterned(mix(vC.rgb, vA.rgb, .35), vR, vG, vK) * .55 * (1. - .45 * wet), normalize(vT), N, V, ao * .55, vis * .6, .3);
+        vec3 fur = hairLight(patterned(mix(vC.rgb, vA.rgb, LITE > 0 ? .7 : .35), vR, vG, vK) * (LITE > 0 ? .8 : .55) * (1. - .45 * wet), normalize(vT), N, V, ao * .55, vis * .6, .3);
+        if (cover > 0 && bare > .02 && vC.w < .1) { float rough = .5; vec3 M = normalize(vN); if (!gl_FrontFacing) M = -M; vec3 base = covering(patterned(vA.rgb, vR, vG, vK), vB.rgb, vR, vP, normalize(vT), step(.02, vC.w), M, rough, ao, wet); base = mix(base, vec3(.42, .20, .17) * (.7 + .5 * n3(vR * 160.)), scar * .7); if (cover == 4 || cover == 7) rough = max(rough, .34); vec3 lit = wetLight(base, M, V, rough, vis, ao); if (cover == 4) lit = min(lit, base * 3.2 + .10); if (cover == 2) lit += wetLight(vec3(0.), M, V, .12, vis, ao) * .8 * wet; o = vec4(spot(min(mix(fur, lit, bare), vec3(6.)), vP), 1.); return; }
         vec3 skin = wetLight(mix(vC.rgb, vec3(.34, .17, .14) * (.7 + .5 * n3(vR * 160.)), scar), N, V, mix(.62, .30, vC.w), vis, ao);
-        o = vec4(mix(fur, skin, bare), 1.); }`, { side: THREE.DoubleSide }));
+        o = vec4(spot(mix(fur, skin, bare), vP), 1.); }`, { side: THREE.DoubleSide }));
     // Shells: short dense undercoat that hides the skin and fills between strands.
     const sg = new THREE.InstancedBufferGeometry(); sg.setAttribute('id', this.ids); sg.setAttribute('position', this.rest); sg.setIndex(this.index); sg.instanceCount = this.tier.shells;
     sg.setAttribute('layer', new THREE.InstancedBufferAttribute(new Float32Array(this.tier.shells).map((_, i) => 1 - i / this.tier.shells), 1));
@@ -65,20 +68,21 @@ export class Creature {
         float len = min(vA.w * .74, .012 + vA.w * .50) * grow * (1. - .45 * wet); vP = pp.xyz + hairPoint(vN, d, len, layer, vec3(.5)); vT = hairTangent(vN, d, len, layer, vec3(.5)); vR = position; vL = layer; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`,
       `in vec3 vP, vN, vT, vR; in vec4 vA, vB, vC; in float vL, vO, vG, vK; uniform vec3 cameraPosition; uniform float unit, wet; ${LIGHT}${PATTERN} layout(location=0) out vec4 o;
       vec3 h33(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
-      void main() { if (vA.w < .0016 || scarred(vR) > .4) discard; float dens = mix(620., 330., smoothstep(.006, .05, vA.w)) / unit; const mat3 TILT = mat3(.36, .48, -.8, -.8, .6, 0., .48, .64, .6); vec3 q = TILT * vR * dens; q += .9 * sin(q.yzx * .73 + q.zxy * .41); vec3 c = floor(q), r = h33(c); float dist = length(fract(q) - .5 - (r - .5) * .6), h = .45 + .55 * r.x;
-        float a = (h - vL) * 1.6 + .16, rad = .62 * sqrt(clamp(a, 0., 1.)); float cov = clamp((rad - dist) / max(fwidth(dist), .12) + .5, 0., 1.); if (vL < .16) cov = 1.; if (cov < .25) discard;
+      void main() { if (vA.w < .0016 || scarred(vR) > .4) discard; float dens = mix(620., 330., smoothstep(.006, .05, vA.w)) / unit * (LITE > 0 ? .62 : 1.); const mat3 TILT = mat3(.36, .48, -.8, -.8, .6, 0., .48, .64, .6); vec3 q = TILT * vR * dens; q += .9 * sin(q.yzx * .73 + q.zxy * .41); vec3 c = floor(q), r = h33(c); float dist = length(fract(q) - .5 - (r - .5) * .6), h = .45 + .55 * r.x;
+        float a = (h - vL) * 1.6 + .16, rad = .62 * sqrt(clamp(a, 0., 1.)); float cov = clamp((rad - dist) / max(fwidth(dist), .12) + .5, 0., 1.); if (vL < (LITE > 0 ? .62 : .16)) cov = 1.; if (cov < .5) discard;
         vec3 V = normalize(cameraPosition - vP), N = normalize(vN); float vis = sunVisible(vP + N * .010, .002), ao = vO * vO * mix(1., clamp(.35 + vP.y * 1.3, .35, 1.), clamp(.5 - N.y, 0., 1.));
-        float deep = smoothstep(.010, .040, vA.w / unit); vec3 col = mix(mix(vA.rgb, vC.rgb, .25 + .75 * deep), vA.rgb, smoothstep(.12, .62, vL)); col = mix(col, vB.rgb, smoothstep(1. - vB.w * 1.1, 1., vL) * step(.35, r.y) * .8); col = patterned(col, vR, vG, vK); col *= mix(.93 + .14 * r.z, .82 + .36 * r.z, deep) * (1. - .42 * wet);
-        float depth = mix(.80 + .20 * vL, .22 + .78 * pow(vL, .8), deep);
-        o = vec4(hairLight(col, normalize(vT), N, V, ao * depth, vis * depth, .45), cov); }`, { side: THREE.FrontSide, alphaToCoverage: this.tier.samples > 0 }));
+        float deep = smoothstep(.010, .040, vA.w / unit); vec3 col = mix(mix(vA.rgb, vC.rgb, .25 + .75 * deep), vA.rgb, smoothstep(.12, .62, vL)); col = mix(col, vB.rgb, smoothstep(1. - vB.w * 1.1, 1., vL) * step(.35, r.y) * .8); col = patterned(col, vR, vG, vK); if (LITE > 0) r.z = mix(.5, r.z, .45); col *= mix(.93 + .14 * r.z, .82 + .36 * r.z, deep) * (1. - .42 * wet);
+        float depth = mix(.80 + .20 * vL, .22 + .78 * pow(vL, .8), deep); if (LITE > 0) depth = mix(depth, 1., .40);
+        o = vec4(spot(hairLight(col, normalize(vT), N, V, ao * depth, vis * depth, .45), vP), cov); }`, { side: THREE.FrontSide }));
     for (const m of [this.skin, this.shells]) { m.frustumCulled = false; this.group.add(m); }
     this.skin.renderOrder = 1; this.shells.renderOrder = 2;
     this.depth = this.material(`in float id; uniform mat4 shadowView; uniform float grow; ${FETCH} void main() { ivec2 q = at(id); vec3 p = texelFetch(tPos, q, 0).xyz + texelFetch(tNor, q, 0).xyz * texelFetch(tMain, q, 0).w * .30 * grow; gl_Position = shadowView * vec4(p, 1.); }`, `out vec4 o; void main() { o = vec4(1.); }`, { side: THREE.DoubleSide, colorWrite: false });
   }
   buildStrands(coat) {
-    const F = this.family, n = this.tier.strands, len = new Float32Array(F.count);
+    const F = this.family, vane = this.uniforms.vane.value, n = Math.round(this.tier.strands * (vane ? .22 : 1)), len = new Float32Array(F.count);
     for (let i = 0; i < F.count; i++) { let s = 0, l = 0; for (let r = 0; r < 6; r++) for (let k = 0; k < 4; k++) { const w = F.regions[r][i * 4 + k]; s += w; l += w * (coat[(r * 4 + k) * 12 + 3] || 0); } len[i] = F.claw[i] > .5 ? 0 : l / (s || 1); }
     if (this.strands) { this.group.remove(this.strands); this.strands.geometry.dispose(); this.strandCache.dispose(); }
+    this.hairy = len.some(l => l >= .0018); this.shells.visible = this.hairy && !this.bare; if (!this.hairy) { this.strands = this.strandCache = this.rootPoints = null; return; }
     const { tri, bary, lock, rest } = scatter(F, n, len), SW = 512, SH = Math.ceil(n / SW), vary = 6;
     // A second small pass interpolates each root once per frame.
     this.strandCache = new THREE.WebGLRenderTarget(SW, SH, { count: 3, type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
@@ -93,19 +97,18 @@ export class Creature {
     for (let i = 0; i <= seg; i++) { const t = i / seg; pos.push(-1, t, 0, 1, t, 0); if (i) { const k = i * 2; ix.push(k - 2, k - 1, k, k - 1, k + 1, k); } }
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.instanceCount = n;
     g.setAttribute('sid', new THREE.InstancedBufferAttribute(rg.attributes.sid.array, 1)); g.setAttribute('vid', new THREE.InstancedBufferAttribute(tri, 3)); g.setAttribute('bary', new THREE.InstancedBufferAttribute(bary, 4)); g.setAttribute('lock', new THREE.InstancedBufferAttribute(lock, 1)); g.setAttribute('rest', new THREE.InstancedBufferAttribute(rest, 3));
-    this.strands = new THREE.Mesh(g, this.material(`in vec3 position; in float sid, lock; in vec3 vid, rest; in vec4 bary; uniform float unit, wet; uniform mat4 viewMatrix, projectionMatrix; uniform vec3 cameraPosition; uniform vec2 pixel; uniform float grow; uniform highp sampler2D rP, rN, rD; ${FETCH}${HAIR}${PATTERN}
+    this.strands = new THREE.Mesh(g, this.material(`in vec3 position; in float sid, lock; in vec3 vid, rest; in vec4 bary; uniform float unit, wet, vane; uniform mat4 viewMatrix, projectionMatrix; uniform vec3 cameraPosition; uniform vec2 pixel; uniform float grow; uniform highp sampler2D rP, rN, rD; ${FETCH}${HAIR}${PATTERN}
       out vec3 vP, vN, vT, vC; out float vE, vS, vA, vO, vLen;
       vec3 h31(float p) { vec3 q = fract(vec3(p) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xxy + q.yzz) * q.zyx); }
       void main() { int i = int(sid + .5); ivec2 q = ivec2(i % ${SW}, i / ${SW}); vec4 P = texelFetch(rP, q, 0); vec4 nn = texelFetch(rN, q, 0); vO = nn.w; vec3 N = nn.xyz, D = texelFetch(rD, q, 0).xyz; float mk = texelFetch(rD, q, 0).w, geo = texelFetch(rP, q, 0).w; P.w = nn.w; vO = length(nn.xyz) * 2. - 1.; N = normalize(nn.xyz); vec3 r = h31(sid + 1.7), k = h31(lock + 311.); r = vec3(mix(r.x, k.x, .55 + .3 * wet), mix(r.y, k.y, .68 + .25 * wet), mix(r.z, k.z, .45 + .4 * wet)); float t = position.y, len = P.w * (.72 + .55 * r.x) * grow;
         vLen = P.w; vP = P.xyz + hairPoint(N, D, len, t, r); vT = hairTangent(N, D, len, t, r); vN = N;
         ivec2 a = at(vid.x); if (bary.x > .4) a = at(vid.y); else if (bary.y > .4) a = at(vid.z); vec4 M = texelFetch(tMain, a, 0), T = texelFetch(tTip, a, 0), R = texelFetch(tRoot, a, 0);
         float dark = smoothstep(1. - T.w * (.55 + .9 * bary.z), 1.02 - T.w * .35, t); float griz = clamp(T.w * 1.7 + (k.x - .5) * 1.1, 0., 1.); float deep = smoothstep(.010, .040, P.w / unit); vC = mix(mix(mix(M.rgb, R.rgb, .25 + .75 * deep), M.rgb, smoothstep(.02, .45, t)), T.rgb, dark * step(bary.w, griz)); vC = patterned(vC, rest, geo, mk); vC *= mix(.90 + .20 * r.z, .74 + .52 * r.z, deep) * (1. - .45 * wet);
-        vec3 V = normalize(cameraPosition - vP), S = normalize(cross(vT, V)); float dist = length(cameraPosition - vP), px = dist * pixel.y; float w = unit * (.00013 + .0042 * min(P.w / unit, .10)) * (1. - .82 * t * t), shown = max(w, px * .60); vA = clamp(pow(w / shown, .6), .55, 1.);
-        vE = position.x; vS = t; vP += S * position.x * shown; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); if (dot(N, normalize(cameraPosition - P.xyz)) < -.55 || P.w < .0018 || scarred(rest) > .3) gl_Position = vec4(2., 2., 2., 1.); }`,
-      `in vec3 vP, vN, vT, vC; in float vE, vS, vA, vO, vLen; uniform float unit; uniform vec3 cameraPosition; ${LIGHT} layout(location=0) out vec4 o;
-      void main() { vec3 V = normalize(cameraPosition - vP), N = normalize(vN); float vis = sunVisible(vP + N * .012, .002), ao = vO * vO * mix(1., clamp(.35 + vP.y * 1.3, .35, 1.), clamp(.5 - N.y, 0., 1.)), deep = smoothstep(.010, .040, vLen / unit), depth = mix(.86, .30, deep) + mix(.14, .70, deep) * smoothstep(0., .75, vS);
-        float a = vA * (1. - smoothstep(.82, 1., vS) * .7); if (a < .2) discard;
-        o = vec4(hairLight(vC, normalize(vT), N, V, ao * depth, vis * depth, .8), a); }`, { side: THREE.DoubleSide, alphaToCoverage: this.tier.samples > 0, uniforms: { rP: { value: this.strandCache.textures[0] }, rN: { value: this.strandCache.textures[1] }, rD: { value: this.strandCache.textures[2] } } }));
+        vec3 V = normalize(cameraPosition - vP), S = normalize(cross(vT, vane > 0. ? normalize(N + V * .15) : V)); float dist = length(cameraPosition - vP), px = dist * pixel.y; float w = unit * (.00013 + .0042 * min(P.w / unit, .10)) * (1. - .82 * t * t), shown = max(w, px * (LITE > 0 ? .52 : .60)); vA = LITE > 0 ? 1. : clamp(pow(w / shown, .5), .62, 1.);
+        if (vane > 0.) shown = max(px * .5, min(P.w * .24, unit * .013) * (.8 + .4 * r.x) * pow(max(0., sin(3.1416 * min(.98, .16 + .80 * t))), .6)); vE = position.x; vS = t; vP += S * position.x * shown + N * (vane * unit * .0015 * r.y); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); if (dot(N, normalize(cameraPosition - P.xyz)) < -.55 || P.w < .0018 || scarred(rest) > .3 || LITE < 1 && h31(sid * .37 + 5.).x > clamp(pow(unit * (.00013 + .0042 * min(P.w / unit, .10)) * .75 / (length(cameraPosition - P.xyz) * pixel.y * .60), .5), .60, 1.)) gl_Position = vec4(2., 2., 2., 1.); }`,
+      `in vec3 vP, vN, vT, vC; in float vE, vS, vA, vO, vLen; uniform float unit, vane; uniform vec3 cameraPosition; ${LIGHT} layout(location=0) out vec4 o;
+      void main() { vec3 V = normalize(cameraPosition - vP), N = normalize(vN); float vis = sunVisible(vP + N * .012, .002), ao = vO * vO * mix(1., clamp(.35 + vP.y * 1.3, .35, 1.), clamp(.5 - N.y, 0., 1.)), deep = smoothstep(.010, .040, vLen / unit), depth = mix(.86, .30, deep) + mix(.14, .70, deep) * smoothstep(0., .75, vS); if (LITE > 0) depth = mix(depth, 1., .25); vec3 C = vC; if (vane > 0.) { float e = abs(vE), barb = .5 + .5 * sin((vS * 60. + e * 14.) * 3.); if (e > 1. - .25 * smoothstep(.86, 1., vS) - .10 * step(.8, barb) * smoothstep(.4, 1., vS)) discard; C *= (.80 + .20 * barb) * mix(.55, 1.08, smoothstep(.15, .75, vS)); C = mix(C, C * 1.8 + .015, 1. - smoothstep(.04, .10, e)); N = normalize(N + cross(N, normalize(vT)) * vE * .55); depth = mix(.45, 1., smoothstep(.1, .8, vS)); }
+        o = vec4(spot(hairLight(C, normalize(vT), N, V, ao * depth, vis * depth, .8), vP), 1.); }`, { side: THREE.DoubleSide, uniforms: { rP: { value: this.strandCache.textures[0] }, rN: { value: this.strandCache.textures[1] }, rD: { value: this.strandCache.textures[2] } } }));
     this.strands.frustumCulled = false; this.strands.renderOrder = 3; this.strands.visible = !this.bare; this.group.add(this.strands);
   }
   buildEyes() {
@@ -124,10 +127,11 @@ export class Creature {
         vec3 Li = transpose(vM) * L; float caustic = 1. + 1.1 * smoothstep(.1, .9, dot(normalize(hit.xy + 1e-4), -normalize(Li.xy + 1e-4))) * smoothstep(1., .3, q);
         vec3 col = c * (ambient(N) * 1.05 * lid + sunColor * vis * max(0., dot(N, L)) * caustic * lid);
         float F = .02 + .98 * pow(1. - clamp(dot(N, V), 0., 1.), 5.); vec3 H = normalize(L + V); col += env(reflect(-V, N), 1.2) * F * lid * 1.25 + sunColor * max(vis, .35) * pow(max(0., dot(N, H)), 1800.) * 9.;
-        o = vec4(col, 1.); }`, { uniforms: this.eyeStyle });
-    this.eyes = [1, -1].map(side => { const m = new THREE.Mesh(g, mat); m.matrixAutoUpdate = false; m.frustumCulled = false; m.userData.side = side; m.renderOrder = 0; this.group.add(m); return m; });
+        o = vec4(spot(col, vP), 1.); }`, { uniforms: this.eyeStyle });
+    this.eyes = this.family.eyes.map(eye => { const m = new THREE.Mesh(g, mat); m.matrixAutoUpdate = false; m.frustumCulled = false; m.userData.eye = eye; m.renderOrder = 0; this.group.add(m); return m; });
   }
-  setShape(weights) { this.shape = this.family.shape(weights, this.shape); this.cache.setShape(this.shape); this.rig.setShape(this.shape); }
+  dispose() { this.parts.clear(); this.cache.dispose(); this.strandCache?.dispose(); this.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); this.depth.dispose(); this.rootPoints?.geometry.dispose(); this.rootPoints?.material.dispose(); }
+  setShape() { this.shape = this.family.shape(); this.cache.setShape(this.shape); this.rig.setShape(this.shape); }
   setCoat(table) { this.cache.updateCoat(table); this.buildStrands(table); }
   setPattern(kind, ink) {
     const F = this.family, amount = F.regionNames.map(r => patternAmount(kind, r)), out = new Float32Array(F.count); this.uniforms.patternKind.value = PATTERNS[kind] ?? 0; if (ink) this.uniforms.patternInk.value.setRGB(...ink);
@@ -144,15 +148,16 @@ export class Creature {
       u.scarA.value[k].set(a.x, a.y, a.z, .0045 * wide * F.unit); u.scarB.value[k].set(p[best * 3], p[best * 3 + 1], p[best * 3 + 2], 0);
     });
   }
+  setCover(kind, { moss = 0, scale = 110 } = {}) { this.uniforms.scaleSize.value = scale; this.uniforms.cover.value = COVERS[kind] ?? 0; this.uniforms.vane.value = kind === 'feathers' ? 1 : 0; this.uniforms.moss.value = moss; }
   setMaterial(kind, tint) {
     const g = { glass: [1, .55, 0, 0], ice: [1, .72, .25, .02], crystal: [1, .62, 1, .02], energy: [1, .7, 0, .5], smoke: [1, .35, 0, .05], slime: [1, .8, 0, .03] }[kind], on = !!g; this.uniforms.glass.value.set(...(g || [0, 0, 0, 0])); if (tint) this.uniforms.glassTint.value.setRGB(...tint);
-    this.shells.visible = !on; if (this.strands) this.strands.visible = !on; const m = this.skin.material; m.transparent = on; m.depthWrite = true; m.side = on ? THREE.FrontSide : THREE.DoubleSide; m.needsUpdate = true; this.bare = on;
+    this.shells.visible = !on && this.hairy !== false; if (this.strands) this.strands.visible = !on; const m = this.skin.material; m.transparent = on; m.depthWrite = true; m.side = on ? THREE.FrontSide : THREE.DoubleSide; m.needsUpdate = true; this.bare = on;
   }
   update(dt, t) {
     this.uniforms.uTime.value = t; const m = this.rig.update(dt, t); this.cache.update(m, this.squint + (1 - this.squint) * this.rig.blink);
     if (this.rootPoints) { const r = this.renderer, old = r.getRenderTarget(); r.setRenderTarget(this.strandCache); r.render(this.rootScene, this.cache.camera); r.setRenderTarget(old); }
     this.parts.update(m, t);
-    const F = this.family, R = F.eyeRadius * this.shape.eyeScale, head = m[F.boneIndex.head], L = this.rig.look;
-    for (const e of this.eyes) { const s = e.userData.side, q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-L.y * .18 + .02, s * this.eyeYaw + (L.tx - L.x) * .22 + L.x * .1, 0, 'YXZ')); e.matrix.compose(new THREE.Vector3(this.shape.eye.x * s, this.shape.eye.y, this.shape.eye.z), q, new THREE.Vector3(R, R, R)).premultiply(head); e.matrixWorldNeedsUpdate = true; }
+    const L = this.rig.look, turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(-L.y * .18 + .02, (L.tx - L.x) * .22 + L.x * .1, 0, 'YXZ')), Z = new THREE.Vector3(0, 0, 1);
+    for (const e of this.eyes) { const y = e.userData.eye, g = this.rig.grown(y.bone), yaw = Math.atan2(y.dir.x, y.dir.z) * .8, q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.asin(THREE.MathUtils.clamp(y.dir.y, -1, 1)) * .6, yaw, 0, 'YXZ')).multiply(turn); e.visible = g > .05; e.matrix.compose(y.at, q, new THREE.Vector3(y.r, y.r, y.r)).premultiply(m[y.bone]); e.matrixWorldNeedsUpdate = true; } void Z;
   }
 }

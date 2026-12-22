@@ -143,9 +143,17 @@ def supported(fact: dict) -> bool:
     return prop in SLOTS[target]["fields"] or (prop in CONTRACT["inherit"])
 
 
+BODY_MATERIALS = {"stone":"stone","granite":"stone","marble":"stone","basalt":"stone","rock":"stone","bark":"bark","wood":"bark","wooden":"bark","ice":"ice","metal":"metal","steel":"metal","iron":"metal","bronze":"metal","crystal":"crystal","glass":"glass","slime":"slime","smoke":"smoke"}
+
+
 def extract_properties(prompt: str) -> list[dict]:
     text = prompt.lower()
     facts = []
+    # "made of wet stone" states the material of the whole body; "a stone bridge" does not.
+    for made in re.finditer(r"\b(?:made (?:entirely |out )?(?:of|from)|carved (?:from|out of)|built (?:of|from))\s+(?:[a-z]+\s+){0,2}?(" + "|".join(BODY_MATERIALS) + r")\b|\b(" + "|".join(BODY_MATERIALS) + r")\s+(?:creature|beast|monster|animal|being|golem|guardian|predator)\b", text):
+        word = 1 if made.group(1) else 2
+        facts.append({"target":"body","side":None,"axis":None,"index":None,"property":"material","value":BODY_MATERIALS[made.group(word)],"origin":"explicit",
+                      "evidence":prompt[made.start():made.end()],"span":[made.start(),made.end()],"token_span":list(made.span(word)),"token":made.group(word),"status":"supported"})
     vocabularies = [("color",COLORS), ("material",MATERIALS), ("size",MAGNITUDES), ("length",LENGTHS),
                     ("width",WIDTHS), ("bulk",BUILDS), ("finish",{"matte":"matte","glossy":"gloss"}),
                     ("transparency",{"transparent":True,"translucent":True,"opaque":False})]

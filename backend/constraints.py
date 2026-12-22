@@ -196,6 +196,11 @@ def _legacy_constraints(prompt: str) -> dict[str, dict]:
         if count_gene in locked:
             locked[presence] = _constraint(locked[count_gene]["value"] != "none", locked[count_gene]["evidence"])
 
+    for key, value, words in LIFE_WORDS:
+        found = re.search(rf"\b(?:{words})\b", text)
+        # "guards an old church": the adjective belongs to the church, not to the creature.
+        if found and key in {"condition", "life_stage"} and re.search(r"\b(?:guards?|guarding|protects?|in|on|near|under|from|for|through|haunts?|eats?|hunts?)\b[^,;]*$", text[:found.start()]): continue
+        if found: locked.setdefault(key, _constraint(value, found.group()))
     surfaces = {"wool": "wool", "woolly": "wool", "fur": "fur", "furry": "fur", "scales": "scales",
                 "scaled": "scales", "scaly": "scales", "feathers": "feathers", "feathered": "feathers", "glass": "glass",
                 "crystal": "crystal", "chitin": "chitin", "slime": "slime", "transparent": "glass", "translucent": "glass"}
@@ -332,6 +337,12 @@ def resolve_constraint_support(records: list[dict], genome: dict) -> list[dict]:
 
 
 CREATIVE_GENES = {"temperament", "pattern", "secondary_color", "expression", "adaptation", "strangeness"}
+
+
+# Exact words that settle a question about how the creature lives, so Jev is not asked to second-guess them.
+LIFE_WORDS = (("light_level", "lightless", r"(?:total|complete|utter|pitch) (?:darkness|dark|black)|lightless|sunless"), ("role", "guardian", r"guards|guarding|guardian|protects"),
+              ("condition", "wet", r"wet|soaked|dripping"), ("condition", "scarred", r"scarred|battle-worn"), ("life_stage", "old", r"old|elderly|ageing|aging"), ("life_stage", "young", r"young|baby|cub|pup|kitten|juvenile"),
+              ("defence", "venom", r"venomous|poisonous"), ("defence", "armour", r"armou?red"), ("contact", "hooves", r"hooves|hoofed"), ("contact", "claws", r"clawed"), ("contact", "suckers", r"suckers"))
 
 
 def extract_constraints(prompt: str, properties=None) -> dict[str, dict]:
