@@ -197,4 +197,17 @@ def specialize(gene, genome, question):
     if gene.id == "anatomy_family":
         keys = ROUTES.get(genome.get("archetype"), list(FAMILIES))
         question["criteria"] = {k: question["criteria"][k] for k in keys}
+    slot = {"species_like": "anatomy_family", "head_like": "head_family", "coat_like": "body_family", "limb_like": "limb_family"}.get(gene.id)
+    if slot:
+        from .species import options, plan_of
+        plan = genome.get(slot) if genome.get("concept_type") != "hybrid" else None
+        if genome.get("concept_type") == "invented" and gene.id == "species_like":
+            # An imagined creature has no true species: choose among animals whose bodies can be built.
+            from .phenotype import buildable
+            question["criteria"] = buildable()
+            return question
+        if gene.id == "species_like" and genome.get("concept_type") == "hybrid":
+            question["instructions"] = "Which real animal supplies the main body in `description`, before parts borrowed from other animals are added?"
+        # An invented composite may resemble any animal; a real body plan narrows the list to its own kind.
+        question["criteria"] = options(plan if plan not in {None, "generalized", "dragon", "humanoid"} else None)
     return question

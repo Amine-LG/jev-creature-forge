@@ -1,13 +1,14 @@
 <!doctype html><meta charset="utf-8"><title>Forge 3D render lab</title><style>html,body{margin:0;background:#111;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas>
 <script type="importmap">{"imports":{"three":"/static/vendor/three/three.module.js","three/addons/":"/static/vendor/three/addons/"}}</script>
 <script type="module">
-import { Studio } from './studio.js'; import { loadFamily } from './family.js'; import { coatTable, WOLF_WINTER } from './coats.js';
+import { Studio } from './studio.js'; import { loadFamily } from './family.js'; import { coatTable, WOLF_WINTER } from './coats.js'; import { show, framing, place } from './apply.js';
 const q = new URLSearchParams(location.search);
 try {
   const s = window.studio = new Studio(document.getElementById('c'), { tier: q.get('tier') || 'high', dpr: 1 }); s.resize(innerWidth, innerHeight);
-  const [f] = await Promise.all([loadFamily(q.get('family') || 'canine'), s.setEnvironment(q.get('env') || 'snowy_forest', { ground: q.get('ground') || undefined, tint: [.82, .85, .9] })]);
+  const [f] = await Promise.all([loadFamily(q.get('family') || 'canine'), s.setEnvironment(q.get('env') || 'snowy_forest_path_01', { ground: `/static/assets3d/ground/${q.get('ground') || 'snow'}.jpg`, exposure: +(q.get('ev') || 2.2), azimuth: +(q.get('sun') || .55), detail: +(q.get('gd') || .45) })]);
   const c = s.setCreature(f); c.setShape({}); c.setCoat(coatTable(f.regionNames, WOLF_WINTER));
-  window.still = ([yaw, pitch, dist, x, y, z, fov]) => { Object.assign(s.view, { yaw, pitch, dist, fov }); s.view.at.set(x, y, z); const gl = s.renderer.getContext(), px = new Uint8Array(4); for (let i = 0; i < 3; i++) s.frame(.016); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t = performance.now(); for (let i = 0; i < 4; i++) s.frame(.016); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return +((performance.now() - t) / 4).toFixed(1); };
+  if (q.get('ph')) await show(s, await (await fetch(q.get('ph'))).json()); window.preset = n => place(s, framing(s.creature, n)); window.extra = o => { Object.assign(s.view, o); };
+  window.still = ([yaw, pitch, dist, x, y, z, fov]) => { if (dist) { Object.assign(s.view, { yaw, pitch, dist, fov }); s.view.at.set(x, y, z); } const gl = s.renderer.getContext(), px = new Uint8Array(4); for (let i = 0; i < 3; i++) s.frame(.016); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t = performance.now(); for (let i = 0; i < 4; i++) s.frame(.016); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return +((performance.now() - t) / 4).toFixed(1); };
   window.ready = true;
 } catch (e) { window.failed = e.stack || e; console.error(e.stack || e); }
 </script>

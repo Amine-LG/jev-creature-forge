@@ -9,12 +9,12 @@ ivec2 at(float id) { int i = int(id + .5); return ivec2(i % CW, i / CW); }
 // skin at an angle and lies down along the groom direction, heavier hair more so.
 export const HAIR = /* glsl */`
 uniform float uTime, uRaise, uWind;
-float hairLift(float len) { return .20 + .46 * smoothstep(.008, .075, len) + uRaise; }
+float hairLift(float len) { return .24 + .50 * smoothstep(.006, .055, len) + uRaise; }
 vec3 hairPoint(vec3 n, vec3 d, float len, float t, vec3 rnd) {
   float lift = clamp(hairLift(len) * (.8 + .4 * rnd.x), 0., .95), flat_ = sqrt(1. - lift * lift);
   vec3 side = cross(n, d);
   vec3 dd = normalize(d + side * (rnd.y - .5) * (.26 + 2.4 * smoothstep(.02, .09, len) * .22));
-  float sag = smoothstep(.03, .10, len) * .30 * t * t;
+  float sag = smoothstep(.03, .10, len) * .34 * t * t; dd = normalize(dd + side * (rnd.z - .5) * .7 * t * smoothstep(.012, .05, len));
   float sway = uWind * len * t * t * (sin(uTime * 1.7 + rnd.z * 6.3) * .5 + sin(uTime * 3.1 + rnd.x * 9.) * .25);
   return len * (n * (lift * t - .42 * lift * t * t) + dd * (flat_ * t + .30 * lift * t * t)) + vec3(0., -sag * len, 0.) + side * sway;
 }
@@ -26,7 +26,7 @@ vec3 hairTangent(vec3 n, vec3 d, float len, float t, vec3 rnd) {
 export const LIGHT = /* glsl */`
 uniform vec3 sunDir, sunColor, sh[9];
 uniform highp sampler2DShadow tShadow; uniform mat4 shadowMatrix; uniform float shadowSoft;
-uniform sampler2D tEnv; uniform float envRotation, envGain;
+uniform sampler2D tEnv; uniform float envRotation; uniform vec3 envGain;
 vec3 ambient(vec3 n) {
   return max(vec3(0.), sh[0] + sh[1] * n.y + sh[2] * n.z + sh[3] * n.x + sh[4] * (n.x * n.y) + sh[5] * (n.y * n.z)
     + sh[6] * (3. * n.z * n.z - 1.) + sh[7] * (n.x * n.z) + sh[8] * (n.x * n.x - n.y * n.y));

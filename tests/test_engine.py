@@ -84,7 +84,7 @@ def test_retry_is_counted_and_both_receipts_are_preserved(tmp_path):
                                 api_key='key-for-offline-test')
         await engine.client.aclose()
         engine.client = Client()
-        result = await engine.evaluate({'id':'offline','group':'test','state':{},'questions':{'q':{'type':'noul','instructions':'test'}}}, 'jev-1.13.0')
+        result = await engine.evaluate({'id':'offline','group':'test','state':{},'questions':{'q':{'type':'noul','instructions':'test'}}}, 'jev-1.16.0')
         await engine.close()
         assert result['status'] == 'ok'
         assert ledger.counts('retry')['run_reserved'] == 2

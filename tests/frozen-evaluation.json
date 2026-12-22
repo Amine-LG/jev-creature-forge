@@ -1,6 +1,6 @@
 {
   "frozen_at": "2026-09-20T00:00:00+01:00",
-  "model": "jev-1.13.0",
+  "model": "jev-1.16.0",
   "regression": [
     {"id": "wolf-explicit", "prompt": "a black wolf with bright blue eyes", "coverage": ["canine", "explicit-constraints"], "expected_locks": {"primary_color": "black", "eye_color": "cobalt"}},
     {"id": "snow-leopard", "prompt": "a sleek snow leopard stalking across a cliff", "coverage": ["feline"]},

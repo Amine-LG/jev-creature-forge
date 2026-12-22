@@ -197,7 +197,7 @@ def test_fantasy_generation_batches_only_nonempty_dependency_stages(fake):
     done = collect(forge.generate("a thin nocturnal predator with pale gold eyes"))[-1]
     assert done["type"] == "done"
     assert [call["id"] for call in Engine.calls] == [
-        "creature-validity", "wave-3-structure",
+        "creature-validity", "wave-2-routing", "wave-3-structure",
         "wave-4-morphology", "wave-5-detail"
     ]
     assert all(call["questions"] for call in Engine.calls)

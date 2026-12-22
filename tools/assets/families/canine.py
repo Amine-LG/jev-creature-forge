@@ -115,8 +115,8 @@ def head(v, L, F):
         s = nearest(mid[mid[:, 2] < .51], (0, y, z)); L.add("jaw", s, P(d[0], d[1] - F(6)))
     # Muzzle sides, cheeks, skull. Widths follow wolf skulls plus lips and muscle.
     side = [((.024, -.835, .515), (1434, 320), .0205), ((.022, -.838, .530), (1434, 306), .0150), ((.045, -.80, .51), (1398, 325), .0315), ((.060, -.765, .52), (1350, 318), .0365),
-            ((.030, -.80, .548), (1398, 292), .0185), ((.035, -.77, .572), (1364, 264), .0215), ((.030, -.79, .482), (1390, 352), .024),
-            ((.105, -.735, .54), (1312, 272), .053), ((.135, -.70, .545), (1280, 262), .066), ((.152, -.655, .56), (1238, 245), .076),
+            ((.030, -.80, .548), (1398, 292), .0185), ((.035, -.77, .572), (1364, 264), .0235), ((.030, -.79, .482), (1390, 352), .024),
+            ((.105, -.735, .54), (1312, 272), .0435), ((.135, -.70, .545), (1280, 262), .064), ((.152, -.655, .56), (1238, 245), .082),
             ((.110, -.66, .50), (1245, 318), .056), ((.075, -.72, .487), (1318, 335), .040),
             ((.035, -.75, .632), (1333, 190), .016), ((.05, -.715, .665), (1306, 160), .032), ((.110, -.69, .640), (1272, 180), .059), ((.14, -.60, .58), (1195, 230), .074)]
     for s, d, w in side:
@@ -127,14 +127,14 @@ def head(v, L, F):
     s1, s2 = rim @ ax, rim @ up
     s1, s2 = s1 / np.abs(s1).max(), s2 / np.abs(s2).max()
     # inner corner -> outer corner: outward, back and up, as in a wolf's oblique eye
-    centre, along, lift = P(1317, 213, .0365), np.array([.0150, .0125, .0062]), np.array([-.0012, .0035, .0088])
+    centre, along, lift = P(1317, 213, .0365), np.array([.0122, .0108, .0030]), np.array([-.0008, .0010, .0080])
     L.add("eye", RIM[::3], centre + s1[::3, None] * along + s2[::3, None] * lift)
     # Ears: the same cup, re-cut to a short, upright, rounded-triangular wolf ear.
     q = v[(v[:, 0] > .075) & (v[:, 2] > .70) & (v[:, 1] > -.70) & (v[:, 1] < -.45)]
     q = q[:: max(1, len(q) // 90)]
     src = frame((.170, -.575, .665), (.345 - .170, -.02, 1.0 - .665), (1, 0, -.52))
-    dst = frame(P(1216, 146, .054), np.array([.026, .004, .098]), np.array([1.0, -.75, -.18]))
-    L.add("ear", q, part_map(q, src, dst, (.275, .30, .255)))
+    dst = frame(P(1216, 150, .058), np.array([.034, .004, .064]), np.array([1.0, -.75, -.18]))
+    L.add("ear", q, part_map(q, src, dst, (.315, .30, .27)))
 
 
 RIM = None
@@ -166,7 +166,7 @@ def use_mesh(v, f):
 JOINTS = {   # wolf rest pose, photo pixels and metres to the side
     "pelvis": P(232, 420), "spine1": P(380, 385), "spine2": P(530, 385), "spine3": P(690, 390), "chest": P(850, 390),
     "neck1": P(965, 370), "neck2": P(1065, 285), "head": P(1165, 205), "jaw": P(1240, 285), "nose": P(1430, 315),
-    "ear": P(1222, 150, .046), "ear_tip": P(1232, 25, .062), "eye": P(1314, 212, .033),
+    "ear": P(1220, 150, .056), "ear_tip": P(1231, 46, .090), "eye": P(1314, 212, .033),
     "scapula": P(885, 345, .050), "shoulder": P(1005, 515, .070), "elbow": P(915, 655, .066), "carpus": P(925, 1010, .058), "fetlock": P(945, 1115, .058), "toe": P(1040, 1150, .058),
     "hip": P(238, 455, .055), "stifle": P(335, 660, .070), "hock": P(118, 912, .064), "metatarsus": P(112, 1115, .060), "hindtoe": P(200, 1150, .060),
     "tail1": P(165, 415), "tail2": P(112, 500), "tail3": P(94, 620), "tail4": P(84, 740), "tail5": P(78, 850),
@@ -191,4 +191,5 @@ def landmarks():
     return dict(J=J, G=dict(h=.75, paw_top=.055, elbow_z=.46, stop=P(1345, 235), centre=centre, tail=np.array([J[f"tail{i}"] for i in range(1, 6)])))
 
 
+GAZE = np.array([.66, -.74, .10])       # axis of the orbit: about 42 degrees outward
 EXTRAS = dict(height=.75, eyeRadius=.0125, stance="digitigrade", socket=dict(neck=["neck1", "neck2"], tail="tail1"))

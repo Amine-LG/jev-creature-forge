@@ -12,22 +12,26 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .config import ROOT, MODEL, LEDGER, PASS_ID, PASS_SOFT_CAP
+from .edits import edit, switch
 from .forge import generate, mutate
+from .looks import decode_image, look
+from .migrations import migrate_genome
+from .phenotype import alternatives, build
 from .runtime_settings import (
     api_key_status,
     clear_runtime_api_key,
     get_api_key,
     set_runtime_api_key,
 )
-from .schema import GENES, PRESENCE_GENE_IDS, public_schema
+from .schema import GENES, LIKENESS_GENE_IDS, PRESENCE_GENE_IDS, public_schema
 from .errors import InvalidOperation
 from .scopes import validate_properties
 from jev_lab.core import BudgetExceeded, BudgetLedger, JevRequestError
 
 app = FastAPI(
     title="Jev Creature Forge",
-    description="Local semantic creature compiler powered by Jev and deterministic SVG geometry.",
-    version="1.2.0",
+    description="Local semantic creature compiler powered by Jev and deterministic 3D anatomy.",
+    version="2.0.0",
 )
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
@@ -49,27 +53,24 @@ class GenerateRequest(PromptRequest):
     explore: bool = False
 
 
-class MutateRequest(PromptRequest):
+class GenomeBody(BaseModel):
+    """A validated creature: known genes only, each inside its authored domain."""
+    model_config = ConfigDict(extra="forbid")
     genome: dict[str, object]
     history: list[dict] = Field(default_factory=list, max_length=2000)
-    mode: str
-    property_id: str | None = None
-
-    @field_validator("mode")
-    @classmethod
-    def mode_valid(cls, v):
-        if v not in {"mutate", "stranger", "closer", "property"}:
-            raise ValueError("Unsupported mode")
-        return v
 
     @field_validator("genome")
     @classmethod
     def genome_valid(cls, v):
-        if not v or set(v) - set(GENES) - {"scoped_properties"}:
+        if not v or set(v) - set(GENES) - {"scoped_properties", "likeness"}:
             raise ValueError("Unknown or empty genome")
         for key, value in v.items():
             if key == "scoped_properties":
                 validate_properties(value)
+                continue
+            if key == "likeness":
+                if not isinstance(value, dict) or set(value) - set(LIKENESS_GENE_IDS) or not all(isinstance(p, dict) and all(k in GENES["species_like"].options and isinstance(x, (int, float)) and 0 <= x <= 1 for k, x in p.items()) for p in value.values()):
+                    raise ValueError("Invalid likeness")
                 continue
             gene = GENES[key]
             if key in PRESENCE_GENE_IDS:
@@ -82,6 +83,30 @@ class MutateRequest(PromptRequest):
             if gene.primitive == "score" and (isinstance(value, bool) or not isinstance(value, (float, int)) or not math.isfinite(value) or not 0 <= value <= len(gene.scale)-1):
                 raise ValueError(f"Invalid score: {key}")
         return v
+
+class MutateRequest(PromptRequest, GenomeBody):
+    mode: str
+    property_id: str | None = None
+
+    @field_validator("mode")
+    @classmethod
+    def mode_valid(cls, v):
+        if v not in {"mutate", "stranger", "closer", "property"}:
+            raise ValueError("Unsupported mode")
+        return v
+
+
+class EditRequest(PromptRequest, GenomeBody):
+    instruction: str = Field(min_length=2, max_length=400)
+
+
+class SwitchRequest(GenomeBody):
+    gene: str = Field(max_length=60)
+    value: str = Field(max_length=60)
+
+
+class LookRequest(GenomeBody):
+    image: str = Field(max_length=9_000_000)
 
 
 @app.middleware("http")
@@ -198,6 +223,46 @@ async def create(settings: GenerateRequest):
 @app.post("/api/mutate")
 async def change(settings: MutateRequest):
     return await begin(mutate(settings.prompt.strip(), settings.genome, settings.history, settings.mode, settings.property_id))
+
+
+@app.post("/api/edit")
+async def plain_edit(settings: EditRequest):
+    return await begin(edit(settings.prompt.strip(), settings.instruction.strip(), settings.genome, settings.history))
+
+
+@app.post("/api/phenotype")
+async def phenotype(settings: GenomeBody):
+    """Open any creature, old or new. Pure code: no Jev call."""
+    genome, version = migrate_genome(settings.genome)
+    return {"genome": genome, "genome_schema_version": version, "phenotype": build(genome, settings.history), "alternatives": alternatives(genome, settings.history)}
+
+
+@app.post("/api/switch")
+async def runner_up(settings: SwitchRequest):
+    """Use the answer Jev ranked second. Stored probabilities only: no Jev call."""
+    try:
+        genome, history = switch(settings.genome, settings.history, settings.gene, settings.value)
+    except InvalidOperation as error:
+        raise HTTPException(409, str(error)) from None
+    return {"genome": genome, "decisions": history, "phenotype": build(genome, history), "alternatives": alternatives(genome, history)}
+
+
+@app.post("/api/look")
+async def look_at(settings: LookRequest):
+    """Optional: ask Jev what the current picture shows. Reports only."""
+    if not get_api_key():
+        raise HTTPException(503, "Add a TypeSafe API key in Settings before forging")
+    if run_lock.locked():
+        raise HTTPException(409, "Another forge operation is running")
+    async with run_lock:
+        try:
+            return await look(decode_image(settings.image), settings.genome)
+        except InvalidOperation as error:
+            raise HTTPException(400, str(error)) from None
+        except BudgetExceeded:
+            raise HTTPException(429, "The local Jev call budget has been reached.") from None
+        except JevRequestError as error:
+            raise HTTPException(502, str(error)) from None
 
 
 if __name__ == "__main__":

@@ -25,7 +25,7 @@ with TestClient(app) as client:
     assert root_response.headers['cache-control'] == asset_response.headers['cache-control'] == 'no-store, max-age=0'
     assert '/static/app.js?v=6' in root_response.text and '/static/renderer.js?v=6' in client.get('/static/app.js').text
     info = client.get('/api/info').json()
-    assert info['model'] == 'jev-1.13.0'
+    assert info['model'] == 'jev-1.16.0'
     assert [wave['id'] for wave in info['schema']['waves']] == ['concept', 'routing', 'structure', 'morphology', 'detail']
     assert info['budget']['phase_reserved'] == 0
 print('Standalone startup, API and static assets passed; no Jev calls.')

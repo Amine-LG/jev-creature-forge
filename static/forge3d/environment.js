@@ -26,10 +26,12 @@ export async function loadEnvironment(name, options = {}) {
   }
   let dir, color;
   if (hasSun) { dir = new THREE.Vector3(...best.d); color = new THREE.Color(...sun.map(v => v * gain / Math.PI)); }
-  else { dir = new THREE.Vector3(...dom).normalize(); dir.y = Math.max(dir.y, .45); dir.normalize(); const a = sh[0]; color = new THREE.Color(a[0] * gain * .75, a[1] * gain * .75, a[2] * gain * .75); }
+  else { dir = new THREE.Vector3(...dom).normalize(); dir.y = Math.max(dir.y, .45); dir.normalize(); const a = sh[0]; color = new THREE.Color(a[0] * gain * 1.5, a[1] * gain * 1.5, a[2] * gain * 1.5); sh.forEach(c => c.forEach((v, i) => { c[i] = v * .72; })); }
+  // A camera's white balance removes most, not all, of the sky's colour cast.
+  const cast = sh[0].map((v, i, a) => (v / (.2126 * a[0] + .7152 * a[1] + .0722 * a[2])) ** -(options.balance ?? .88)); sh.forEach(c => c.forEach((v, i) => { c[i] = v * cast[i]; })); color.setRGB(color.r * cast[0], color.g * cast[1], color.b * cast[2]);
   if (options.sunGain) color.multiplyScalar(options.sunGain);
   const lum = color.r * .2126 + color.g * .7152 + color.b * .0722, cap = options.sunMax ?? 2.6; if (lum > cap) color.multiplyScalar(cap / lum);
-  return { name, texture: tex, gain, sh: sh.map(c => new THREE.Vector3(...c.map(v => v * gain))), sunDir: dir, sunColor: color, hasSun, soft: hasSun ? .0035 : .03 };
+  return { name, texture: tex, gain, sh: sh.map(c => new THREE.Vector3(...c.map(v => v * gain))), sunDir: dir, sunColor: color, hasSun, cast: new THREE.Vector3(...cast), soft: hasSun ? .0035 : .03 };
 }
 
 // Turn the sky so its sun comes from a flattering azimuth relative to the animal.

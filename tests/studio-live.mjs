@@ -25,7 +25,7 @@ try {
   assert.equal(result.genome.horn_color,'black');
   assert.equal(result.genome.eye_color,'pale_gold');
   assert.ok(result.calls.length<=23 && result.calls.length>0);
-  assert.ok(result.calls.every(c=>c.model==='jev-1.13.0'));
+  assert.ok(result.calls.every(c=>c.model==='jev-1.16.0'));
   await writeFile(`${out}/live-result.json`,JSON.stringify(result,null,2));
   await page.locator('#creature-stage [data-gene="head_ratio"]').first().click();
   assert.ok(await page.locator('#part-inspector').isVisible());

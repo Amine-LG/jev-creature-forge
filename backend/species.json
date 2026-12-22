@@ -1,0 +1,7557 @@
+{
+ "grey_wolf": {
+  "name": "Grey wolf",
+  "latin": "Canis lupus",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 80.0,
+   "body_cm": 130.0,
+   "tail_cm": 42.0,
+   "mass_kg": 40.0
+  },
+  "sources": {
+   "page": "Wolf",
+   "url": "https://en.wikipedia.org/wiki/Wolf?oldid=1392614246",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Adult wolves measure 105–160 cm (41–63 in) in length and 80–85 cm (31–33 in) at the shoulder."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Adult wolves measure 105–160 cm (41–63 in) in length and 80–85 cm (31–33 in) at the shoulder."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The tail measures 29–50 cm (11–20 in) in length, the ears 90–110 mm (3.5–4.3 in) in height, and the hind feet are 220–250 mm (8.7–9.8 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "The mean body mass of the wolf is 40 kg (88 lb), the smallest specimen recorded at 12 kg (26 lb) and the largest at 80 kg (180 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "*wolf"
+   ],
+   "tip_share": 0.62,
+   "hair_mm": 60.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "c89a3c",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "cold",
+   "diet": "meat",
+   "lifestyle": "endurance"
+  }
+ },
+ "red_fox": {
+  "name": "Red fox",
+  "latin": "Vulpes vulpes",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 40.0,
+   "body_cm": 72.0,
+   "tail_cm": 42.0,
+   "mass_kg": 7.0
+  },
+  "sources": {
+   "page": "Red fox",
+   "url": "https://en.wikipedia.org/wiki/Red_fox?oldid=1392714198",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "On average, adults measure 35–50 cm (14–20 in) high at the shoulder and 45–90 cm (18–35 in) in body length with tails measuring 30–55.5 cm (11.8–21.9 in)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "On average, adults measure 35–50 cm (14–20 in) high at the shoulder and 45–90 cm (18–35 in) in body length with tails measuring 30–55.5 cm (11.8–21.9 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "On average, adults measure 35–50 cm (14–20 in) high at the shoulder and 45–90 cm (18–35 in) in body length with tails measuring 30–55.5 cm (11.8–21.9 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Weights range from 2.2–14 kg (4.9–30.9 lb), with vixens typically weighing 15–20% less than dogs."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a8501f",
+    "b96229",
+    "eee6da",
+    "1d1512",
+    "b5602a",
+    "f3ede4",
+    "15100e",
+    "b5602a",
+    "f4efe6"
+   ],
+   "tip_share": 0.15,
+   "hair_mm": 38.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "b87a2a",
+   "pupil": "slit"
+  },
+  "axes": {
+   "ear_length": 1.55,
+   "ear_width": 1.25,
+   "muzzle_length": 1.0,
+   "muzzle_width": 0.78,
+   "head_size": 1.12,
+   "tail_thickness": 1.7,
+   "leg_thickness": 0.8,
+   "paw_size": 0.85,
+   "cheek_width": 0.95,
+   "neck_thickness": 0.9
+  },
+  "regions": {
+   "cheek": "efe4d4",
+   "throat": "f3ede4",
+   "paw": "15100e"
+  },
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "omnivore",
+   "lifestyle": "stealth"
+  }
+ },
+ "arctic_fox": {
+  "name": "Arctic fox",
+  "latin": "Vulpes lagopus",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 28.0,
+   "body_cm": 55.0,
+   "tail_cm": 31.0,
+   "mass_kg": 4.0
+  },
+  "sources": {
+   "page": "Arctic fox",
+   "url": "https://en.wikipedia.org/wiki/Arctic_fox?oldid=1392322233",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Natural predators of the Arctic fox include golden eagles, Arctic wolves, polar bears, wolverines, red foxes, and brown bears.\n\n\n== Description ==\nThe Arctic fox is smaller than the red fox, standing 25–30 cm (9.8–11.8 in) tall at the shoulder."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Its body length ranges from 46 to 68 cm (18 to 27 in), with a generally rounded body shape to minimize the escape of body heat."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males weigh 3.5 kg (7.7 lb) on average, with a range of 3.2–9.4 kg (7.1–20.7 lb), while females average 2.9 kg (6.4 lb), with a range of 1.4–3.2 kg (3.1–7.1 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "f1f0ec",
+    "f3f2ee",
+    "f6f5f2",
+    "f1f0ec",
+    "f1f0ec",
+    "f4f3f0",
+    "ebe9e4",
+    "f3f2ee",
+    "f3f2ee"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 58.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "a0682a",
+   "pupil": "slit"
+  },
+  "axes": {
+   "ear_length": 0.62,
+   "ear_width": 0.9,
+   "muzzle_length": 0.72,
+   "muzzle_width": 0.9,
+   "head_size": 1.15,
+   "tail_thickness": 1.9,
+   "leg_length": 0.8,
+   "leg_thickness": 1.1
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "tundra",
+   "climate": "arctic",
+   "diet": "meat",
+   "lifestyle": "endurance"
+  }
+ },
+ "fennec_fox": {
+  "name": "Fennec fox",
+  "latin": "Vulpes zerda",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 20.0,
+   "body_cm": 38.0,
+   "tail_cm": 24.0,
+   "mass_kg": 1.2
+  },
+  "sources": {
+   "page": "Fennec fox",
+   "url": "https://en.wikipedia.org/wiki/Fennec_fox?oldid=1385962793",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Females range in head-to-body size from 34.5 to 39.5 cm (13.6 to 15.6 in) with a 23–25 cm (9.1–9.8 in) long tail and 9–9.5 cm (3.5–3.7 in) long ears, and weigh 1–1.9 kg (2.2–4.2 lb)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Females range in head-to-body size from 34.5 to 39.5 cm (13.6 to 15.6 in) with a 23–25 cm (9.1–9.8 in) long tail and 9–9.5 cm (3.5–3.7 in) long ears, and weigh 1–1.9 kg (2.2–4.2 lb)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Females range in head-to-body size from 34.5 to 39.5 cm (13.6 to 15.6 in) with a 23–25 cm (9.1–9.8 in) long tail and 9–9.5 cm (3.5–3.7 in) long ears, and weigh 1–1.9 kg (2.2–4.2 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "d9b98a",
+    "e2c79e",
+    "f6eddf",
+    "ecdcc0",
+    "ead6b4",
+    "f5ecdd",
+    "e4cca6",
+    "dbb987",
+    "2a1d15"
+   ],
+   "tip_share": 0.08,
+   "hair_mm": 24.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "3a2010",
+   "pupil": "slit"
+  },
+  "axes": {
+   "ear_length": 2.75,
+   "ear_width": 1.85,
+   "muzzle_length": 0.72,
+   "muzzle_width": 0.62,
+   "head_size": 1.32,
+   "tail_thickness": 1.5,
+   "leg_thickness": 0.72,
+   "paw_size": 0.85,
+   "neck_thickness": 0.8,
+   "cheek_width": 0.95
+  },
+  "regions": {
+   "ear_in": "f3e6d6"
+  },
+  "ecology": {
+   "habitat": "desert",
+   "climate": "hot",
+   "diet": "omnivore",
+   "lifestyle": "burrowing"
+  }
+ },
+ "kit_fox": {
+  "name": "Kit fox",
+  "latin": "Vulpes macrotis",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 29.0,
+   "body_cm": 49.0,
+   "tail_cm": 30.0,
+   "mass_kg": 2.2
+  },
+  "sources": {
+   "page": "Kit fox",
+   "url": "https://en.wikipedia.org/wiki/Kit_fox?oldid=1392590086",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "The body length is 455 to 535 mm (17.9 to 21.1 in), with a tail that is about 40% of its total length, adding another 260–323 mm (10.2–12.7 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The body length is 455 to 535 mm (17.9 to 21.1 in), with a tail that is about 40% of its total length, adding another 260–323 mm (10.2–12.7 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "The average weight of the kit fox is between 1.6 and 2.7 kg (3.5 and 6.0 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a59a86",
+    "bda686",
+    "eee4d2",
+    "c9a477",
+    "b3a287",
+    "e4d8c4",
+    "c0a582",
+    "a79c89",
+    "1a1512"
+   ],
+   "tip_share": 0.35,
+   "hair_mm": 26.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "a8752e",
+   "pupil": "slit"
+  },
+  "axes": {
+   "ear_length": 2.1,
+   "ear_width": 1.45,
+   "muzzle_length": 0.82,
+   "muzzle_width": 0.68,
+   "head_size": 1.2,
+   "tail_thickness": 1.5,
+   "leg_thickness": 0.75
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "desert",
+   "climate": "hot",
+   "diet": "meat",
+   "lifestyle": "burrowing"
+  }
+ },
+ "gray_fox": {
+  "name": "Gray fox",
+  "latin": "Urocyon cinereoargenteus",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 32.0,
+   "body_cm": 60.0,
+   "tail_cm": 36.0,
+   "mass_kg": 5.0
+  },
+  "sources": {
+   "page": "Gray fox",
+   "url": "https://en.wikipedia.org/wiki/Gray_fox?oldid=1389074150",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The tail measures 27.5 to 44.3 cm (10.8 to 17.4 in) of that length and its hind feet measure 100 to 150 mm (3.9 to 5.9 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "The gray fox typically weighs 3.6 to 7 kg (7.9 to 15.4 lb), though exceptionally large individuals can weigh as much as 9 kg (20 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "6f6d6a",
+    "8a8784",
+    "ece2d3",
+    "b8652e",
+    "7b7773",
+    "ece4d8",
+    "b8652e",
+    "77726c",
+    "0f0d0c"
+   ],
+   "tip_share": 0.55,
+   "hair_mm": 32.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "7a4a1c",
+   "pupil": "slit"
+  },
+  "axes": {
+   "ear_length": 1.3,
+   "muzzle_length": 0.85,
+   "muzzle_width": 0.75,
+   "head_size": 1.15,
+   "tail_thickness": 1.6,
+   "leg_length": 0.9
+  },
+  "regions": {
+   "throat": "c06a30",
+   "ruff": "b8652e"
+  },
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "omnivore",
+   "lifestyle": "climbing"
+  }
+ },
+ "bat_eared_fox": {
+  "name": "Bat-eared fox",
+  "latin": "Otocyon megalotis",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 35.0,
+   "body_cm": 56.0,
+   "tail_cm": 29.0,
+   "mass_kg": 4.0
+  },
+  "sources": {
+   "page": "Bat-eared fox",
+   "url": "https://en.wikipedia.org/wiki/Bat-eared_fox?oldid=1390151156",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Their head and body length is 46–66 cm (18–26 in), tail length is 23–34 cm (9.1–13 in), shoulder height is 30–40 cm (12–16 in), and the notably large ears are 11–13 cm (4.3–5.1 in) long."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Their head and body length is 46–66 cm (18–26 in), tail length is 23–34 cm (9.1–13 in), shoulder height is 30–40 cm (12–16 in), and the notably large ears are 11–13 cm (4.3–5.1 in) long."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Their head and body length is 46–66 cm (18–26 in), tail length is 23–34 cm (9.1–13 in), shoulder height is 30–40 cm (12–16 in), and the notably large ears are 11–13 cm (4.3–5.1 in) long."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "These fossils, known from the Lainyamok locality of Kenya, date back 0.3 million years.\n\n\n== Description ==\n\nBat-eared foxes range in weight from 3 to 5.3 kg (6.6 to 11.7 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "9c8a70",
+    "ab9a80",
+    "d9c8a8",
+    "1b1614",
+    "b7a78c",
+    "2a211c",
+    "1b1512",
+    "857762",
+    "0f0c0b"
+   ],
+   "tip_share": 0.4,
+   "hair_mm": 32.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "3a2413",
+   "pupil": "round"
+  },
+  "axes": {
+   "ear_length": 2.5,
+   "ear_width": 1.8,
+   "muzzle_length": 0.78,
+   "muzzle_width": 0.62,
+   "head_size": 1.15,
+   "tail_thickness": 1.5
+  },
+  "regions": {
+   "forehead": "cbbda3",
+   "eyering": "241c18"
+  },
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "insects",
+   "lifestyle": "burrowing"
+  }
+ },
+ "coyote": {
+  "name": "Coyote",
+  "latin": "Canis latrans",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 60.0,
+   "body_cm": 87.0,
+   "tail_cm": 36.0,
+   "mass_kg": 13.0
+  },
+  "sources": {
+   "page": "Coyote",
+   "url": "https://en.wikipedia.org/wiki/Coyote?oldid=1392715132",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "The largest species known in coyotes is T. hydatigena, which enters coyotes through infected ungulates, and can grow to lengths of 80 to 400 cm (31 to 157 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Total length ranges on average from 1.0 to 1.35 m (3 ft 3 in to 4 ft 5 in); comprising a tail length of 40 cm (16 in), with females being shorter in both body length and height."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "The average male weighs 8 to 20 kg (18 to 44 lb) and the average female 7 to 18 kg (15 to 40 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "82756a",
+    "a39078",
+    "ddd0ba",
+    "b88f5e",
+    "93765a",
+    "dccfbb",
+    "a3713f",
+    "8d7d6c",
+    "17120f"
+   ],
+   "tip_share": 0.5,
+   "hair_mm": 42.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "c08f38",
+   "pupil": "round"
+  },
+  "axes": {
+   "ear_length": 1.3,
+   "ear_width": 1.05,
+   "muzzle_width": 0.8,
+   "cheek_width": 0.9,
+   "leg_thickness": 0.85,
+   "paw_size": 0.82,
+   "tail_thickness": 1.15
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "temperate",
+   "diet": "omnivore",
+   "lifestyle": "endurance"
+  }
+ },
+ "golden_jackal": {
+  "name": "Golden jackal",
+  "latin": "Canis aureus",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 47.0,
+   "body_cm": 78.0,
+   "tail_cm": 24.0,
+   "mass_kg": 10.0
+  },
+  "sources": {
+   "page": "Golden jackal",
+   "url": "https://en.wikipedia.org/wiki/Golden_jackal?oldid=1392656712",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "The shoulder height is 45–50 cm (18–20 in) for both."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Males measure 71–85 cm (28–33 in) in body length and females 69–73 cm (27–29 in)."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males weigh 6–14 kg (13–31 lb) and females weigh 7–11 kg (15–24 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8f7a57",
+    "b89a68",
+    "e2d2b0",
+    "c49c62",
+    "a98650",
+    "e2d3b6",
+    "b08a52",
+    "94784f",
+    "1b1410"
+   ],
+   "tip_share": 0.4,
+   "hair_mm": 32.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "a86a24",
+   "pupil": "round"
+  },
+  "axes": {
+   "ear_length": 1.25,
+   "muzzle_width": 0.8,
+   "leg_thickness": 0.85,
+   "paw_size": 0.82
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "omnivore",
+   "lifestyle": "endurance"
+  }
+ },
+ "black_backed_jackal": {
+  "name": "Black-backed jackal",
+  "latin": "Lupulella mesomelas",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 42.0,
+   "body_cm": 78.0,
+   "tail_cm": 33.0,
+   "mass_kg": 8.0
+  },
+  "sources": {
+   "page": "Black-backed jackal",
+   "url": "https://en.wikipedia.org/wiki/Black-backed_jackal?oldid=1387649656",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "It weighs 6–13 kg (13–29 lb), stands 38–48 cm (15–19 in) at the shoulder, and measures 67.3–81.2 cm (26.5–32.0 in) in body length."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "It weighs 6–13 kg (13–29 lb), stands 38–48 cm (15–19 in) at the shoulder, and measures 67.3–81.2 cm (26.5–32.0 in) in body length."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "It weighs 6–13 kg (13–29 lb), stands 38–48 cm (15–19 in) at the shoulder, and measures 67.3–81.2 cm (26.5–32.0 in) in body length."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "3a3633",
+    "b8824a",
+    "e8dcc4",
+    "c08a50",
+    "b5804a",
+    "e9ddc6",
+    "b87a3e",
+    "9a7248",
+    "14100e"
+   ],
+   "tip_share": 0.45,
+   "hair_mm": 28.0,
+   "pattern": "saddle_black"
+  },
+  "eye": {
+   "iris": "a86a24",
+   "pupil": "round"
+  },
+  "axes": {
+   "ear_length": 1.6,
+   "ear_width": 1.05,
+   "muzzle_width": 0.75,
+   "leg_thickness": 0.8,
+   "paw_size": 0.8
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "omnivore",
+   "lifestyle": "endurance"
+  }
+ },
+ "ethiopian_wolf": {
+  "name": "Ethiopian wolf",
+  "latin": "Canis simensis",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 58.0,
+   "body_cm": 95.0,
+   "tail_cm": 33.0,
+   "mass_kg": 16.0
+  },
+  "sources": {
+   "page": "Ethiopian wolf",
+   "url": "https://en.wikipedia.org/wiki/Ethiopian_wolf?oldid=1386484859",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Adults measure 841–1,012 mm (33.1–39.8 in) in body length, and 530–620 mm (21–24 in) in height."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Adults measure 841–1,012 mm (33.1–39.8 in) in body length, and 530–620 mm (21–24 in) in height."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Adult males weigh 14.2–19.3 kg (31–43 lb), while females weigh 11.2–14.15 kg (24.7–31.2 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a4481f",
+    "b8562a",
+    "f3ebdd",
+    "c06a3a",
+    "ab4c22",
+    "f4ecdf",
+    "b55a2c",
+    "8f4a28",
+    "14100e"
+   ],
+   "tip_share": 0.08,
+   "hair_mm": 28.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "b87a2a",
+   "pupil": "round"
+  },
+  "axes": {
+   "muzzle_length": 1.22,
+   "muzzle_width": 0.7,
+   "ear_length": 1.3,
+   "leg_thickness": 0.8
+  },
+  "regions": {
+   "throat": "f6f0e6"
+  },
+  "ecology": {
+   "habitat": "mountain",
+   "climate": "cold",
+   "diet": "meat",
+   "lifestyle": "ambush"
+  }
+ },
+ "maned_wolf": {
+  "name": "Maned wolf",
+  "latin": "Chrysocyon brachyurus",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 87.0,
+   "body_cm": 125.0,
+   "tail_cm": 40.0,
+   "mass_kg": 23.0
+  },
+  "sources": {
+   "page": "Maned wolf",
+   "url": "https://en.wikipedia.org/wiki/Maned_wolf?oldid=1388303082",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "The average adult weighs 23 kg (51 lb) and stands up to 110 cm (43 in) tall at the shoulder, and  has a head-body length of 100 cm (39 in), with the tail adding another 45 cm (18 in)."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "It is the largest canine in South America, weighing 20–30 kg (44–66 lb) and up to 110 cm (43 in) at the withers."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "b5602c",
+    "c06e38",
+    "cf8a55",
+    "14100e",
+    "b8683a",
+    "ebe0d0",
+    "b87040",
+    "bb6a38",
+    "f1ebe0"
+   ],
+   "tip_share": 0.05,
+   "hair_mm": 42.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "8a5424",
+   "pupil": "round"
+  },
+  "axes": {
+   "leg_length": 1.42,
+   "leg_thickness": 0.68,
+   "ear_length": 1.6,
+   "ear_width": 1.15,
+   "muzzle_width": 0.72,
+   "neck_thickness": 0.9,
+   "paw_size": 0.8
+  },
+  "regions": {
+   "nape": "15100e",
+   "throat": "efe6d8",
+   "leg_upper": "b5602c"
+  },
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "hot",
+   "diet": "omnivore",
+   "lifestyle": "stealth"
+  }
+ },
+ "african_wild_dog": {
+  "name": "African wild dog",
+  "latin": "Lycaon pictus",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 68.0,
+   "body_cm": 95.0,
+   "tail_cm": 35.0,
+   "mass_kg": 24.0
+  },
+  "sources": {
+   "page": "African wild dog",
+   "url": "https://en.wikipedia.org/wiki/African_wild_dog?oldid=1389185482",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "The species stands 60 to 75 cm (24 to 30 in) at the shoulders, measures 71 to 112 cm (28 to 44 in) in head-and-body length, and has a tail length of 29 to 41 cm (11 to 16 in)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "The species stands 60 to 75 cm (24 to 30 in) at the shoulders, measures 71 to 112 cm (28 to 44 in) in head-and-body length, and has a tail length of 29 to 41 cm (11 to 16 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The species stands 60 to 75 cm (24 to 30 in) at the shoulders, measures 71 to 112 cm (28 to 44 in) in head-and-body length, and has a tail length of 29 to 41 cm (11 to 16 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Adults have a weight range of 18 to 36 kg (40 to 79 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "2b2420",
+    "3a2f27",
+    "241d19",
+    "b08650",
+    "5a4632",
+    "1d1714",
+    "241d19",
+    "8a6a3e",
+    "f1ece2"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 9.0,
+   "pattern": "wild_dog"
+  },
+  "eye": {
+   "iris": "7a4a1c",
+   "pupil": "round"
+  },
+  "axes": {
+   "ear_length": 1.55,
+   "ear_width": 1.55,
+   "muzzle_width": 1.05,
+   "leg_thickness": 0.85,
+   "muzzle_length": 0.9
+  },
+  "regions": {
+   "forehead": "a87a44"
+  },
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "meat",
+   "lifestyle": "endurance"
+  }
+ },
+ "dhole": {
+  "name": "Dhole",
+  "latin": "Cuon alpinus",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 50.0,
+   "body_cm": 90.0,
+   "tail_cm": 43.0,
+   "mass_kg": 16.0
+  },
+  "sources": {
+   "page": "Dhole",
+   "url": "https://en.wikipedia.org/wiki/Dhole?oldid=1392001675",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "In terms of size, dholes average about 88–113 cm (35–44 in) in length (excluding a 41–50 cm (16–20 in) long tail), and stand around 42–50 cm (17–20 in) at the shoulders."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "In terms of size, dholes average about 88–113 cm (35–44 in) in length (excluding a 41–50 cm (16–20 in) long tail), and stand around 42–50 cm (17–20 in) at the shoulders."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "In terms of size, dholes average about 88–113 cm (35–44 in) in length (excluding a 41–50 cm (16–20 in) long tail), and stand around 42–50 cm (17–20 in) at the shoulders."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Adult females can weigh 10–17 kg (22–37 lb), while the slightly larger male may weigh 15–21 kg (33–46 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a4522a",
+    "b5653a",
+    "eadbc4",
+    "b06a40",
+    "aa5a30",
+    "e8d8c2",
+    "a85a30",
+    "5a3a2a",
+    "14100e"
+   ],
+   "tip_share": 0.12,
+   "hair_mm": 34.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "b8782a",
+   "pupil": "round"
+  },
+  "axes": {
+   "ear_length": 1.1,
+   "ear_width": 1.2,
+   "muzzle_length": 0.84,
+   "muzzle_width": 0.92,
+   "tail_thickness": 1.3
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "endurance"
+  }
+ },
+ "dingo": {
+  "name": "Dingo",
+  "latin": "Canis familiaris dingo",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 56.0,
+   "body_cm": 90.0,
+   "tail_cm": 32.0,
+   "mass_kg": 16.0
+  },
+  "sources": {
+   "page": "Dingo",
+   "url": "https://en.wikipedia.org/wiki/Dingo?oldid=1389267877",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "The average wild dingo male stands at the shoulder height of 59 cm (23 in) and the female 56 cm (22 in), compared with the captive male 56 cm (22 in) and the female 53 cm (21 in)."
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "The average wild dingo male weighs 15.8 kg (35 lb) and the female 14.1 kg (31 lb), compared with the captive male 18.9 kg (42 lb) and the female 16.2 kg (36 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "b87c42",
+    "c48c52",
+    "ead9bd",
+    "eadcc6",
+    "b88048",
+    "dcc8a8",
+    "b27a40",
+    "b87e46",
+    "efe6d6"
+   ],
+   "tip_share": 0.04,
+   "hair_mm": 18.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "8a5a22",
+   "pupil": "round"
+  },
+  "axes": {
+   "ear_length": 1.15,
+   "cheek_width": 0.95,
+   "neck_thickness": 0.9,
+   "leg_thickness": 0.95
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "desert",
+   "climate": "hot",
+   "diet": "meat",
+   "lifestyle": "endurance"
+  }
+ },
+ "raccoon_dog": {
+  "name": "Raccoon dog",
+  "latin": "Nyctereutes procyonoides",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 24.0,
+   "body_cm": 57.0,
+   "tail_cm": 18.0,
+   "mass_kg": 7.0
+  },
+  "sources": {
+   "page": "Nyctereutes",
+   "url": "https://en.wikipedia.org/wiki/Nyctereutes?oldid=1392235809",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5a4e42",
+    "7c6c5a",
+    "4a3e34",
+    "1d1815",
+    "8c7f70",
+    "cfc4b4",
+    "2a221d",
+    "5d5145",
+    "1a1512"
+   ],
+   "tip_share": 0.5,
+   "hair_mm": 60.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "4a2c16",
+   "pupil": "slit"
+  },
+  "axes": {
+   "leg_length": 0.62,
+   "ear_length": 0.7,
+   "muzzle_length": 0.72,
+   "muzzle_width": 0.72,
+   "head_size": 1.05,
+   "tail_thickness": 1.8,
+   "bulk": 1.2
+  },
+  "regions": {
+   "eyering": "15100e",
+   "forehead": "a99b88"
+  },
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "omnivore",
+   "lifestyle": "burrowing"
+  }
+ },
+ "lion": {
+  "name": "Lion",
+  "latin": "Panthera leo",
+  "family": "feline",
+  "measures": {
+   "shoulder_cm": 110.0,
+   "body_cm": 180.0,
+   "tail_cm": 90.0,
+   "mass_kg": 180.0
+  },
+  "sources": {
+   "page": "Lion",
+   "url": "https://en.wikipedia.org/wiki/Lion?oldid=1391909302",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "b58a55",
+    "c0965f",
+    "e4d3b4",
+    "c49c68",
+    "b88d58",
+    "e8dcc6",
+    "a67c4a",
+    "b88c56",
+    "241a14"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 9.0,
+   "pattern": "mane"
+  },
+  "eye": {
+   "iris": "c8923a",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "meat",
+   "lifestyle": "ambush"
+  }
+ },
+ "tiger": {
+  "name": "Tiger",
+  "latin": "Panthera tigris",
+  "family": "feline",
+  "measures": {
+   "shoulder_cm": 100.0,
+   "body_cm": 180.0,
+   "tail_cm": 95.0,
+   "mass_kg": 190.0
+  },
+  "sources": {
+   "page": "Tiger",
+   "url": "https://en.wikipedia.org/wiki/Tiger?oldid=1391904515",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "The tiger has a head-body length of 1.4–2.8 m (4 ft 7 in – 9 ft 2 in) with a 0.6–1.1 m (2 ft 0 in – 3 ft 7 in) tail and stands 0.8–1.1 m (2 ft 7 in – 3 ft 7 in) at the shoulder."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "The tiger has a head-body length of 1.4–2.8 m (4 ft 7 in – 9 ft 2 in) with a 0.6–1.1 m (2 ft 0 in – 3 ft 7 in) tail and stands 0.8–1.1 m (2 ft 7 in – 3 ft 7 in) at the shoulder."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The tiger has a head-body length of 1.4–2.8 m (4 ft 7 in – 9 ft 2 in) with a 0.6–1.1 m (2 ft 0 in – 3 ft 7 in) tail and stands 0.8–1.1 m (2 ft 7 in – 3 ft 7 in) at the shoulder."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Male Bengal tigers weigh 200–260 kg (440–570 lb), and females weigh 100–160 kg (220–350 lb); island tigers are the smallest, likely due to insular dwarfism."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "bf6a24",
+    "cc7a30",
+    "f1e8da",
+    "cd8038",
+    "c47028",
+    "f3ece0",
+    "17120f",
+    "cb7c34",
+    "17120f"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 14.0,
+   "pattern": "stripes"
+  },
+  "eye": {
+   "iris": "c8a040",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "meat",
+   "lifestyle": "ambush"
+  }
+ },
+ "leopard": {
+  "name": "Leopard",
+  "latin": "Panthera pardus",
+  "family": "feline",
+  "measures": {
+   "shoulder_cm": 65.0,
+   "body_cm": 130.0,
+   "tail_cm": 85.0,
+   "mass_kg": 55.0
+  },
+  "sources": {
+   "page": "Leopard",
+   "url": "https://en.wikipedia.org/wiki/Leopard?oldid=1391837020",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Its body is slender and muscular, reaching a length of 92–183 cm (36–72 in) with a 66–102 cm (26–40 in) long tail and a shoulder height of 60–70 cm (24–28 in)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Its body is slender and muscular, reaching a length of 92–183 cm (36–72 in) with a 66–102 cm (26–40 in) long tail and a shoulder height of 60–70 cm (24–28 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Its body is slender and muscular, reaching a length of 92–183 cm (36–72 in) with a 66–102 cm (26–40 in) long tail and a shoulder height of 60–70 cm (24–28 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males typically weigh 30.9–72 kg (68–159 lb), and females 20.5–43 kg (45–95 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "c08a46",
+    "cb9a58",
+    "efe4d0",
+    "cda05e",
+    "c08c4a",
+    "efe5d3",
+    "1d1613",
+    "c4924e",
+    "1a1411"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 12.0,
+   "pattern": "rosettes"
+  },
+  "eye": {
+   "iris": "b8a04a",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "hot",
+   "diet": "meat",
+   "lifestyle": "climbing"
+  }
+ },
+ "jaguar": {
+  "name": "Jaguar",
+  "latin": "Panthera onca",
+  "family": "feline",
+  "measures": {
+   "shoulder_cm": 70.0,
+   "body_cm": 150.0,
+   "tail_cm": 60.0,
+   "mass_kg": 90.0
+  },
+  "sources": {
+   "page": "Jaguar",
+   "url": "https://en.wikipedia.org/wiki/Jaguar?oldid=1392651896",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "It stands 57 to 81 cm (22.4 to 31.9 in) tall at the shoulders."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "The length from the nose to the base of the tail varies from 1.12 to 1.85 m (3.7 to 6.1 ft)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The tail is 45 to 75 cm (17.7 to 29.5 in) long and the shortest of any big cat."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Its size and weight vary considerably depending on sex and region: weights in most regions are normally in the range of 56–96 kg (123–212 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "c08638",
+    "cc964a",
+    "f0e4cf",
+    "cc9a50",
+    "bf8840",
+    "efe4d0",
+    "1a1411",
+    "c48e44",
+    "17110f"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 11.0,
+   "pattern": "rosettes_dot"
+  },
+  "eye": {
+   "iris": "b89a3c",
+   "pupil": "round"
+  },
+  "axes": {
+   "bulk": 1.15,
+   "head_size": 1.12,
+   "leg_thickness": 1.15
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "swamp",
+   "climate": "tropical",
+   "diet": "meat",
+   "lifestyle": "swimming"
+  }
+ },
+ "snow_leopard": {
+  "name": "Snow leopard",
+  "latin": "Panthera uncia",
+  "family": "feline",
+  "measures": {
+   "shoulder_cm": 58.0,
+   "body_cm": 115.0,
+   "tail_cm": 95.0,
+   "mass_kg": 45.0
+  },
+  "sources": {
+   "page": "Snow leopard",
+   "url": "https://en.wikipedia.org/wiki/Snow_leopard?oldid=1392147388",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "They are stocky, short-legged, and slightly smaller than other cats of the genus Panthera, reaching a shoulder height of 56 cm (22 in), and ranging in head to body size from 75 to 150 cm (30 to 59 in)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "They are stocky, short-legged, and slightly smaller than other cats of the genus Panthera, reaching a shoulder height of 56 cm (22 in), and ranging in head to body size from 75 to 150 cm (30 to 59 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Its tail is 80 to 105 cm (31 to 41 in) long."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "It prefers prey ranging in weight from 36 to 76 kg (79 to 168 lb), but also hunts smaller mammals such as Himalayan marmot (Marmota himalayana), pika and vole species."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a8a49c",
+    "bab6ae",
+    "f2f0ea",
+    "c0bcb3",
+    "aaa69e",
+    "f0eee8",
+    "8c8880",
+    "b2aea6",
+    "4a4642"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 48.0,
+   "pattern": "rosettes"
+  },
+  "eye": {
+   "iris": "a8b4a8",
+   "pupil": "round"
+  },
+  "axes": {
+   "tail_thickness": 1.6,
+   "paw_size": 1.25,
+   "ear_length": 0.75
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "mountain",
+   "climate": "cold",
+   "diet": "meat",
+   "lifestyle": "climbing"
+  }
+ },
+ "cheetah": {
+  "name": "Cheetah",
+  "latin": "Acinonyx jubatus",
+  "family": "feline",
+  "measures": {
+   "shoulder_cm": 78.0,
+   "body_cm": 125.0,
+   "tail_cm": 70.0,
+   "mass_kg": 45.0
+  },
+  "sources": {
+   "page": "Cheetah",
+   "url": "https://en.wikipedia.org/wiki/Cheetah?oldid=1392612616",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "The cheetah has a height of 67–94 cm (2.20–3.08 ft) at the shoulder, and the head-and-body length is between 1.1 and 1.5 m (3 ft 7 in and 4 ft 11 in)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "The cheetah has a height of 67–94 cm (2.20–3.08 ft) at the shoulder, and the head-and-body length is between 1.1 and 1.5 m (3 ft 7 in and 4 ft 11 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The long tail, with a bushy white tuft at the end, measures 60–80 cm (24–31 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Adults weigh between 21 and 65 kg (46 and 143 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "cda464",
+    "d6b078",
+    "f3ead8",
+    "d8b47e",
+    "cfa86a",
+    "f0e6d4",
+    "c09a62",
+    "cda468",
+    "1a1411"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 12.0,
+   "pattern": "spots"
+  },
+  "eye": {
+   "iris": "b87a28",
+   "pupil": "round"
+  },
+  "axes": {
+   "leg_length": 1.25,
+   "bulk": 0.78,
+   "head_size": 0.76,
+   "leg_thickness": 0.78,
+   "muzzle_length": 0.8
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "meat",
+   "lifestyle": "sprinting"
+  }
+ },
+ "puma": {
+  "name": "Cougar",
+  "latin": "Puma concolor",
+  "family": "feline",
+  "measures": {
+   "shoulder_cm": 70.0,
+   "body_cm": 115.0,
+   "tail_cm": 72.0,
+   "mass_kg": 60.0
+  },
+  "sources": {
+   "page": "Cougar",
+   "url": "https://en.wikipedia.org/wiki/Cougar?oldid=1392445646",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "It is the fourth largest cat species; adults stand about 60 to 90 cm (24 to 35 in) tall at the shoulders."
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Of this length, the tail typically accounts for 63 to 95 cm (25 to 37 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males generally weigh 53–72 kg (117–159 lb) but up to 120 kg (260 lb), and females weigh 34–48 kg (75–106 lb); the cougar's size is smaller close to the equator and larger towards the poles."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a87c54",
+    "b68c64",
+    "eee2d0",
+    "b48a62",
+    "a87e58",
+    "f0e6d8",
+    "6a4c36",
+    "a27850",
+    "2a1e18"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 14.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "a89a60",
+   "pupil": "round"
+  },
+  "axes": {
+   "head_size": 0.85
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "mountain",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "ambush"
+  }
+ },
+ "eurasian_lynx": {
+  "name": "Eurasian lynx",
+  "latin": "Lynx lynx",
+  "family": "feline",
+  "measures": {
+   "shoulder_cm": 65.0,
+   "body_cm": 105.0,
+   "tail_cm": 18.0,
+   "mass_kg": 22.0
+  },
+  "sources": {
+   "page": "Eurasian lynx",
+   "url": "https://en.wikipedia.org/wiki/Eurasian_lynx?oldid=1392402893",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "It is the largest of the four lynx species, ranging in body length from 76–106 cm (30–42 in) in males; 73–99 cm (29–39 in) in females; and standing 55–75 cm (22–30 in) at the shoulder."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "It is the largest of the four lynx species, ranging in body length from 76–106 cm (30–42 in) in males; 73–99 cm (29–39 in) in females; and standing 55–75 cm (22–30 in) at the shoulder."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The tail is 11–24.5 cm (4.3–9.6 in) long, constituting a total length of up to 130 cm (51 in) in the largest males."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a08a6c",
+    "b09c80",
+    "efe8da",
+    "b8a284",
+    "a48e72",
+    "ece4d6",
+    "5a4c40",
+    "a08a6e",
+    "14100e"
+   ],
+   "tip_share": 0.15,
+   "hair_mm": 42.0,
+   "pattern": "soft_spots"
+  },
+  "eye": {
+   "iris": "b8a050",
+   "pupil": "slit"
+  },
+  "axes": {
+   "leg_length": 1.2,
+   "paw_size": 1.4,
+   "muzzle_length": 0.75
+  },
+  "regions": {
+   "ear_tuft": "1",
+   "cheek": "ddd2c0"
+  },
+  "ecology": {
+   "habitat": "forest",
+   "climate": "cold",
+   "diet": "meat",
+   "lifestyle": "stealth"
+  }
+ },
+ "bobcat": {
+  "name": "Bobcat",
+  "latin": "Lynx rufus",
+  "family": "feline",
+  "measures": {
+   "shoulder_cm": 50.0,
+   "body_cm": 83.0,
+   "tail_cm": 14.0,
+   "mass_kg": 10.0
+  },
+  "sources": {
+   "page": "Bobcat",
+   "url": "https://en.wikipedia.org/wiki/Bobcat?oldid=1391744292",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "An adult stands about 30 to 60 cm (12 to 24 in) at the shoulders."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "The adult bobcat is 47.5–125 cm (18.7–49.2 in) long from the head to the base of its distinctive stubby tail, averaging 82.7 cm (32.6 in); the tail is 9 to 20 cm (3.5 to 7.9 in) long."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The adult bobcat is 47.5–125 cm (18.7–49.2 in) long from the head to the base of its distinctive stubby tail, averaging 82.7 cm (32.6 in); the tail is 9 to 20 cm (3.5 to 7.9 in) long."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Adult males can range in weight from 6.4–18.3 kg (14–40 lb), with an average of 9.6 kg (21 lb); females at 4–15.3 kg (8.8–33.7 lb), with an average of 6.8 kg (15 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "94785a",
+    "a88c6c",
+    "ece2d0",
+    "ac9272",
+    "987e60",
+    "eae0d0",
+    "1c1613",
+    "947a5c",
+    "14100e"
+   ],
+   "tip_share": 0.2,
+   "hair_mm": 28.0,
+   "pattern": "spots"
+  },
+  "eye": {
+   "iris": "b89a48",
+   "pupil": "slit"
+  },
+  "axes": {
+   "leg_length": 1.1,
+   "muzzle_length": 0.75
+  },
+  "regions": {
+   "cheek": "d9ccb8"
+  },
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "stealth"
+  }
+ },
+ "caracal": {
+  "name": "Caracal",
+  "latin": "Caracal caracal",
+  "family": "feline",
+  "measures": {
+   "shoulder_cm": 45.0,
+   "body_cm": 78.0,
+   "tail_cm": 28.0,
+   "mass_kg": 14.0
+  },
+  "sources": {
+   "page": "Caracal",
+   "url": "https://en.wikipedia.org/wiki/Caracal?oldid=1391758312",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "It reaches 40–50 cm (16–20 in) at the shoulder and weighs 8–19 kg (18–42 lb)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Male caracals measure in head-to-body length 78–108 cm (31–43 in) and have 21–34 cm (8.3–13.4 in) long tails; 77 male caracals ranged in weight between 7.2 and 19 kg (16 and 42 lb)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Male caracals measure in head-to-body length 78–108 cm (31–43 in) and have 21–34 cm (8.3–13.4 in) long tails; 77 male caracals ranged in weight between 7.2 and 19 kg (16 and 42 lb)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "It reaches 40–50 cm (16–20 in) at the shoulder and weighs 8–19 kg (18–42 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "b0703a",
+    "be8350",
+    "f1e6d5",
+    "c48c5a",
+    "b27540",
+    "f0e6d6",
+    "14100e",
+    "b0733e",
+    "b0733e"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 14.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "a8963c",
+   "pupil": "round"
+  },
+  "axes": {
+   "leg_length": 1.2,
+   "ear_length": 1.5,
+   "muzzle_length": 0.78
+  },
+  "regions": {
+   "ear_tuft": "1.6"
+  },
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "meat",
+   "lifestyle": "ambush"
+  }
+ },
+ "serval": {
+  "name": "Serval",
+  "latin": "Leptailurus serval",
+  "family": "feline",
+  "measures": {
+   "shoulder_cm": 58.0,
+   "body_cm": 82.0,
+   "tail_cm": 30.0,
+   "mass_kg": 12.0
+  },
+  "sources": {
+   "page": "Serval",
+   "url": "https://en.wikipedia.org/wiki/Serval?oldid=1388810332",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "The serval is a slender, medium-sized cat that stands 54–62 cm (21–24 in) tall at the shoulder and has a weight range of approximately 9–18 kg (20–40 lb)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "The head-and-body length is typically between 67 and 100 cm (26–39 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Prominent characteristics include the small head, large ears, spotted and striped coat, long legs and a black-tipped tail that is around 30 cm (12 in) long."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "The serval is a slender, medium-sized cat that stands 54–62 cm (21–24 in) tall at the shoulder and has a weight range of approximately 9–18 kg (20–40 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "c89a54",
+    "d2a868",
+    "f3ead9",
+    "d2aa6c",
+    "c89c5a",
+    "f0e7d6",
+    "1a1411",
+    "c49854",
+    "17120f"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 14.0,
+   "pattern": "spots"
+  },
+  "eye": {
+   "iris": "a87a34",
+   "pupil": "slit"
+  },
+  "axes": {
+   "leg_length": 1.42,
+   "ear_length": 1.9,
+   "ear_width": 1.45,
+   "head_size": 0.85,
+   "leg_thickness": 0.75,
+   "neck_length": 1.2
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "meat",
+   "lifestyle": "ambush"
+  }
+ },
+ "ocelot": {
+  "name": "Ocelot",
+  "latin": "Leopardus pardalis",
+  "family": "feline",
+  "measures": {
+   "shoulder_cm": 45.0,
+   "body_cm": 85.0,
+   "tail_cm": 35.0,
+   "mass_kg": 11.0
+  },
+  "sources": {
+   "page": "Ocelot",
+   "url": "https://en.wikipedia.org/wiki/Ocelot?oldid=1390744535",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "The ocelot (Leopardus pardalis) is a medium-sized spotted wild cat that reaches 40–50 cm (16–20 in) at the shoulders and weighs between 7 and 15.5 kg (15 and 34 lb) on average."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "With a head-and-body length ranging from 55 to 100 cm (22 to 39 in) and a 30 to 45 cm (12 to 18 in) long tail, the ocelot is the largest member of the genus Leopardus."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "With a head-and-body length ranging from 55 to 100 cm (22 to 39 in) and a 30 to 45 cm (12 to 18 in) long tail, the ocelot is the largest member of the genus Leopardus."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "The ocelot (Leopardus pardalis) is a medium-sized spotted wild cat that reaches 40–50 cm (16–20 in) at the shoulders and weighs between 7 and 15.5 kg (15 and 34 lb) on average."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "b8905a",
+    "c49e6a",
+    "f2e9da",
+    "c8a472",
+    "b89260",
+    "f0e8da",
+    "1a1411",
+    "bc9660",
+    "17120f"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 12.0,
+   "pattern": "chain"
+  },
+  "eye": {
+   "iris": "7a4a22",
+   "pupil": "slit"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "meat",
+   "lifestyle": "climbing"
+  }
+ },
+ "clouded_leopard": {
+  "name": "Clouded leopard",
+  "latin": "Neofelis nebulosa",
+  "family": "feline",
+  "measures": {
+   "shoulder_cm": 45.0,
+   "body_cm": 90.0,
+   "tail_cm": 80.0,
+   "mass_kg": 18.0
+  },
+  "sources": {
+   "page": "Clouded leopard",
+   "url": "https://en.wikipedia.org/wiki/Clouded_leopard?oldid=1391921051",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Its shoulder height varies from 50 to 55 cm (20 to 22 in)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Its head-and-body length ranges from 68.6 to 108 cm (27.0 to 42.5 in) with a 61 to 91 cm (24 to 36 in) long tail, which it uses for balancing when moving in trees."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Its head-and-body length ranges from 68.6 to 108 cm (27.0 to 42.5 in) with a 61 to 91 cm (24 to 36 in) long tail, which it uses for balancing when moving in trees."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Clouded leopards weigh between 11.5 and 23 kg (25 and 51 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a8926c",
+    "b6a07c",
+    "efe6d5",
+    "b8a27e",
+    "aa946e",
+    "ede4d4",
+    "3a3028",
+    "ae9872",
+    "17120f"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 16.0,
+   "pattern": "clouds"
+  },
+  "eye": {
+   "iris": "a89a58",
+   "pupil": "slit"
+  },
+  "axes": {
+   "leg_length": 0.85
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "meat",
+   "lifestyle": "climbing"
+  }
+ },
+ "domestic_cat": {
+  "name": "Domestic cat",
+  "latin": "Felis catus",
+  "family": "feline",
+  "measures": {
+   "shoulder_cm": 24.0,
+   "body_cm": 46.0,
+   "tail_cm": 30.0,
+   "mass_kg": 4.0
+  },
+  "sources": {
+   "page": "Cat",
+   "url": "https://en.wikipedia.org/wiki/Cat?oldid=1392603044",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "It averages about 46 cm (18 in) in head-to-body length and 23–25 cm (9.1–9.8 in) in height, with about 30 cm (12 in) long tails."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "It averages about 46 cm (18 in) in head-to-body length and 23–25 cm (9.1–9.8 in) in height, with about 30 cm (12 in) long tails."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "It averages about 46 cm (18 in) in head-to-body length and 23–25 cm (9.1–9.8 in) in height, with about 30 cm (12 in) long tails."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Adult domestic cats typically weigh 4–5 kg (8.8–11.0 lb).\n\n\n=== Skeleton ===\nCats have seven cervical vertebrae (as do most mammals); 13 thoracic vertebrae (humans have 12); seven lumbar vertebrae (humans have five); three sacral vertebrae (as do most mammals, but humans have five); and a variable number of caudal vertebrae in the tail (humans have only three to five vestigial caudal vertebrae, fused into an internal"
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "7a6a56",
+    "8e7d68",
+    "d8cdbc",
+    "9a8974",
+    "82725e",
+    "e0d6c8",
+    "6e5e4c",
+    "7a6a56",
+    "2a221c"
+   ],
+   "tip_share": 0.2,
+   "hair_mm": 20.0,
+   "pattern": "tabby"
+  },
+  "eye": {
+   "iris": "9aa83c",
+   "pupil": "slit"
+  },
+  "axes": {
+   "head_size": 1.15,
+   "muzzle_length": 0.6,
+   "ear_length": 1.35
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "urban",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "ambush"
+  }
+ },
+ "wildcat": {
+  "name": "European wildcat",
+  "latin": "Felis silvestris",
+  "family": "feline",
+  "measures": {
+   "shoulder_cm": 37.0,
+   "body_cm": 60.0,
+   "tail_cm": 30.0,
+   "mass_kg": 5.0
+  },
+  "sources": {
+   "page": "European wildcat",
+   "url": "https://en.wikipedia.org/wiki/European_wildcat?oldid=1391887865",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Its head-to-body length reaches up to 65 cm (26 in) with a 34.5 cm (13.6 in) long tail, and it weighs up to 7.5 kg (17 lb)."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males average a weight of 5 kg (11 lb) up to 8 kg (18 lb), and females 3.5 kg (8 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "756a5a",
+    "8a7e6c",
+    "cfc2ac",
+    "9a8b75",
+    "7c705e",
+    "d9cebc",
+    "6e6150",
+    "756a5a",
+    "17120f"
+   ],
+   "tip_share": 0.25,
+   "hair_mm": 38.0,
+   "pattern": "tabby"
+  },
+  "eye": {
+   "iris": "a8a84c",
+   "pupil": "slit"
+  },
+  "axes": {
+   "tail_thickness": 1.5,
+   "muzzle_length": 0.65,
+   "ear_length": 1.1
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "stealth"
+  }
+ },
+ "sand_cat": {
+  "name": "Sand cat",
+  "latin": "Felis margarita",
+  "family": "feline",
+  "measures": {
+   "shoulder_cm": 27.0,
+   "body_cm": 46.0,
+   "tail_cm": 27.0,
+   "mass_kg": 2.7
+  },
+  "sources": {
+   "page": "Sand cat",
+   "url": "https://en.wikipedia.org/wiki/Sand_cat?oldid=1389534201",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "It stands 24–36 cm (9.4–14.2 in) at the shoulder and weighs 1.5–3.4 kg (3.3–7.5 lb)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Its head-and-body length ranges from 39–52 cm (15–20 in) with a 23–31 cm (9.1–12.2 in) long tail."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Its head-and-body length ranges from 39–52 cm (15–20 in) with a 23–31 cm (9.1–12.2 in) long tail."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "It stands 24–36 cm (9.4–14.2 in) at the shoulder and weighs 1.5–3.4 kg (3.3–7.5 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "c4a878",
+    "cfb58a",
+    "f2e9d8",
+    "cdb48c",
+    "c8ae82",
+    "f1e8d8",
+    "b08e60",
+    "c4a87a",
+    "2a1e17"
+   ],
+   "tip_share": 0.05,
+   "hair_mm": 26.0,
+   "pattern": "faint_stripes"
+  },
+  "eye": {
+   "iris": "a89a50",
+   "pupil": "slit"
+  },
+  "axes": {
+   "ear_length": 1.6,
+   "ear_width": 1.5,
+   "head_size": 1.2,
+   "leg_length": 0.82,
+   "muzzle_length": 0.6
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "desert",
+   "climate": "hot",
+   "diet": "meat",
+   "lifestyle": "burrowing"
+  }
+ },
+ "brown_bear": {
+  "name": "Brown bear",
+  "latin": "Ursus arctos",
+  "family": "bear",
+  "measures": {
+   "shoulder_cm": 110.0,
+   "body_cm": 190.0,
+   "tail_cm": 10.0,
+   "mass_kg": 250.0
+  },
+  "sources": {
+   "page": "Brown bear",
+   "url": "https://en.wikipedia.org/wiki/Brown_bear?oldid=1391774058",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "They have a head-and-body length of 1 to 2.8 m (3 ft 3 in to 9 ft 2 in) and a shoulder height of 1.5 m (4 ft 11 in)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "They have a head-and-body length of 1 to 2.8 m (3 ft 3 in to 9 ft 2 in) and a shoulder height of 1.5 m (4 ft 11 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The tail is relatively short, as in all bears, ranging from 6 to 22 cm (2.4 to 8.7 in) in length."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Brown bears generally weigh 80 to 600 kg (180 to 1,320 lb), with males outweighing females."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5a3e2a",
+    "6a4a32",
+    "4a3324",
+    "3a281c",
+    "7a5a40",
+    "8a6a4e",
+    "553a28",
+    "5a3e2a",
+    "5a3e2a"
+   ],
+   "tip_share": 0.05,
+   "hair_mm": 70.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "4a2a14",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "cold",
+   "diet": "omnivore",
+   "lifestyle": "foraging"
+  }
+ },
+ "polar_bear": {
+  "name": "Polar bear",
+  "latin": "Ursus maritimus",
+  "family": "bear",
+  "measures": {
+   "shoulder_cm": 130.0,
+   "body_cm": 220.0,
+   "tail_cm": 10.0,
+   "mass_kg": 400.0
+  },
+  "sources": {
+   "page": "Polar bear",
+   "url": "https://en.wikipedia.org/wiki/Polar_bear?oldid=1385828693",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Adults may stand 130–160 cm (4.3–5.2 ft) tall at the shoulder."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Males are generally 200–250 cm (6.6–8.2 ft) long with a weight of 300–800 kg (660–1,760 lb)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The tail is 76–126 mm (3.0–5.0 in) long."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "The polar bear is the largest extant species of bear and land carnivore by body mass, with adult males weighing 300–800 kg (660–1,760 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "ece6d6",
+    "f0ebde",
+    "f0ebde",
+    "ebe5d5",
+    "efeadd",
+    "eee8da",
+    "e6dfce",
+    "ece6d6",
+    "ece6d6"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 55.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "round"
+  },
+  "axes": {
+   "neck_length": 1.35,
+   "head_size": 0.85,
+   "ear_length": 0.7,
+   "muzzle_length": 1.1
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "coast",
+   "climate": "arctic",
+   "diet": "meat",
+   "lifestyle": "swimming"
+  }
+ },
+ "american_black_bear": {
+  "name": "American black bear",
+  "latin": "Ursus americanus",
+  "family": "bear",
+  "measures": {
+   "shoulder_cm": 85.0,
+   "body_cm": 160.0,
+   "tail_cm": 11.0,
+   "mass_kg": 110.0
+  },
+  "sources": {
+   "page": "American black bear",
+   "url": "https://en.wikipedia.org/wiki/American_black_bear?oldid=1391605232",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "They are also capable of rapidly learning to distinguish different shapes, such as small triangles, circles and squares.\n\n\n=== Size ===\n\nAdults typically range from 120 to 188 cm (47 to 74 in) in head-and-body length, and 63 to 103.5 cm (24.8 to 40.7 in) in shoulder height."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "They are also capable of rapidly learning to distinguish different shapes, such as small triangles, circles and squares.\n\n\n=== Size ===\n\nAdults typically range from 120 to 188 cm (47 to 74 in) in head-and-body length, and 63 to 103.5 cm (24.8 to 40.7 in) in shoulder height."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The typically small tail is 7.7–17.7 cm long (3.0–7.0 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Adult males typically weigh between 60–300 kg (130–660 lb) with females averaging between 33% and 50% less at 40–150 kg (88–331 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "17130f",
+    "1a1613",
+    "14100d",
+    "14100d",
+    "1a1512",
+    "8a6444",
+    "17130f",
+    "17130f",
+    "17130f"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 50.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "4a2a14",
+   "pupil": "round"
+  },
+  "axes": {
+   "bulk": 0.88,
+   "ear_length": 1.15,
+   "head_size": 0.92
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "omnivore",
+   "lifestyle": "climbing"
+  }
+ },
+ "asiatic_black_bear": {
+  "name": "Asiatic black bear",
+  "latin": "Ursus thibetanus",
+  "family": "bear",
+  "measures": {
+   "shoulder_cm": 85.0,
+   "body_cm": 150.0,
+   "tail_cm": 10.0,
+   "mass_kg": 100.0
+  },
+  "sources": {
+   "page": "Asian black bear",
+   "url": "https://en.wikipedia.org/wiki/Asian_black_bear?oldid=1392706747",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Adults measure 70–100 cm (28–39 in) at the shoulder, and 120–190 cm (47–75 in) in length."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Adults measure 70–100 cm (28–39 in) at the shoulder, and 120–190 cm (47–75 in) in length."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Its tail is short, around 11 cm (4.3 in) long."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Adult males weigh 60–200 kg (130–440 lb) with an average weight of about 135 kg (298 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "14110f",
+    "171311",
+    "14110f",
+    "12100e",
+    "151210",
+    "9a8a78",
+    "14110f",
+    "14110f",
+    "14110f"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 65.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "4a2a14",
+   "pupil": "round"
+  },
+  "axes": {
+   "ear_length": 1.4,
+   "bulk": 0.88
+  },
+  "regions": {
+   "throat": "e8dfcc"
+  },
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "omnivore",
+   "lifestyle": "climbing"
+  }
+ },
+ "sun_bear": {
+  "name": "Sun bear",
+  "latin": "Helarctos malayanus",
+  "family": "bear",
+  "measures": {
+   "shoulder_cm": 70.0,
+   "body_cm": 130.0,
+   "tail_cm": 5.0,
+   "mass_kg": 50.0
+  },
+  "sources": {
+   "page": "Sun bear",
+   "url": "https://en.wikipedia.org/wiki/Sun_bear?oldid=1388630368",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "It is the only species in the genus Helarctos and the smallest bear species, standing nearly 70 cm (28 in) at the shoulder and weighing 25–65 kg (55–143 lb)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "The head-and-body length is between 100 and 140 cm (39 and 55 in), and the shoulder height is nearly 70 cm (28 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The tail is 3–7 cm (1.2–2.8 in) long."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "It is the only species in the genus Helarctos and the smallest bear species, standing nearly 70 cm (28 in) at the shoulder and weighing 25–65 kg (55–143 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "14110f",
+    "171311",
+    "14110f",
+    "12100e",
+    "151210",
+    "b08a5c",
+    "14110f",
+    "14110f",
+    "14110f"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 9.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "3a2010",
+   "pupil": "round"
+  },
+  "axes": {
+   "bulk": 0.76,
+   "ear_length": 0.55,
+   "muzzle_length": 0.72,
+   "head_size": 1.05
+  },
+  "regions": {
+   "throat": "dca850"
+  },
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "omnivore",
+   "lifestyle": "climbing"
+  }
+ },
+ "sloth_bear": {
+  "name": "Sloth bear",
+  "latin": "Melursus ursinus",
+  "family": "bear",
+  "measures": {
+   "shoulder_cm": 75.0,
+   "body_cm": 160.0,
+   "tail_cm": 12.0,
+   "mass_kg": 100.0
+  },
+  "sources": {
+   "page": "Sloth bear",
+   "url": "https://en.wikipedia.org/wiki/Sloth_bear?oldid=1389552596",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "They are 60–92 cm (2 ft 0 in – 3 ft 0 in) high at the shoulder, and have a body length of 1.4–1.9 m (4 ft 7 in – 6 ft 3 in)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "They are 60–92 cm (2 ft 0 in – 3 ft 0 in) high at the shoulder, and have a body length of 1.4–1.9 m (4 ft 7 in – 6 ft 3 in)."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "The typical weight range for females is from 55 to 105 kg (121 to 231 lb), and for males is from 80 to 145 kg (176 to 320 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "14110f",
+    "171311",
+    "14110f",
+    "12100e",
+    "151210",
+    "c4b49c",
+    "14110f",
+    "14110f",
+    "14110f"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 95.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "3a2010",
+   "pupil": "round"
+  },
+  "axes": {
+   "muzzle_length": 1.2,
+   "bulk": 0.86,
+   "ear_length": 1.3
+  },
+  "regions": {
+   "throat": "ddd0b4"
+  },
+  "ecology": {
+   "habitat": "forest",
+   "climate": "hot",
+   "diet": "insects",
+   "lifestyle": "foraging"
+  }
+ },
+ "spectacled_bear": {
+  "name": "Spectacled bear",
+  "latin": "Tremarctos ornatus",
+  "family": "bear",
+  "measures": {
+   "shoulder_cm": 75.0,
+   "body_cm": 150.0,
+   "tail_cm": 8.0,
+   "mass_kg": 115.0
+  },
+  "sources": {
+   "page": "Spectacled bear",
+   "url": "https://en.wikipedia.org/wiki/Spectacled_bear?oldid=1391421237",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "The premassateric fossa is used to detect maturity in tremarctine bears, with only T. ornatus adults possessing fully developed fossa.\n\n\n==== Post-cranial ====\nThe shoulder height is between 70 and 90 cm (27.5 and 35.5 in), while the tail is 10 cm (3.9 in) in length."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Head-and-body length can range from 1.2 to 2 m (4 to 6.5 ft), with mature males measuring a minimum of 150 cm (4.9 ft).\n\n\n== Distribution and habitat ==\n\nBesides some rare spilling-over into eastern Panama, spectacled bears are mostly restricted to specific regions in northern and western South America."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males can weigh from 100 to 200 kg (220 to 440 lb), and females can weigh from 35 to 82 kg (77 to 181 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "17130f",
+    "1a1613",
+    "14100d",
+    "14100d",
+    "1a1512",
+    "c4aa80",
+    "17130f",
+    "17130f",
+    "17130f"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 50.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "3a2010",
+   "pupil": "round"
+  },
+  "axes": {
+   "muzzle_length": 0.7,
+   "bulk": 0.9
+  },
+  "regions": {
+   "eyering": "d4bb8c",
+   "throat": "d4bb8c"
+  },
+  "ecology": {
+   "habitat": "mountain",
+   "climate": "temperate",
+   "diet": "plants",
+   "lifestyle": "climbing"
+  }
+ },
+ "giant_panda": {
+  "name": "Giant panda",
+  "latin": "Ailuropoda melanoleuca",
+  "family": "bear",
+  "measures": {
+   "shoulder_cm": 75.0,
+   "body_cm": 150.0,
+   "tail_cm": 13.0,
+   "mass_kg": 105.0
+  },
+  "sources": {
+   "page": "Giant panda",
+   "url": "https://en.wikipedia.org/wiki/Giant_panda?oldid=1390884569",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Adults measure around 1.2 to 1.9 m (3 ft 11 in to 6 ft 3 in) long, including a tail of about 10–15 cm (3.9–5.9 in) and 60 to 90 cm (24 to 35 in) tall at the shoulder."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Its body is rotund; adult individuals weigh 100 to 115 kg (220 to 254 lb) and are typically 1.2 to 1.9 m (3 ft 11 in to 6 ft 3 in) long."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Adults measure around 1.2 to 1.9 m (3 ft 11 in to 6 ft 3 in) long, including a tail of about 10–15 cm (3.9–5.9 in) and 60 to 90 cm (24 to 35 in) tall at the shoulder."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Its body is rotund; adult individuals weigh 100 to 115 kg (220 to 254 lb) and are typically 1.2 to 1.9 m (3 ft 11 in to 6 ft 3 in) long."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "eeeae0",
+    "f0ece3",
+    "eae5da",
+    "14110f",
+    "f0ece3",
+    "efebe2",
+    "12100e",
+    "eeeae0",
+    "eeeae0"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 40.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "slit"
+  },
+  "axes": {
+   "muzzle_length": 0.62,
+   "head_size": 1.18,
+   "cheek_width": 1.3
+  },
+  "regions": {
+   "eyering": "14110f",
+   "nape": "14110f",
+   "ruff": "f0ece3"
+  },
+  "ecology": {
+   "habitat": "mountain",
+   "climate": "temperate",
+   "diet": "plants",
+   "lifestyle": "foraging"
+  }
+ },
+ "red_deer": {
+  "name": "Red deer",
+  "latin": "Cervus elaphus",
+  "family": "ungulate",
+  "measures": {
+   "shoulder_cm": 120.0,
+   "body_cm": 190.0,
+   "tail_cm": 15.0,
+   "mass_kg": 190.0
+  },
+  "sources": {
+   "page": "Red deer",
+   "url": "https://en.wikipedia.org/wiki/Red_deer?oldid=1389034716",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "The tail adds another 12 to 19 cm (4+1⁄2 to 7+1⁄2 in) and shoulder height is about 95 to 130 cm (37 to 51 in)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Female red deer are much smaller than the males.\n\n\n=== Size ===\nThe male (stag) red deer is typically 175 to 250 cm (69 to 98 in) long from the nose to the base of the tail and typically weighs 160 to 240 kg (350 to 530 lb); the female (hind) is 160 to 210 cm (63 to 83 in) long and often weighs 120 to 170 kg (260 to 370 lb)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The tail adds another 12 to 19 cm (4+1⁄2 to 7+1⁄2 in) and shoulder height is about 95 to 130 cm (37 to 51 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Female red deer are much smaller than the males.\n\n\n=== Size ===\nThe male (stag) red deer is typically 175 to 250 cm (69 to 98 in) long from the nose to the base of the tail and typically weighs 160 to 240 kg (350 to 530 lb); the female (hind) is 160 to 210 cm (63 to 83 in) long and often weighs 120 to 170 kg (260 to 370 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "6e4428",
+    "82532f",
+    "b09672",
+    "5e3e28",
+    "6c4a32",
+    "a08a70",
+    "7a5236",
+    "8a6644",
+    "8a6644"
+   ],
+   "tip_share": 0.05,
+   "hair_mm": 18.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "3a2010",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "horns": "antlers"
+  },
+  "regions": {
+   "ruff": "5a3c28"
+  },
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "grazing",
+   "lifestyle": "herding"
+  }
+ },
+ "roe_deer": {
+  "name": "European roe deer",
+  "latin": "Capreolus capreolus",
+  "family": "ungulate",
+  "measures": {
+   "shoulder_cm": 70.0,
+   "body_cm": 110.0,
+   "tail_cm": 3.0,
+   "mass_kg": 25.0
+  },
+  "sources": {
+   "page": "Roe deer",
+   "url": "https://en.wikipedia.org/wiki/Roe_deer?oldid=1388001069",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "In some cases, such as around Moscow, former introductions of European stock is likely responsible.\n\n\n== Description ==\n\nThe roe deer is a relatively small deer, with a body length of 95–135 cm (3 ft 1 in – 4 ft 5 in) throughout its range, and a shoulder height of 63–67 cm (2 ft 1 in – 2 ft 2 in), and an average weight of 20–25 kg (45–55 lb)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "In some cases, such as around Moscow, former introductions of European stock is likely responsible.\n\n\n== Description ==\n\nThe roe deer is a relatively small deer, with a body length of 95–135 cm (3 ft 1 in – 4 ft 5 in) throughout its range, and a shoulder height of 63–67 cm (2 ft 1 in – 2 ft 2 in), and an average weight of 20–25 kg (45–55 lb)."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "In some cases, such as around Moscow, former introductions of European stock is likely responsible.\n\n\n== Description ==\n\nThe roe deer is a relatively small deer, with a body length of 95–135 cm (3 ft 1 in – 4 ft 5 in) throughout its range, and a shoulder height of 63–67 cm (2 ft 1 in – 2 ft 2 in), and an average weight of 20–25 kg (45–55 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "9a5a30",
+    "a8683a",
+    "e0cdb0",
+    "a06a40",
+    "94623e",
+    "e8dccb",
+    "9a6844",
+    "e8dccb",
+    "e8dccb"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 16.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "leg_thickness": 0.75,
+   "neck_thickness": 0.8,
+   "horns": "small_antlers"
+  },
+  "regions": {
+   "nose": "17130f"
+  },
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "browsing",
+   "lifestyle": "stealth"
+  }
+ },
+ "fallow_deer": {
+  "name": "European fallow deer",
+  "latin": "Dama dama",
+  "family": "ungulate",
+  "measures": {
+   "shoulder_cm": 90.0,
+   "body_cm": 155.0,
+   "tail_cm": 19.0,
+   "mass_kg": 65.0
+  },
+  "sources": {
+   "page": "European fallow deer",
+   "url": "https://en.wikipedia.org/wiki/European_fallow_deer?oldid=1387275340",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Globally, adult bucks are 140–160 cm (55–63 in) long, 85–95 cm (33–37 in) in shoulder height, and typically 60–100 kg (130–220 lb) in weight, while does are 130–150 cm (51–59 in) long, 75–85 cm (30–33 in) in shoulder height, and 30–50 kg (66–110 lb) in weight."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Globally, adult bucks are 140–160 cm (55–63 in) long, 85–95 cm (33–37 in) in shoulder height, and typically 60–100 kg (130–220 lb) in weight, while does are 130–150 cm (51–59 in) long, 75–85 cm (30–33 in) in shoulder height, and 30–50 kg (66–110 lb) in weight."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Globally, adult bucks are 140–160 cm (55–63 in) long, 85–95 cm (33–37 in) in shoulder height, and typically 60–100 kg (130–220 lb) in weight, while does are 130–150 cm (51–59 in) long, 75–85 cm (30–33 in) in shoulder height, and 30–50 kg (66–110 lb) in weight."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "96602f",
+    "a87040",
+    "eee4d2",
+    "b08052",
+    "9a6a40",
+    "d9c8ae",
+    "9a6c44",
+    "2a1e17",
+    "f0e8da"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 14.0,
+   "pattern": "white_spots"
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "horns": "palmate"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "grazing",
+   "lifestyle": "herding"
+  }
+ },
+ "white_tailed_deer": {
+  "name": "White-tailed deer",
+  "latin": "Odocoileus virginianus",
+  "family": "ungulate",
+  "measures": {
+   "shoulder_cm": 90.0,
+   "body_cm": 170.0,
+   "tail_cm": 20.0,
+   "mass_kg": 70.0
+  },
+  "sources": {
+   "page": "White-tailed deer",
+   "url": "https://en.wikipedia.org/wiki/White-tailed_deer?oldid=1391761590",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Length ranges from 95 to 220 cm (37 to 87 in), including a tail of 10 to 37 cm (4 to 15 in), and the shoulder height is 53 to 120 cm (21 to 47 in)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Length ranges from 95 to 220 cm (37 to 87 in), including a tail of 10 to 37 cm (4 to 15 in), and the shoulder height is 53 to 120 cm (21 to 47 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Length ranges from 95 to 220 cm (37 to 87 in), including a tail of 10 to 37 cm (4 to 15 in), and the shoulder height is 53 to 120 cm (21 to 47 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "North American male deer (bucks) usually weigh 68 to 136 kg (150 to 300 lb), but mature bucks over 180 kg (400 lb) have been recorded in the northernmost reaches of their native range, namely Minnesota, Ontario, and Manitoba."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8a6444",
+    "987252",
+    "f1eadf",
+    "9a7454",
+    "8c6a4e",
+    "efe6da",
+    "9a7a60",
+    "8a6444",
+    "f3eee5"
+   ],
+   "tip_share": 0.1,
+   "hair_mm": 18.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "horns": "antlers"
+  },
+  "regions": {
+   "throat": "efe8dc"
+  },
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "browsing",
+   "lifestyle": "sprinting"
+  }
+ },
+ "moose": {
+  "name": "Moose",
+  "latin": "Alces alces",
+  "family": "ungulate",
+  "measures": {
+   "shoulder_cm": 190.0,
+   "body_cm": 270.0,
+   "tail_cm": 10.0,
+   "mass_kg": 450.0
+  },
+  "sources": {
+   "page": "Moose",
+   "url": "https://en.wikipedia.org/wiki/Moose?oldid=1391298523",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "A mature male moose is called a bull, a mature female a cow, and an immature moose of either sex a calf.\n\n\n== Description ==\n\nOn average, an adult moose stands 1.4–2.1 m (4.6–6.9 ft) high at the shoulder, which is more than 30 cm (1 ft) higher than the next-largest deer on average, the wapiti."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "The head-and-body length is 2.4–3.1 m (7 ft 10 in – 10 ft 2 in), with the vestigial tail adding only a further 5–12 cm (2–4+1⁄2 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The head-and-body length is 2.4–3.1 m (7 ft 10 in – 10 ft 2 in), with the vestigial tail adding only a further 5–12 cm (2–4+1⁄2 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males (or \"bulls\") normally weigh from 380 to 700 kg (838 to 1,543 lb) and females (or \"cows\") typically weigh 200 to 490 kg (441 to 1,080 lb), depending on racial or clinal as well as individual age or nutritional variations."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "3a2a20",
+    "442f22",
+    "33251c",
+    "8a7a6a",
+    "4a362a",
+    "5a4638",
+    "4a382c",
+    "3a2a20",
+    "3a2a20"
+   ],
+   "tip_share": 0.1,
+   "hair_mm": 45.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "horns": "palmate",
+   "muzzle_length": 1.3,
+   "neck_length": 0.72,
+   "neck_thickness": 1.4
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "swamp",
+   "climate": "cold",
+   "diet": "browsing",
+   "lifestyle": "swimming"
+  }
+ },
+ "reindeer": {
+  "name": "Reindeer",
+  "latin": "Rangifer tarandus",
+  "family": "ungulate",
+  "measures": {
+   "shoulder_cm": 110.0,
+   "body_cm": 190.0,
+   "tail_cm": 14.0,
+   "mass_kg": 130.0
+  },
+  "sources": {
+   "page": "Reindeer",
+   "url": "https://en.wikipedia.org/wiki/Reindeer?oldid=1392700072",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "The shoulder height is usually 85 to 150 cm (33 to 59 in), and the tail is 14 to 20 cm (5.5 to 7.9 in) long."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "This also enables them to dig down (an activity known as \"cratering\") through the snow to their favourite food, a lichen known as reindeer lichen (Cladonia rangiferina).\n\n\n=== Size ===\nThe females (or \"cows\" as they are often called) usually measure 162–205 cm (64–81 in) in length and weigh 80–120 kg (180–260 lb)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The shoulder height is usually 85 to 150 cm (33 to 59 in), and the tail is 14 to 20 cm (5.5 to 7.9 in) long."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "This also enables them to dig down (an activity known as \"cratering\") through the snow to their favourite food, a lichen known as reindeer lichen (Cladonia rangiferina).\n\n\n=== Size ===\nThe females (or \"cows\" as they are often called) usually measure 162–205 cm (64–81 in) in length and weigh 80–120 kg (180–260 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "6a5648",
+    "7e6a5a",
+    "ddd4c6",
+    "4e4036",
+    "6c584a",
+    "a89888",
+    "7a6858",
+    "ddd4c6",
+    "ddd4c6"
+   ],
+   "tip_share": 0.05,
+   "hair_mm": 40.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "horns": "antlers",
+   "paw_size": 1.4,
+   "neck_thickness": 1.2
+  },
+  "regions": {
+   "ruff": "ddd4c6",
+   "throat": "ddd4c6"
+  },
+  "ecology": {
+   "habitat": "tundra",
+   "climate": "arctic",
+   "diet": "grazing",
+   "lifestyle": "herding"
+  }
+ },
+ "horse": {
+  "name": "Horse",
+  "latin": "Equus ferus caballus",
+  "family": "equine",
+  "measures": {
+   "shoulder_cm": 155.0,
+   "body_cm": 240.0,
+   "tail_cm": 60.0,
+   "mass_kg": 480.0
+  },
+  "sources": {
+   "page": "Horse",
+   "url": "https://en.wikipedia.org/wiki/Horse?oldid=1387623215",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Light-riding horses usually range in height from 14 to 16 hands (56 to 64 inches, 142 to 163 cm) and can weigh from 380 to 550 kilograms (840 to 1,210 lb)."
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Light-riding horses usually range in height from 14 to 16 hands (56 to 64 inches, 142 to 163 cm) and can weigh from 380 to 550 kilograms (840 to 1,210 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "6a3c22",
+    "7a4628",
+    "6a3c22",
+    "1a1411",
+    "6e4026",
+    "3a261c",
+    "5a341f",
+    "14100e",
+    "14100e"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 4.0,
+   "pattern": "mane_horse"
+  },
+  "eye": {
+   "iris": "2a160c",
+   "pupil": "horizontal"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "temperate",
+   "diet": "grazing",
+   "lifestyle": "sprinting"
+  }
+ },
+ "przewalski_horse": {
+  "name": "Przewalski's horse",
+  "latin": "Equus ferus przewalskii",
+  "family": "equine",
+  "measures": {
+   "shoulder_cm": 130.0,
+   "body_cm": 220.0,
+   "tail_cm": 90.0,
+   "mass_kg": 300.0
+  },
+  "sources": {
+   "page": "Przewalski's horse",
+   "url": "https://en.wikipedia.org/wiki/Przewalski%27s_horse?oldid=1392390627",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Typical height is about 12–14 hands (48–56 inches, 122–142 cm), and the average weight is around 300 kg (660 lb)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Typical height is about 12–14 hands (48–56 inches, 122–142 cm), and length is about 2.1 m (6 ft 11 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The mane stands erect and does not extend as far forward, whilst the tail is about 90 cm (35 in) long, with a longer dock and shorter hair than seen in domesticated horses."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Typical height is about 12–14 hands (48–56 inches, 122–142 cm), and the average weight is around 300 kg (660 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a8804e",
+    "b8925e",
+    "ddccac",
+    "3a2c22",
+    "a07c50",
+    "e0d2b8",
+    "a07a4a",
+    "2a1e17",
+    "14100e"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 10.0,
+   "pattern": "mane_erect"
+  },
+  "eye": {
+   "iris": "2a160c",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "neck_thickness": 1.15,
+   "head_size": 1.12
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "cold",
+   "diet": "grazing",
+   "lifestyle": "herding"
+  }
+ },
+ "plains_zebra": {
+  "name": "Plains zebra",
+  "latin": "Equus quagga",
+  "family": "equine",
+  "measures": {
+   "shoulder_cm": 130.0,
+   "body_cm": 230.0,
+   "tail_cm": 52.0,
+   "mass_kg": 280.0
+  },
+  "sources": {
+   "page": "Plains zebra",
+   "url": "https://en.wikipedia.org/wiki/Plains_zebra?oldid=1388530215",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Modern plains zebra populations appear to have originated from Southern Africa around 370,000 years ago with plains zebras in Uganda, the most northern population, being the most distinct.\n\n\n== Physical description ==\n\nThe plains zebra stands at a height of 127–140 cm (50–55 in) with a head-body length of 217–246 cm (85–97 in) and a tail length of 47–56.5 cm (18.5–22.2 in)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Modern plains zebra populations appear to have originated from Southern Africa around 370,000 years ago with plains zebras in Uganda, the most northern population, being the most distinct.\n\n\n== Physical description ==\n\nThe plains zebra stands at a height of 127–140 cm (50–55 in) with a head-body length of 217–246 cm (85–97 in) and a tail length of 47–56.5 cm (18.5–22.2 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Modern plains zebra populations appear to have originated from Southern Africa around 370,000 years ago with plains zebras in Uganda, the most northern population, being the most distinct.\n\n\n== Physical description ==\n\nThe plains zebra stands at a height of 127–140 cm (50–55 in) with a head-body length of 217–246 cm (85–97 in) and a tail length of 47–56.5 cm (18.5–22.2 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males weigh 220–322 kg (485–710 lb) while females weigh 175–250 kg (386–551 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "efeae0",
+    "f1ede4",
+    "f3efe7",
+    "efeae0",
+    "efeae0",
+    "1e1916",
+    "efeae0",
+    "efeae0",
+    "14100e"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 4.0,
+   "pattern": "zebra"
+  },
+  "eye": {
+   "iris": "2a160c",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "neck_thickness": 1.1,
+   "ear_length": 1.15
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "grazing",
+   "lifestyle": "herding"
+  }
+ },
+ "donkey": {
+  "name": "African wild ass",
+  "latin": "Equus africanus",
+  "family": "equine",
+  "measures": {
+   "shoulder_cm": 120.0,
+   "body_cm": 200.0,
+   "tail_cm": 45.0,
+   "mass_kg": 250.0
+  },
+  "sources": {
+   "page": "African wild ass",
+   "url": "https://en.wikipedia.org/wiki/African_wild_ass?oldid=1389552630",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "It is critically endangered, with about 570 existing in the wild, making it the most threatened species of the family.\n\n\n== Description ==\n\nThe African wild ass is about 1.2 metres (4 ft) tall and weighs approximately 250 kilograms (600 lb)."
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "It is critically endangered, with about 570 existing in the wild, making it the most threatened species of the family.\n\n\n== Description ==\n\nThe African wild ass is about 1.2 metres (4 ft) tall and weighs approximately 250 kilograms (600 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "97908a",
+    "a59e97",
+    "e8e2d8",
+    "ddd6cc",
+    "938c86",
+    "ece6dc",
+    "8c847c",
+    "8f8780",
+    "14100e"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 14.0,
+   "pattern": "mane_erect"
+  },
+  "eye": {
+   "iris": "2a160c",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "ear_length": 1.75,
+   "head_size": 1.15,
+   "leg_thickness": 0.9
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "desert",
+   "climate": "hot",
+   "diet": "grazing",
+   "lifestyle": "endurance"
+  }
+ },
+ "okapi": {
+  "name": "Okapi",
+  "latin": "Okapia johnstoni",
+  "family": "ungulate",
+  "measures": {
+   "shoulder_cm": 150.0,
+   "body_cm": 220.0,
+   "tail_cm": 36.0,
+   "mass_kg": 250.0
+  },
+  "sources": {
+   "page": "Okapi",
+   "url": "https://en.wikipedia.org/wiki/Okapi?oldid=1389119103",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "The okapi stands about 1.5 m (4 ft 11 in) tall at the shoulder and has a typical body length around 2.5 m (8 ft 2 in)."
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Its weight ranges from 200 to 350 kg (440 to 770 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "3a1f16",
+    "422419",
+    "3a1f16",
+    "ece6da",
+    "c9bdae",
+    "2a1e19",
+    "3a2219",
+    "3a1f16",
+    "17110e"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 5.0,
+   "pattern": "leg_stripes"
+  },
+  "eye": {
+   "iris": "1f120a",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "neck_length": 1.3,
+   "ear_length": 1.4,
+   "horns": "nubs"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "browsing",
+   "lifestyle": "stealth"
+  }
+ },
+ "giraffe": {
+  "name": "Giraffe",
+  "latin": "Giraffa camelopardalis",
+  "family": "ungulate",
+  "measures": {
+   "shoulder_cm": 300.0,
+   "body_cm": 380.0,
+   "tail_cm": 90.0,
+   "mass_kg": 1000.0
+  },
+  "sources": {
+   "page": "Giraffe",
+   "url": "https://en.wikipedia.org/wiki/Giraffe?oldid=1389112097",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The 80–100 cm (31–39 in) long tail ends in a long, dark tuft of hair and is used as a defense against insects."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "ddc194",
+    "e0c69c",
+    "eadcc2",
+    "e6d4b2",
+    "d4b88c",
+    "c0a888",
+    "d9bd92",
+    "d4b888",
+    "14100e"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 5.0,
+   "pattern": "giraffe"
+  },
+  "eye": {
+   "iris": "1f120a",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "neck_length": 2.6,
+   "leg_length": 1.5,
+   "horns": "nubs"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "browsing",
+   "lifestyle": "herding"
+  }
+ },
+ "pronghorn": {
+  "name": "Pronghorn",
+  "latin": "Antilocapra americana",
+  "family": "ungulate",
+  "measures": {
+   "shoulder_cm": 90.0,
+   "body_cm": 135.0,
+   "tail_cm": 12.0,
+   "mass_kg": 50.0
+  },
+  "sources": {
+   "page": "Pronghorn",
+   "url": "https://en.wikipedia.org/wiki/Pronghorn?oldid=1392050154",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Adult males are 4.3–4.9 ft (1.3–1.5 m) long from nose to tail, stand 2.7–3.4 ft (82–104 cm) high at the shoulder, and weigh 88–143 lb (40–65 kg)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Adult males are 4.3–4.9 ft (1.3–1.5 m) long from nose to tail, stand 2.7–3.4 ft (82–104 cm) high at the shoulder, and weigh 88–143 lb (40–65 kg)."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Adult males are 4.3–4.9 ft (1.3–1.5 m) long from nose to tail, stand 2.7–3.4 ft (82–104 cm) high at the shoulder, and weigh 88–143 lb (40–65 kg)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "b07a48",
+    "bc8856",
+    "f3ece0",
+    "bd8c5c",
+    "a8744a",
+    "efe7da",
+    "a8784e",
+    "f3ece0",
+    "f3ece0"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 14.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "1f120a",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "leg_thickness": 0.7,
+   "horns": "prong"
+  },
+  "regions": {
+   "throat": "f1eadd"
+  },
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "temperate",
+   "diet": "grazing",
+   "lifestyle": "sprinting"
+  }
+ },
+ "impala": {
+  "name": "Impala",
+  "latin": "Aepyceros melampus",
+  "family": "ungulate",
+  "measures": {
+   "shoulder_cm": 85.0,
+   "body_cm": 130.0,
+   "tail_cm": 35.0,
+   "mass_kg": 55.0
+  },
+  "sources": {
+   "page": "Impala",
+   "url": "https://en.wikipedia.org/wiki/Impala?oldid=1391573090",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "The impala reaches 70–92 cm (28–36 in) at the shoulder and weighs 40–65 kg (88–143 lb)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "The head-and-body length is around 130 centimetres (51 in)."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "The impala reaches 70–92 cm (28–36 in) at the shoulder and weighs 40–65 kg (88–143 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a4602f",
+    "c08450",
+    "f3ebdd",
+    "bd8450",
+    "a8683a",
+    "eadcc6",
+    "a4683c",
+    "a4683c",
+    "f1ebe0"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 6.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "1f120a",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "leg_thickness": 0.68,
+   "neck_thickness": 0.78,
+   "horns": "lyre"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "grazing",
+   "lifestyle": "sprinting"
+  }
+ },
+ "thomsons_gazelle": {
+  "name": "Thomson's gazelle",
+  "latin": "Eudorcas thomsonii",
+  "family": "ungulate",
+  "measures": {
+   "shoulder_cm": 62.0,
+   "body_cm": 98.0,
+   "tail_cm": 20.0,
+   "mass_kg": 24.0
+  },
+  "sources": {
+   "page": "Thomson's gazelle",
+   "url": "https://en.wikipedia.org/wiki/Thomson%27s_gazelle?oldid=1385449187",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "E. t. thomsonii (Günther, 1884) – eastern Thomson's gazelle ranges from east of the Rift Valley in Kenya and Tanzania, southward to Arusha District (Tanzania) and then southwestward to Lake Eyasi, Wembere River, and Shinyanga.\n\n\n== Description ==\n\nThomson's gazelle is a relatively small gazelle; it stands 60–70 cm (24–28 in) at the shoulder."
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The black tail measures 15–27 cm (5.9–10.6 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males weigh 20–35 kg (44–77 lb), while the slightly lighter females weigh 15–25 kg (33–55 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "b8834a",
+    "c4925a",
+    "f5efe4",
+    "c89c68",
+    "b8864e",
+    "efe5d4",
+    "b88c5a",
+    "14100e",
+    "14100e"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 6.0,
+   "pattern": "flank_band"
+  },
+  "eye": {
+   "iris": "1f120a",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "leg_thickness": 0.62,
+   "neck_thickness": 0.72,
+   "horns": "ringed"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "grazing",
+   "lifestyle": "sprinting"
+  }
+ },
+ "alpine_ibex": {
+  "name": "Alpine ibex",
+  "latin": "Capra ibex",
+  "family": "ungulate",
+  "measures": {
+   "shoulder_cm": 90.0,
+   "body_cm": 150.0,
+   "tail_cm": 20.0,
+   "mass_kg": 90.0
+  },
+  "sources": {
+   "page": "Alpine ibex",
+   "url": "https://en.wikipedia.org/wiki/Alpine_ibex?oldid=1389554897",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Males grow to a height of 90 to 101 cm (35 to 40 in) at the withers with a body length of 149–171 cm (59–67 in) and weigh 67–117 kg (148–258 lb)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Males grow to a height of 90 to 101 cm (35 to 40 in) at the withers with a body length of 149–171 cm (59–67 in) and weigh 67–117 kg (148–258 lb)."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males grow to a height of 90 to 101 cm (35 to 40 in) at the withers with a body length of 149–171 cm (59–67 in) and weigh 67–117 kg (148–258 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "6a5a4a",
+    "7a6856",
+    "d5c8b2",
+    "4a3c30",
+    "7a6652",
+    "8c7a66",
+    "7a6654",
+    "4a3a2e",
+    "2a201a"
+   ],
+   "tip_share": 0.05,
+   "hair_mm": 26.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "c8a050",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "leg_length": 0.75,
+   "leg_thickness": 1.1,
+   "horns": "ibex"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "mountain",
+   "climate": "cold",
+   "diet": "grazing",
+   "lifestyle": "climbing"
+  }
+ },
+ "sheep": {
+  "name": "Sheep",
+  "latin": "Ovis aries",
+  "family": "ungulate",
+  "measures": {
+   "shoulder_cm": 70.0,
+   "body_cm": 130.0,
+   "tail_cm": 35.0,
+   "mass_kg": 75.0
+  },
+  "sources": {
+   "page": "Sheep",
+   "url": "https://en.wikipedia.org/wiki/Sheep?oldid=1389294360",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Mature weight varies with breed and nutrition; ewes range from 45–90 pounds (20–41 kg) in the Soay to 170–250 pounds (77–113 kg) in the Suffolk."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "e6dfd0",
+    "e9e3d5",
+    "e6dfd0",
+    "ddd3c2",
+    "e4dccd",
+    "e0d7c8",
+    "ddd2c0",
+    "e6dfd0",
+    "e6dfd0"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 55.0,
+   "pattern": "wool"
+  },
+  "eye": {
+   "iris": "b89a50",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "leg_length": 0.7,
+   "horns": "spiral"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "temperate",
+   "diet": "grazing",
+   "lifestyle": "herding"
+  }
+ },
+ "domestic_goat": {
+  "name": "Goat",
+  "latin": "Capra hircus",
+  "family": "ungulate",
+  "measures": {
+   "shoulder_cm": 70.0,
+   "body_cm": 120.0,
+   "tail_cm": 15.0,
+   "mass_kg": 55.0
+  },
+  "sources": {
+   "page": "Goat",
+   "url": "https://en.wikipedia.org/wiki/Goat?oldid=1387275493",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "cfc6b6",
+    "d8d0c2",
+    "ded7ca",
+    "c8bdab",
+    "d2c9ba",
+    "d8d0c3",
+    "c8bdac",
+    "cfc6b6",
+    "cfc6b6"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 40.0,
+   "pattern": "beard"
+  },
+  "eye": {
+   "iris": "c8a850",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "leg_length": 0.75,
+   "horns": "ibex"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "mountain",
+   "climate": "temperate",
+   "diet": "browsing",
+   "lifestyle": "climbing"
+  }
+ },
+ "american_bison": {
+  "name": "American bison",
+  "latin": "Bison bison",
+  "family": "bovine",
+  "measures": {
+   "shoulder_cm": 175.0,
+   "body_cm": 300.0,
+   "tail_cm": 60.0,
+   "mass_kg": 700.0
+  },
+  "sources": {
+   "page": "American bison",
+   "url": "https://en.wikipedia.org/wiki/American_bison?oldid=1392691118",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Heights at withers in the species can reach up to 186 to 201 cm (6 ft 1 in to 6 ft 7 in) for B. b. bison and B. b. athabascae respectively."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Head-rump lengths at maximum up to 3.5 m (11 ft 6 in) for males and 2.85 m (9 ft 4 in) for females long and the tail adding 30 to 95 cm (1 ft 0 in to 3 ft 1 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Head-rump lengths at maximum up to 3.5 m (11 ft 6 in) for males and 2.85 m (9 ft 4 in) for females long and the tail adding 30 to 95 cm (1 ft 0 in to 3 ft 1 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Typically weights can range from 318 to 1,179 kg (701 to 2,599 lb), 460 to 988 kg (1,014 to 2,178 lb) with medians of 730 to 792.5 kg (1,609 to 1,747 lb) (B.b. bison) and 943.6 kg (2,080 lb) (B.b.athabascae) in males, and 360 to 640 kg (790 to 1,410 lb) with medians of 450 to 497.6 kg (992 to 1,097 lb) in females, although the lowest weights probably representing typical weight around the age of sexual maturity at 2 "
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5a3c26",
+    "6a482e",
+    "3a281c",
+    "2a1d15",
+    "2a1d15",
+    "241a14",
+    "3a281c",
+    "4a3222",
+    "17110e"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 60.0,
+   "pattern": "cape"
+  },
+  "eye": {
+   "iris": "1f120a",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "horns": "short"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "temperate",
+   "diet": "grazing",
+   "lifestyle": "herding"
+  }
+ },
+ "cattle": {
+  "name": "Cattle",
+  "latin": "Bos taurus",
+  "family": "bovine",
+  "measures": {
+   "shoulder_cm": 140.0,
+   "body_cm": 240.0,
+   "tail_cm": 90.0,
+   "mass_kg": 650.0
+  },
+  "sources": {
+   "page": "Cattle",
+   "url": "https://en.wikipedia.org/wiki/Cattle?oldid=1392768247",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "British Hereford cows, for example, weigh 600–800 kg (1,300–1,800 lb), while the bulls weigh 1,000–1,200 kg (2,200–2,600 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "7a4226",
+    "854a2b",
+    "8a5a3c",
+    "7a4a30",
+    "7a4228",
+    "d9c4b4",
+    "7a4a30",
+    "7a4226",
+    "e8dccb"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 8.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "1f120a",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "horns": "cow"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "temperate",
+   "diet": "grazing",
+   "lifestyle": "herding"
+  }
+ },
+ "blue_wildebeest": {
+  "name": "Blue wildebeest",
+  "latin": "Connochaetes taurinus",
+  "family": "bovine",
+  "measures": {
+   "shoulder_cm": 135.0,
+   "body_cm": 210.0,
+   "tail_cm": 80.0,
+   "mass_kg": 220.0
+  },
+  "sources": {
+   "page": "Blue wildebeest",
+   "url": "https://en.wikipedia.org/wiki/Blue_wildebeest?oldid=1385377783",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "The average height of the species is 1.15–1.45 m (3.8–4.8 ft)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "The blue wildebeest is typically 1.7–2.4 m (5.6–7.9 ft) in head-and-body length."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "A characteristic feature is the long, black tail, which is around 60–100 cm (2.0–3.3 ft) in length."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males typically weigh 165 to 290 kg (364 to 639 lb) and females weigh 140 to 260 kg (310 to 570 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5e5c5a",
+    "6c6a67",
+    "54514e",
+    "6a5e50",
+    "2a2522",
+    "1c1816",
+    "4a4541",
+    "1a1614",
+    "14100e"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 8.0,
+   "pattern": "brindle"
+  },
+  "eye": {
+   "iris": "1f120a",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "horns": "cow"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "grazing",
+   "lifestyle": "herding"
+  }
+ },
+ "greater_kudu": {
+  "name": "Greater kudu",
+  "latin": "Tragelaphus strepsiceros",
+  "family": "ungulate",
+  "measures": {
+   "shoulder_cm": 145.0,
+   "body_cm": 215.0,
+   "tail_cm": 48.0,
+   "mass_kg": 220.0
+  },
+  "sources": {
+   "page": "Greater kudu",
+   "url": "https://en.wikipedia.org/wiki/Greater_kudu?oldid=1378075402",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Bulls weigh 190–270 kg (420–600 lb), with a maximum of 315 kg (694 lb), and stand up to 1.6 m (5 ft 3 in) tall at the shoulder."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "The head-and-body length is 1.85–2.45 m (6 ft 1 in – 8 ft 0 in), to which the tail may add a further 30–55 cm (12–22 in).\n\n\n== Taxonomy and subspecies ==\nFormerly four subspecies have been described, but recently only one to three subspecies have been accepted based on colour, number of stripes and horn length:\nT. s. strepsiceros – southern parts of the range from southern Kenya to Namibia, Botswana, and South Africa"
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The head-and-body length is 1.85–2.45 m (6 ft 1 in – 8 ft 0 in), to which the tail may add a further 30–55 cm (12–22 in).\n\n\n== Taxonomy and subspecies ==\nFormerly four subspecies have been described, but recently only one to three subspecies have been accepted based on colour, number of stripes and horn length:\nT. s. strepsiceros – southern parts of the range from southern Kenya to Namibia, Botswana, and South Africa"
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Bulls weigh 190–270 kg (420–600 lb), with a maximum of 315 kg (694 lb), and stand up to 1.6 m (5 ft 3 in) tall at the shoulder."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8a7a6a",
+    "978776",
+    "a89886",
+    "a88a66",
+    "7a6656",
+    "8a7a6a",
+    "8a7864",
+    "8a7a6a",
+    "f0eade"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 8.0,
+   "pattern": "thin_stripes"
+  },
+  "eye": {
+   "iris": "1f120a",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "horns": "spiral_long",
+   "ear_length": 1.3
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "browsing",
+   "lifestyle": "stealth"
+  }
+ },
+ "gemsbok": {
+  "name": "Gemsbok",
+  "latin": "Oryx gazella",
+  "family": "ungulate",
+  "measures": {
+   "shoulder_cm": 118.0,
+   "body_cm": 185.0,
+   "tail_cm": 70.0,
+   "mass_kg": 200.0
+  },
+  "sources": {
+   "page": "Gemsbok",
+   "url": "https://en.wikipedia.org/wiki/Gemsbok?oldid=1387266492",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "They stand about 1.2 m (4 ft) at the shoulder."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "The body length can vary from 1.9 to 2.4 m (6 ft 3 in to 7 ft 10 in) and the tail measures 45 to 90 cm (18 to 35 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The body length can vary from 1.9 to 2.4 m (6 ft 3 in to 7 ft 10 in) and the tail measures 45 to 90 cm (18 to 35 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Male gemsbok can weigh between 180 and 240 kg (400 and 530 lb), while females weigh 100–210 kg (220–460 lb).\n\n\n== Genomics ==\nA near chromosome-scale genome assembly of Oryx gazella was published in 2019."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a89c90",
+    "b0a498",
+    "f1ece3",
+    "efe9df",
+    "efe9df",
+    "f1ece3",
+    "cfc4b6",
+    "14100e",
+    "14100e"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 8.0,
+   "pattern": "oryx_mask"
+  },
+  "eye": {
+   "iris": "1f120a",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "horns": "straight_long",
+   "neck_thickness": 1.2
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "desert",
+   "climate": "hot",
+   "diet": "grazing",
+   "lifestyle": "endurance"
+  }
+ },
+ "golden_eagle": {
+  "name": "Golden eagle",
+  "latin": "Aquila chrysaetos",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 84.0,
+   "tail_cm": 33.0,
+   "mass_kg": 4.5
+  },
+  "sources": {
+   "page": "Golden eagle",
+   "url": "https://en.wikipedia.org/wiki/Golden_eagle?oldid=1387400999",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Similarly, an ancestral golden eagle, with a heavier, broader skull, larger wings and shorter legs when compared to modern birds, has been found in the La Brea Tar Pits of southern California.\n\n\n== Description ==\n\n\n=== Size ===\n\nThe golden eagle is a very large raptor, 66 to 102 centimetres (26 to 40 in) in length."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The standard measurements of the species include a wing chord length of 52–72 cm (20–28 in), a tail length of 26.5–38 cm (10.4–15.0 in) and a tarsus length of 9.4–12.2 cm (3.7–4.8 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males weigh from 2.8 to 4.6 kg (6.2 to 10.1 lb), averaging 3.69 kg (8.1 lb), and females weigh from 3.8 to 6.7 kg (8.4 to 14.8 lb), averaging 5.17 kg (11.4 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "3c2a1c",
+    "4a3422",
+    "3a281a",
+    "c8a030",
+    "a87a3e",
+    "8a6430",
+    "0",
+    "2e2118",
+    "17110d"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "raptor"
+  },
+  "eye": {
+   "iris": "b87a28",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "mountain",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "soaring"
+  }
+ },
+ "bald_eagle": {
+  "name": "Bald eagle",
+  "latin": "Haliaeetus leucocephalus",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 86.0,
+   "tail_cm": 28.0,
+   "mass_kg": 4.5
+  },
+  "sources": {
+   "page": "Bald eagle",
+   "url": "https://en.wikipedia.org/wiki/Bald_eagle?oldid=1390536664",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "The bald eagle has a body length of 70–102 cm (28–40 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Among standard linear measurements, the wing chord is 51.5–69 cm (20.3–27.2 in), the tail is 23–37 cm (9.1–14.6 in) long, and the tarsus is 8 to 11 cm (3.1 to 4.3 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Typical wingspan is between 1.8 and 2.3 m (5 ft 11 in and 7 ft 7 in) and mass is normally between 3 and 6.3 kg (6.6 and 13.9 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "2c1f16",
+    "35261b",
+    "2c1f16",
+    "e0b030",
+    "f2eee6",
+    "f2eee6",
+    "0",
+    "f2eee6",
+    "f2eee6"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "raptor"
+  },
+  "eye": {
+   "iris": "e0c860",
+   "pupil": "round"
+  },
+  "axes": {
+   "beak": "e8b838"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "coast",
+   "climate": "temperate",
+   "diet": "fish",
+   "lifestyle": "soaring"
+  }
+ },
+ "peregrine_falcon": {
+  "name": "Peregrine falcon",
+  "latin": "Falco peregrinus",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 45.0,
+   "tail_cm": 16.0,
+   "mass_kg": 0.9
+  },
+  "sources": {
+   "page": "Peregrine falcon",
+   "url": "https://en.wikipedia.org/wiki/Peregrine_falcon?oldid=1392294443",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "It has also been used as a religious, royal, or national symbol across many eras and civilizations.\n\n\n== Description ==\n\nThe peregrine falcon has a body length of 34 to 58 cm (13–23 in) and a wingspan from 74 to 120 cm (29–47 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The standard linear measurements of peregrines are: the wing chord measures 26.5 to 39 cm (10.4–15.4 in), the tail measures 13 to 19 cm (5.1–7.5 in) and the tarsus measures 4.5 to 5.6 cm (1.8–2.2 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males weigh 330 to 1,000 g (12–35 oz) and the noticeably larger females weigh 700 to 1,500 g (25–53 oz)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "4a5460",
+    "e8e0d2",
+    "ece5d8",
+    "e0b838",
+    "232a32",
+    "efe9de",
+    "0",
+    "566270",
+    "2a3038"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "falcon"
+  },
+  "eye": {
+   "iris": "1f120a",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "mountain",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "diving"
+  }
+ },
+ "red_tailed_hawk": {
+  "name": "Red-tailed hawk",
+  "latin": "Buteo jamaicensis",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 55.0,
+   "tail_cm": 22.0,
+   "mass_kg": 1.1
+  },
+  "sources": {
+   "page": "Red-tailed hawk",
+   "url": "https://en.wikipedia.org/wiki/Red-tailed_hawk?oldid=1390913867",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "The red-tailed hawk is one of the largest members of the genus Buteo in North America, typically weighing from 690 to 1,800 g (1.5 to 4.0 lb) and measuring 45–65 cm (18–26 in) in length, with a wingspan from 110–145 cm (43–57 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The tail measures 188 to 258.7 mm (7.40 to 10.19 in) in length."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "The red-tailed hawk is one of the largest members of the genus Buteo in North America, typically weighing from 690 to 1,800 g (1.5 to 4.0 lb) and measuring 45–65 cm (18–26 in) in length, with a wingspan from 110–145 cm (43–57 in)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "4e382a",
+    "e4d8c6",
+    "ece2d2",
+    "d8b040",
+    "6a4c36",
+    "e0d2be",
+    "0",
+    "b0603a",
+    "2a1c14"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "raptor"
+  },
+  "eye": {
+   "iris": "a8783c",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "soaring"
+  }
+ },
+ "common_buzzard": {
+  "name": "Common buzzard",
+  "latin": "Buteo buteo",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 52.0,
+   "tail_cm": 21.0,
+   "mass_kg": 0.9
+  },
+  "sources": {
+   "page": "Common buzzard",
+   "url": "https://en.wikipedia.org/wiki/Common_buzzard?oldid=1392431052",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "The common buzzard measures between 40 and 58 cm (1 ft 4 in and 1 ft 11 in) in length with a 109–140 cm (3 ft 7 in – 4 ft 7 in) wingspan."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "In males, the wing chord ranges from 350 to 418 mm (13.8 to 16.5 in) and the tail from 194 to 223 mm (7.6 to 8.8 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Cramp and Simmons (1980) listed the mean body mass overall of nominate buzzards in Europe overall as 828 g (1.825 lb) in males and 1,052 g (2.319 lb) in females."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "4a3626",
+    "6a5240",
+    "d8c8b0",
+    "d8b040",
+    "5a4432",
+    "8a705a",
+    "0",
+    "7a6450",
+    "3a2a1e"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "raptor"
+  },
+  "eye": {
+   "iris": "7a4a22",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "soaring"
+  }
+ },
+ "barn_owl": {
+  "name": "Barn owl",
+  "latin": "Tyto alba",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 36.0,
+   "tail_cm": 12.0,
+   "mass_kg": 0.35
+  },
+  "sources": {
+   "page": "Western barn owl",
+   "url": "https://en.wikipedia.org/wiki/Western_barn_owl?oldid=1389864382",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "There is some size variation across the subspecies, with a typical specimen measuring about 33 to 35 cm (13 to 14 in) in overall length, with a wingspan of 80 to 95 cm (31 to 37 in)."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "b89058",
+    "f3ece0",
+    "f6f1e8",
+    "cdb89a",
+    "f5f0e6",
+    "f5f0e6",
+    "0",
+    "c8a470",
+    "a08050"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "owl"
+  },
+  "eye": {
+   "iris": "1a100a",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "stealth"
+  }
+ },
+ "great_horned_owl": {
+  "name": "Great horned owl",
+  "latin": "Bubo virginianus",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 52.0,
+   "tail_cm": 21.0,
+   "mass_kg": 1.4
+  },
+  "sources": {
+   "page": "Great horned owl",
+   "url": "https://en.wikipedia.org/wiki/Great_horned_owl?oldid=1392248150",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Adult great horned owls range in length from 43 to 64 cm (17 to 25 in), with an average of 55 cm (22 in), and possess a wingspan of 91 to 153 cm (3 ft 0 in to 5 ft 0 in), with an average of 122 cm (48 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The tail, being relatively short as is typical of most owls, is 175 to 252 mm (6.9 to 9.9 in) long."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Unexpectedly, although it is not the longest-winged, the nominate is the heaviest known race as males weigh from 985 to 1,588 g (2.172 to 3.501 lb), averaging 1,318 g (2.906 lb), and females weigh from 1,417 to 2,503 g (3.124 to 5.518 lb), averaging 1,768.5 g (3.899 lb); the prior figures originally from a huge sample around Michigan."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5e4c3a",
+    "8a7660",
+    "c8b698",
+    "b8a080",
+    "9a7048",
+    "d8ccb8",
+    "0",
+    "7a6650",
+    "4a3a2c"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "owl"
+  },
+  "eye": {
+   "iris": "e0b030",
+   "pupil": "round"
+  },
+  "axes": {
+   "ear_tuft": 1.0
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "stealth"
+  }
+ },
+ "snowy_owl": {
+  "name": "Snowy owl",
+  "latin": "Bubo scandiacus",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 60.0,
+   "tail_cm": 23.0,
+   "mass_kg": 2.0
+  },
+  "sources": {
+   "page": "Snowy owl",
+   "url": "https://en.wikipedia.org/wiki/Snowy_owl?oldid=1392829502",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Male snowy owls have been known to measure from 52.5 to 64 cm (20.7 to 25.2 in) in total length, with an average from four large samples of 58.7 cm (23.1 in) and a maximum length, perhaps in need of verification, of reportedly 70.7 cm (27.8 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The tail length of males can vary on average from 209.6 to 235.4 mm (8.25 to 9.27 in), with a full range of 188 to 261 mm (7.4 to 10.3 in) and a median of 227 mm (8.9 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Body mass in males can average from 1,465 to 1,808.3 g (3.230 to 3.987 lb), with a median of 1,658.2 g (3.656 lb) and a full weight range of 1,300 to 2,500 g (2.9 to 5.5 lb) from six sources."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "f0eee8",
+    "f4f2ed",
+    "f6f4f0",
+    "efebe2",
+    "f5f3ef",
+    "f5f3ef",
+    "0",
+    "f0eee8",
+    "e4e0d8"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "owl"
+  },
+  "eye": {
+   "iris": "e8c030",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "tundra",
+   "climate": "arctic",
+   "diet": "meat",
+   "lifestyle": "ambush"
+  }
+ },
+ "common_raven": {
+  "name": "Common raven",
+  "latin": "Corvus corax",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 63.0,
+   "tail_cm": 23.0,
+   "mass_kg": 1.2
+  },
+  "sources": {
+   "page": "Common raven",
+   "url": "https://en.wikipedia.org/wiki/Common_raven?oldid=1390739129",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "It is one of the two largest corvids, alongside the thick-billed raven, and is the heaviest passerine bird; at maturity, the common raven averages 63 centimetres (25 inches) in length and 1.47 kilograms (3.2 pounds) in weight, up to 2 kg (4.4 lb) in the heaviest individuals."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "It has a longish, strongly graduated tail, at 20 to 26.3 cm (7.9 to 10.4 in), and mostly iridescent black plumage, and a dark brown iris."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Recorded weights range from 0.69 to 2.250 kg (1.52 to 4.96 lb), thus making the common raven one of the heaviest passerines."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "14151a",
+    "17181d",
+    "14151a",
+    "14100e",
+    "14151a",
+    "14100e",
+    "0",
+    "14151a",
+    "121318"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "corvid"
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "mountain",
+   "climate": "cold",
+   "diet": "omnivore",
+   "lifestyle": "soaring"
+  }
+ },
+ "scarlet_macaw": {
+  "name": "Scarlet macaw",
+  "latin": "Ara macao",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 85.0,
+   "tail_cm": 50.0,
+   "mass_kg": 1.0
+  },
+  "sources": {
+   "page": "Scarlet macaw",
+   "url": "https://en.wikipedia.org/wiki/Scarlet_macaw?oldid=1392461842",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "The Central American subspecies is larger and averages 89 cm or (35 in) in length."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "c42a1c",
+    "c42a1c",
+    "c42a1c",
+    "4a4440",
+    "efe6da",
+    "efe6da",
+    "0",
+    "c42a1c",
+    "2a62b0"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "macaw"
+  },
+  "eye": {
+   "iris": "e8d070",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "seeds",
+   "lifestyle": "climbing"
+  }
+ },
+ "andean_condor": {
+  "name": "Andean condor",
+  "latin": "Vultur gryphus",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 115.0,
+   "tail_cm": 35.0,
+   "mass_kg": 11.0
+  },
+  "sources": {
+   "page": "Andean condor",
+   "url": "https://en.wikipedia.org/wiki/Andean_condor?oldid=1392333232",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "In this region, Andean condor distributions are therefore influenced by the locations of meadows as well as cliffs for nesting and roosting.\n\n\n== Description ==\n\nThe overall length of the Andean condor can range from 100–130 cm (3 ft 3 in – 4 ft 3 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Among standard measurements, the wing chord is 75.7–85.2 cm (29.8–33.5 in), the tail is 33–38 cm (13–15 in) and the tarsus is 11.5–12.5 cm (4.5–4.9 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "The mean weight is 11.3 kg (25 lb), with the males averaging about a kilogram more at 12.5 kg (28 lb), the females two kilograms less at 10.1 kg (22 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "14100f",
+    "17130f",
+    "14100f",
+    "5a524c",
+    "a86a5a",
+    "a86a5a",
+    "0",
+    "14100f",
+    "14100f"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "vulture"
+  },
+  "eye": {
+   "iris": "8a4a30",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "mountain",
+   "climate": "cold",
+   "diet": "carrion",
+   "lifestyle": "soaring"
+  }
+ },
+ "greater_flamingo": {
+  "name": "Greater flamingo",
+  "latin": "Phoenicopterus roseus",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 130.0,
+   "tail_cm": 16.0,
+   "mass_kg": 3.0
+  },
+  "sources": {
+   "page": "Greater flamingo",
+   "url": "https://en.wikipedia.org/wiki/Greater_flamingo?oldid=1391317685",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "A small feral population, presumed to be derived from birds escaped from zoos, breeds alongside some also-escaped Chilean flamingos at Zwillbrocker Venn in western Germany, close to the border with the Netherlands.\n\n\n== Description ==\nThe greater flamingo is the largest living species of flamingo, averaging 110–150 cm (43–59 in) tall and weighing 2–4 kg (4.4–8.8 lb)."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "A small feral population, presumed to be derived from birds escaped from zoos, breeds alongside some also-escaped Chilean flamingos at Zwillbrocker Venn in western Germany, close to the border with the Netherlands.\n\n\n== Description ==\nThe greater flamingo is the largest living species of flamingo, averaging 110–150 cm (43–59 in) tall and weighing 2–4 kg (4.4–8.8 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "eab8b0",
+    "eec4bc",
+    "f0cec6",
+    "e8909a",
+    "eec2ba",
+    "e89aa0",
+    "0",
+    "e8b0a8",
+    "e8b0a8"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "wader"
+  },
+  "eye": {
+   "iris": "e8d890",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "swamp",
+   "climate": "hot",
+   "diet": "filter",
+   "lifestyle": "wading"
+  }
+ },
+ "grey_heron": {
+  "name": "Grey heron",
+  "latin": "Ardea cinerea",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 94.0,
+   "tail_cm": 17.0,
+   "mass_kg": 1.5
+  },
+  "sources": {
+   "page": "Grey heron",
+   "url": "https://en.wikipedia.org/wiki/Grey_heron?oldid=1392570981",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "In Ireland, the grey heron is often colloquially called a \"crane\".\n\n\n== Description ==\n\nThe grey heron is a large bird, standing up to 100 cm (40 in) tall and measuring 84–102 cm (33–40 in) long with a 155–195 cm (61–77 in) wingspan."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Standing up to 1 metre (3 ft 3 in) tall, adults weigh from 1 to 2 kg (2 to 4 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8a9098",
+    "a8adb2",
+    "eceae6",
+    "8a7a5a",
+    "f0efec",
+    "e0b050",
+    "0",
+    "8a9098",
+    "4a5058"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "wader"
+  },
+  "eye": {
+   "iris": "e0c040",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "swamp",
+   "climate": "temperate",
+   "diet": "fish",
+   "lifestyle": "wading"
+  }
+ },
+ "common_ostrich": {
+  "name": "Common ostrich",
+  "latin": "Struthio camelus",
+  "family": "ratite",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 210.0,
+   "tail_cm": 40.0,
+   "mass_kg": 115.0
+  },
+  "sources": {
+   "page": "Common ostrich",
+   "url": "https://en.wikipedia.org/wiki/Common_ostrich?oldid=1392432831",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Males stand 2.1 to 2.75 m (6 ft 11 in to 9 ft 0 in) tall and weigh 100 to 130 kg (220 to 290 lb), whereas females are about 1.75 to 1.9 m (5 ft 9 in to 6 ft 3 in) tall and weigh 90 to 120 kg (200 to 260 lb)."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males stand 2.1 to 2.75 m (6 ft 11 in to 9 ft 0 in) tall and weigh 100 to 130 kg (220 to 290 lb), whereas females are about 1.75 to 1.9 m (5 ft 9 in to 6 ft 3 in) tall and weigh 90 to 120 kg (200 to 260 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "17130f",
+    "17130f",
+    "17130f",
+    "b89a88",
+    "c8a898",
+    "b89080",
+    "0",
+    "e8e2d6",
+    "e8e2d6"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "ratite"
+  },
+  "eye": {
+   "iris": "3a2010",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "plants",
+   "lifestyle": "sprinting"
+  }
+ },
+ "southern_cassowary": {
+  "name": "Southern cassowary",
+  "latin": "Casuarius casuarius",
+  "family": "ratite",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 155.0,
+   "tail_cm": null,
+   "mass_kg": 45.0
+  },
+  "sources": {
+   "page": "Southern cassowary",
+   "url": "https://en.wikipedia.org/wiki/Southern_cassowary?oldid=1390270246",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Typically, the bird stands 1.5–1.8 m (4.9–5.9 ft) in height."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Male southern cassowaries are lighter than the females, weighing between 29.2–55 kg (64–121 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "14110f",
+    "14110f",
+    "14110f",
+    "6a6258",
+    "2a5aa0",
+    "2a5aa0",
+    "0",
+    "14110f",
+    "14110f"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "casque"
+  },
+  "eye": {
+   "iris": "8a4a20",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "fruit",
+   "lifestyle": "stealth"
+  }
+ },
+ "emperor_penguin": {
+  "name": "Emperor penguin",
+  "latin": "Aptenodytes forsteri",
+  "family": "penguin",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 115.0,
+   "tail_cm": 8.0,
+   "mass_kg": 30.0
+  },
+  "sources": {
+   "page": "Emperor penguin",
+   "url": "https://en.wikipedia.org/wiki/Emperor_penguin?oldid=1391702559",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Mitochondrial and nuclear DNA evidence suggests this split occurred around 40 million years ago.\n\n\n== Description ==\n\nAdult emperor penguins are 110–120 cm (43–47 in) in length, averaging 115 cm (45 in) according to Stonehouse (1975)."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "The male and female are similar in plumage and size, reaching 100 cm (39 in) in length and weighing from 22 to 45 kg (49 to 99 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "2a2f38",
+    "2a2f38",
+    "f4f2ea",
+    "1a1816",
+    "14141a",
+    "e8b040",
+    "0",
+    "2a2f38",
+    "2a2f38"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "penguin"
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "coast",
+   "climate": "arctic",
+   "diet": "fish",
+   "lifestyle": "swimming"
+  }
+ },
+ "mute_swan": {
+  "name": "Mute swan",
+  "latin": "Cygnus olor",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 150.0,
+   "tail_cm": 20.0,
+   "mass_kg": 11.0
+  },
+  "sources": {
+   "page": "Mute swan",
+   "url": "https://en.wikipedia.org/wiki/Mute_swan?oldid=1390676687",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Typically measuring 140 to 160 cm (55 to 63 in) in length, this large swan is wholly white in plumage, with an orange beak bordered with black."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "In several studies from Great Britain, males (known as cobs) were found to average from about 10.6 to 11.87 kg (23.4 to 26.2 lb), with a weight range of 9.2–14.3 kg (20–32 lb), while the slightly smaller females (known as pens) averaged about 8.5 to 9.67 kg (18.7 to 21.3 lb), with a weight range of 7.6–10.6 kg (17–23 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "f3f1ec",
+    "f5f3ef",
+    "f5f3ef",
+    "1f1c1a",
+    "f4f2ed",
+    "d86a28",
+    "0",
+    "f3f1ec",
+    "f3f1ec"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "waterfowl"
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "lake",
+   "climate": "temperate",
+   "diet": "plants",
+   "lifestyle": "swimming"
+  }
+ },
+ "mallard": {
+  "name": "Mallard",
+  "latin": "Anas platyrhynchos",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 58.0,
+   "tail_cm": 9.0,
+   "mass_kg": 1.1
+  },
+  "sources": {
+   "page": "Mallard",
+   "url": "https://en.wikipedia.org/wiki/Mallard?oldid=1392523180",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "The mallard is 50–65 cm (20–26 in) long, of which the body makes up around two-thirds the length."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "It is often slightly heavier than most other dabbling ducks, weighing 0.7–1.6 kg (1.5–3.5 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "7a6e62",
+    "b0a89e",
+    "d8d3ca",
+    "e07a28",
+    "1f5a3a",
+    "d8c040",
+    "0",
+    "e8e4dc",
+    "17130f"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "waterfowl"
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "lake",
+   "climate": "temperate",
+   "diet": "plants",
+   "lifestyle": "swimming"
+  }
+ },
+ "indian_peafowl": {
+  "name": "Indian peafowl",
+  "latin": "Pavo cristatus",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 110.0,
+   "tail_cm": 150.0,
+   "mass_kg": 5.0
+  },
+  "sources": {
+   "page": "Indian peafowl",
+   "url": "https://en.wikipedia.org/wiki/Indian_peafowl?oldid=1388817474",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "A male peafowl or peacock is a larger sized bird with an average bill to tail length of 100–120 cm (40–46 in) and as much as 200–230 cm (78–90 in) to the end of a fully grown train."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "It weighs 4.1–5.2 kg (9–11.5 lb) and is amongst the heaviest birds in Phasianidae."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "2a6a4a",
+    "1f4aa0",
+    "1a2a50",
+    "8a7a68",
+    "1f4aa8",
+    "e8e2d6",
+    "0",
+    "2a7a50",
+    "2a7a50"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "train"
+  },
+  "eye": {
+   "iris": "3a2010",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "hot",
+   "diet": "omnivore",
+   "lifestyle": "display"
+  }
+ },
+ "toco_toucan": {
+  "name": "Toco toucan",
+  "latin": "Ramphastos toco",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 60.0,
+   "tail_cm": 15.0,
+   "mass_kg": 0.65
+  },
+  "sources": {
+   "page": "Toco toucan",
+   "url": "https://en.wikipedia.org/wiki/Toco_toucan?oldid=1388850043",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Very similar to the nominate subspecies, but is said to be slightly smaller, with a shorter bill and whiter throat; however, measurements of individuals from both subspecies have found that differences in size are not consistent.\n\n\n== Description ==\n\nToco toucans are the largest identified species of toucan, with an average length of 56 cm (22 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Among standard measurements, the wing chord is 22 to 26 cm (8.7 to 10.2 in), the tail is 14.1 to 17.9 cm (5.6 to 7.0 in) and the tarsus is 4.8 to 6.5 cm (1.9 to 2.6 in)."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "14110f",
+    "14110f",
+    "14110f",
+    "5a8ab0",
+    "f3efe6",
+    "e8882a",
+    "0",
+    "14110f",
+    "14110f"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "toucan"
+  },
+  "eye": {
+   "iris": "2a4a70",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "fruit",
+   "lifestyle": "climbing"
+  }
+ },
+ "chimpanzee": {
+  "name": "Chimpanzee",
+  "latin": "Pan troglodytes",
+  "family": "ape",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 85.0,
+   "tail_cm": null,
+   "mass_kg": 50.0
+  },
+  "sources": {
+   "page": "Chimpanzee",
+   "url": "https://en.wikipedia.org/wiki/Chimpanzee?oldid=1392638578",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "The chimpanzee has longer arms than legs, with an average arm length of 83 cm (2.72 ft)."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "1a1614",
+    "1c1815",
+    "1f1a17",
+    "1a1614",
+    "4a382e",
+    "8a6a56",
+    "8a6a56",
+    "0",
+    "0"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 45.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "5a3418",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "omnivore",
+   "lifestyle": "climbing"
+  }
+ },
+ "western_gorilla": {
+  "name": "Western gorilla",
+  "latin": "Gorilla gorilla",
+  "family": "ape",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 165.0,
+   "tail_cm": null,
+   "mass_kg": 160.0
+  },
+  "sources": {
+   "page": "Western gorilla",
+   "url": "https://en.wikipedia.org/wiki/Western_gorilla?oldid=1390456168",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Males average 1.67 m (5.5 ft) although reaching a height up to 1.76 m (5.8 ft), with males weighing 145–191 kg (320–421 lb) and females weighing 58–72 kg (128–159 lb)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males average 1.67 m (5.5 ft) although reaching a height up to 1.76 m (5.8 ft), with males weighing 145–191 kg (320–421 lb) and females weighing 58–72 kg (128–159 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "3a3430",
+    "2a2522",
+    "2a2522",
+    "1f1b19",
+    "1a1716",
+    "1a1716",
+    "1a1716",
+    "0",
+    "0"
+   ],
+   "tip_share": 0.1,
+   "hair_mm": 40.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "4a2a14",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "plants",
+   "lifestyle": "foraging"
+  }
+ },
+ "bornean_orangutan": {
+  "name": "Bornean orangutan",
+  "latin": "Pongo pygmaeus",
+  "family": "ape",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 135.0,
+   "tail_cm": null,
+   "mass_kg": 75.0
+  },
+  "sources": {
+   "page": "Bornean orangutan",
+   "url": "https://en.wikipedia.org/wiki/Bornean_orangutan?oldid=1390456343",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "A survey of wild orangutans found that males weigh on average 75 kg (165 lb), ranging from 50 to 100 kg (110 to 220 lb), and 1.2–1.7 m (3 ft 11 in – 5 ft 7 in) long; females average 38.5 kg (85 lb), ranging from 30 to 50 kg (66 to 110 lb), and 1–1.2 m (3 ft 3 in – 3 ft 11 in) long."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "A survey of wild orangutans found that males weigh on average 75 kg (165 lb), ranging from 50 to 100 kg (110 to 220 lb), and 1.2–1.7 m (3 ft 11 in – 5 ft 7 in) long; females average 38.5 kg (85 lb), ranging from 30 to 50 kg (66 to 110 lb), and 1–1.2 m (3 ft 3 in – 3 ft 11 in) long."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8a4420",
+    "96501f",
+    "8a4420",
+    "8a4420",
+    "5a4438",
+    "5a4438",
+    "5a4438",
+    "0",
+    "0"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 110.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "4a2a14",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "fruit",
+   "lifestyle": "climbing"
+  }
+ },
+ "lar_gibbon": {
+  "name": "Lar gibbon",
+  "latin": "Hylobates lar",
+  "family": "ape",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 50.0,
+   "tail_cm": null,
+   "mass_kg": 5.5
+  },
+  "sources": {
+   "page": "Lar gibbon",
+   "url": "https://en.wikipedia.org/wiki/Lar_gibbon?oldid=1388427515",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "c8b088",
+    "d0ba94",
+    "c8b088",
+    "ece4d4",
+    "1f1a17",
+    "1f1a17",
+    "1f1a17",
+    "0",
+    "0"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 50.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "3a2010",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "fruit",
+   "lifestyle": "climbing"
+  }
+ },
+ "rhesus_macaque": {
+  "name": "Rhesus macaque",
+  "latin": "Macaca mulatta",
+  "family": "tailed_primate",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 50.0,
+   "tail_cm": 22.0,
+   "mass_kg": 7.0
+  },
+  "sources": {
+   "page": "Rhesus macaque",
+   "url": "https://en.wikipedia.org/wiki/Rhesus_macaque?oldid=1390485081",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Generally brown or grey in colour, it is 47–53 cm (19–21 in) in length with a 20.7–22.9 cm (8.1–9.0 in) tail and weighs 5.3–7.7 kg (12–17 lb)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Generally brown or grey in colour, it is 47–53 cm (19–21 in) in length with a 20.7–22.9 cm (8.1–9.0 in) tail and weighs 5.3–7.7 kg (12–17 lb)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Generally brown or grey in colour, it is 47–53 cm (19–21 in) in length with a 20.7–22.9 cm (8.1–9.0 in) tail and weighs 5.3–7.7 kg (12–17 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8a7658",
+    "9a866a",
+    "c8baa4",
+    "9a8a74",
+    "c08a78",
+    "c08a78",
+    "c08a78",
+    "8a7658",
+    "7a684e"
+   ],
+   "tip_share": 0.05,
+   "hair_mm": 28.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "8a5a28",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "hot",
+   "diet": "omnivore",
+   "lifestyle": "climbing"
+  }
+ },
+ "mandrill": {
+  "name": "Mandrill",
+  "latin": "Mandrillus sphinx",
+  "family": "tailed_primate",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 80.0,
+   "tail_cm": 8.0,
+   "mass_kg": 28.0
+  },
+  "sources": {
+   "page": "Mandrill",
+   "url": "https://en.wikipedia.org/wiki/Mandrill?oldid=1390456716",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Males have a 70–95 cm (28–37 in) head-body length and weigh 19–30 kg (42–66 lb) while females have a 55–70 cm (22–28 in) head-body length and weigh 10–15 kg (22–33 lb)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Both sexes have 7–10 cm (2.8–3.9 in) long tails."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males have a 70–95 cm (28–37 in) head-body length and weigh 19–30 kg (42–66 lb) while females have a 55–70 cm (22–28 in) head-body length and weigh 10–15 kg (22–33 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5a5440",
+    "6a644e",
+    "c8bca0",
+    "5a5442",
+    "c03a2a",
+    "4a7ab8",
+    "b88a7a",
+    "5a5440",
+    "5a5440"
+   ],
+   "tip_share": 0.1,
+   "hair_mm": 45.0,
+   "pattern": "mandrill"
+  },
+  "eye": {
+   "iris": "8a5a28",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "omnivore",
+   "lifestyle": "foraging"
+  }
+ },
+ "ring_tailed_lemur": {
+  "name": "Ring-tailed lemur",
+  "latin": "Lemur catta",
+  "family": "tailed_primate",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 42.0,
+   "tail_cm": 60.0,
+   "mass_kg": 2.2
+  },
+  "sources": {
+   "page": "Ring-tailed lemur",
+   "url": "https://en.wikipedia.org/wiki/Ring-tailed_lemur?oldid=1390066635",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Its head–body length ranges between 39 and 46 cm (15 and 18 in), its tail length is 56 and 63 cm (22 and 25 in), and its total length is 95 and 110 cm (37 and 43 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Its head–body length ranges between 39 and 46 cm (15 and 18 in), its tail length is 56 and 63 cm (22 and 25 in), and its total length is 95 and 110 cm (37 and 43 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Its average weight is 2.2 kilograms (4.9 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8a8278",
+    "a09890",
+    "ece7de",
+    "a8a098",
+    "efeae2",
+    "1f1a18",
+    "efeae2",
+    "efeae2",
+    "17130f"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 30.0,
+   "pattern": "ringed_tail"
+  },
+  "eye": {
+   "iris": "e0902a",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "hot",
+   "diet": "fruit",
+   "lifestyle": "climbing"
+  }
+ },
+ "common_bottlenose_dolphin": {
+  "name": "Common bottlenose dolphin",
+  "latin": "Tursiops truncatus",
+  "family": "cetacean",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 280.0,
+   "tail_cm": null,
+   "mass_kg": 250.0
+  },
+  "sources": {
+   "page": "Common bottlenose dolphin",
+   "url": "https://en.wikipedia.org/wiki/Common_bottlenose_dolphin?oldid=1390642779",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "The bottlenose is between 2 and 4 m (6.6 and 13.1 ft) long, and weighs between 150 and 650 kg (330 and 1,430 lb)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "The bottlenose is between 2 and 4 m (6.6 and 13.1 ft) long, and weighs between 150 and 650 kg (330 and 1,430 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "56606a",
+    "76818b",
+    "cfd2d3"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "horizontal"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "temperate",
+   "diet": "fish",
+   "lifestyle": "swimming"
+  }
+ },
+ "orca": {
+  "name": "Orca",
+  "latin": "Orcinus orca",
+  "family": "cetacean",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 700.0,
+   "tail_cm": null,
+   "mass_kg": 4500.0
+  },
+  "sources": {
+   "page": "Orca",
+   "url": "https://en.wikipedia.org/wiki/Orca?oldid=1392545212",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Males typically range from 6 to 8 m (20 to 26 ft) long and weigh in excess of 6 t (5.9 long tons; 6.6 short tons)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Females are smaller, generally ranging from 5 to 7 m (16 to 23 ft) and weighing about 3 to 4 t (3.0 to 3.9 long tons; 3.3 to 4.4 short tons)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "121317",
+    "14151a",
+    "f2f0ea"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "orca"
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "cold",
+   "diet": "meat",
+   "lifestyle": "swimming"
+  }
+ },
+ "humpback_whale": {
+  "name": "Humpback whale",
+  "latin": "Megaptera novaeangliae",
+  "family": "cetacean",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 1400.0,
+   "tail_cm": null,
+   "mass_kg": 28000.0
+  },
+  "sources": {
+   "page": "Humpback whale",
+   "url": "https://en.wikipedia.org/wiki/Humpback_whale?oldid=1392638966",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Adults range in length from 14–17 m (46–56 ft) and weigh up to 40 metric tons (44 short tons)."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "2a2e34",
+    "32373e",
+    "c0c0bc"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "horizontal"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "cold",
+   "diet": "filter",
+   "lifestyle": "swimming"
+  }
+ },
+ "great_white_shark": {
+  "name": "Great white shark",
+  "latin": "Carcharodon carcharias",
+  "family": "fish",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 420.0,
+   "tail_cm": null,
+   "mass_kg": 900.0
+  },
+  "sources": {
+   "page": "Great white shark",
+   "url": "https://en.wikipedia.org/wiki/Great_white_shark?oldid=1392633680",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Early studies determined that the species grows relatively quickly; a 1985 study concluded that white sharks reach maturity nine to ten years old at a length of 3.7–4.3 m (12–14 ft)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Females weigh 1,000–1,900 kg (2,200–4,200 lb) while males weigh 680–1,000 kg (1,500–2,200 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5a6068",
+    "6c737b",
+    "eceae4"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "0a0a0c",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "swimming"
+  }
+ },
+ "scalloped_hammerhead": {
+  "name": "Scalloped hammerhead",
+  "latin": "Sphyrna lewini",
+  "family": "fish",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 280.0,
+   "tail_cm": null,
+   "mass_kg": 80.0
+  },
+  "sources": {
+   "page": "Scalloped hammerhead",
+   "url": "https://en.wikipedia.org/wiki/Scalloped_hammerhead?oldid=1384375333",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Typically, males measure 1.5 to 1.8 m (4.9 to 5.9 ft) and weigh about 29 kg (64 lb) when they attain sexual maturity, whereas the larger females measure 2.5 m (8.2 ft) and weigh about 36.2 kg (80 lb)  at sexual maturity."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "7a746a",
+    "8a857a",
+    "eae6dc"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "2a2a1a",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "tropical",
+   "diet": "meat",
+   "lifestyle": "swimming"
+  }
+ },
+ "atlantic_salmon": {
+  "name": "Atlantic salmon",
+  "latin": "Salmo salar",
+  "family": "fish",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 75.0,
+   "tail_cm": null,
+   "mass_kg": 5.0
+  },
+  "sources": {
+   "page": "Atlantic salmon",
+   "url": "https://en.wikipedia.org/wiki/Atlantic_salmon?oldid=1392632834",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "After two years at sea, the fish average 71 to 76 cm (28 to 30 in) in length and 3.6 to 5.4 kg (7.9 to 11.9 lb) in weight."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "After two years at sea, the fish average 71 to 76 cm (28 to 30 in) in length and 3.6 to 5.4 kg (7.9 to 11.9 lb) in weight."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "4a5a64",
+    "a8b0b4",
+    "eceeee"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "spots"
+  },
+  "eye": {
+   "iris": "a8a060",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "river",
+   "climate": "cold",
+   "diet": "fish",
+   "lifestyle": "swimming"
+  }
+ },
+ "goldfish": {
+  "name": "Goldfish",
+  "latin": "Carassius auratus",
+  "family": "fish",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 20.0,
+   "tail_cm": null,
+   "mass_kg": 0.2
+  },
+  "sources": {
+   "page": "Goldfish",
+   "url": "https://en.wikipedia.org/wiki/Goldfish?oldid=1387133612",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "d8701c",
+    "e08a2c",
+    "efc070"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "c8a040",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "lake",
+   "climate": "temperate",
+   "diet": "omnivore",
+   "lifestyle": "swimming"
+  }
+ },
+ "nile_crocodile": {
+  "name": "Nile crocodile",
+  "latin": "Crocodylus niloticus",
+  "family": "crocodilian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 400.0,
+   "tail_cm": null,
+   "mass_kg": 400.0
+  },
+  "sources": {
+   "page": "Nile crocodile",
+   "url": "https://en.wikipedia.org/wiki/Nile_crocodile?oldid=1389408068",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Generally, the adult male Nile crocodile is between 3.5 and 5 m (11 ft 6 in and 16 ft 5 in) in length and weighs 225 to 750 kg (496 to 1,653 lb)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Generally, the adult male Nile crocodile is between 3.5 and 5 m (11 ft 6 in and 16 ft 5 in) in length and weighs 225 to 750 kg (496 to 1,653 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "4a4a34",
+    "5e5c42",
+    "c8bf98"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "bands"
+  },
+  "eye": {
+   "iris": "a8a040",
+   "pupil": "slit"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "river",
+   "climate": "hot",
+   "diet": "meat",
+   "lifestyle": "ambush"
+  }
+ },
+ "gharial": {
+  "name": "Gharial",
+  "latin": "Gavialis gangeticus",
+  "family": "crocodilian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 400.0,
+   "tail_cm": null,
+   "mass_kg": 170.0
+  },
+  "sources": {
+   "page": "Gharial",
+   "url": "https://en.wikipedia.org/wiki/Gharial?oldid=1390451314",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Mature females are 2.6–4.5 m (8.5–14.8 ft) long, and males 3–6 m (9.8–19.7 ft)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Adult males weigh about 160 kg (350 lb) on average, but large males can reach a weight of 600–750 kg (1,320–1,650 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5e5c44",
+    "767256",
+    "ccc4a4"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "bands"
+  },
+  "eye": {
+   "iris": "a8a040",
+   "pupil": "slit"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "river",
+   "climate": "hot",
+   "diet": "fish",
+   "lifestyle": "swimming"
+  }
+ },
+ "komodo_dragon": {
+  "name": "Komodo dragon",
+  "latin": "Varanus komodoensis",
+  "family": "squamate",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 240.0,
+   "tail_cm": null,
+   "mass_kg": 70.0
+  },
+  "sources": {
+   "page": "Komodo dragon",
+   "url": "https://en.wikipedia.org/wiki/Komodo_dragon?oldid=1388106998",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "According to Guinness World Records, an average adult male will weigh 79 to 91 kg (174 to 201 lb) and measure 2.59 m (8.5 ft), while an average female will weigh 68 to 73 kg (150 to 161 lb) and measure 2.29 m (7.5 ft)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Additionally, Pleistocene fossils of Varanus found in Java and Timor may belong to the Komodo dragon.\n\n\n== Description ==\n\nIn the wild, adult Komodo dragons usually weigh around 70 kg (150 lb), although captive specimens often weigh more."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "4e4a40",
+    "5a554a",
+    "6a6458"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "4a3018",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "tropical",
+   "diet": "carrion",
+   "lifestyle": "ambush"
+  }
+ },
+ "green_iguana": {
+  "name": "Green iguana",
+  "latin": "Iguana iguana",
+  "family": "squamate",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 150.0,
+   "tail_cm": null,
+   "mass_kg": 4.0
+  },
+  "sources": {
+   "page": "Green iguana",
+   "url": "https://en.wikipedia.org/wiki/Green_iguana?oldid=1388600991",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Adults typically grow to 1.2 to 1.7 m (3.9 to 5.6 ft) in length from head to tail."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "A typical adult male weighs around 4 kg (8.8 lb) while the smaller adult female typically weighs 1.2 to 3 kg (2.6 to 6.6 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5a7a3a",
+    "6c8c48",
+    "a0b080"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "bands"
+  },
+  "eye": {
+   "iris": "a86a2a",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "plants",
+   "lifestyle": "climbing"
+  }
+ },
+ "panther_chameleon": {
+  "name": "Panther chameleon",
+  "latin": "Furcifer pardalis",
+  "family": "squamate",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 40.0,
+   "tail_cm": null,
+   "mass_kg": 0.16
+  },
+  "sources": {
+   "page": "Panther chameleon",
+   "url": "https://en.wikipedia.org/wiki/Panther_chameleon?oldid=1380583138",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Although currently regarded as a single widespread and variably-colored species, evidence from genetics and captive breeding indicates that it possibly should be split into several different species.\n\n\n== Description ==\nPanther chameleons grow 16-20\" (40–51 cm) long, with females typically being smaller than males."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "2a8a6a",
+    "3a9a78",
+    "a8c8a0"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "bands"
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "insects",
+   "lifestyle": "climbing"
+  }
+ },
+ "leopard_gecko": {
+  "name": "Leopard gecko",
+  "latin": "Eublepharis macularius",
+  "family": "squamate",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 24.0,
+   "tail_cm": null,
+   "mass_kg": 0.06
+  },
+  "sources": {
+   "page": "Leopard gecko",
+   "url": "https://en.wikipedia.org/wiki/Leopard_gecko?oldid=1385624972",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Adult females are about 18 to 20 cm (7.1 to 7.9 in) in length and weigh about 50 to 70 g (1.8 to 2.5 oz), while adult male geckos are about 20 to 28 cm (7.9 to 11.0 in) in length and weigh about 60 to 80 g (2.1 to 2.8 oz)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Adult females are about 18 to 20 cm (7.1 to 7.9 in) in length and weigh about 50 to 70 g (1.8 to 2.5 oz), while adult male geckos are about 20 to 28 cm (7.9 to 11.0 in) in length and weigh about 60 to 80 g (2.1 to 2.8 oz)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "d8b050",
+    "dcb860",
+    "efe8d8"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "spots"
+  },
+  "eye": {
+   "iris": "b8a070",
+   "pupil": "slit"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "desert",
+   "climate": "hot",
+   "diet": "insects",
+   "lifestyle": "burrowing"
+  }
+ },
+ "boa_constrictor": {
+  "name": "Boa constrictor",
+  "latin": "Boa constrictor",
+  "family": "serpent",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 240.0,
+   "tail_cm": null,
+   "mass_kg": 15.0
+  },
+  "sources": {
+   "page": "Boa constrictor",
+   "url": "https://en.wikipedia.org/wiki/Boa_constrictor?oldid=1389265369",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "They include:\n\nB. c. amarali Stull, 1932\nB. c. melanogaster Langhammer, 1983: a nomen dubium\n\n\n== Description ==\n\n\n=== Size and weight ===\nThe boa constrictor is a large snake, although it is only modestly sized in comparison to other large snakes, such as the reticulated python, Burmese python, or the occasionally sympatric green anaconda, and can reach lengths from 3 to 13 ft (0.91 to 3.96 m) depending on the local"
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Females, the larger sex, more commonly weigh 10 to 15 kg (22 to 33 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8a6a4a",
+    "9a7a58",
+    "d8c8a8"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "saddles"
+  },
+  "eye": {
+   "iris": "8a6a4a",
+   "pupil": "slit"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "meat",
+   "lifestyle": "ambush"
+  }
+ },
+ "king_cobra": {
+  "name": "King cobra",
+  "latin": "Ophiophagus hannah",
+  "family": "serpent",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 350.0,
+   "tail_cm": null,
+   "mass_kg": 6.0
+  },
+  "sources": {
+   "page": "King cobra",
+   "url": "https://en.wikipedia.org/wiki/King_cobra?oldid=1386607263",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "With an average length of 3.18 to 4 m (10.4 to 13.1 ft) and a record length of 5.85 m (19.2 ft), it is the world's longest venomous snake and among the heaviest."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "4a4a30",
+    "5a583a",
+    "d8c890"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "bands"
+  },
+  "eye": {
+   "iris": "a87a30",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "meat",
+   "lifestyle": "stealth"
+  }
+ },
+ "western_diamondback": {
+  "name": "Western diamondback rattlesnake",
+  "latin": "Crotalus atrox",
+  "family": "serpent",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 120.0,
+   "tail_cm": null,
+   "mass_kg": 2.0
+  },
+  "sources": {
+   "page": "Western diamondback rattlesnake",
+   "url": "https://en.wikipedia.org/wiki/Western_diamondback_rattlesnake?oldid=1390340792",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Rattlesnakes of this species considered medium-sized weigh up to 1.23 to 2.7 kg (3 to 6 lb), while very large specimens can reportedly weigh up to 6.7 kg (15 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8a7a62",
+    "9a8a70",
+    "d8ccb0"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "diamonds"
+  },
+  "eye": {
+   "iris": "a88a50",
+   "pupil": "slit"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "desert",
+   "climate": "hot",
+   "diet": "meat",
+   "lifestyle": "ambush"
+  }
+ },
+ "emerald_tree_boa": {
+  "name": "Emerald tree boa",
+  "latin": "Corallus caninus",
+  "family": "serpent",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 180.0,
+   "tail_cm": null,
+   "mass_kg": 1.5
+  },
+  "sources": {
+   "page": "Emerald tree boa",
+   "url": "https://en.wikipedia.org/wiki/Emerald_tree_boa?oldid=1387520345",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Trade of the species is controlled internationally under CITES Appendix II.\n\n\n== Description ==\n Adults grow to about 6 feet (1.8 m) in length."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "2a8a3a",
+    "3a9a48",
+    "d8d878"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "saddles"
+  },
+  "eye": {
+   "iris": "c8b050",
+   "pupil": "slit"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "meat",
+   "lifestyle": "climbing"
+  }
+ },
+ "common_frog": {
+  "name": "Common frog",
+  "latin": "Rana temporaria",
+  "family": "generalized",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 8.0,
+   "tail_cm": null,
+   "mass_kg": 0.03
+  },
+  "sources": {
+   "page": "Common frog",
+   "url": "https://en.wikipedia.org/wiki/Common_frog?oldid=1371074037",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "R. t. temporaria is the most common subspecies of this frog.\n\n\n== Description ==\nThe adult common frog has a body length of 6 to 9 centimetres (2.4 to 3.5 in)."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "7a7a40",
+    "8a8a4a",
+    "d8d4b0"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "spots"
+  },
+  "eye": {
+   "iris": "b89a40",
+   "pupil": "horizontal"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "swamp",
+   "climate": "temperate",
+   "diet": "insects",
+   "lifestyle": "swimming"
+  }
+ },
+ "axolotl": {
+  "name": "Axolotl",
+  "latin": "Ambystoma mexicanum",
+  "family": "generalized",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 23.0,
+   "tail_cm": null,
+   "mass_kg": 0.15
+  },
+  "sources": {
+   "page": "Axolotl",
+   "url": "https://en.wikipedia.org/wiki/Axolotl?oldid=1392282753",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Some sources prefer the term \"Mexican axolotl\" to refer to this species unambiguously, as \"axolotl\" may be used for unmetamorphosed individuals of other Ambystoma species, although the word is most commonly used to refer to wild A. mexicanum and captive individuals.\n\n\n== Description ==\n\nA sexually mature adult axolotl, at age 18–27 months, ranges in length from 15 to 45 cm (6 to 18 in); a size close to 23 cm (9 in) i"
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "e8c4c0",
+    "ecccc8",
+    "f0d8d4"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "1a1010",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "lake",
+   "climate": "temperate",
+   "diet": "insects",
+   "lifestyle": "swimming"
+  }
+ },
+ "praying_mantis": {
+  "name": "European mantis",
+  "latin": "Mantis religiosa",
+  "family": "insect",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 7.0,
+   "tail_cm": null,
+   "mass_kg": 0.004
+  },
+  "sources": {
+   "page": "European mantis",
+   "url": "https://en.wikipedia.org/wiki/European_mantis?oldid=1387508295",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "6a9a3a",
+    "7aaa48",
+    "9aba60"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "8aa850",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "temperate",
+   "diet": "insects",
+   "lifestyle": "ambush"
+  }
+ },
+ "stag_beetle": {
+  "name": "Stag beetle",
+  "latin": "Lucanus cervus",
+  "family": "insect",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 6.0,
+   "tail_cm": null,
+   "mass_kg": 0.004
+  },
+  "sources": {
+   "page": "Stag beetle",
+   "url": "https://en.wikipedia.org/wiki/Stag_beetle?oldid=1365839587",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "2a1610",
+    "3a1c14",
+    "17100d"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "sap",
+   "lifestyle": "burrowing"
+  }
+ },
+ "western_honey_bee": {
+  "name": "Western honey bee",
+  "latin": "Apis mellifera",
+  "family": "insect",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 1.4,
+   "tail_cm": null,
+   "mass_kg": 0.0001
+  },
+  "sources": {
+   "page": "Western honey bee",
+   "url": "https://en.wikipedia.org/wiki/Western_honey_bee?oldid=1390423667",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8a5a20",
+    "a8742c",
+    "5a3a18"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "bands"
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "temperate",
+   "diet": "nectar",
+   "lifestyle": "flying"
+  }
+ },
+ "monarch_butterfly": {
+  "name": "Monarch butterfly",
+  "latin": "Danaus plexippus",
+  "family": "insect",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 3.5,
+   "tail_cm": null,
+   "mass_kg": 0.0005
+  },
+  "sources": {
+   "page": "Monarch butterfly",
+   "url": "https://en.wikipedia.org/wiki/Monarch_butterfly?oldid=1390393785",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Its length ranges from 2.5 to 4.5 cm (0.98 to 1.77 in)."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "d8701c",
+    "d8701c",
+    "14100e"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "wing_veins"
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "temperate",
+   "diet": "nectar",
+   "lifestyle": "flying"
+  }
+ },
+ "goliath_birdeater": {
+  "name": "Goliath birdeater",
+  "latin": "Theraphosa blondi",
+  "family": "arachnid",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 12.0,
+   "tail_cm": null,
+   "mass_kg": 0.17
+  },
+  "sources": {
+   "page": "Goliath birdeater",
+   "url": "https://en.wikipedia.org/wiki/Goliath_birdeater?oldid=1386786200",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Found in northern South America, it is the largest spider in the world by mass (175 g (6.2 oz)) and body length (up to 13 cm (5.1 in)), and second to the giant huntsman spider by leg span."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Found in northern South America, it is the largest spider in the world by mass (175 g (6.2 oz)) and body length (up to 13 cm (5.1 in)), and second to the giant huntsman spider by leg span."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "4a2e1e",
+    "5a3a26",
+    "3a2418"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "insects",
+   "lifestyle": "ambush"
+  }
+ },
+ "emperor_scorpion": {
+  "name": "Emperor scorpion",
+  "latin": "Pandinus imperator",
+  "family": "arachnid",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 20.0,
+   "tail_cm": null,
+   "mass_kg": 0.03
+  },
+  "sources": {
+   "page": "Emperor scorpion",
+   "url": "https://en.wikipedia.org/wiki/Emperor_scorpion?oldid=1390368957",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "It is a popular species in the pet trade and is protected by CITES to prevent over-collecting that might affect the species' survival.\n\n\n== Description ==\n\nThe emperor scorpion (Pandinus imperator) is one of the largest species of scorpion in the world, with adults averaging about 20 centimetres (7.9 in) in length with a weight of 30 grams (1.1 oz)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "It is a popular species in the pet trade and is protected by CITES to prevent over-collecting that might affect the species' survival.\n\n\n== Description ==\n\nThe emperor scorpion (Pandinus imperator) is one of the largest species of scorpion in the world, with adults averaging about 20 centimetres (7.9 in) in length with a weight of 30 grams (1.1 oz)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "14161a",
+    "1a1d22",
+    "14161a"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "insects",
+   "lifestyle": "burrowing"
+  }
+ },
+ "red_king_crab": {
+  "name": "Red king crab",
+  "latin": "Paralithodes camtschaticus",
+  "family": "crustacean",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 23.0,
+   "tail_cm": null,
+   "mass_kg": 6.0
+  },
+  "sources": {
+   "page": "Red king crab",
+   "url": "https://en.wikipedia.org/wiki/Red_king_crab?oldid=1374682832",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a83020",
+    "b84030",
+    "d8b8a0"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "cold",
+   "diet": "omnivore",
+   "lifestyle": "foraging"
+  }
+ },
+ "tyrannosaurus": {
+  "name": "Tyrannosaurus",
+  "latin": "Tyrannosaurus rex",
+  "family": "dinosaur",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 1200.0,
+   "tail_cm": null,
+   "mass_kg": 8000.0
+  },
+  "sources": {
+   "page": "Tyrannosaurus",
+   "url": "https://en.wikipedia.org/wiki/Tyrannosaurus?oldid=1392851865",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "T. mcraeensis was estimated at 12 metres (39 ft) long, which is similar to the size of an adult T. rex."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Historically average adult mass estimates have varied widely over the years, from as low as 4.5 t (4.4 long tons; 5.0 short tons), to more than 7.2 t (7.1 long tons; 7.9 short tons), with most modern estimates ranging between 5.4 and 8.0 t (5.3 and 7.9 long tons; 6.0 and 8.8 short tons)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5a4a38",
+    "6a5842",
+    "a08c6c"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "bands"
+  },
+  "eye": {
+   "iris": "c89a30",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "hot",
+   "diet": "meat",
+   "lifestyle": "ambush"
+  }
+ },
+ "velociraptor": {
+  "name": "Velociraptor",
+  "latin": "Velociraptor mongoliensis",
+  "family": "dinosaur",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 175.0,
+   "tail_cm": null,
+   "mass_kg": 17.0
+  },
+  "sources": {
+   "page": "Velociraptor",
+   "url": "https://en.wikipedia.org/wiki/Velociraptor?oldid=1392665823",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Smaller than other dromaeosaurids like Deinonychus and Achillobator, Velociraptor was about 1.5–2.07 m (4.9–6.8 ft) long with a body mass of around 14.1–19.7 kg (31–43 lb)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Smaller than other dromaeosaurids like Deinonychus and Achillobator, Velociraptor was about 1.5–2.07 m (4.9–6.8 ft) long with a body mass of around 14.1–19.7 kg (31–43 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "6a4a30",
+    "8a6444",
+    "d8c8a8"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "bands"
+  },
+  "eye": {
+   "iris": "d8a030",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "desert",
+   "climate": "hot",
+   "diet": "meat",
+   "lifestyle": "ambush"
+  }
+ },
+ "triceratops": {
+  "name": "Triceratops",
+  "latin": "Triceratops horridus",
+  "family": "dinosaur",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 850.0,
+   "tail_cm": null,
+   "mass_kg": 7000.0
+  },
+  "sources": {
+   "page": "Triceratops",
+   "url": "https://en.wikipedia.org/wiki/Triceratops?oldid=1392751711",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "It was also one of the largest, measuring around 8–9 meters (26–30 ft) long and weighing around 6–10 tonnes (13,000–22,000 lb), though some specimens would have weighed much heavier."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "It was also one of the largest, measuring around 8–9 meters (26–30 ft) long and weighing around 6–10 tonnes (13,000–22,000 lb), though some specimens would have weighed much heavier."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "6a5a44",
+    "7a6a50",
+    "a89878"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "8a5a28",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "hot",
+   "diet": "plants",
+   "lifestyle": "herding"
+  }
+ },
+ "african_elephant": {
+  "name": "African bush elephant",
+  "latin": "Loxodonta africana",
+  "family": "proboscidean",
+  "measures": {
+   "shoulder_cm": 320.0,
+   "body_cm": 650.0,
+   "tail_cm": 120.0,
+   "mass_kg": 6000.0
+  },
+  "sources": {
+   "page": "African bush elephant",
+   "url": "https://en.wikipedia.org/wiki/African_bush_elephant?oldid=1391128713",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "It is the largest living terrestrial animal, with fully grown bulls reaching an average shoulder height of 3.04–3.36 m (10.0–11.0 ft) and a body mass of 5.2–6.9 t (5.7–7.6 short tons); the largest recorded specimen had a shoulder height of 3.96 m (13.0 ft) and an estimated body mass of 10.4 t (11.5 short tons)."
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "It is the largest living terrestrial animal, with fully grown bulls reaching an average shoulder height of 3.04–3.36 m (10.0–11.0 ft) and a body mass of 5.2–6.9 t (5.7–7.6 short tons); the largest recorded specimen had a shoulder height of 3.96 m (13.0 ft) and an estimated body mass of 10.4 t (11.5 short tons)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "6a645e",
+    "76706a",
+    "6a645e"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "6a4a28",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "plants",
+   "lifestyle": "herding"
+  }
+ },
+ "white_rhinoceros": {
+  "name": "White rhinoceros",
+  "latin": "Ceratotherium simum",
+  "family": "proboscidean",
+  "measures": {
+   "shoulder_cm": 175.0,
+   "body_cm": 370.0,
+   "tail_cm": 60.0,
+   "mass_kg": 2000.0
+  },
+  "sources": {
+   "page": "White rhinoceros",
+   "url": "https://en.wikipedia.org/wiki/White_rhinoceros?oldid=1392759191",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "The head and body length is 3.7–4 m (12.1–13.1 ft) in bulls and 3.35–3.65 m (11.0–12.0 ft) in cows, with the tail adding another 70 cm (28 in), and the shoulder height is 170–186 cm (5.58–6.10 ft) in the bull and 160–177 cm (5.25–5.81 ft) in the cow."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "The head and body length is 3.7–4 m (12.1–13.1 ft) in bulls and 3.35–3.65 m (11.0–12.0 ft) in cows, with the tail adding another 70 cm (28 in), and the shoulder height is 170–186 cm (5.58–6.10 ft) in the bull and 160–177 cm (5.25–5.81 ft) in the cow."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "7c766e",
+    "88827a",
+    "7c766e"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "horizontal"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "grazing",
+   "lifestyle": "herding"
+  }
+ },
+ "red_kangaroo": {
+  "name": "Red kangaroo",
+  "latin": "Osphranter rufus",
+  "family": "marsupial",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 140.0,
+   "tail_cm": 105.0,
+   "mass_kg": 65.0
+  },
+  "sources": {
+   "page": "Red kangaroo",
+   "url": "https://en.wikipedia.org/wiki/Red_kangaroo?oldid=1390514854",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Males grow up to a head-and-body length of 1.3–1.6 m (4 ft 3 in – 5 ft 3 in) with a tail that adds a further 1.2 m (3 ft 11 in) to the total length."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Females are considerably smaller, with a head-and-body length of 85–105 cm (33–41 in) and tail length of 65–85 cm (26–33 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Females can weigh from 18 to 40 kg (40 to 88 lb), while males typically weigh about twice as much at 55 to 90 kg (121 to 198 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a85a34",
+    "b56a42",
+    "e8dcc8"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 12.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "3a2010",
+   "pupil": "horizontal"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "desert",
+   "climate": "hot",
+   "diet": "grazing",
+   "lifestyle": "jumping"
+  }
+ },
+ "european_rabbit": {
+  "name": "European rabbit",
+  "latin": "Oryctolagus cuniculus",
+  "family": "small_mammal",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 40.0,
+   "tail_cm": 5.0,
+   "mass_kg": 1.6
+  },
+  "sources": {
+   "page": "European rabbit",
+   "url": "https://en.wikipedia.org/wiki/European_rabbit?oldid=1391814791",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "They dispersed away from these refugia into central Spain after glaciers retreated, in the Early Holocene epoch roughly 11.5 thousand years ago.\n\n\n== Description ==\n\nAdult European rabbits typically range from 36 to 38 centimetres (14 to 15 inches) in length and weigh 1.5 to 3 kilograms (3.3 to 6.6 pounds)."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "They dispersed away from these refugia into central Spain after glaciers retreated, in the Early Holocene epoch roughly 11.5 thousand years ago.\n\n\n== Description ==\n\nAdult European rabbits typically range from 36 to 38 centimetres (14 to 15 inches) in length and weigh 1.5 to 3 kilograms (3.3 to 6.6 pounds)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "7a6a58",
+    "8c7c68",
+    "e4dccf"
+   ],
+   "tip_share": 0.3,
+   "hair_mm": 22.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "3a2010",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "temperate",
+   "diet": "grazing",
+   "lifestyle": "burrowing"
+  }
+ },
+ "red_squirrel": {
+  "name": "Red squirrel",
+  "latin": "Sciurus vulgaris",
+  "family": "small_mammal",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 21.0,
+   "tail_cm": 17.0,
+   "mass_kg": 0.3
+  },
+  "sources": {
+   "page": "Red squirrel",
+   "url": "https://en.wikipedia.org/wiki/Red_squirrel?oldid=1389833817",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Population of red squirrels in the island of Bornholm is S. v. vulgaris, but the rest of the Danish archipelago is inhabited by S. v. fuscoater.\n\n\n== Description ==\n\nThe red squirrel has a typical head-and-body length of 19 to 23 cm (7.5 to 9.1 in), a tail length of 15 to 20 cm (5.9 to 7.9 in), and a mass of 250 to 340 g (8.8 to 12.0 oz)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Population of red squirrels in the island of Bornholm is S. v. vulgaris, but the rest of the Danish archipelago is inhabited by S. v. fuscoater.\n\n\n== Description ==\n\nThe red squirrel has a typical head-and-body length of 19 to 23 cm (7.5 to 9.1 in), a tail length of 15 to 20 cm (5.9 to 7.9 in), and a mass of 250 to 340 g (8.8 to 12.0 oz)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Population of red squirrels in the island of Bornholm is S. v. vulgaris, but the rest of the Danish archipelago is inhabited by S. v. fuscoater.\n\n\n== Description ==\n\nThe red squirrel has a typical head-and-body length of 19 to 23 cm (7.5 to 9.1 in), a tail length of 15 to 20 cm (5.9 to 7.9 in), and a mass of 250 to 340 g (8.8 to 12.0 oz)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a04c22",
+    "b05a2c",
+    "f3ece0"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 22.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "seeds",
+   "lifestyle": "climbing"
+  }
+ },
+ "eurasian_otter": {
+  "name": "Eurasian otter",
+  "latin": "Lutra lutra",
+  "family": "small_mammal",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 75.0,
+   "tail_cm": 42.0,
+   "mass_kg": 8.0
+  },
+  "sources": {
+   "page": "Eurasian otter",
+   "url": "https://en.wikipedia.org/wiki/Eurasian_otter?oldid=1388845016",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Normally, this species is 57 to 95 cm (22.5 to 37.5 in) long, not counting a tail of 35–45 cm (14–17.5 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Normally, this species is 57 to 95 cm (22.5 to 37.5 in) long, not counting a tail of 35–45 cm (14–17.5 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "The otter's average body weight is 7 to 12 kg (15 to 26 lb), although occasionally a large old male may reach up to 17 kg (37 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "4e3a2c",
+    "5a4434",
+    "b8a48c"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 14.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "river",
+   "climate": "temperate",
+   "diet": "fish",
+   "lifestyle": "swimming"
+  }
+ },
+ "european_badger": {
+  "name": "European badger",
+  "latin": "Meles meles",
+  "family": "small_mammal",
+  "measures": {
+   "shoulder_cm": 30.0,
+   "body_cm": 75.0,
+   "tail_cm": 16.0,
+   "mass_kg": 11.0
+  },
+  "sources": {
+   "page": "European badger",
+   "url": "https://en.wikipedia.org/wiki/European_badger?oldid=1392196863",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Adults measure 25–30 cm (9.8–11.8 in) at the shoulder, 60–90 cm (24–35 in) in body length, 12–24 cm (4.7–9.4 in) in tail length, 7.5–13 cm (3.0–5.1 in) in hind foot length and 3.5–7 cm (1.4–2.8 in) in ear height."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Adults measure 25–30 cm (9.8–11.8 in) at the shoulder, 60–90 cm (24–35 in) in body length, 12–24 cm (4.7–9.4 in) in tail length, 7.5–13 cm (3.0–5.1 in) in hind foot length and 3.5–7 cm (1.4–2.8 in) in ear height."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Adults measure 25–30 cm (9.8–11.8 in) at the shoulder, 60–90 cm (24–35 in) in body length, 12–24 cm (4.7–9.4 in) in tail length, 7.5–13 cm (3.0–5.1 in) in hind foot length and 3.5–7 cm (1.4–2.8 in) in ear height."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Its weight varies, ranging from 7–13 kg (15–29 lb) in spring to 15–17 kg (33–37 lb) in autumn before the winter sleep period."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8a8680",
+    "97938c",
+    "1a1614"
+   ],
+   "tip_share": 0.3,
+   "hair_mm": 55.0,
+   "pattern": "badger"
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "omnivore",
+   "lifestyle": "burrowing"
+  }
+ },
+ "common_raccoon": {
+  "name": "Raccoon",
+  "latin": "Procyon lotor",
+  "family": "small_mammal",
+  "measures": {
+   "shoulder_cm": 28.0,
+   "body_cm": 55.0,
+   "tail_cm": 27.0,
+   "mass_kg": 7.0
+  },
+  "sources": {
+   "page": "Raccoon",
+   "url": "https://en.wikipedia.org/wiki/Raccoon?oldid=1389786041",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "The shoulder height is between 23 and 30 cm (9.1 and 11.8 in)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "It is the largest of the procyonid family, having a body length of 40 to 70 cm (16 to 28 in), and a body weight of 5 to 26 kg (11 to 57 lb)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The taxonomic identity of feral raccoons inhabiting Central Europe, Causasia, and Japan is unknown, as the founding populations consisted of uncategorized specimens from zoos and fur farms.\n\n\n== Description ==\n\n\n=== Physical characteristics ===\n\nHead to hindquarters, raccoons measure between 40 and 70 cm (16 and 28 in), not including the bushy tail which can measure between 20 and 40 cm (7.9 and 15.7 in), but is usua"
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "It is the largest of the procyonid family, having a body length of 40 to 70 cm (16 to 28 in), and a body weight of 5 to 26 kg (11 to 57 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "7a7268",
+    "8a8278",
+    "b0a698"
+   ],
+   "tip_share": 0.35,
+   "hair_mm": 38.0,
+   "pattern": "mask_rings"
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "omnivore",
+   "lifestyle": "climbing"
+  }
+ },
+ "spotted_hyena": {
+  "name": "Spotted hyena",
+  "latin": "Crocuta crocuta",
+  "family": "hyena",
+  "measures": {
+   "shoulder_cm": 80.0,
+   "body_cm": 140.0,
+   "tail_cm": 27.0,
+   "mass_kg": 60.0
+  },
+  "sources": {
+   "page": "Spotted hyena",
+   "url": "https://en.wikipedia.org/wiki/Spotted_hyena?oldid=1392812226",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Adults measure 95–165.8 cm (37.4–65.3 in) in body length, and have a shoulder height of 70–91.5 cm (27.6–36.0 in)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Adults measure 95–165.8 cm (37.4–65.3 in) in body length, and have a shoulder height of 70–91.5 cm (27.6–36.0 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The tail is relatively short, being 300–350 mm (12–14 in) long, and resembles a pompom in appearance."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "One individual in a study was found to exert a bite force of 4,500 newtons on the measuring instruments.\n\n\n=== Dimensions ===\nThe spotted hyena is the largest extant member of the Hyaenidae, with the females larger than males with a mean weight range of 60–70 kg (130–150 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "9a8460",
+    "a8926c",
+    "b8a480",
+    "7a664c",
+    "8a7454",
+    "3a2e26",
+    "7a664a",
+    "7a664a",
+    "14100e"
+   ],
+   "tip_share": 0.1,
+   "hair_mm": 16.0,
+   "pattern": "spots"
+  },
+  "eye": {
+   "iris": "5a3418",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "carrion",
+   "lifestyle": "endurance"
+  }
+ }
+}

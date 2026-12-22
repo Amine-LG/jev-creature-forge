@@ -15,7 +15,7 @@ try {
     has_visible_eyes:true, eye_count:'two', has_horns:true, horn_style:'curved',
     has_wings:true, has_tail:true, wing_style:'bat', wing_count:'two', bulk:2};
   const events = [
-    {type:'start',model:'jev-1.13.0'},
+    {type:'start',model:'jev-1.16.0'},
     {type:'constraints',constraints:{},warnings:[]},
     {type:'gene',gene:'body_plan',label:'Body plan',value:'quadruped',origin:'derived',
       primitive:'choice',wave_label:'Authored UI fixture',index:1,probabilities:{},
@@ -32,7 +32,7 @@ try {
       const payload=JSON.parse(init.body); window.__forgeSubmissions.push(payload);
       if(payload.prompt==='slow stop test') {
         const body=new ReadableStream({start(controller){
-          controller.enqueue(encoder.encode(JSON.stringify({type:'start',model:'jev-1.13.0'})+'\n'));
+          controller.enqueue(encoder.encode(JSON.stringify({type:'start',model:'jev-1.16.0'})+'\n'));
           init.signal?.addEventListener('abort',()=>controller.error(new DOMException('Aborted','AbortError')),{once:true});
         }});
         return Promise.resolve(new Response(body,{status:200,headers:{'content-type':'application/x-ndjson'}}));

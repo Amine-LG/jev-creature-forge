@@ -11,11 +11,12 @@ from jev_lab.core import BudgetLedger, JevRequestError, SemanticEngine, utc_now
 from .config import ARTIFACTS, LEDGER, MODEL, PASS_ID, PASS_SOFT_CAP
 
 from .constraints import CREATIVE_GENES, constraint_support, constraint_warnings, extract_constraints, resolve_constraint_support
-from .schema import GATE_GENE_IDS, GENE_DEPENDENCIES, GENES, MUTABLE_GENE_IDS, PRESENCE_GENE_IDS, VALIDITY, WAVES, Gene
+from .schema import GATE_GENE_IDS, GENE_DEPENDENCIES, LIKENESS_GENE_IDS, GENES, MUTABLE_GENE_IDS, PRESENCE_GENE_IDS, VALIDITY, WAVES, Gene
 from .semantics import PRESENCE, derivation_inputs, descendants, inactive_value, issues, shortlist, state_issues, structural_question
 from .families import contract, specialize
 from .anatomy_contract import resolve_anatomy, validate_anatomy
 from .migrations import CURRENT_GENOME_VERSION, migrate_genome
+from .phenotype import alternatives, build as build_phenotype
 from .runtime_settings import get_api_key
 from .errors import InvalidOperation
 from .scopes import extract_properties, field_address, semantic_evidence, local_semantic_evidence, attachment_questions, bind_attachments, unresolved_requests
@@ -149,6 +150,14 @@ def derived_values(genes, state: dict, constraints: dict) -> dict:
             resolved[gene.id] = value
             context[gene.id] = value
     return resolved
+
+
+def remember_likeness(genome: dict, gene_id: str, probabilities: dict) -> None:
+    """Keep the whole answer for likeness genes: the phenotype blends with it and needs no new call."""
+    if gene_id in LIKENESS_GENE_IDS:
+        stored = dict(genome.get("likeness") or {})
+        stored[gene_id] = {k: round(float(p), 4) for k, p in sorted(probabilities.items(), key=lambda kv: -kv[1]) if p >= .01}
+        genome["likeness"] = stored
 
 
 async def explore_plans(engine, prompt, genome, decisions, constraints, answer):
@@ -354,6 +363,7 @@ async def generate(prompt: str, *, explore: bool = False) -> AsyncIterator[dict]
                 decision["parent_nodes"] = [d["node_id"] for d in decisions if d["gene"] in decision.get("depends_on", [])]
                 event.update(node_id=decision["node_id"], parent_nodes=decision["parent_nodes"])
                 genome[gene.id] = decision["value"]
+                remember_likeness(genome, gene.id, decision["probabilities"])
                 wave_updates[gene.id] = decision["value"]
                 decisions.append(decision)
                 # The shared request receipt is attached only to the first gene to keep the stream compact.
@@ -364,7 +374,8 @@ async def generate(prompt: str, *, explore: bool = False) -> AsyncIterator[dict]
                 event["genome"] = dict(genome)
                 yield event
             yield {"type": "wave_complete", "wave": wave_id, "wave_label": wave_label,
-                   "updates": wave_updates, "genome": dict(genome)}
+                   "updates": wave_updates, "genome": dict(genome),
+                   "phenotype": build_phenotype(genome, decisions) if "species_like" in genome else None}
 
         resolved_anatomy = resolve_anatomy(genome)
         anatomy_issues = validate_anatomy(genome, resolved_anatomy)
@@ -373,6 +384,7 @@ async def generate(prompt: str, *, explore: bool = False) -> AsyncIterator[dict]
                    "constraint_support": support,
                    "genome": genome, "decisions": decisions,
                    "resolved_anatomy": resolved_anatomy,
+                   "phenotype": build_phenotype(genome, decisions), "alternatives": alternatives(genome, decisions),
                    "branches": branch_trace, "warnings": warnings,
                    "structural_issues": state_issues(genome, decisions, constraints) + anatomy_issues,
                    "model": MODEL, "genome_schema_version": CURRENT_GENOME_VERSION,
@@ -465,6 +477,7 @@ async def mutate(prompt: str, genome: dict, history: list[dict], mode: str,
                                     "mutation", mode.title(), len(decisions) + 1, receipts[-1], genome)
         updated = dict(genome)
         updated[target] = decision["value"]
+        remember_likeness(updated, target, decision["probabilities"])
         event.update(type="mutation", mode=mode, previous=genome.get(target), genome=dict(updated))
         yield event
         decisions.append(decision)
@@ -506,12 +519,13 @@ async def mutate(prompt: str, genome: dict, history: list[dict], mode: str,
                 else:
                     d, e = event_for(g, answers[g.id], wave_id, label, len(decisions)+1, receipt, before)
                 updated[g.id] = d["value"]
+                remember_likeness(updated, g.id, d.get("probabilities") or {})
                 decisions.append(d)
                 changes.append(d)
                 yield {**e, "type": "mutation", "mode": mode, "previous": before.get(g.id), "genome": dict(updated), "cascade_from": target}
         summary = {"run_id": run_id, "prompt": prompt, "mode": mode, "target": target,
                    "genome": updated, "decision": decision, "model": MODEL,
-                   "changes": changes, "structural_issues": issues(updated, constraints),
+                   "changes": changes, "phenotype": build_phenotype(updated, decisions), "alternatives": alternatives(updated, decisions), "structural_issues": issues(updated, constraints),
                    "totals": totals(receipts, ledger, run_id), "completed_at": utc_now()}
         (output / "mutation-summary.json").write_text(
             json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

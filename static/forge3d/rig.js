@@ -20,7 +20,7 @@ export class Rig {
       if (b[chain[0] + s] === undefined) continue;
       const [u, l, m, p] = chain.map(k => b[k + s]); this.legs.push({ front, side: s === '.L' ? 1 : -1, u, l, m, p, parent: this.family.bones[u].parent, foot: this.heads[p].clone() });
     }
-    this.size = h('head') ? h('head').y / .84 : 1;
+    this.size = this.family.unit * (h('scapula.L') ? h('scapula.L').y / this.family.bones[b['scapula.L']].head.y : 1);
   }
   set(i, q, head = null) {                                         // global rotation q, joint placed by its parent
     const parent = this.family.bones[i].parent; this.rot[i].copy(q);

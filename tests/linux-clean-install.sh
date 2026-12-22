@@ -6,12 +6,12 @@ forge_source=$(cd "$(dirname "$0")/.." && pwd)
 forge_test=$(mktemp -d /tmp/creature-forge-portable.XXXXXX)
 forge_python=${FORGE_PYTHON:-}
 if [ -z "$forge_python" ]; then
-  for candidate in python3.12 python3.11 python3.10; do
+  for candidate in python3.12 python3.11; do
     if command -v "$candidate" >/dev/null 2>&1; then forge_python=$candidate; break; fi
   done
 fi
 if [ -z "$forge_python" ]; then
-  printf 'Creature Forge requires Python 3.10 or newer. Set FORGE_PYTHON to a supported interpreter.\n' >&2
+  printf 'Creature Forge requires Python 3.11 or newer. Set FORGE_PYTHON to a supported interpreter.\n' >&2
   exit 2
 fi
 cp -r "$forge_source/backend" "$forge_source/jev_lab" "$forge_source/static" "$forge_source/tests" "$forge_source/examples" "$forge_source/requirements.txt" "$forge_source/requirements-dev.txt" "$forge_source/pyproject.toml" "$forge_source/README.md" "$forge_source/LICENSE" "$forge_test/"

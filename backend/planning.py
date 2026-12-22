@@ -35,6 +35,10 @@ def planned_default(key, genome):
         return "natural" if kind in {"ordinary","described","modified"} else "modified"
     if key in SLOT_FIELDS and kind and kind != "hybrid":
         return family
+    if key in {"head_like", "coat_like", "limb_like"} and kind and (kind != "hybrid"):
+        return genome.get("species_like")
+    if key == "appendage_like" and kind in {"ordinary", "described"}:
+        return genome.get("species_like")
     if not kind:
         return None  # Legacy imported genomes retain their older behavior.
     # Regional colors/materials inherit unless requested; never invent asymmetry.

@@ -18,7 +18,7 @@ def export(name, landmarks, extras):
     w = np.round(z["w"] * 255); w[:, 0] += 255 - w.sum(1)
     att = {"POSITION": g.add(v.astype(f32), 34962, bounds=True), "NORMAL": g.add(s8(nrm), 34962, True), "JOINTS_0": g.add(z["j"].astype(np.uint8), 34962), "WEIGHTS_0": g.add(w.astype(np.uint8), 34962, True),
            "_DIR": g.add(np.hstack([s8(z["dir"]), z["claw"][:, None].astype(np.int8) * 127]), 34962, True),
-           "_GEO": g.add(np.stack([z["geo"], z["around"]], 1).astype(f32), 34962)}
+           "_GEO": g.add(np.stack([z["geo"], z["around"], z["ao"]], 1).astype(f32), 34962)}
     R = z["regions"]; rn = [str(k) for k in z["region_names"]]; assert len(rn) <= 24, rn
     R = np.hstack([R, np.zeros((len(R), 24 - R.shape[1]))])
     for k in range(6): att[f"_R{k}"] = g.add(u8(R[:, k * 4:k * 4 + 4]), 34962, True)

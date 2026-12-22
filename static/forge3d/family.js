@@ -45,7 +45,7 @@ export class Family {
     const d = floats(a._dir, 4); this.dir = new Float32Array(this.count * 3); this.claw = new Float32Array(this.count);
     for (let i = 0; i < this.count; i++) { this.dir.set([d[i * 4], d[i * 4 + 1], d[i * 4 + 2]], i * 3); this.claw[i] = d[i * 4 + 3]; }
     swap(this.dir);
-    this.geo = floats(a._geo, 2);
+    this.geo = floats(a._geo, 3); this.ao = new Float32Array(this.count).map((_, i) => this.geo[i * 3 + 2]); this.along = new Float32Array(this.count).map((_, i) => this.geo[i * 3]);
     this.regions = [0, 1, 2, 3, 4, 5].map(k => floats(a[`_r${k}`], 4));
     this.regionNames = meta.regions; this.axes = meta.axes;
     this.bones = meta.bones.map(b => ({ name: b.name, parent: b.parent, head: swapPoint(b.head), tail: swapPoint(b.tail) }));
@@ -53,6 +53,9 @@ export class Family {
     this.jointDeltas = this.axes.map(k => meta.jointDeltas[k].map(swapPoint));
     this.tailDeltas = this.axes.map(k => meta.tailDeltas[k].map(swapPoint));
     this.eye = swapPoint(meta.eye); this.eyeRim = meta.eyeRim.map(swapPoint); this.eyeRadius = meta.eyeRadius; this.height = meta.height;
+    this.unit = this.height / .75;                               // everything tuned on the wolf scales by this
+    this.gaze = meta.gaze ? swapPoint(meta.gaze).normalize() : new THREE.Vector3(.64, .1, .77).normalize();
+    this.lidAxis = meta.gaze ? new THREE.Vector3(this.gaze.z, meta.stance === 'unguligrade' ? .05 : .30, -this.gaze.x).normalize() : new THREE.Vector3(.0150, .0062, -.0125).normalize();
     this.buildTopology(); this.buildEye(); g.dispose();
   }
 

@@ -1,0 +1,129 @@
+# id|name|latin|family|shoulder,body,tail cm,mass kg|back side belly legs face muzzle ear tail tailtip|black-tip share,hair mm|pattern|iris,pupil|axes vs family base|region overrides|habitat,climate,diet,lifestyle
+grey_wolf|Grey wolf|Canis lupus|canine|80,130,42,40|*wolf|.62,60||c89a3c,round|||forest,cold,meat,endurance
+red_fox|Red fox|Vulpes vulpes|canine|40,72,42,7|a8501f b96229 eee6da 1d1512 b5602a f3ede4 15100e b5602a f4efe6|.15,38||b87a2a,slit|ear_length=1.55,ear_width=1.25,muzzle_length=1.0,muzzle_width=.78,head_size=1.12,tail_thickness=1.7,leg_thickness=.8,paw_size=.85,cheek_width=.95,neck_thickness=.9|cheek=efe4d4,throat=f3ede4,paw=15100e|forest,temperate,omnivore,stealth
+arctic_fox|Arctic fox|Vulpes lagopus|canine|28,55,31,4|f1f0ec f3f2ee f6f5f2 f1f0ec f1f0ec f4f3f0 ebe9e4 f3f2ee f3f2ee|0,58||a0682a,slit|ear_length=.62,ear_width=.9,muzzle_length=.72,muzzle_width=.9,head_size=1.15,tail_thickness=1.9,leg_length=.8,leg_thickness=1.1||tundra,arctic,meat,endurance
+fennec_fox|Fennec fox|Vulpes zerda|canine|20,38,24,1.2|d9b98a e2c79e f6eddf ecdcc0 ead6b4 f5ecdd e4cca6 dbb987 2a1d15|.08,24||3a2010,slit|ear_length=2.75,ear_width=1.85,muzzle_length=.72,muzzle_width=.62,head_size=1.32,tail_thickness=1.5,leg_thickness=.72,paw_size=.85,neck_thickness=.8,cheek_width=.95|ear_in=f3e6d6|desert,hot,omnivore,burrowing
+kit_fox|Kit fox|Vulpes macrotis|canine|29,49,30,2.2|a59a86 bda686 eee4d2 c9a477 b3a287 e4d8c4 c0a582 a79c89 1a1512|.35,26||a8752e,slit|ear_length=2.1,ear_width=1.45,muzzle_length=.82,muzzle_width=.68,head_size=1.2,tail_thickness=1.5,leg_thickness=.75||desert,hot,meat,burrowing
+gray_fox|Gray fox|Urocyon cinereoargenteus|canine|32,60,36,5|6f6d6a 8a8784 ece2d3 b8652e 7b7773 ece4d8 b8652e 77726c 0f0d0c|.55,32||7a4a1c,slit|ear_length=1.3,muzzle_length=.85,muzzle_width=.75,head_size=1.15,tail_thickness=1.6,leg_length=.9|throat=c06a30,ruff=b8652e|forest,temperate,omnivore,climbing
+bat_eared_fox|Bat-eared fox|Otocyon megalotis|canine|35,56,29,4|9c8a70 ab9a80 d9c8a8 1b1614 b7a78c 2a211c 1b1512 857762 0f0c0b|.4,32||3a2413,round|ear_length=2.5,ear_width=1.8,muzzle_length=.78,muzzle_width=.62,head_size=1.15,tail_thickness=1.5|forehead=cbbda3,eyering=241c18|savanna,hot,insects,burrowing
+coyote|Coyote|Canis latrans|canine|60,87,36,13|82756a a39078 ddd0ba b88f5e 93765a dccfbb a3713f 8d7d6c 17120f|.5,42||c08f38,round|ear_length=1.3,ear_width=1.05,muzzle_width=.8,cheek_width=.9,leg_thickness=.85,paw_size=.82,tail_thickness=1.15||grassland,temperate,omnivore,endurance
+golden_jackal|Golden jackal|Canis aureus|canine|47,78,24,10|8f7a57 b89a68 e2d2b0 c49c62 a98650 e2d3b6 b08a52 94784f 1b1410|.4,32||a86a24,round|ear_length=1.25,muzzle_width=.8,leg_thickness=.85,paw_size=.82||savanna,hot,omnivore,endurance
+black_backed_jackal|Black-backed jackal|Lupulella mesomelas|canine|42,78,33,8|3a3633 b8824a e8dcc4 c08a50 b5804a e9ddc6 b87a3e 9a7248 14100e|.45,28|saddle_black|a86a24,round|ear_length=1.6,ear_width=1.05,muzzle_width=.75,leg_thickness=.8,paw_size=.8||savanna,hot,omnivore,endurance
+ethiopian_wolf|Ethiopian wolf|Canis simensis|canine|58,95,33,16|a4481f b8562a f3ebdd c06a3a ab4c22 f4ecdf b55a2c 8f4a28 14100e|.08,28||b87a2a,round|muzzle_length=1.22,muzzle_width=.7,ear_length=1.3,leg_thickness=.8|throat=f6f0e6|mountain,cold,meat,ambush
+maned_wolf|Maned wolf|Chrysocyon brachyurus|canine|87,125,40,23|b5602c c06e38 cf8a55 14100e b8683a ebe0d0 b87040 bb6a38 f1ebe0|.05,42||8a5424,round|leg_length=1.42,leg_thickness=.68,ear_length=1.6,ear_width=1.15,muzzle_width=.72,neck_thickness=.9,paw_size=.8|nape=15100e,throat=efe6d8,leg_upper=b5602c|grassland,hot,omnivore,stealth
+african_wild_dog|African wild dog|Lycaon pictus|canine|68,95,35,24|2b2420 3a2f27 241d19 b08650 5a4632 1d1714 241d19 8a6a3e f1ece2|0,9|wild_dog|7a4a1c,round|ear_length=1.55,ear_width=1.55,muzzle_width=1.05,leg_thickness=.85,muzzle_length=.9|forehead=a87a44|savanna,hot,meat,endurance
+dhole|Dhole|Cuon alpinus|canine|50,90,43,16|a4522a b5653a eadbc4 b06a40 aa5a30 e8d8c2 a85a30 5a3a2a 14100e|.12,34||b8782a,round|ear_length=1.1,ear_width=1.2,muzzle_length=.84,muzzle_width=.92,tail_thickness=1.3||forest,temperate,meat,endurance
+dingo|Dingo|Canis familiaris dingo|canine|56,90,32,16|b87c42 c48c52 ead9bd eadcc6 b88048 dcc8a8 b27a40 b87e46 efe6d6|.04,18||8a5a22,round|ear_length=1.15,cheek_width=.95,neck_thickness=.9,leg_thickness=.95||desert,hot,meat,endurance
+raccoon_dog|Raccoon dog|Nyctereutes procyonoides|canine|24,57,18,7|5a4e42 7c6c5a 4a3e34 1d1815 8c7f70 cfc4b4 2a221d 5d5145 1a1512|.5,60||4a2c16,slit|leg_length=.62,ear_length=.7,muzzle_length=.72,muzzle_width=.72,head_size=1.05,tail_thickness=1.8,bulk=1.2|eyering=15100e,forehead=a99b88|forest,temperate,omnivore,burrowing
+lion|Lion|Panthera leo|feline|110,180,90,180|b58a55 c0965f e4d3b4 c49c68 b88d58 e8dcc6 a67c4a b88c56 241a14|0,9|mane|c8923a,round|||savanna,hot,meat,ambush
+tiger|Tiger|Panthera tigris|feline|100,180,95,190|bf6a24 cc7a30 f1e8da cd8038 c47028 f3ece0 17120f cb7c34 17120f|0,14|stripes|c8a040,round|||forest,tropical,meat,ambush
+leopard|Leopard|Panthera pardus|feline|65,130,85,55|c08a46 cb9a58 efe4d0 cda05e c08c4a efe5d3 1d1613 c4924e 1a1411|0,12|rosettes|b8a04a,round|||forest,hot,meat,climbing
+jaguar|Jaguar|Panthera onca|feline|70,150,60,90|c08638 cc964a f0e4cf cc9a50 bf8840 efe4d0 1a1411 c48e44 17110f|0,11|rosettes_dot|b89a3c,round|bulk=1.15,head_size=1.12,leg_thickness=1.15||swamp,tropical,meat,swimming
+snow_leopard|Snow leopard|Panthera uncia|feline|58,115,95,45|a8a49c bab6ae f2f0ea c0bcb3 aaa69e f0eee8 8c8880 b2aea6 4a4642|0,48|rosettes|a8b4a8,round|tail_thickness=1.6,paw_size=1.25,ear_length=.75||mountain,cold,meat,climbing
+cheetah|Cheetah|Acinonyx jubatus|feline|78,125,70,45|cda464 d6b078 f3ead8 d8b47e cfa86a f0e6d4 c09a62 cda468 1a1411|0,12|spots|b87a28,round|leg_length=1.25,bulk=.78,head_size=.76,leg_thickness=.78,muzzle_length=.8||savanna,hot,meat,sprinting
+puma|Cougar|Puma concolor|feline|70,115,72,60|a87c54 b68c64 eee2d0 b48a62 a87e58 f0e6d8 6a4c36 a27850 2a1e18|0,14||a89a60,round|head_size=.85||mountain,temperate,meat,ambush
+eurasian_lynx|Eurasian lynx|Lynx lynx|feline|65,105,18,22|a08a6c b09c80 efe8da b8a284 a48e72 ece4d6 5a4c40 a08a6e 14100e|.15,42|soft_spots|b8a050,slit|leg_length=1.2,paw_size=1.4,muzzle_length=.75|ear_tuft=1,cheek=ddd2c0|forest,cold,meat,stealth
+bobcat|Bobcat|Lynx rufus|feline|50,83,14,10|94785a a88c6c ece2d0 ac9272 987e60 eae0d0 1c1613 947a5c 14100e|.2,28|spots|b89a48,slit|leg_length=1.1,muzzle_length=.75|cheek=d9ccb8|forest,temperate,meat,stealth
+caracal|Caracal|Caracal caracal|feline|45,78,28,14|b0703a be8350 f1e6d5 c48c5a b27540 f0e6d6 14100e b0733e b0733e|0,14||a8963c,round|leg_length=1.2,ear_length=1.5,muzzle_length=.78|ear_tuft=1.6|savanna,hot,meat,ambush
+serval|Serval|Leptailurus serval|feline|58,82,30,12|c89a54 d2a868 f3ead9 d2aa6c c89c5a f0e7d6 1a1411 c49854 17120f|0,14|spots|a87a34,slit|leg_length=1.42,ear_length=1.9,ear_width=1.45,head_size=.85,leg_thickness=.75,neck_length=1.2||savanna,hot,meat,ambush
+ocelot|Ocelot|Leopardus pardalis|feline|45,85,35,11|b8905a c49e6a f2e9da c8a472 b89260 f0e8da 1a1411 bc9660 17120f|0,12|chain|7a4a22,slit|||forest,tropical,meat,climbing
+clouded_leopard|Clouded leopard|Neofelis nebulosa|feline|45,90,80,18|a8926c b6a07c efe6d5 b8a27e aa946e ede4d4 3a3028 ae9872 17120f|0,16|clouds|a89a58,slit|leg_length=.85||forest,tropical,meat,climbing
+domestic_cat|Domestic cat|Felis catus|feline|24,46,30,4|7a6a56 8e7d68 d8cdbc 9a8974 82725e e0d6c8 6e5e4c 7a6a56 2a221c|.2,20|tabby|9aa83c,slit|head_size=1.15,muzzle_length=.6,ear_length=1.35||urban,temperate,meat,ambush
+wildcat|European wildcat|Felis silvestris|feline|37,60,30,5|756a5a 8a7e6c cfc2ac 9a8b75 7c705e d9cebc 6e6150 756a5a 17120f|.25,38|tabby|a8a84c,slit|tail_thickness=1.5,muzzle_length=.65,ear_length=1.1||forest,temperate,meat,stealth
+sand_cat|Sand cat|Felis margarita|feline|27,46,27,2.7|c4a878 cfb58a f2e9d8 cdb48c c8ae82 f1e8d8 b08e60 c4a87a 2a1e17|.05,26|faint_stripes|a89a50,slit|ear_length=1.6,ear_width=1.5,head_size=1.2,leg_length=.82,muzzle_length=.6||desert,hot,meat,burrowing
+brown_bear|Brown bear|Ursus arctos|bear|110,190,10,250|5a3e2a 6a4a32 4a3324 3a281c 7a5a40 8a6a4e 553a28 5a3e2a 5a3e2a|.05,70||4a2a14,round|||forest,cold,omnivore,foraging
+polar_bear|Polar bear|Ursus maritimus|bear|130,220,10,400|ece6d6 f0ebde f0ebde ebe5d5 efeadd eee8da e6dfce ece6d6 ece6d6|0,55||2a1a10,round|neck_length=1.35,head_size=.85,ear_length=.7,muzzle_length=1.1||coast,arctic,meat,swimming
+american_black_bear|American black bear|Ursus americanus|bear|85,160,11,110|17130f 1a1613 14100d 14100d 1a1512 8a6444 17130f 17130f 17130f|0,50||4a2a14,round|bulk=.88,ear_length=1.15,head_size=.92||forest,temperate,omnivore,climbing
+asiatic_black_bear|Asiatic black bear|Ursus thibetanus|bear|85,150,10,100|14110f 171311 14110f 12100e 151210 9a8a78 14110f 14110f 14110f|0,65||4a2a14,round|ear_length=1.4,bulk=.88|throat=e8dfcc|forest,temperate,omnivore,climbing
+sun_bear|Sun bear|Helarctos malayanus|bear|70,130,5,50|14110f 171311 14110f 12100e 151210 b08a5c 14110f 14110f 14110f|0,9||3a2010,round|bulk=.76,ear_length=.55,muzzle_length=.72,head_size=1.05|throat=dca850|forest,tropical,omnivore,climbing
+sloth_bear|Sloth bear|Melursus ursinus|bear|75,160,12,100|14110f 171311 14110f 12100e 151210 c4b49c 14110f 14110f 14110f|0,95||3a2010,round|muzzle_length=1.2,bulk=.86,ear_length=1.3|throat=ddd0b4|forest,hot,insects,foraging
+spectacled_bear|Spectacled bear|Tremarctos ornatus|bear|75,150,8,115|17130f 1a1613 14100d 14100d 1a1512 c4aa80 17130f 17130f 17130f|0,50||3a2010,round|muzzle_length=.7,bulk=.9|eyering=d4bb8c,throat=d4bb8c|mountain,temperate,plants,climbing
+giant_panda|Giant panda|Ailuropoda melanoleuca|bear|75,150,13,105|eeeae0 f0ece3 eae5da 14110f f0ece3 efebe2 12100e eeeae0 eeeae0|0,40||2a1a10,slit|muzzle_length=.62,head_size=1.18,cheek_width=1.3|eyering=14110f,nape=14110f,ruff=f0ece3|mountain,temperate,plants,foraging
+red_deer|Red deer|Cervus elaphus|ungulate|120,190,15,190|6e4428 82532f b09672 5e3e28 6c4a32 a08a70 7a5236 8a6644 8a6644|.05,18||3a2010,horizontal|horns=antlers|ruff=5a3c28|forest,temperate,grazing,herding
+roe_deer|European roe deer|Capreolus capreolus|ungulate|70,110,3,25|9a5a30 a8683a e0cdb0 a06a40 94623e e8dccb 9a6844 e8dccb e8dccb|0,16||2a1a10,horizontal|leg_thickness=.75,neck_thickness=.8,horns=small_antlers|nose=17130f|forest,temperate,browsing,stealth
+fallow_deer|European fallow deer|Dama dama|ungulate|90,155,19,65|96602f a87040 eee4d2 b08052 9a6a40 d9c8ae 9a6c44 2a1e17 f0e8da|0,14|white_spots|2a1a10,horizontal|horns=palmate||forest,temperate,grazing,herding
+white_tailed_deer|White-tailed deer|Odocoileus virginianus|ungulate|90,170,20,70|8a6444 987252 f1eadf 9a7454 8c6a4e efe6da 9a7a60 8a6444 f3eee5|.1,18||2a1a10,horizontal|horns=antlers|throat=efe8dc|forest,temperate,browsing,sprinting
+moose|Moose|Alces alces|ungulate|190,270,10,450|3a2a20 442f22 33251c 8a7a6a 4a362a 5a4638 4a382c 3a2a20 3a2a20|.1,45||2a1a10,horizontal|horns=palmate,muzzle_length=1.3,neck_length=.72,neck_thickness=1.4||swamp,cold,browsing,swimming
+reindeer|Reindeer|Rangifer tarandus|ungulate|110,190,14,130|6a5648 7e6a5a ddd4c6 4e4036 6c584a a89888 7a6858 ddd4c6 ddd4c6|.05,40||2a1a10,horizontal|horns=antlers,paw_size=1.4,neck_thickness=1.2|ruff=ddd4c6,throat=ddd4c6|tundra,arctic,grazing,herding
+horse|Horse|Equus ferus caballus|equine|155,240,60,480|6a3c22 7a4628 6a3c22 1a1411 6e4026 3a261c 5a341f 14100e 14100e|0,4|mane_horse|2a160c,horizontal|||grassland,temperate,grazing,sprinting
+przewalski_horse|Przewalski's horse|Equus ferus przewalskii|equine|130,220,90,300|a8804e b8925e ddccac 3a2c22 a07c50 e0d2b8 a07a4a 2a1e17 14100e|0,10|mane_erect|2a160c,horizontal|neck_thickness=1.15,head_size=1.12||grassland,cold,grazing,herding
+plains_zebra|Plains zebra|Equus quagga|equine|130,230,52,280|efeae0 f1ede4 f3efe7 efeae0 efeae0 1e1916 efeae0 efeae0 14100e|0,4|zebra|2a160c,horizontal|neck_thickness=1.1,ear_length=1.15||savanna,hot,grazing,herding
+donkey|African wild ass|Equus africanus|equine|120,200,45,250|97908a a59e97 e8e2d8 ddd6cc 938c86 ece6dc 8c847c 8f8780 14100e|0,14|mane_erect|2a160c,horizontal|ear_length=1.75,head_size=1.15,leg_thickness=.9||desert,hot,grazing,endurance
+okapi|Okapi|Okapia johnstoni|ungulate|150,220,36,250|3a1f16 422419 3a1f16 ece6da c9bdae 2a1e19 3a2219 3a1f16 17110e|0,5|leg_stripes|1f120a,horizontal|neck_length=1.3,ear_length=1.4,horns=nubs||forest,tropical,browsing,stealth
+giraffe|Giraffe|Giraffa camelopardalis|ungulate|300,380,90,1000|ddc194 e0c69c eadcc2 e6d4b2 d4b88c c0a888 d9bd92 d4b888 14100e|0,5|giraffe|1f120a,horizontal|neck_length=2.6,leg_length=1.5,horns=nubs||savanna,hot,browsing,herding
+pronghorn|Pronghorn|Antilocapra americana|ungulate|90,135,12,50|b07a48 bc8856 f3ece0 bd8c5c a8744a efe7da a8784e f3ece0 f3ece0|0,14||1f120a,horizontal|leg_thickness=.7,horns=prong|throat=f1eadd|grassland,temperate,grazing,sprinting
+impala|Impala|Aepyceros melampus|ungulate|85,130,35,55|a4602f c08450 f3ebdd bd8450 a8683a eadcc6 a4683c a4683c f1ebe0|0,6||1f120a,horizontal|leg_thickness=.68,neck_thickness=.78,horns=lyre||savanna,hot,grazing,sprinting
+thomsons_gazelle|Thomson's gazelle|Eudorcas thomsonii|ungulate|62,98,20,24|b8834a c4925a f5efe4 c89c68 b8864e efe5d4 b88c5a 14100e 14100e|0,6|flank_band|1f120a,horizontal|leg_thickness=.62,neck_thickness=.72,horns=ringed||savanna,hot,grazing,sprinting
+alpine_ibex|Alpine ibex|Capra ibex|ungulate|90,150,20,90|6a5a4a 7a6856 d5c8b2 4a3c30 7a6652 8c7a66 7a6654 4a3a2e 2a201a|.05,26||c8a050,horizontal|leg_length=.75,leg_thickness=1.1,horns=ibex||mountain,cold,grazing,climbing
+sheep|Sheep|Ovis aries|ungulate|70,130,35,75|e6dfd0 e9e3d5 e6dfd0 ddd3c2 e4dccd e0d7c8 ddd2c0 e6dfd0 e6dfd0|0,55|wool|b89a50,horizontal|leg_length=.7,horns=spiral||grassland,temperate,grazing,herding
+domestic_goat|Goat|Capra hircus|ungulate|70,120,15,55|cfc6b6 d8d0c2 ded7ca c8bdab d2c9ba d8d0c3 c8bdac cfc6b6 cfc6b6|0,40|beard|c8a850,horizontal|leg_length=.75,horns=ibex||mountain,temperate,browsing,climbing
+american_bison|American bison|Bison bison|bovine|175,300,60,700|5a3c26 6a482e 3a281c 2a1d15 2a1d15 241a14 3a281c 4a3222 17110e|0,60|cape|1f120a,horizontal|horns=short||grassland,temperate,grazing,herding
+cattle|Cattle|Bos taurus|bovine|140,240,90,650|7a4226 854a2b 8a5a3c 7a4a30 7a4228 d9c4b4 7a4a30 7a4226 e8dccb|0,8||1f120a,horizontal|horns=cow||grassland,temperate,grazing,herding
+blue_wildebeest|Blue wildebeest|Connochaetes taurinus|bovine|135,210,80,220|5e5c5a 6c6a67 54514e 6a5e50 2a2522 1c1816 4a4541 1a1614 14100e|0,8|brindle|1f120a,horizontal|horns=cow||savanna,hot,grazing,herding
+greater_kudu|Greater kudu|Tragelaphus strepsiceros|ungulate|145,215,48,220|8a7a6a 978776 a89886 a88a66 7a6656 8a7a6a 8a7864 8a7a6a f0eade|0,8|thin_stripes|1f120a,horizontal|horns=spiral_long,ear_length=1.3||savanna,hot,browsing,stealth
+gemsbok|Gemsbok|Oryx gazella|ungulate|118,185,70,200|a89c90 b0a498 f1ece3 efe9df efe9df f1ece3 cfc4b6 14100e 14100e|0,8|oryx_mask|1f120a,horizontal|horns=straight_long,neck_thickness=1.2||desert,hot,grazing,endurance
+golden_eagle|Golden eagle|Aquila chrysaetos|avian|0,84,33,4.5|3c2a1c 4a3422 3a281a c8a030 a87a3e 8a6430 0 2e2118 17110d|0,0|raptor|b87a28,round|||mountain,temperate,meat,soaring
+bald_eagle|Bald eagle|Haliaeetus leucocephalus|avian|0,86,28,4.5|2c1f16 35261b 2c1f16 e0b030 f2eee6 f2eee6 0 f2eee6 f2eee6|0,0|raptor|e0c860,round|beak=e8b838||coast,temperate,fish,soaring
+peregrine_falcon|Peregrine falcon|Falco peregrinus|avian|0,45,16,.9|4a5460 e8e0d2 ece5d8 e0b838 232a32 efe9de 0 566270 2a3038|0,0|falcon|1f120a,round|||mountain,temperate,meat,diving
+red_tailed_hawk|Red-tailed hawk|Buteo jamaicensis|avian|0,55,22,1.1|4e382a e4d8c6 ece2d2 d8b040 6a4c36 e0d2be 0 b0603a 2a1c14|0,0|raptor|a8783c,round|||forest,temperate,meat,soaring
+common_buzzard|Common buzzard|Buteo buteo|avian|0,52,21,.9|4a3626 6a5240 d8c8b0 d8b040 5a4432 8a705a 0 7a6450 3a2a1e|0,0|raptor|7a4a22,round|||forest,temperate,meat,soaring
+barn_owl|Barn owl|Tyto alba|avian|0,36,12,.35|b89058 f3ece0 f6f1e8 cdb89a f5f0e6 f5f0e6 0 c8a470 a08050|0,0|owl|1a100a,round|||grassland,temperate,meat,stealth
+great_horned_owl|Great horned owl|Bubo virginianus|avian|0,52,21,1.4|5e4c3a 8a7660 c8b698 b8a080 9a7048 d8ccb8 0 7a6650 4a3a2c|0,0|owl|e0b030,round|ear_tuft=1||forest,temperate,meat,stealth
+snowy_owl|Snowy owl|Bubo scandiacus|avian|0,60,23,2|f0eee8 f4f2ed f6f4f0 efebe2 f5f3ef f5f3ef 0 f0eee8 e4e0d8|0,0|owl|e8c030,round|||tundra,arctic,meat,ambush
+common_raven|Common raven|Corvus corax|avian|0,63,23,1.2|14151a 17181d 14151a 14100e 14151a 14100e 0 14151a 121318|0,0|corvid|2a1a10,round|||mountain,cold,omnivore,soaring
+scarlet_macaw|Scarlet macaw|Ara macao|avian|0,85,50,1|c42a1c c42a1c c42a1c 4a4440 efe6da efe6da 0 c42a1c 2a62b0|0,0|macaw|e8d070,round|||forest,tropical,seeds,climbing
+andean_condor|Andean condor|Vultur gryphus|avian|0,115,35,11|14100f 17130f 14100f 5a524c a86a5a a86a5a 0 14100f 14100f|0,0|vulture|8a4a30,round|||mountain,cold,carrion,soaring
+greater_flamingo|Greater flamingo|Phoenicopterus roseus|avian|0,130,16,3|eab8b0 eec4bc f0cec6 e8909a eec2ba e89aa0 0 e8b0a8 e8b0a8|0,0|wader|e8d890,round|||swamp,hot,filter,wading
+grey_heron|Grey heron|Ardea cinerea|avian|0,94,17,1.5|8a9098 a8adb2 eceae6 8a7a5a f0efec e0b050 0 8a9098 4a5058|0,0|wader|e0c040,round|||swamp,temperate,fish,wading
+common_ostrich|Common ostrich|Struthio camelus|ratite|0,210,40,115|17130f 17130f 17130f b89a88 c8a898 b89080 0 e8e2d6 e8e2d6|0,0|ratite|3a2010,round|||savanna,hot,plants,sprinting
+southern_cassowary|Southern cassowary|Casuarius casuarius|ratite|0,155,0,45|14110f 14110f 14110f 6a6258 2a5aa0 2a5aa0 0 14110f 14110f|0,0|casque|8a4a20,round|||forest,tropical,fruit,stealth
+emperor_penguin|Emperor penguin|Aptenodytes forsteri|penguin|0,115,8,30|2a2f38 2a2f38 f4f2ea 1a1816 14141a e8b040 0 2a2f38 2a2f38|0,0|penguin|2a1a10,round|||coast,arctic,fish,swimming
+mute_swan|Mute swan|Cygnus olor|avian|0,150,20,11|f3f1ec f5f3ef f5f3ef 1f1c1a f4f2ed d86a28 0 f3f1ec f3f1ec|0,0|waterfowl|2a1a10,round|||lake,temperate,plants,swimming
+mallard|Mallard|Anas platyrhynchos|avian|0,58,9,1.1|7a6e62 b0a89e d8d3ca e07a28 1f5a3a d8c040 0 e8e4dc 17130f|0,0|waterfowl|2a1a10,round|||lake,temperate,plants,swimming
+indian_peafowl|Indian peafowl|Pavo cristatus|avian|0,110,150,5|2a6a4a 1f4aa0 1a2a50 8a7a68 1f4aa8 e8e2d6 0 2a7a50 2a7a50|0,0|train|3a2010,round|||forest,hot,omnivore,display
+toco_toucan|Toco toucan|Ramphastos toco|avian|0,60,15,.65|14110f 14110f 14110f 5a8ab0 f3efe6 e8882a 0 14110f 14110f|0,0|toucan|2a4a70,round|||forest,tropical,fruit,climbing
+chimpanzee|Chimpanzee|Pan troglodytes|ape|0,85,0,50|1a1614 1c1815 1f1a17 1a1614 4a382e 8a6a56 8a6a56 0 0|0,45||5a3418,round|||forest,tropical,omnivore,climbing
+western_gorilla|Western gorilla|Gorilla gorilla|ape|0,165,0,160|3a3430 2a2522 2a2522 1f1b19 1a1716 1a1716 1a1716 0 0|.1,40||4a2a14,round|||forest,tropical,plants,foraging
+bornean_orangutan|Bornean orangutan|Pongo pygmaeus|ape|0,135,0,75|8a4420 96501f 8a4420 8a4420 5a4438 5a4438 5a4438 0 0|0,110||4a2a14,round|||forest,tropical,fruit,climbing
+lar_gibbon|Lar gibbon|Hylobates lar|ape|0,50,0,5.5|c8b088 d0ba94 c8b088 ece4d4 1f1a17 1f1a17 1f1a17 0 0|0,50||3a2010,round|||forest,tropical,fruit,climbing
+rhesus_macaque|Rhesus macaque|Macaca mulatta|tailed_primate|0,50,22,7|8a7658 9a866a c8baa4 9a8a74 c08a78 c08a78 c08a78 8a7658 7a684e|.05,28||8a5a28,round|||forest,hot,omnivore,climbing
+mandrill|Mandrill|Mandrillus sphinx|tailed_primate|0,80,8,28|5a5440 6a644e c8bca0 5a5442 c03a2a 4a7ab8 b88a7a 5a5440 5a5440|.1,45|mandrill|8a5a28,round|||forest,tropical,omnivore,foraging
+ring_tailed_lemur|Ring-tailed lemur|Lemur catta|tailed_primate|0,42,60,2.2|8a8278 a09890 ece7de a8a098 efeae2 1f1a18 efeae2 efeae2 17130f|0,30|ringed_tail|e0902a,round|||forest,hot,fruit,climbing
+common_bottlenose_dolphin|Common bottlenose dolphin|Tursiops truncatus|cetacean|0,280,0,250|56606a 76818b cfd2d3|0,0||2a1a10,horizontal|||ocean,temperate,fish,swimming
+orca|Orca|Orcinus orca|cetacean|0,700,0,4500|121317 14151a f2f0ea|0,0|orca|2a1a10,round|||ocean,cold,meat,swimming
+humpback_whale|Humpback whale|Megaptera novaeangliae|cetacean|0,1400,0,28000|2a2e34 32373e c0c0bc|0,0||2a1a10,horizontal|||ocean,cold,filter,swimming
+great_white_shark|Great white shark|Carcharodon carcharias|fish|0,420,0,900|5a6068 6c737b eceae4|0,0||0a0a0c,round|||ocean,temperate,meat,swimming
+scalloped_hammerhead|Scalloped hammerhead|Sphyrna lewini|fish|0,280,0,80|7a746a 8a857a eae6dc|0,0||2a2a1a,round|||ocean,tropical,meat,swimming
+atlantic_salmon|Atlantic salmon|Salmo salar|fish|0,75,0,5|4a5a64 a8b0b4 eceeee|0,0|spots|a8a060,round|||river,cold,fish,swimming
+goldfish|Goldfish|Carassius auratus|fish|0,20,0,.2|d8701c e08a2c efc070|0,0||c8a040,round|||lake,temperate,omnivore,swimming
+nile_crocodile|Nile crocodile|Crocodylus niloticus|crocodilian|0,400,0,400|4a4a34 5e5c42 c8bf98|0,0|bands|a8a040,slit|||river,hot,meat,ambush
+gharial|Gharial|Gavialis gangeticus|crocodilian|0,400,0,170|5e5c44 767256 ccc4a4|0,0|bands|a8a040,slit|||river,hot,fish,swimming
+komodo_dragon|Komodo dragon|Varanus komodoensis|squamate|0,240,0,70|4e4a40 5a554a 6a6458|0,0||4a3018,round|||savanna,tropical,carrion,ambush
+green_iguana|Green iguana|Iguana iguana|squamate|0,150,0,4|5a7a3a 6c8c48 a0b080|0,0|bands|a86a2a,round|||forest,tropical,plants,climbing
+panther_chameleon|Panther chameleon|Furcifer pardalis|squamate|0,40,0,.16|2a8a6a 3a9a78 a8c8a0|0,0|bands|2a1a10,round|||forest,tropical,insects,climbing
+leopard_gecko|Leopard gecko|Eublepharis macularius|squamate|0,24,0,.06|d8b050 dcb860 efe8d8|0,0|spots|b8a070,slit|||desert,hot,insects,burrowing
+boa_constrictor|Boa constrictor|Boa constrictor|serpent|0,240,0,15|8a6a4a 9a7a58 d8c8a8|0,0|saddles|8a6a4a,slit|||forest,tropical,meat,ambush
+king_cobra|King cobra|Ophiophagus hannah|serpent|0,350,0,6|4a4a30 5a583a d8c890|0,0|bands|a87a30,round|||forest,tropical,meat,stealth
+western_diamondback|Western diamondback rattlesnake|Crotalus atrox|serpent|0,120,0,2|8a7a62 9a8a70 d8ccb0|0,0|diamonds|a88a50,slit|||desert,hot,meat,ambush
+emerald_tree_boa|Emerald tree boa|Corallus caninus|serpent|0,180,0,1.5|2a8a3a 3a9a48 d8d878|0,0|saddles|c8b050,slit|||forest,tropical,meat,climbing
+common_frog|Common frog|Rana temporaria|generalized|0,8,0,.03|7a7a40 8a8a4a d8d4b0|0,0|spots|b89a40,horizontal|||swamp,temperate,insects,swimming
+axolotl|Axolotl|Ambystoma mexicanum|generalized|0,23,0,.15|e8c4c0 ecccc8 f0d8d4|0,0||1a1010,round|||lake,temperate,insects,swimming
+praying_mantis|European mantis|Mantis religiosa|insect|0,7,0,.004|6a9a3a 7aaa48 9aba60|0,0||8aa850,round|||grassland,temperate,insects,ambush
+stag_beetle|Stag beetle|Lucanus cervus|insect|0,6,0,.004|2a1610 3a1c14 17100d|0,0||14100e,round|||forest,temperate,sap,burrowing
+western_honey_bee|Western honey bee|Apis mellifera|insect|0,1.4,0,.0001|8a5a20 a8742c 5a3a18|0,0|bands|14100e,round|||grassland,temperate,nectar,flying
+monarch_butterfly|Monarch butterfly|Danaus plexippus|insect|0,3.5,0,.0005|d8701c d8701c 14100e|0,0|wing_veins|14100e,round|||grassland,temperate,nectar,flying
+goliath_birdeater|Goliath birdeater|Theraphosa blondi|arachnid|0,12,0,.17|4a2e1e 5a3a26 3a2418|0,0||14100e,round|||forest,tropical,insects,ambush
+emperor_scorpion|Emperor scorpion|Pandinus imperator|arachnid|0,20,0,.03|14161a 1a1d22 14161a|0,0||14100e,round|||forest,tropical,insects,burrowing
+red_king_crab|Red king crab|Paralithodes camtschaticus|crustacean|0,23,0,6|a83020 b84030 d8b8a0|0,0||14100e,round|||ocean,cold,omnivore,foraging
+tyrannosaurus|Tyrannosaurus|Tyrannosaurus rex|dinosaur|0,1200,0,8000|5a4a38 6a5842 a08c6c|0,0|bands|c89a30,round|||forest,hot,meat,ambush
+velociraptor|Velociraptor|Velociraptor mongoliensis|dinosaur|0,175,0,17|6a4a30 8a6444 d8c8a8|0,0|bands|d8a030,round|||desert,hot,meat,ambush
+triceratops|Triceratops|Triceratops horridus|dinosaur|0,850,0,7000|6a5a44 7a6a50 a89878|0,0||8a5a28,round|||forest,hot,plants,herding
+african_elephant|African bush elephant|Loxodonta africana|proboscidean|320,650,120,6000|6a645e 76706a 6a645e|0,0||6a4a28,round|||savanna,hot,plants,herding
+white_rhinoceros|White rhinoceros|Ceratotherium simum|proboscidean|175,370,60,2000|7c766e 88827a 7c766e|0,0||2a1a10,horizontal|||savanna,hot,grazing,herding
+red_kangaroo|Red kangaroo|Osphranter rufus|marsupial|0,140,105,65|a85a34 b56a42 e8dcc8|0,12||3a2010,horizontal|||desert,hot,grazing,jumping
+european_rabbit|European rabbit|Oryctolagus cuniculus|small_mammal|0,40,5,1.6|7a6a58 8c7c68 e4dccf|.3,22||3a2010,round|||grassland,temperate,grazing,burrowing
+red_squirrel|Red squirrel|Sciurus vulgaris|small_mammal|0,21,17,.3|a04c22 b05a2c f3ece0|0,22||14100e,round|||forest,temperate,seeds,climbing
+eurasian_otter|Eurasian otter|Lutra lutra|small_mammal|0,75,42,8|4e3a2c 5a4434 b8a48c|0,14||2a1a10,round|||river,temperate,fish,swimming
+european_badger|European badger|Meles meles|small_mammal|30,75,16,11|8a8680 97938c 1a1614|.3,55|badger|2a1a10,round|||forest,temperate,omnivore,burrowing
+common_raccoon|Raccoon|Procyon lotor|small_mammal|28,55,27,7|7a7268 8a8278 b0a698|.35,38|mask_rings|2a1a10,round|||forest,temperate,omnivore,climbing
+spotted_hyena|Spotted hyena|Crocuta crocuta|hyena|80,140,27,60|9a8460 a8926c b8a480 7a664c 8a7454 3a2e26 7a664a 7a664a 14100e|.1,16|spots|5a3418,round|||savanna,hot,carrion,endurance

@@ -6,12 +6,13 @@ from contextlib import closing
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 import json
+import hashlib
 import logging
 import sqlite3
 import time
 from pathlib import Path
 
-from typesafe_sdk import AsyncTypeSafeClient, Choice, Noul, Score, RetryPolicy
+from typesafe_sdk import AsyncTypeSafeClient, Choice, Image, Noul, Score, RetryPolicy
 
 PHASE_CAP = 5000
 
@@ -158,7 +159,12 @@ class SemanticEngine:
         questions = {key: classes[q["type"]](**q) for key, q in spec["questions"].items()}
         if not questions:
             raise ValueError("Empty question batch")
-        row = {"spec_id": spec["id"], "group": spec["group"], "state": spec["state"],
+        # Images travel as SDK assets; receipts record only their name, size and hash.
+        images = spec.get("images") or {}
+        payload = {**spec["state"], **{key: Image(data) for key, data in images.items()}}
+        extra = {"extra_headers": {"TypeSafe-Danger-Zone-Images": "true"}} if images else {}
+        described = {**spec["state"], **{key: {"image_bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()} for key, data in images.items()}}
+        row = {"spec_id": spec["id"], "group": spec["group"], "state": described,
                "questions": spec["questions"], "requested_model": model, "provider_route": "typesafe-direct",
                "cache_hit": False, "timestamp": utc_now()}
         for attempt in range(2):
@@ -167,7 +173,7 @@ class SemanticEngine:
                 self.ledger.reserve(self.run_id, self.cap)
                 self.last_dispatch = start = time.perf_counter()
                 try:
-                    response = await self.client.system_one(spec["state"], questions, model=model)
+                    response = await self.client.system_one(payload, questions, model=model, **extra)
                     raw = response.raw_http_response.json()
                     row.update(status="ok", response=raw, sdk_response=response.model_dump(mode="json"))
                     if raw.get("model") != model or set(raw.get("answers", {})) != set(questions):

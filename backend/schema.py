@@ -5,6 +5,7 @@ from dataclasses import dataclass, replace
 from functools import reduce
 from operator import mul
 from .families import FAMILIES
+from .species import options as species_options
 
 
 @dataclass(frozen=True)
@@ -352,9 +353,31 @@ GENES["needs_morphology"] = N("needs_morphology", "Implied morphology", "Does `d
 GENES["needs_appearance"] = N("needs_appearance", "Characteristic appearance", "Does recognizing or coherently depicting `description` depend on characteristic coloration, patterning, or a head/neck silhouette feature beyond a neutral family default? Answer yes for a strongly implied real-animal phenotype or an invented concept needing creative appearance; answer no for a generic family request.")
 GENES["neck_adornment"] = C("neck_adornment", "Neck adornment", "Which reusable head-to-neck silhouette feature best fits `description`?", none="No distinct neck adornment", mane="Full mane framing the head and neck", ruff="Compact fur or feather ruff around the neck", frill="Broad membrane or feather frill behind the head")
 GENES["neck_adornment_scale"] = S("neck_adornment_scale", "Neck adornment size", "How visually prominent is the selected mane, ruff, or frill?", "Subtle", "Small", "Moderate", "Large", "Dominant silhouette feature")
+# --- v4: which real animals this resembles, and how it lives ---------------
+_all_species = species_options()
+GENES["species_like"] = C("species_like", "Closest real animal", "Which real animal does the whole body in `description` most resemble?", **_all_species)
+GENES["head_like"] = C("head_like", "Head likeness", "Which real animal does the head in `description` most resemble?", **_all_species)
+GENES["coat_like"] = C("coat_like", "Coat likeness", "Which real animal's fur, feathers or skin colouring does `description` most resemble?", **_all_species)
+GENES["limb_like"] = C("limb_like", "Leg likeness", "Which real animal do the legs and feet in `description` most resemble?", **_all_species)
+GENES["appendage_like"] = C("appendage_like", "Appendage likeness", "Which real animal supplies the horns, antlers, wings, tail or stinger named in `description`?", **_all_species)
+GENES["habitat"] = C("habitat", "Habitat", "Which habitat does `description` place this creature in?", unspecified="No habitat is stated or implied",
+    forest="Forest or woodland", savanna="Savanna", grassland="Grassland, meadow or farmland", desert="Desert or dry scrub", mountain="Mountain or cliff", tundra="Open snow, ice or tundra",
+    swamp="Swamp, marsh or wetland", river="River or lake", coast="Sea coast", ocean="Open sea", cave="Cave or underground", urban="Town or home")
+GENES["climate"] = C("climate", "Climate or season", "Which climate or season does `description` state or imply?", unspecified="No climate or season is stated or implied",
+    arctic="Polar cold", cold="Cold climate or winter", temperate="Mild climate, spring or autumn", hot="Hot and dry climate or summer", tropical="Hot and humid climate")
+GENES["diet"] = C("diet", "Way of feeding", "Which way of feeding does `description` state or imply?", unspecified="No way of feeding is stated or implied",
+    meat="Hunts or eats meat", fish="Eats fish", insects="Eats insects", plants="Grazes, browses or eats plants", omnivore="Eats both plants and meat")
+GENES["life_stage"] = C("life_stage", "Age", "Which age does `description` state or imply?", unspecified="No age is stated or implied", young="Cub, pup, calf, chick or juvenile", adult="Adult in its prime", old="Old or ageing")
+GENES["lifestyle"] = C("lifestyle", "Way of moving through life", "Which way of life does `description` state or imply?", unspecified="No way of life is stated or implied",
+    stealth="Stalks, hides or ambushes", sprinting="Short fast chases or flight", endurance="Long-distance travel", climbing="Climbs trees or rocks", burrowing="Digs or lives in burrows", swimming="Swims", soaring="Flies or soars", guarding="Stands its ground, guards or fights")
+GENES["condition"] = C("condition", "Body condition", "Which body condition does `description` state or imply?", unspecified="No condition is stated or implied",
+    pristine="Healthy and sleek", scarred="Scarred or battle-worn", thin="Thin, starved or gaunt", wet="Wet or soaked", muscular="Strong or heavily muscled", fat="Fat or well fed")
+LIKENESS_GENE_IDS = ("species_like", "head_like", "coat_like", "limb_like", "appendage_like")
+ECOLOGY_GENE_IDS = ("habitat", "climate", "diet", "life_stage", "lifestyle", "condition")
+
 _concept = "concept_type needs_morphology needs_appearance archetype anatomy_family temperament size bulk strangeness"
-_routing = "anatomy_mode head_family body_family limb_family appendage_family"
-_structure = "body_plan has_wings has_tail has_horns has_tusks has_ears has_fins has_visible_eyes surface primary_color secondary_color neck_adornment finish translucent"
+_routing = "anatomy_mode head_family body_family limb_family appendage_family species_like habitat climate diet life_stage lifestyle condition"
+_structure = "body_plan has_wings has_tail has_horns has_tusks has_ears has_fins has_visible_eyes surface primary_color secondary_color neck_adornment finish translucent head_like coat_like limb_like appendage_like"
 _morphology = "body_shape posture stance leg_count arm_count segmentation symmetry limb_layout muzzle_length brow torso_length torso_width shoulder_width hip_width head_ratio neck_length"
 _detail = "head_shape face_structure muzzle_width cranial_detail foreleg_style wing_pose horn_scale tusk_scale wing_count wing_style wing_scale tail_style tail_length horn_style ear_style ear_scale eye_count eye_scale hands feet hand_scale arm_length leg_length neck_adornment_scale hair_style clothing pattern face_surface leg_surface arm_surface wing_surface tail_surface leg_color left_leg_color right_leg_color front_leg_color rear_leg_color arm_color left_arm_color right_arm_color hand_color left_hand_color right_hand_color foot_color left_foot_color right_foot_color back_color belly_color face_color ear_color left_ear_color right_ear_color nose_color mouth_color eye_color left_eye_color right_eye_color horn_color left_horn_color right_horn_color tusk_color claw_color wing_color left_wing_color right_wing_color tail_color hair_color clothing_color marking_color horn_finish pattern_placement movement expression adaptation"
 GATE_GENE_IDS = tuple(_concept.split())
@@ -366,12 +389,14 @@ _morphology_ids = set(_morphology.split())
 for _key in _concept_ids:
     GENE_DEPENDENCIES[_key] = ()
 for _key in _routing.split():
-    GENE_DEPENDENCIES[_key] = ("concept_type", "anatomy_family", "needs_morphology")
+    GENE_DEPENDENCIES[_key] = () if _key in ECOLOGY_GENE_IDS else ("concept_type", "anatomy_family", "needs_morphology")
 for _key in _structure_ids:
     if _key == "body_plan":
         GENE_DEPENDENCIES[_key] = ("anatomy_family", "body_family", "limb_family", "anatomy_mode")
     elif _key.startswith("has_"):
         GENE_DEPENDENCIES[_key] = ("appendage_family", "anatomy_mode")
+    elif _key in LIKENESS_GENE_IDS:
+        GENE_DEPENDENCIES[_key] = ("concept_type", "species_like", {"head_like": "head_family", "coat_like": "body_family", "limb_like": "limb_family", "appendage_like": "appendage_family"}[_key])
     elif _key == "surface":
         GENE_DEPENDENCIES[_key] = ("body_family", "anatomy_mode")
     elif _key == "neck_adornment":
