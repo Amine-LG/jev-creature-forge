@@ -50,10 +50,18 @@ export function towards(out, pos, m, other, full, own = null) {
   const { tri: T, u: U, v: V } = m; let k = full, j = 1 - k; for (let i = 0, o = 0; o < pos.length; i++, o += 3) { if (own) { k = full * (1 - own[i]); j = 1 - k; } const a = T[o] * 3, b = T[o + 1] * 3, c = T[o + 2] * 3, u = U[i] * k, v = V[i] * k, w = k - u - v; out[o] = pos[o] * j + other[a] * w + other[b] * u + other[c] * v; out[o + 1] = pos[o + 1] * j + other[a + 1] * w + other[b + 1] * u + other[c + 1] * v; out[o + 2] = pos[o + 2] * j + other[a + 2] * w + other[b + 2] * u + other[c + 2] * v; }
 }
 // Triangles that would be torn wide open on the way, because their corners go to different places: hidden for as long as they are.
-export function torn(pos, tri, m, other, big) {
-  const n = pos.length / 3, q = new Float32Array(n * 3), list = []; towards(q, pos, m, other, 1); const wide = (P, a, b, c) => { let l = 0; for (const [i, j] of [[a, b], [b, c], [c, a]]) l = Math.max(l, (P[i * 3] - P[j * 3]) ** 2 + (P[i * 3 + 1] - P[j * 3 + 1]) ** 2 + (P[i * 3 + 2] - P[j * 3 + 2]) ** 2); return l; };
-  for (let t = 0; t < tri.length; t += 3) { const a = tri[t], b = tri[t + 1], c = tri[t + 2], l = wide(q, a, b, c); if (l < big * big) continue; const most = Math.max(big * big, 6 * wide(pos, a, b, c)); if (l > most) list.push({ t, a, b, c, most }); }
-  return { show(P) { for (const x of list) { const on = !P || wide(P, x.a, x.b, x.c) <= x.most; tri[x.t + 1] = on ? x.b : x.a; tri[x.t + 2] = on ? x.c : x.a; } } };
+// lists: the triangle lists a mesh is drawn from. -> per list, five numbers for each such triangle: place, corners, widest allowed
+function torn(pos, lists, m, other, big) {
+  const q = new Float32Array(pos.length); towards(q, pos, m, other, 1); return lists.map(tri => { const out = []; for (let t = 0; t < tri.length; t += 3) { const a = tri[t], b = tri[t + 1], c = tri[t + 2], l = wide(q, a, b, c); if (l < big * big) continue; const most = Math.max(big * big, 6 * wide(pos, a, b, c)); if (l > most) out.push(t, a, b, c, most); } return Float64Array.from(out); });
+}
+const wide = (P, a, b, c) => { a *= 3; b *= 3; c *= 3; const x = (i, j) => (P[i] - P[j]) ** 2 + (P[i + 1] - P[j + 1]) ** 2 + (P[i + 2] - P[j + 2]) ** 2; return Math.max(x(a, b), x(b, c), x(c, a)); };
+// P: the corners as they are now, or nothing to show every triangle again.
+export function hide(lists, found, P) { found.forEach((f, k) => { const tri = lists[k]; for (let i = 0; i < f.length; i += 5) { const t = f[i], a = f[i + 1], b = f[i + 2], c = f[i + 3], on = !P || wide(P, a, b, c) <= f[i + 4]; tri[t + 1] = on ? b : a; tri[t + 2] = on ? c : a; } }); }
+
+// All the slow work of one change, for plain data in and plain data out: in a worker on the page, in slices anywhere else.
+// surfaces: [{ pos, tri, group }], items: [{ pos, laid, group, lock, on, lists, big }] -> [{ tri, u, v, torn }]
+export function* matching({ surfaces, items }) {
+  const made = [], out = []; for (const i of items) { const s = surfaces[i.on]; if (!made[i.on]) { made[i.on] = new Surface(s.pos, s.tri, s.group); yield; } const m = yield* made[i.on].match(i.laid, i.group, i.lock); m.torn = i.lists ? torn(i.pos, i.lists, m, s.pos, i.big) : []; out.push(m); yield; } return out;
 }
 // Same corners in the same places: only the paint differs, so nothing has to move.
 export function sameShape(a, b) { if (!a || !b) return a === b; if (a.pos.length !== b.pos.length || a.tri.length !== b.tri.length) return false; for (let i = 0; i < a.pos.length; i += 3 * 17 + 1) if (Math.abs(a.pos[i] - b.pos[i]) > 1e-5) return false; return true; }
@@ -62,3 +70,5 @@ export function sameShape(a, b) { if (!a || !b) return a === b; if (a.pos.length
 export function mix(to, from, n, k) {
   const q = Math.round(256 * Math.min(1, Math.max(0, k))), p = 256 - q; for (let i = 0; i < n; i++) { const a = from[i], b = to[i]; if (a === b || !a) continue; if (!b) { to[i] = a; continue; } to[i] = ((((a & 0xff00ff) * p + (b & 0xff00ff) * q) >>> 8) & 0xff00ff) | ((((a >>> 8) & 0xff00ff) * p + ((b >>> 8) & 0xff00ff) * q) & 0xff00ff00); }
 }
+// A softer outline for a picture drawn without smoothing: points at the edge let a little of the background through.
+export function feather(C, W, H) { for (let y = 1; y < H - 1; y++) for (let i = y * W + 1, e = i + W - 2; i < e; i++) { const c = C[i]; if (!c) continue; const n = (C[i - 1] === 0) + (C[i + 1] === 0) + (C[i - W] === 0) + (C[i + W] === 0); if (n) C[i] = (c & 0xffffff | ((c >>> 24) * [1, .72, .45, .28, .15][n]) << 24) >>> 0; } }

@@ -2,112 +2,128 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
   <title>Creature Forge</title>
   <meta name="description" content="Describe a creature in your own words and see it in 3D. Turn it, change it, keep it.">
-  <meta name="theme-color" content="#e6ead8">
+  <meta name="theme-color" content="#25330e">
   <link rel="icon" href="data:,">
+  <link rel="preload" href="/static/ui/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/ui/page.css">
   <script type="importmap">{"imports":{"three":"/static/vendor/three/three.module.js","three/addons/":"/static/vendor/three/addons/"}}</script>
 </head>
-<body data-view="empty">
+<body data-view="empty" data-mode="new">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 5 4.5 9l4 4M4.5 9H14a5.5 5.5 0 0 1 0 11h-3"/></symbol><symbol id="i-rest" viewBox="0 0 24 24"><path d="M3.5 19h17M6 19c-1-6 2.2-9.5 6.5-9.5S19 12.5 18 19M15.5 3.5H19L15.5 7H19"/></symbol><symbol id="i-walk" viewBox="0 0 24 24"><path d="M7.5 3.5c1.9 0 2.7 2 2.5 4.3-.15 1.9-.9 3.7-2.5 3.7S5.15 9.7 5 7.8c-.2-2.3.6-4.3 2.5-4.3ZM5.7 14.5h3.7M16.5 8.5c1.9 0 2.7 2 2.5 4.3-.15 1.9-.9 3.7-2.5 3.7s-2.35-1.8-2.5-3.7c-.2-2.3.6-4.3 2.5-4.3ZM14.7 19.8h3.7"/></symbol><symbol id="i-dance" viewBox="0 0 24 24"><path d="M9 17.5V6.2l10-2.4V15"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></symbol><symbol id="i-picture" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.7l1.6-2.5h4.4L15.8 7h2.7A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5Z"/><circle cx="12" cy="12.8" r="3.2"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><rect x="5.5" y="3.5" width="13" height="17" rx="2"/><path d="M5.5 14h13M9 17.3h6"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M4.5 19.5h15"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7.5h9M18 7.5h2M4 16.5h2M11 16.5h9"/><circle cx="15.5" cy="7.5" r="2.3"/><circle cx="8.5" cy="16.5" r="2.3"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M4.5 9.5v5h3.2l4.3 4v-13l-4.3 4ZM15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.3a8 8 0 0 1 0 11.4"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M4.5 9.5v5h3.2l4.3 4v-13l-4.3 4ZM16 9.5l5 5M21 9.5l-5 5"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.7 8.7h.01M15.3 8.7h.01M12 12h.01M8.7 15.3h.01M15.3 15.3h.01" stroke-width="2.6"/></symbol><symbol id="i-cross" viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></symbol><symbol id="i-clear" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol><symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-change" viewBox="0 0 24 24"><path d="m5 19 1-4L16.5 4.5l3 3L9 18Z"/></symbol><symbol id="i-why" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 12h2.5c4 0 1.5-6 5.5-6M10.5 12c4 0 1.5 6 5.5 6"/></symbol><symbol id="i-shelf" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4.5h11l3.5 3.5v11.5H5ZM8.5 4.5v5h6v-5M8 19.5v-6h8v6"/></symbol><symbol id="i-open" viewBox="0 0 24 24"><path d="M4 18.5v-12h5.5l2 2.5H20v9.5Z"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.7"/><path d="M11.7 12h8.8v3.5M16.5 12v3"/></symbol><symbol id="i-credits" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.3-7.5-10A4.1 4.1 0 0 1 12 7.7 4.1 4.1 0 0 1 19.5 10c0 5.7-7.5 10-7.5 10Z"/></symbol></svg>
   <h1 class="sr">Creature Forge</h1>
+
+  <!-- The room, in the creature's own colour. The second coat of paint lets one colour fade into the next. -->
+  <div class="room" id="room" aria-hidden="true"><i class="window"><b class="echo" id="echo"></b></i></div>
+  <div class="room old" id="room-old" aria-hidden="true"><i class="window"></i></div>
 
   <main class="stage" id="stage">
     <canvas id="creature" tabindex="0" role="img" aria-label="Your creature. Drag to turn it, scroll or pinch to zoom, tap a part to change it."></canvas>
-    <div class="hello"><h2>Describe a creature</h2><p>What it does, where it lives, what it is made of.</p></div>
-
-    <svg class="forming" id="forming" viewBox="0 0 400 300" aria-hidden="true">
-      <g class="breath">
-        <g data-from="3" opacity=".75"><path d="M146 170 C146 200 140 214 142 232 C143 246 140 256 150 256 L164 256 C168 230 172 210 184 180Z"/><path d="M212 176 C216 206 212 226 214 244 C214 252 216 256 224 256 L236 256 C236 226 242 204 250 176Z"/></g>
-        <g data-from="3"><path d="M92 142 C62 142 52 168 34 176 C24 180 18 176 16 184 C30 200 62 186 96 168Z"/><path d="M286 82 C282 62 286 50 294 40 C304 52 308 66 304 82Z"/></g>
-        <g data-from="2"><path d="M88 156 C92 186 114 200 108 220 C104 236 110 250 108 256 C108 260 112 260 118 260 L132 260 C134 236 146 212 160 186Z"/><path d="M226 176 C238 204 238 224 238 244 C238 256 240 260 248 260 L262 260 C262 226 272 202 274 160Z"/></g>
-        <g data-from="1"><path d="M212 126 C246 118 258 98 272 82 C286 66 312 66 326 80 C342 86 356 92 356 102 C354 114 328 116 310 120 C302 146 292 170 268 186Z"/></g>
-        <g data-from="0"><path d="M82 156 C80 126 112 116 150 122 C186 128 216 124 240 122 C266 122 278 140 274 162 C268 190 236 192 204 186 C176 182 156 192 128 190 C102 188 84 180 82 156Z"/></g>
-      </g>
-    </svg>
-
-    <div class="bubble" id="bubble" role="dialog" aria-label="This part" hidden></div>
-
-    <div class="moves" id="moves" role="group" aria-label="How it moves" hidden>
-      <button type="button" data-move="rest" aria-pressed="true">Rest</button><button type="button" data-move="walk" aria-pressed="false">Walk</button><button type="button" data-move="dance" aria-pressed="false">Dance</button>
-    </div>
-
-    <div class="progress" id="progress" role="status" aria-live="polite">
-      <ul id="landed" aria-live="off"></ul>
-      <p id="progress-words"></p>
-      <button id="stop" type="button" hidden>Stop</button>
-      <button id="retry" type="button" hidden>Try again</button>
-      <div class="line" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    </div>
+    <div class="dusk window" aria-hidden="true"></div>
+    <div class="forming" id="forming" aria-hidden="true"><b></b><i data-from="0"></i><i data-from="1"></i><i data-from="2"></i><i data-from="3"></i></div>
+    <img class="poster" id="poster" alt="">
+    <p class="said" id="said" aria-hidden="true"></p>
+    <ul class="landed" id="landed" aria-live="off"></ul>
+    <div class="dawn window" id="dawn" aria-hidden="true"></div>
   </main>
+  <i class="leader" id="leader" aria-hidden="true" hidden></i>
 
-  <header class="tools">
-    <button id="undo" type="button" title="Ctrl+Z" hidden>Undo</button>
-    <button id="card" type="button" aria-label="Make a creature card" hidden>Card</button>
-    <button id="download" type="button" aria-label="Download the 3D model" hidden>Download</button>
-    <button id="menu-button" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
-    <div class="menu" id="menu" hidden>
-      <div class="places" id="places" role="group" aria-label="Where it lives"></div>
-      <hr>
-      <button id="picture" type="button">Save picture</button>
-      <button id="save" type="button">Save this creature</button>
-      <button id="open" type="button">Open a saved creature</button>
-      <input id="file" type="file" accept="application/json,.json" hidden>
-      <hr>
-      <button id="settings" type="button">Jev key</button>
-      <button id="credits" type="button">Credits</button>
-    </div>
+  <header class="top tools">
+    <p class="brand">Creature Forge</p>
+    <button class="bare" id="creatures" type="button" aria-label="Your creatures" title="Your creatures" aria-expanded="false" aria-controls="shelf-panel"><svg class="i" aria-hidden="true"><use href="#i-shelf"/></svg></button>
+    <button class="bare" id="mute" type="button" aria-label="Sound" title="Turn the sound off" aria-pressed="true"><svg class="i" aria-hidden="true"><use id="mute-icon" href="#i-sound"/></svg></button>
+    <button class="bare" id="menu-button" type="button" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="menu"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
   </header>
 
-  <div class="dock">
-    <section class="tag" id="tag" aria-label="This creature">
-      <h2 id="name">Creature Forge</h2>
-      <p id="manner">A field book of animals that should not exist.</p>
-      <button id="why" type="button" hidden>Jev's decisions</button>
-    </section>
+  <section class="who" id="tag" aria-label="This creature">
+    <h2 id="name">Creature Forge</h2>
+    <p id="manner">Describe a creature and it will stand here.</p>
+    <button id="why" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-why"/></svg><span>Why it looks like this</span></button>
+  </section>
 
-    <form class="ask" id="ask" autocomplete="off">
-      <div class="choice" id="choice" role="radiogroup" aria-label="What your words do" hidden>
-        <label><input type="radio" name="mode" value="edit"><span>Change this one</span></label>
-        <label><input type="radio" name="mode" value="new"><span>New creature</span></label>
-      </div>
-      <p class="nokey" id="nokey" hidden>Play with these. To forge your own, Jev needs a key. <button id="add-key" type="button">Add a key</button></p>
-      <div class="field">
-        <label class="sr" for="words" id="words-label">Describe a creature</label>
-        <textarea id="words" rows="1" spellcheck="true" enterkeyhint="go"></textarea>
-        <button class="primary" id="send" type="submit">Create</button>
-      </div>
-      <div class="chips" id="chips">
-        <button id="surprise" type="button">Surprise me</button><button id="cross" type="button">Cross two animals</button><span id="examples" role="group" aria-label="Quick changes"></span>
-      </div>
-    </form>
-
-    <section class="shelf" aria-labelledby="shelf-title"><h2 id="shelf-title">Ready-made</h2><div id="shelf"></div></section>
+  <!-- One place for whatever is needed now: your creatures, a tapped part, the dance, or what Jev is deciding. -->
+  <div class="slot" id="slot">
+    <section class="shelf" id="shelf-panel" aria-labelledby="shelf-title"><h2 id="shelf-title">Ready-made creatures</h2><div id="shelf"></div></section>
+    <section class="dances" id="dances" aria-labelledby="dances-title" hidden><h2 id="dances-title">Its dance</h2><div id="styles" role="group" aria-labelledby="dances-title"></div></section>
+    <div class="bubble" id="bubble" role="dialog" aria-label="This part" hidden></div>
   </div>
+
+  <div class="progress" id="progress" role="status" aria-live="polite">
+    <p id="progress-words"></p>
+    <div class="line" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <button id="stop" type="button" hidden>Stop</button>
+    <button id="retry" type="button" hidden>Try again</button>
+  </div>
+
+  <div class="moves" id="moves" role="group" aria-label="How it moves" hidden>
+    <button type="button" data-move="rest" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-rest"/></svg><span>Rest</span></button><button type="button" data-move="walk" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-walk"/></svg><span>Walk</span></button><button type="button" data-move="dance" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-dance"/></svg><span>Dance</span></button>
+  </div>
+  <div class="keep">
+    <button id="card" class="plain" type="button" aria-label="Make a creature card" title="Make a creature card" hidden><svg class="i" aria-hidden="true"><use href="#i-card"/></svg><span>Card</span></button>
+    <button id="download" class="plain" type="button" aria-label="Download the 3D model" title="Download the 3D model" hidden><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>Download</span></button>
+  </div>
+
+  <form class="dock" id="ask" autocomplete="off">
+    <p class="nokey" id="nokey" hidden>Jev needs a key to forge: <a href="https://console.typesafe.ai/keys" target="_blank" rel="noopener">get one from TypeSafe</a>, then <button id="add-key" type="button">add it here</button>.</p>
+    <div class="bar">
+      <div class="choice" id="choice" role="radiogroup" aria-label="What your words do" hidden>
+        <label><input type="radio" name="mode" value="edit"><svg class="i" aria-hidden="true"><use href="#i-change"/></svg><span>Change it</span></label>
+        <label><input type="radio" name="mode" value="new"><svg class="i" aria-hidden="true"><use href="#i-add"/></svg><span>New</span></label>
+      </div>
+      <label class="sr" for="words" id="words-label">Describe a creature</label>
+      <textarea id="words" rows="1" spellcheck="true" enterkeyhint="go"></textarea>
+      <button class="bare" id="clear" type="button" aria-label="Clear the text" title="Clear the text" hidden><svg class="i" aria-hidden="true"><use href="#i-clear"/></svg></button>
+      <button id="send" type="submit">Create</button>
+    </div>
+    <div class="foot">
+      <button class="plain" id="undo" type="button" title="Ctrl+Z" hidden><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span>Undo</span></button>
+      <div class="chips" id="chips"><span id="examples" role="group" aria-label="Quick changes"></span><button class="plain" id="surprise" type="button"><svg class="i" aria-hidden="true"><use href="#i-dice"/></svg><span>Surprise me</span></button><button class="plain" id="cross" type="button"><svg class="i" aria-hidden="true"><use href="#i-cross"/></svg><span>Cross two animals</span></button></div>
+    </div>
+  </form>
+
+  <section class="menu tools" id="menu" aria-labelledby="menu-title" hidden>
+    <header><h2 id="menu-title">Settings</h2><button class="bare" id="menu-close" type="button" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-clear"/></svg></button></header>
+    <h3 id="quality-title">Picture</h3>
+    <div class="seg" id="quality" role="group" aria-labelledby="quality-title"><button type="button" data-quality="auto">Auto</button><button type="button" data-quality="light">Light</button><button type="button" data-quality="medium">Medium</button><button type="button" data-quality="high">High</button></div>
+    <p class="hint" id="quality-words"></p>
+    <h3 id="background-title">Background</h3>
+    <div class="seg" id="background" role="group" aria-labelledby="background-title"><button type="button" data-background="full">Full</button><button type="button" data-background="simple">Simple</button><button type="button" data-background="off">Off</button></div>
+    <div id="where"><h3 id="places-title">Where it lives</h3><div class="places" id="places" role="group" aria-labelledby="places-title"></div></div>
+    <div class="row"><h3><label for="volume">Sound</label></h3><input id="volume" type="range" min="0" max="100" step="5"></div>
+    <div class="acts">
+      <button id="picture" type="button"><svg class="i" aria-hidden="true"><use href="#i-picture"/></svg><span>Save picture</span></button>
+      <button id="save" type="button"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg><span>Save this creature</span></button>
+      <button id="open" type="button"><svg class="i" aria-hidden="true"><use href="#i-open"/></svg><span>Open a saved creature</span></button>
+      <button id="settings" type="button"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg><span>Jev key</span></button>
+      <button id="credits" type="button"><svg class="i" aria-hidden="true"><use href="#i-credits"/></svg><span>Credits</span></button>
+      <input id="file" type="file" accept="application/json,.json" hidden>
+    </div>
+  </section>
 
   <dialog id="cross-dialog" aria-labelledby="cross-title">
     <form id="cross-form" method="dialog">
-      <header><h2 id="cross-title">Cross two animals</h2><button type="button" data-close aria-label="Close">×</button></header>
-      <div class="flaps"><label><span class="sr">First animal</span><select id="cross-a"></select></label><b aria-hidden="true">×</b><label><span class="sr">Second animal</span><select id="cross-b"></select></label></div>
+      <header><h2 id="cross-title">Cross two animals</h2><button class="bare" type="button" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-clear"/></svg></button></header>
+      <div class="flaps"><label><span class="sr">First animal</span><select id="cross-a"></select></label><svg class="i" aria-hidden="true"><use href="#i-cross"/></svg><label><span class="sr">Second animal</span><select id="cross-b"></select></label></div>
       <footer><button id="shuffle" type="button">Shuffle</button><button class="primary" type="submit">Cross them</button></footer>
     </form>
   </dialog>
 
   <dialog id="card-dialog" aria-labelledby="card-title">
-    <header><h2 id="card-title">Creature card</h2><button type="button" data-close aria-label="Close">×</button></header>
+    <header><h2 id="card-title">Creature card</h2><button class="bare" type="button" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-clear"/></svg></button></header>
     <img id="card-picture" alt="">
     <footer><button id="card-share" type="button" hidden>Share</button><button class="primary" id="card-save" type="button">Save card</button></footer>
   </dialog>
 
   <dialog id="why-dialog" aria-labelledby="why-title">
-    <header><h2 id="why-title">Jev's decisions</h2><button type="button" data-close aria-label="Close">×</button></header>
+    <header><h2 id="why-title">Why it looks like this</h2><button class="bare" type="button" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-clear"/></svg></button></header>
     <p class="key"><i class="from jev">Jev</i> judged it <i class="from words">You</i> said it <i class="from code">Code</i> worked it out</p>
     <div id="why-list"></div>
   </dialog>
 
   <dialog id="credits-dialog" aria-labelledby="credits-title">
-    <header><h2 id="credits-title">Credits</h2><button type="button" data-close aria-label="Close">×</button></header>
+    <header><h2 id="credits-title">Credits</h2><button class="bare" type="button" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-clear"/></svg></button></header>
     <p>Jev reads your words and decides what they mean. Code builds the creature.</p>
     <p>Some body parts began as these 3D models:</p>
     <ul id="credits-list"></ul>
@@ -115,11 +131,11 @@
 
   <dialog id="settings-dialog" aria-labelledby="settings-title">
     <form id="key-form" method="dialog">
-      <header><h2 id="settings-title">Jev key</h2><button type="button" data-close aria-label="Close">×</button></header>
+      <header><h2 id="settings-title">Jev key</h2><button class="bare" type="button" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-clear"/></svg></button></header>
       <p id="key-status">Checking…</p>
       <label for="api-key">TypeSafe API key</label>
       <div class="secret"><input id="api-key" type="password" maxlength="4096" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste your key"><button id="reveal" type="button" aria-label="Show the key" aria-pressed="false">Show</button></div>
-      <p class="quiet">Jev decides what your words mean, and needs a TypeSafe key to do it. The key stays on this computer and is forgotten when the app stops.</p>
+      <p class="hint">Jev decides what your words mean, and needs a TypeSafe key to do it. <a href="https://console.typesafe.ai/keys" target="_blank" rel="noopener">Get a key</a>. It stays on this computer and is forgotten when the app stops.</p>
       <p class="feedback" id="key-feedback" role="status"></p>
       <footer><button id="forget-key" type="button" hidden>Forget this key</button><button class="primary" id="save-key" type="submit">Save key</button></footer>
     </form>

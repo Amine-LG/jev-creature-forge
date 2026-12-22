@@ -1,50 +1,47 @@
-# Architecture map
+# How it works
 
-Jev evaluates bounded semantics. Deterministic code owns literal facts, relevance, invariants, state, arithmetic, anatomy, geometry, persistence, and validation.
-
-## Generation graph
-
-The graph is declared in `backend/schema.py`; `backend/forge.py` executes it.
+Jev judges what words mean. Code builds the creature. Every visible part can be traced to a word you said, an answer from Jev, or a rule in the code.
 
 ```text
-literal/scoped extraction
-  → validity + independent concept gates
-  → concept
-  → anatomy routing
-  → structure and appearance
-  → morphology
-  → details
-  → anatomy resolution / contract checks
-  → SVG renderer
+your words
+  → read by code        what you said outright: "eight legs", "blue", "glass"        backend/constraints.py, scopes.py
+  → asked of Jev        what is left open: which animals, which character, where it lives   backend/forge.py, crosses.py, questions
+  → genome              one typed answer per question, with how sure Jev was and what came second
+  → phenotype           measures, parts, materials, colours, manner, place           backend/phenotype.py, bodyplan.py, schemes.py, special.py
+  → one body            parts are cut, reshaped and joined into one skin             static/forge3d/assembly/
+  → one coat            fur, feathers, scales, glass, stone, lava, moss are painted  static/forge3d/skin/
+  → movement            rest, walk and dance                                         static/forge3d/motion.js, gait.js, dance.js
+  → picture             Light and Medium on the processor, High on the graphics card static/forge3d/soft.js, high/
 ```
 
-The first request batches the `is_creature_request` Noul, independent top-level concept genes, and any ambiguous literal-attachment choices. Concept answers are then applied in authored order. Non-hybrid slots derive from the broad family; hybrids may make a separate routing request. Each later wave sends only unresolved questions whose declared prerequisites are already settled. A request is skipped when locks/contracts determine the whole wave. Batches are capped at 32 questions; current generation uses one to five requests with candidate exploration disabled in the UI.
+The body and the coat are made in a background worker, so the page never freezes.
 
-State sent to a question consists of the original description, supported explicit locks, that gene's compact prerequisite fields, locally relevant semantic evidence, and the resolved family contract where needed. It does not include chat history, a persona, hidden reasoning instructions, or the full preceding transcript.
+## Who decides what
 
-## Questions and values
+- **You.** Words that are clear are obeyed by code and never asked again.
+- **Jev.** Short questions with fixed answers, sent together in one to three calls. Jev writes no text and makes no shapes. The list is in [questions.md](questions.md).
+- **Code.** Measures of real animals (`backend/species.json`), anatomy, joints, geometry, light, sound and movement.
 
-`Choice` selects an unordered authored option. `Score` uses concrete ordered level descriptions; fractional outputs are mapped by code into documented family ranges. `Noul` is reserved for genuine yes/no judgments. Presence is decoded directly from one Noul; code never asks a separate negation and computes `1-p`.
+If Jev does not answer, the app says so. It never puts default answers in Jev's place.
 
-`GENE_DEPENDENCIES` is the causal DAG. Inactive anatomy and broad natural-family facts are derived instead of asked. A characteristic-appearance gate controls palette/pattern/head-neck silhouette questions; a morphology gate controls distinctive proportions. Invented and hybrid concepts unlock bounded creative appearance. Exact user facts always remain locked.
+"Why it looks like this" shows each decision with its source: You, Jev or Code.
 
-## Genome and anatomy
+## Changing a creature
 
-Genome schema v3 contains typed semantic fields, `scoped_properties`, four construction owners (`head_family`, `body_family`, `limb_family`, `appendage_family`), appearance/morphology gates, and the reusable `neck_adornment` plus its ordered scale. Migrations preserve v1/v2 genomes and old provenance.
+An edit goes the same way in small: Jev judges which part, which action and which source animal; code applies it to the finished creature (`backend/edits.py`, `revise.py`). Everything the words do not touch stays the same. If something cannot be done, one sentence says so.
 
-`static/anatomy-contract.json`, `backend/families.py`, and `backend/anatomy_contract.py` define required parts, sockets, ranges, stance, head profiles, natural counts, and forbidden combinations. Fine-grained local sources such as strigiform eyes remain in scoped provenance; a whole slot is normalized to a valid broad construction contract. `static/anatomy.js` supplies family construction, while `static/renderer.js` supplies shared SVG primitives, materials, depth layers, transitions, mane/ruff/frill and other detail geometry. Rendering is a pure function of genome plus seed.
+## Movement and sound
 
-## Provenance path
+`score.js` writes a dance as a score: beats, hits, a pause and a pose. The body (`dance.js`) and the music (`static/sound/music.js`) read the same score, so they cannot drift apart. Steps sound when `gait.js` puts a foot down. All sounds are made in the browser.
 
-```text
-prompt span → explicit lock / scoped fact
-question id → primitive → full distribution → selected typed value
-dependency values → deterministic derivation rule
-resolved slot owner → renderer rule / SVG part
-```
+## Picture quality
 
-Every decision records origin (`explicit`, `inferred`, `creative`, `derived`, or local `manual`), model/request identity where applicable, dependencies, and a renderer rule ID. Raw redacted receipts preserve requested and returned model IDs. The part inspector and Decisions/Raw calls panes expose the chain; known unsupported requests and undrawn adaptations are labeled as renderer limitations.
+`auto.js` measures the visitor's own browser and picks Light or Medium, or High where there is a real graphics card. It steps down when the picture struggles. A level chosen by hand is never overridden, only a lower one suggested. Changing the level redraws the same creature and asks Jev nothing. The files for High are loaded only when High is on.
 
-## Provider and persistence boundary
+## Where things are kept
 
-`jev_lab/core.py` constructs official SDK `Choice`, `Score`, and `Noul` objects, pins `jev-1.13.0`, redacts credentials, stores per-call receipts, and charges the persistent SQLite attempt ledger. The server accepts a terminal `TYPESAFE_API_KEY` or a process-memory Settings key and never includes either in exports. Generation cancellation closes the stream and releases the operation lock. Replay, sculpting, import/export, migrations, anatomy resolution, and rendering make no Jev calls.
+Jev's key stays in the server's memory. The number of Jev calls is limited and counted in a small local file. Creatures on the shelf are kept in the browser. See [SECURITY.md](../SECURITY.md).
+
+## Agreements between the modules
+
+[light-contracts.md](light-contracts.md), [play-contracts.md](play-contracts.md) and [chamber-contracts.md](chamber-contracts.md) hold the exact shapes of the data that the modules hand to each other. The newest one wins.

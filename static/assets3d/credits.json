@@ -116,6 +116,6 @@
   "tentacle",
   "flipper",
   "stalk",
-  "head_dinosaur", "trunk_arachnid", "barrel_arachnid", "head_arachnid", "fore_arthropod", "arm_pincer"
+  "head_dinosaur", "trunk_arachnid", "barrel_arachnid", "head_arachnid", "fore_arthropod", "arm_pincer", "head_serpent", "head_crocodile", "head_turtle", "head_elephant", "trunk_serpent", "trunk_turtle", "trunk_penguin", "arm_trunk", "arm_snout", "arm_ear", "trunk_shell"
  ]
 }

@@ -1,19 +1,29 @@
 // Draws the finished creature with plain arithmetic, no graphics driver. Chrome's software WebGL crashes on some older
 // processors and is slow on the rest; a mesh whose colour and light are already worked out needs neither.
+import { current } from './quality.js';
 import { BALL, PLAIN, SEE, TILT, balls } from './skin/matter.js';
-import { Habitat, known, lightOf, prepare } from './habitat.js';
+import { Habitat, known, lightOf, prepare, ready } from './habitat.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), G = 1 / 2.2;
 // Screen brightness of (texture value 0..255) x (light, already in screen steps), with bright parts rolled off softly.
 const TOP = 1023, TONE = new Uint8Array(TOP + 1); for (let i = 0; i <= TOP; i++) { let c = (i / 256) ** 2.2 * 1.12; c = c * (1 + c * .10) / (1 + c * .74); TONE[i] = Math.min(255, Math.round(255 * c ** G)); }
 
 // The same steps with the colour of the place in them: warm in the desert, blue-green under water. Costs nothing per point.
-const casts = new Map(), castOf = name => { let c = casts.get(name); if (!c) { const L = lightOf(name), one = k => Uint8Array.from(TONE, v => Math.min(255, Math.round((v * L.cast[k]) * (1 - L.veil) + L.haze[k] * L.veil))); casts.set(name, c = known(name) ? { r: one(0), g: one(1), b: one(2), balls: balls(L) } : { r: TONE, g: TONE, b: TONE, balls: balls() }); } return c; };
+// Finer qualities also have deeper darks and clearer lights, from the same table.
+const depth = v => { const t = v / 255; return 255 * (t + (t * t * (3 - 2 * t) - t) * .42); };
+const casts = new Map(), castOf = place => { const rich = current() !== 'light', name = rich ? place + '+' : place; let c = casts.get(name); if (!c) { const L = lightOf(place), T = rich ? TONE.map(depth) : TONE, one = k => Uint8Array.from(T, v => Math.min(255, Math.round((v * L.cast[k]) * (1 - L.veil) + L.haze[k] * L.veil))); casts.set(name, c = known(place) ? { r: one(0), g: one(1), b: one(2), balls: balls(L) } : { r: T, g: T, b: T, balls: balls() }); } return c; };
 let TR = TONE, TG = TONE, TB = TONE; const wear = c => { TR = c.r; TG = c.g; TB = c.b; };
 
 export class Soft {
   constructor() { this.W = this.H = 0; this.layer = document.createElement('canvas'); this.back = document.createElement('canvas'); this.back.width = 192; this.back.height = 108; this.drop(); }
   // Tells the creature where it stands, before a frame is drawn: colour of the light, and what polished things mirror.
-  place(habitat) { this.habitat = known(habitat) ? habitat : null; this.cast = castOf(this.habitat); return known(habitat) ? prepare(habitat) : Promise.resolve(); }
+  // Light and scenery change in the same moment: the light waits until the scenery is there, except for the very first place.
+  place(habitat) {
+    this.asked = habitat; const h = this.wish = this.mode && this.mode !== 'full' ? 'studio' : known(habitat) ? habitat : null, set = () => { this.habitat = h; this.cast = castOf(h); }; if (!h || !this.habitat || ready(h)) { set(); return h ? prepare(h) : Promise.resolve(); }
+    return prepare(h).then(() => { if (this.wish === h) set(); });
+  }
+  // full: the living place it was given. simple: the creature and its soft shadow, and the page paints the room behind it;
+  // where there is no page, in a saved picture (solid), a clean studio. off: the creature alone, on nothing at all.
+  background(mode) { this.mode = mode === 'simple' || mode === 'off' ? mode : 'full'; return this.place(this.asked); }
   lightOf(habitat) { return lightOf(habitat); }
   size(W, H) { if (W * H > (this.z?.length || 0)) { this.z = new Float32Array(W * H); this.rgba = new Uint32Array(W * H); } this.W = W; this.H = H; }
   // Turns the model into the few numbers a frame needs. Light and colour go to screen steps here, once.
@@ -22,12 +32,12 @@ export class Soft {
     const own = (e, asIs) => ({ ...e, tri: asIs ? e.tri : facing(e), screen: new Float32Array(e.pos.length), shine: e.glossAt || e.gloss > .15 ? new Float32Array(e.pos.length / 3) : null, cap: e.mat ? new Float32Array(e.pos.length / 3 * 2) : null });
     const g = this.skin = own(m.skin); g.lit = steps(m.skin.light); this.maps = levels(m.map); this.density = density(m.skin, m.map.size); sort(g, m.map); g.cap = g.stuff ? new Float32Array(g.pos.length / 3 * 2) : null; g.cap2 = g.through ? new Float32Array(g.cap.length) : null;
     this.hair = m.hair && m.hair.tri.length ? { ...own(m.hair, true), lit: steps(m.hair.light, m.hair.color, 1.1) } : null; this.hairMap = m.hairMap; this.extras = (m.extras || []).filter(e => e.tri.length).map(e => ({ ...own(e, e.twoSided !== false), lit: steps(e.mat === 7 ? e.light.map(() => 1) : e.light, e.color) })); this.see = !!g.through || this.extras.some(e => SEE[e.mat]);
-    this.eyes = (m.eyes || []).map(e => { const l = Math.hypot(...e.dir) || 1, Z = e.dir.map(v => v / l), h = Math.hypot(Z[0], Z[2]) || 1, X = [Z[2] / h, 0, -Z[0] / h], Y = [Z[1] * X[2], Z[2] * X[0] - Z[0] * X[2], -Z[1] * X[0]]; return { at: e.at, r: e.r, X, Y, Z }; }); this.eye = { iris: [.3, .18, .05], pupil: [.36, .36], ...m.eye }; this.eye.size ||= .8; this.eye.white ||= [.035, .024, .018];
+    this.eyes = (m.eyes || []).map(e => { const l = Math.hypot(...e.dir) || 1, Z = e.dir.map(v => v / l), h = Math.hypot(Z[0], Z[2]) || 1, X = [Z[2] / h, 0, -Z[0] / h], Y = [Z[1] * X[2], Z[2] * X[0] - Z[0] * X[2], -Z[1] * X[0]]; return { at: e.at, r: e.r, X, Y, Z }; }); this.glows = m.glow || null; this.eye = { iris: [.3, .18, .05], pupil: [.36, .36], ...m.eye }; this.eye.size ||= .8; this.eye.white ||= [.035, .024, .018];
   }
   drop() { this.skin = this.hair = this.maps = this.hairMap = null; this.extras = []; this.eyes = []; }
   // cam: right X, up Y, back Z, eye, focal (pixels per unit at distance 1), cx, cy. A generator, so a sharp picture can pause.
   *frame(cam, budget = Infinity) {
-    const { W, H, z } = this, n = W * H, C = this.rgba; z.fill(0, 0, n); C.fill(0, 0, n); if (!this.skin) return; let t0 = performance.now(); this.cast ||= castOf(null); const light = this.cast.balls, pause = () => performance.now() - t0 > budget; wear(this.cast);
+    const { W, H, z } = this, n = W * H, C = this.rgba; z.fill(0, 0, n); C.fill(0, 0, n); if (!this.skin) return; let t0 = performance.now(); this.cast = castOf(this.habitat || null); const light = this.cast.balls, pause = () => performance.now() - t0 > budget; wear(this.cast);
     const s = this.skin; project(s, cam); if (s.shine) glint(s, cam); const px = cam.focal / cam.dist, map = this.maps[clamp(Math.round(Math.log2(this.density / px) - .1), 0, this.maps.length - 1)];
     const part = budget === Infinity ? 1e9 : 9000, near = budget !== Infinity && px > this.density * .8, slow = () => { const y = pause(); return y; };
     for (let a = 0; a < s.plain.length; a += part * 3) { fillSkin(s, map, a, Math.min(s.plain.length, a + part * 3), z, C, W, H, near); if (slow()) { yield; t0 = performance.now(); wear(this.cast); } }
@@ -42,7 +52,8 @@ export class Soft {
   // Puts the creature on its backdrop. half: the picture was drawn twice as large and is averaged down.
   // air: the name of a habitat, or three plain colours (high, low, ground). time, in seconds, moves the specks in the air.
   present(ctx, cam, air, floor, half, time = 0) {
-    const { W, back, layer } = this, w = ctx.canvas.width, h = ctx.canvas.height, place = known(air) ? this.world ||= new Habitat() : null; ctx.imageSmoothingEnabled = true; if (place) { place.draw(ctx, cam, air, floor, half, !!this.skin); place.drift(ctx, cam, air, floor, time, false); } else { this.backdrop(back, cam, air, floor); ctx.drawImage(back, 0, 0, w, h); } if (!this.skin) return;
+    if (floor) floor.glow = this.glows;          // a creature of fire lights the ground it stands on
+    const { W, back, layer } = this, w = ctx.canvas.width, h = ctx.canvas.height, bare = this.mode === 'off' || this.mode === 'simple' && !this.solid, place = !bare && known(air) ? this.world ||= new Habitat() : null; if (place && this.mode === 'simple') air = 'studio'; ctx.imageSmoothingEnabled = true; if (bare) { ctx.clearRect(0, 0, w, h); if (this.mode === 'simple' && this.skin && floor) this.shade(ctx, cam, floor); } else if (place) { const hole = this.hole(w); if (hole) { ctx.clearRect(0, 0, w, h); if (this.skin && floor) this.shade(ctx, cam, floor); } place.draw(ctx, cam, air, floor, half, !!this.skin, hole); this.specks(ctx, cam, air, floor, time, false, hole); } else { this.backdrop(back, cam, air, floor); ctx.drawImage(back, 0, 0, w, h); } if (!this.skin) return;
     if (layer.width !== w || layer.height !== h) { layer.width = w; layer.height = h; } if (!this.image || this.image.width !== w || this.image.height !== h) { this.image = new ImageData(w, h); this.out = new Uint32Array(this.image.data.buffer); } const out = this.out, C = this.rgba;
     if (!half) out.set(C.subarray(0, w * h)); else for (let y = 0, i = 0; y < h; y++) { let a = y * 2 * W, b = a + W; for (let x = 0; x < w; x++, i++, a += 2, b += 2) {
       const p = C[a], q = C[a + 1], r = C[b], s = C[b + 1]; if (!(p | q | r | s)) { out[i] = 0; continue; } const c = (p >>> 24) + (q >>> 24) + (r >>> 24) + (s >>> 24);
@@ -50,7 +61,18 @@ export class Soft {
       const e = p >>> 24, f = q >>> 24, g = r >>> 24, k = s >>> 24; out[i] = (((p & 255) * e + (q & 255) * f + (r & 255) * g + (s & 255) * k) / c) | (((p >>> 8 & 255) * e + (q >>> 8 & 255) * f + (r >>> 8 & 255) * g + (s >>> 8 & 255) * k) / c) << 8 | (((p >>> 16 & 255) * e + (q >>> 16 & 255) * f + (r >>> 16 & 255) * g + (s >>> 16 & 255) * k) / c) << 16 | (c >> 2) << 24; } }
     // Only the creature's own rectangle travels to the screen: the rest of the layer is empty.
     let x0 = w, x1 = -1, y0 = h, y1 = -1; for (let y = 0; y < h; y++) { const o = y * w; let a = 0; while (a < w && !out[o + a]) a++; if (a === w) continue; let b = w - 1; while (!out[o + b]) b--; if (a < x0) x0 = a; if (b > x1) x1 = b; if (y < y0) y0 = y; y1 = y; }
-    if (x1 >= 0) { const W1 = x1 - x0 + 1, H1 = y1 - y0 + 1; layer.getContext('2d').putImageData(this.image, 0, 0, x0, y0, W1, H1); ctx.drawImage(layer, x0, y0, W1, H1, x0, y0, W1, H1); } if (place) place.drift(ctx, cam, air, floor, time, true);
+    if (x1 >= 0) { const W1 = x1 - x0 + 1, H1 = y1 - y0 + 1; layer.getContext('2d').putImageData(this.image, 0, 0, x0, y0, W1, H1); ctx.drawImage(layer, x0, y0, W1, H1, x0, y0, W1, H1); } if (place) this.specks(ctx, cam, air, floor, time, true, this.hole(w));
+  }
+  // A window in the page: the scenery is seen only through it, and the ground may run out of it under the feet. The creature is never cut.
+  hole(W) { const p = this.solid ? null : this.window; if (!p) return null; const k = W / p.wide, q = p.spill, R = v => Math.round(v * k), x = R(p.x), y = R(p.y); return { x, y, w: R(p.x + p.w) - x, h: R(p.y + p.h) - y, radius: R(p.radius || 0), spill: q && { x: q.x * k, y: q.y * k, rx: q.rx * k, ry: q.ry * k } }; }
+  specks(ctx, cam, air, floor, time, front, hole) { if (hole) { ctx.save(); ctx.beginPath(); ctx.rect(hole.x, hole.y, hole.w, hole.h); ctx.clip(); } this.world.drift(ctx, cam, air, floor, time, front); if (hole) ctx.restore(); }
+  // Only the shadow on the ground, dark and see-through.
+  shade(ctx, cam, { x, y: fy, z, reach, size: S, data: D }) {
+    const w0 = ctx.canvas.width, h0 = ctx.canvas.height, W = Math.min(w0, 260), H = Math.max(1, Math.round(W * h0 / w0)), c = this.dark ||= document.createElement('canvas'); if (c.width !== W || c.height !== H || !this.dim) { c.width = W; c.height = H; this.dim = new ImageData(W, H); this.ink = new Uint32Array(this.dim.data.buffer); }
+    const { X, Y, Z, eye } = cam, px = this.ink, below = eye[1] - (fy || 0); px.fill(0); let top = H, end = -1; if (below > 0) for (let r = 0; r < H; r++) {
+      const b = (1 - (r + .5) / H * 2 - cam.lift) * cam.tanY, dy = Y[1] * b - Z[1]; if (dy > -1e-4) continue; const t = -below / dy; let any = false; for (let q = 0, i = r * W; q < W; q++, i++) { const a = ((q + .5) / W * 2 - 1) * cam.tanX, u = ((eye[0] + (X[0] * a + Y[0] * b - Z[0]) * t - x) / reach * .25 + .5) * S - .5, v = ((eye[2] + (X[2] * a + Y[2] * b - Z[2]) * t - z) / reach * .25 + .5) * S - .5; if (u < 0 || v < 0 || u > S - 1.01 || v > S - 1.01) continue; const A = u | 0, B = v | 0, f = u - A, g = v - B, o = B * S + A, k = ((D[o] * (1 - f) + D[o + 1] * f) * (1 - g) + (D[o + S] * (1 - f) + D[o + S + 1] * f) * g) * 150 | 0; if (k) { px[i] = k << 24; any = true; } } if (any) { if (r < top) top = r; end = r; }
+    }
+    if (end < 0) return; ctx.imageSmoothingQuality = 'low'; const a = Math.max(0, top - 1), b = Math.min(H, end + 2); c.getContext('2d').putImageData(this.dim, 0, 0, 0, a, W, b - a); ctx.drawImage(c, 0, a, W, b - a, 0, a * h0 / H, w0, (b - a) * h0 / H);
   }
   // The place it stands in: soft air, a pool of ground and the creature's shadow. Drawn tiny and stretched, as it has no detail.
   backdrop(c, cam, air, floor) {

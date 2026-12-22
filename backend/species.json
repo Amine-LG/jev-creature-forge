@@ -1460,7 +1460,7 @@
    ],
    "tip_share": 0.0,
    "hair_mm": 12.0,
-   "pattern": "spots"
+   "pattern": "tear_spots"
   },
   "eye": {
    "iris": "b87a28",
@@ -2652,7 +2652,7 @@
    ],
    "tip_share": 0.0,
    "hair_mm": 40.0,
-   "pattern": null
+   "pattern": "shoulder_band"
   },
   "eye": {
    "iris": "2a1a10",
@@ -5115,7 +5115,10 @@
    "iris": "2a1a10",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "beak": 0.85,
+   "hook": 0.12
+  },
   "regions": {},
   "ecology": {
    "habitat": "coast",
@@ -7371,9 +7374,9 @@
    "like": "feline",
    "ear_length": 3.1,
    "ear_width": 1.15,
-   "muzzle_length": 0.75,
-   "muzzle_width": 0.8,
-   "cheek_width": 0.95,
+   "muzzle_length": 0.55,
+   "muzzle_width": 0.85,
+   "cheek_width": 1.15,
    "head_size": 1.05,
    "leg_length": 0.55,
    "leg_thickness": 0.8,
@@ -7809,10 +7812,10 @@
    "muzzle_length": 0.6,
    "muzzle_width": 0.8,
    "cheek_width": 1.15,
-   "ear_length": 1.65,
-   "ear_width": 1.35,
+   "ear_length": 0.95,
+   "ear_width": 1.0,
    "tail_length": 1.0,
-   "tail_thickness": 2.4,
+   "tail_thickness": 3.6,
    "leg_length": 0.66,
    "leg_thickness": 1.05,
    "neck_length": 0.8,
@@ -9590,6 +9593,1317 @@
    "habitat": "urban",
    "climate": "temperate",
    "diet": "seeds",
+   "lifestyle": "foraging"
+  }
+ },
+ "woolly_mammoth": {
+  "name": "Woolly mammoth",
+  "latin": "Mammuthus primigenius",
+  "family": "proboscidean",
+  "measures": {
+   "shoulder_cm": 290.0,
+   "body_cm": 480.0,
+   "tail_cm": 40.0,
+   "mass_kg": 5500.0
+  },
+  "sources": {
+   "page": "Woolly mammoth",
+   "url": "https://en.wikipedia.org/wiki/Woolly_mammoth?oldid=1391436922",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Males reached shoulder heights between 2.67 and 3.49 m (8 ft 9 in and 11 ft 5 in) and weighed between 3.9 and 8.2 t (3.8 and 8.1 long tons; 4.3 and 9.0 short tons)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "The longest known male tusk is 4.05 m (13.3 ft) long (measured along the outside curve) and weighs 115.5 kg (255 lb), with an anecdotal historical report from the 1990s of a 4.3 m (14 ft) long tusk found in Chukotka, far eastern Siberia, while the heaviest tusk is 121 kg (267 lb), suggested to have been 125–130 kg (276–287 lb) when complete; 2.4–2.7 m (7 ft 10 in – 8 ft 10 in) and 45 kg (99 lb) was a more typical siz"
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "The small ears reduced heat loss and frostbite, and the tail was short for the same reason, only 36 cm (14 in) long in the \"Berezovka mammoth\"."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males reached shoulder heights between 2.67 and 3.49 m (8 ft 9 in and 11 ft 5 in) and weighed between 3.9 and 8.2 t (3.8 and 8.1 long tons; 4.3 and 9.0 short tons)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "4a2e1c",
+    "5e3c24",
+    "3c2618",
+    "4a2e1c",
+    "5a3a24",
+    "6a4a34",
+    "4a2e1c",
+    "3c2618",
+    "2e1c12"
+   ],
+   "tip_share": 0.2,
+   "hair_mm": 300.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "3a2010",
+   "pupil": "round"
+  },
+  "axes": {
+   "ear_length": 0.35,
+   "ear_width": 0.35
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "tundra",
+   "climate": "arctic",
+   "diet": "plants",
+   "lifestyle": "herding"
+  }
+ },
+ "asian_elephant": {
+  "name": "Asian elephant",
+  "latin": "Elephas maximus",
+  "family": "proboscidean",
+  "measures": {
+   "shoulder_cm": 270.0,
+   "body_cm": 600.0,
+   "tail_cm": 130.0,
+   "mass_kg": 4000.0
+  },
+  "sources": {
+   "page": "Asian elephant",
+   "url": "https://en.wikipedia.org/wiki/Asian_elephant?oldid=1389962778",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Body temperature averages 35.9 °C (96.6 °F).\n\n\n=== Size ===\nOn average, when fully-grown, bulls are about 2.75 m (9 ft 0 in) tall at the shoulder and 4.0 t (4.4 short tons) in weight, while cows are smaller at about 2.40 m (7 ft 10 in) at the shoulder and 2.7 t (3.0 short tons) in weight."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Length of body and head including trunk is 5.5–6.5 m (18–21 ft) with the tail being 1.2–1.5 m (3 ft 11 in – 4 ft 11 in) long."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Length of body and head including trunk is 5.5–6.5 m (18–21 ft) with the tail being 1.2–1.5 m (3 ft 11 in – 4 ft 11 in) long."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Adult males average 4 t (4.4 short tons) in weight and females 2.7 t (3.0 short tons)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "6e6862",
+    "7a746e",
+    "7a706a",
+    "6e6862",
+    "8a7a72",
+    "a08478",
+    "9a8078",
+    "6e6862",
+    "4a4440"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "6a4a28",
+   "pupil": "round"
+  },
+  "axes": {
+   "ear_length": 0.55,
+   "ear_width": 0.55
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "plants",
+   "lifestyle": "herding"
+  }
+ },
+ "green_sea_turtle": {
+  "name": "Green sea turtle",
+  "latin": "Chelonia mydas",
+  "family": "squamate",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 110.0,
+   "tail_cm": 10.0,
+   "mass_kg": 160.0
+  },
+  "sources": {
+   "page": "Green sea turtle",
+   "url": "https://en.wikipedia.org/wiki/Green_sea_turtle?oldid=1390947280",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "The average weight of mature individuals is 68–190 kg (150–419 lb) and the average carapace length is 78–112 cm (31–44 in)."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "The average weight of mature individuals is 68–190 kg (150–419 lb) and the average carapace length is 78–112 cm (31–44 in)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5a5a34",
+    "6e6a40",
+    "d8cc9a"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "1a140e",
+   "pupil": "round"
+  },
+  "axes": {
+   "shell": 1.0
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "tropical",
+   "diet": "plants",
+   "lifestyle": "swimming"
+  }
+ },
+ "galapagos_tortoise": {
+  "name": "Galapagos tortoise",
+  "latin": "Chelonoidis niger",
+  "family": "squamate",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 120.0,
+   "tail_cm": 15.0,
+   "mass_kg": 200.0
+  },
+  "sources": {
+   "page": "Galápagos tortoise",
+   "url": "https://en.wikipedia.org/wiki/Gal%C3%A1pagos_tortoise?oldid=1390747009",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "However, the size is variable across the islands and subspecies; those from Pinzón Island are relatively small with a maximum known weight of 76 kg (168 lb) and carapace length of approximately 61 cm (24 in) compared to 75 to 150 cm (30 to 59 in) range in tortoises from Santa Cruz Island."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Size overlap is extensive with the Aldabra giant tortoise; however, taken as a subspecies, the Galápagos tortoise seems to average slightly larger, with weights in excess of 185 kg (408 lb) being slightly more commonplace."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "3e3a32",
+    "4a463c",
+    "5e5a4c"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "1a140e",
+   "pupil": "round"
+  },
+  "axes": {
+   "shell": 1.0
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "tropical",
+   "diet": "plants",
+   "lifestyle": "grazing"
+  }
+ },
+ "common_box_turtle": {
+  "name": "Box turtle",
+  "latin": "Terrapene carolina",
+  "family": "squamate",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 14.0,
+   "tail_cm": 3.0,
+   "mass_kg": 0.5
+  },
+  "sources": {
+   "page": "Box turtle",
+   "url": "https://en.wikipedia.org/wiki/Box_turtle?oldid=1392790104",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "4a3420",
+    "b8842a",
+    "c8a050"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "a83a1c",
+   "pupil": "round"
+  },
+  "axes": {
+   "shell": 1.0
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "omnivore",
+   "lifestyle": "foraging"
+  }
+ },
+ "platypus": {
+  "name": "Platypus",
+  "latin": "Ornithorhynchus anatinus",
+  "family": "small_mammal",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 45.0,
+   "tail_cm": 13.0,
+   "mass_kg": 1.7
+  },
+  "sources": {
+   "page": "Platypus",
+   "url": "https://en.wikipedia.org/wiki/Platypus?oldid=1385840908",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Male platypuses have an average length of 50 cm (20 in) and weight of 1,700 g (3.7 lb), while females are smaller with an average length of 43 cm (17 in) and weight of 900 g (2.0 lb)."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Male platypuses have an average length of 50 cm (20 in) and weight of 1,700 g (3.7 lb), while females are smaller with an average length of 43 cm (17 in) and weight of 900 g (2.0 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "4a3422",
+    "5a402a",
+    "a88a64",
+    "4a3a30",
+    "4a3422",
+    "2e2a2a",
+    "0",
+    "4a3422",
+    "3a281a"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 22.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {
+   "like": "bear",
+   "ear_length": 0.05,
+   "ear_width": 0.05,
+   "muzzle_length": 0.9,
+   "muzzle_width": 1.6,
+   "cheek_width": 0.9,
+   "head_size": 0.95,
+   "leg_length": 0.32,
+   "leg_thickness": 0.7,
+   "neck_length": 0.45,
+   "neck_thickness": 1.1,
+   "tail_length": 1.1,
+   "tail_thickness": 2.2
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "river",
+   "climate": "temperate",
+   "diet": "insects",
+   "lifestyle": "swimming"
+  }
+ },
+ "aardvark": {
+  "name": "Aardvark",
+  "latin": "Orycteropus afer",
+  "family": "small_mammal",
+  "measures": {
+   "shoulder_cm": 62.0,
+   "body_cm": 120.0,
+   "tail_cm": 60.0,
+   "mass_kg": 60.0
+  },
+  "sources": {
+   "page": "Aardvark",
+   "url": "https://en.wikipedia.org/wiki/Aardvark?oldid=1392043605",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "It is 60 centimetres (24 in; 2.0 ft) tall at the shoulder, and has a girth of about 100 centimetres (39 in; 3.3 ft)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "An aardvark's length is usually between 105 and 130 centimetres (41–51 in; 3.44–4.27 ft), and can reach lengths of 2.2 metres (7 ft 3 in) when its tail (which can be up to 70 centimetres (28 in; 2.3 ft)) is taken into account."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Body weight is typically between 60 and 80 kilograms (130–180 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8a7664",
+    "a08a76",
+    "a89484",
+    "5a4a3e",
+    "b09c8a",
+    "c8ac9c",
+    "b09084",
+    "a08a76",
+    "b8a494"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 10.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "round"
+  },
+  "axes": {
+   "like": "canine:bear:bear",
+   "muzzle_length": 1.75,
+   "muzzle_width": 0.5,
+   "cheek_width": 0.65,
+   "ear_length": 2.2,
+   "ear_width": 0.9,
+   "head_size": 1.0,
+   "leg_length": 0.55,
+   "leg_thickness": 0.85,
+   "tail_length": 1.3,
+   "tail_thickness": 1.6,
+   "neck_length": 0.7
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "insects",
+   "lifestyle": "burrowing"
+  }
+ },
+ "ground_pangolin": {
+  "name": "Pangolin",
+  "latin": "Smutsia temminckii",
+  "family": "small_mammal",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 55.0,
+   "tail_cm": 45.0,
+   "mass_kg": 12.0
+  },
+  "sources": {
+   "page": "Pangolin",
+   "url": "https://en.wikipedia.org/wiki/Pangolin?oldid=1391130841",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "6a5238",
+    "7a6044",
+    "b89c7c",
+    "5a4630",
+    "7a6248",
+    "a08468",
+    "0",
+    "6a5238",
+    "5a4630"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "bands"
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {
+   "like": "canine:bear:bear",
+   "muzzle_length": 1.1,
+   "muzzle_width": 0.45,
+   "cheek_width": 0.6,
+   "ear_length": 0.1,
+   "ear_width": 0.1,
+   "head_size": 0.75,
+   "leg_length": 0.42,
+   "leg_thickness": 0.75,
+   "tail_length": 1.6,
+   "tail_thickness": 2.4,
+   "neck_length": 0.6
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "insects",
+   "lifestyle": "burrowing"
+  }
+ },
+ "nine_banded_armadillo": {
+  "name": "Armadillo",
+  "latin": "Dasypus novemcinctus",
+  "family": "small_mammal",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 42.0,
+   "tail_cm": 32.0,
+   "mass_kg": 5.0
+  },
+  "sources": {
+   "page": "Armadillo",
+   "url": "https://en.wikipedia.org/wiki/Armadillo?oldid=1389009292",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "7a6e62",
+    "8a7e70",
+    "c0ac98",
+    "7a6a5c",
+    "8a7a6a",
+    "a89484",
+    "b09a8a",
+    "7a6e62",
+    "6a5e54"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "bands"
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {
+   "like": "canine:bear:bear",
+   "muzzle_length": 1.4,
+   "muzzle_width": 0.45,
+   "cheek_width": 0.6,
+   "ear_length": 1.4,
+   "ear_width": 0.7,
+   "head_size": 0.85,
+   "leg_length": 0.4,
+   "leg_thickness": 0.65,
+   "tail_length": 1.4,
+   "tail_thickness": 0.9,
+   "neck_length": 0.5
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "hot",
+   "diet": "insects",
+   "lifestyle": "burrowing"
+  }
+ },
+ "crested_porcupine": {
+  "name": "Porcupine",
+  "latin": "Hystrix cristata",
+  "family": "small_mammal",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 70.0,
+   "tail_cm": 10.0,
+   "mass_kg": 20.0
+  },
+  "sources": {
+   "page": "Porcupine",
+   "url": "https://en.wikipedia.org/wiki/Porcupine?oldid=1388805351",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Most porcupines are about 60–90 cm (25–36 in) long, with a 20–25 cm (8–10 in) long tail."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "The two subfamilies of New World porcupines are mostly smaller (although the North American porcupine reaches about 85 cm (33 in) in length and 18 kg (40 lb)), have their quills attached singly rather than grouped in clusters, and are excellent climbers, spending much of their time in trees."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "2a2420",
+    "3a322c",
+    "2a2420",
+    "1e1a16",
+    "3a302a",
+    "4a3e36",
+    "2a2420",
+    "e8e0d0",
+    "e8e0d0"
+   ],
+   "tip_share": 0.5,
+   "hair_mm": 120.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {
+   "like": "bear",
+   "ear_length": 0.4,
+   "ear_width": 0.6,
+   "muzzle_length": 0.8,
+   "muzzle_width": 1.0,
+   "cheek_width": 1.1,
+   "head_size": 1.05,
+   "leg_length": 0.45,
+   "leg_thickness": 0.75,
+   "neck_length": 0.5
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "plants",
+   "lifestyle": "burrowing"
+  }
+ },
+ "narwhal": {
+  "name": "Narwhal",
+  "latin": "Monodon monoceros",
+  "family": "cetacean",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 450.0,
+   "tail_cm": null,
+   "mass_kg": 1300.0
+  },
+  "sources": {
+   "page": "Narwhal",
+   "url": "https://en.wikipedia.org/wiki/Narwhal?oldid=1392738431",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Adults measure 3.0 to 5.5 m (9.8 to 18.0 ft) in length and weigh 800 to 1,600 kg (1,800 to 3,500 lb)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Adults measure 3.0 to 5.5 m (9.8 to 18.0 ft) in length and weigh 800 to 1,600 kg (1,800 to 3,500 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5a6068",
+    "8a9098",
+    "e8e8e4"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "spots"
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "arctic",
+   "diet": "fish",
+   "lifestyle": "swimming"
+  }
+ },
+ "beluga_whale": {
+  "name": "Beluga whale",
+  "latin": "Delphinapterus leucas",
+  "family": "cetacean",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 450.0,
+   "tail_cm": null,
+   "mass_kg": 1200.0
+  },
+  "sources": {
+   "page": "Beluga whale",
+   "url": "https://en.wikipedia.org/wiki/Beluga_whale?oldid=1390640802",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males weigh between 1,100 and 1,600 kg (2,430 and 3,530 lb), and occasionally up to 1,900 kg (4,190 lb) while females weigh between 700 and 1,200 kg (1,540 and 2,650 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "eceeec",
+    "f0f2f0",
+    "f6f6f4"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "arctic",
+   "diet": "fish",
+   "lifestyle": "swimming"
+  }
+ },
+ "blue_whale": {
+  "name": "Blue whale",
+  "latin": "Balaenoptera musculus",
+  "family": "cetacean",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 2500.0,
+   "tail_cm": null,
+   "mass_kg": 130000.0
+  },
+  "sources": {
+   "page": "Blue whale",
+   "url": "https://en.wikipedia.org/wiki/Blue_whale?oldid=1392663898",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "A 25 m (82 ft) long individual was estimated to weigh approximately 101–119 t (111–131 short tons), while a 30 m (98 ft) long individual was estimated to weigh approximately 184–205 t (203–226 short tons)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "The average weight of an adult blue whale is between 72–135 t (71–133 long tons; 79–149 short tons)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "4a6078",
+    "5a7088",
+    "8a9aa8"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "horizontal"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "cold",
+   "diet": "filter",
+   "lifestyle": "swimming"
+  }
+ },
+ "bactrian_camel": {
+  "name": "Bactrian camel",
+  "latin": "Camelus bactrianus",
+  "family": "ungulate",
+  "measures": {
+   "shoulder_cm": 190.0,
+   "body_cm": 300.0,
+   "tail_cm": 50.0,
+   "mass_kg": 550.0
+  },
+  "sources": {
+   "page": "Bactrian camel",
+   "url": "https://en.wikipedia.org/wiki/Bactrian_camel?oldid=1391475309",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Shoulder height is from 160 to 180 cm (5.2 to 5.9 ft) with the overall height ranging from 230 to 250 cm (7.5 to 8.2 ft), head-and-body length is 225–350 cm (7.38–11.48 ft), and the tail length is 35–55 cm (14–22 in)."
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Shoulder height is from 160 to 180 cm (5.2 to 5.9 ft) with the overall height ranging from 230 to 250 cm (7.5 to 8.2 ft), head-and-body length is 225–350 cm (7.38–11.48 ft), and the tail length is 35–55 cm (14–22 in)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Shoulder height is from 160 to 180 cm (5.2 to 5.9 ft) with the overall height ranging from 230 to 250 cm (7.5 to 8.2 ft), head-and-body length is 225–350 cm (7.38–11.48 ft), and the tail length is 35–55 cm (14–22 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Body mass can range from 300 to 1,000 kg (660 to 2,200 lb), with males weighing around 600 kg (1,300 lb), and females around 480 kg (1,060 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8a5e3a",
+    "a07448",
+    "7a5232",
+    "a07448",
+    "b08a5e",
+    "a88460",
+    "9a7048",
+    "6a4428",
+    "5a3a22"
+   ],
+   "tip_share": 0.1,
+   "hair_mm": 90.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "2a160c",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "neck_length": 1.5,
+   "neck_thickness": 1.25,
+   "ear_length": 0.5,
+   "ear_width": 0.7,
+   "muzzle_length": 1.05,
+   "muzzle_width": 1.35,
+   "head_size": 0.95,
+   "leg_thickness": 1.35
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "desert",
+   "climate": "cold",
+   "diet": "grazing",
+   "lifestyle": "endurance"
+  }
+ },
+ "malayan_tapir": {
+  "name": "Tapir",
+  "latin": "Tapirus indicus",
+  "family": "bovine",
+  "measures": {
+   "shoulder_cm": 100.0,
+   "body_cm": 220.0,
+   "tail_cm": 8.0,
+   "mass_kg": 300.0
+  },
+  "sources": {
+   "page": "Tapir",
+   "url": "https://en.wikipedia.org/wiki/Tapir?oldid=1390344857",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": true,
+     "evidence": "Many primitive tapirs were originally classified under Palaeotapirus including members of Paratapirus and Plesiotapirus, but the original diagnostic material of the genus was too poor to characterize, leading to included species being moved to new genera.\n\n\n== General appearance ==\n\nSize varies between types, but most tapirs are about 2 m (6+1⁄2 ft) long, stand about 1 m (3+1⁄4 ft) high at the shoulder, and weigh bet"
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Many primitive tapirs were originally classified under Palaeotapirus including members of Paratapirus and Plesiotapirus, but the original diagnostic material of the genus was too poor to characterize, leading to included species being moved to new genera.\n\n\n== General appearance ==\n\nSize varies between types, but most tapirs are about 2 m (6+1⁄2 ft) long, stand about 1 m (3+1⁄4 ft) high at the shoulder, and weigh bet"
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "e4e2dc",
+    "e4e2dc",
+    "1c1a1a",
+    "1c1a1a",
+    "1c1a1a",
+    "1c1a1a",
+    "e4e2dc",
+    "1c1a1a",
+    "1c1a1a"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 10.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "round"
+  },
+  "axes": {
+   "like": "bear",
+   "muzzle_length": 1.25,
+   "muzzle_width": 0.8,
+   "cheek_width": 0.9,
+   "ear_length": 0.7,
+   "ear_width": 0.8,
+   "head_size": 1.05,
+   "leg_length": 0.7,
+   "leg_thickness": 0.85,
+   "tail_length": 0.5,
+   "neck_length": 0.7,
+   "neck_thickness": 1.2
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "plants",
+   "lifestyle": "foraging"
+  }
+ },
+ "warthog": {
+  "name": "Warthog",
+  "latin": "Phacochoerus africanus",
+  "family": "bovine",
+  "measures": {
+   "shoulder_cm": 75.0,
+   "body_cm": 130.0,
+   "tail_cm": 40.0,
+   "mass_kg": 80.0
+  },
+  "sources": {
+   "page": "Warthog",
+   "url": "https://en.wikipedia.org/wiki/Warthog?oldid=1387145880",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5a4c40",
+    "6e5e50",
+    "7a6a5c",
+    "4a3e34",
+    "6a5a4c",
+    "7e6c5e",
+    "5a4a3e",
+    "5a4c40",
+    "1e1814"
+   ],
+   "tip_share": 0.2,
+   "hair_mm": 30.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "2a1a10",
+   "pupil": "round"
+  },
+  "axes": {
+   "like": "canine:bear:bear",
+   "muzzle_length": 1.4,
+   "muzzle_width": 1.2,
+   "cheek_width": 1.1,
+   "ear_length": 0.8,
+   "ear_width": 0.9,
+   "head_size": 1.3,
+   "leg_length": 0.6,
+   "leg_thickness": 0.75,
+   "tail_length": 0.9,
+   "tail_thickness": 0.3,
+   "neck_length": 0.55,
+   "neck_thickness": 1.15
+  },
+  "regions": {
+   "nape": "2a201a"
+  },
+  "ecology": {
+   "habitat": "savanna",
+   "climate": "hot",
+   "diet": "grazing",
+   "lifestyle": "burrowing"
+  }
+ },
+ "brown_throated_sloth": {
+  "name": "Sloth",
+  "latin": "Bradypus variegatus",
+  "family": "small_mammal",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 58.0,
+   "tail_cm": 5.0,
+   "mass_kg": 4.0
+  },
+  "sources": {
+   "page": "Sloth",
+   "url": "https://en.wikipedia.org/wiki/Sloth?oldid=1389570207",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Megalocnus and some other Caribbean sloths survived until about 5,000 years ago, long after ground sloths had died out on the mainland, but then went extinct when humans finally colonized the Greater Antilles.\n\n\n== Biology ==\n\n\n=== Morphology and anatomy ===\n\nSloths can be 60 to 80 cm (24 to 31 in) long and, depending on the species, weigh from 3.6 to 7.7 kg (7.9 to 17.0 lb)."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Three-toed sloths also have stubby tails about 5 to 6 cm (2.0 to 2.4 in) long."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Megalocnus and some other Caribbean sloths survived until about 5,000 years ago, long after ground sloths had died out on the mainland, but then went extinct when humans finally colonized the Greater Antilles.\n\n\n== Biology ==\n\n\n=== Morphology and anatomy ===\n\nSloths can be 60 to 80 cm (24 to 31 in) long and, depending on the species, weigh from 3.6 to 7.7 kg (7.9 to 17.0 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8a7a64",
+    "9a8a72",
+    "a89a82",
+    "8a7a64",
+    "e0d2b8",
+    "c8b89c",
+    "0",
+    "8a7a64",
+    "8a7a64"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 60.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {
+   "like": "bear",
+   "ear_length": 0.05,
+   "ear_width": 0.05,
+   "muzzle_length": 0.35,
+   "muzzle_width": 0.8,
+   "cheek_width": 1.05,
+   "head_size": 0.9,
+   "leg_length": 1.15,
+   "leg_thickness": 0.75,
+   "neck_length": 0.8
+  },
+  "regions": {
+   "eyering": "3a2a1c"
+  },
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "plants",
+   "lifestyle": "climbing"
+  }
+ },
+ "tasmanian_devil": {
+  "name": "Tasmanian devil",
+  "latin": "Sarcophilus harrisii",
+  "family": "marsupial",
+  "measures": {
+   "shoulder_cm": 30.0,
+   "body_cm": 60.0,
+   "tail_cm": 25.0,
+   "mass_kg": 8.0
+  },
+  "sources": {
+   "page": "Tasmanian devil",
+   "url": "https://en.wikipedia.org/wiki/Tasmanian_devil?oldid=1390933360",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": true,
+     "evidence": "Females have an average head and body length of 570 mm (22 in), a 244 mm (9.6 in) tail and an average weight of 6 kg (13 lb), although devils in western Tasmania tend to be smaller."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "Females have an average head and body length of 570 mm (22 in), a 244 mm (9.6 in) tail and an average weight of 6 kg (13 lb), although devils in western Tasmania tend to be smaller."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Males are usually larger than females, having an average head and body length of 652 mm (25.7 in), a 258 mm (10.2 in) tail and an average weight of 8 kg (18 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "1a1614",
+    "221d1a",
+    "1a1614",
+    "1a1614",
+    "221d1a",
+    "8a5a54",
+    "a85a54",
+    "1a1614",
+    "1a1614"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 24.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {
+   "like": "bear",
+   "ear_length": 1.0,
+   "ear_width": 1.2,
+   "muzzle_length": 0.8,
+   "muzzle_width": 1.0,
+   "cheek_width": 1.2,
+   "head_size": 1.25,
+   "leg_length": 0.55,
+   "leg_thickness": 0.75,
+   "neck_length": 0.6
+  },
+  "regions": {
+   "throat": "f0ece4"
+  },
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "carrion",
+   "lifestyle": "ambush"
+  }
+ },
+ "stegosaurus": {
+  "name": "Stegosaurus",
+  "latin": "Stegosaurus stenops",
+  "family": "dinosaur",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 650.0,
+   "tail_cm": null,
+   "mass_kg": 5000.0
+  },
+  "sources": {
+   "page": "Stegosaurus",
+   "url": "https://en.wikipedia.org/wiki/Stegosaurus?oldid=1391992523",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "S. stenops reached 6.5 m (21.3 ft) in length and 3.5 metric tons (3.9 short tons) in body mass, while S. ungulatus reached 7 m (23.0 ft) in length and 3.8 metric tons (4.2 short tons) in body mass."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5a5a34",
+    "6e6c40",
+    "a09468"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "bands"
+  },
+  "eye": {
+   "iris": "8a5a28",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "hot",
+   "diet": "plants",
+   "lifestyle": "herding"
+  }
+ },
+ "great_white_pelican": {
+  "name": "Pelican",
+  "latin": "Pelecanus onocrotalus",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 155.0,
+   "tail_cm": 18.0,
+   "mass_kg": 11.0
+  },
+  "sources": {
+   "page": "Pelican",
+   "url": "https://en.wikipedia.org/wiki/Pelican?oldid=1386482225",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "f2efe8",
+    "f4f2ec",
+    "f6f4ee",
+    "e0a878",
+    "f2efe8",
+    "e8b040",
+    "0",
+    "f2efe8",
+    "2a2420"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "waterfowl"
+  },
+  "eye": {
+   "iris": "8a2a1c",
+   "pupil": "round"
+  },
+  "axes": {
+   "neck_length": 2.2,
+   "neck_thickness": 0.6,
+   "leg_length": 0.7,
+   "head_size": 0.9,
+   "beak": 2.6,
+   "hook": 0.25
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "lake",
+   "climate": "hot",
+   "diet": "fish",
+   "lifestyle": "swimming"
+  }
+ },
+ "north_island_kiwi": {
+  "name": "Kiwi",
+  "latin": "Apteryx mantelli",
+  "family": "ratite",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 40.0,
+   "tail_cm": null,
+   "mass_kg": 2.4
+  },
+  "sources": {
+   "page": "Kiwi",
+   "url": "https://en.wikipedia.org/wiki/Kiwi?oldid=1389803892",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5a4230",
+    "6a4e38",
+    "7a5e46",
+    "a08a70",
+    "6a5240",
+    "c8b49c",
+    "0",
+    "5a4230",
+    "5a4230"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "ratite"
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {
+   "neck_length": 1.0,
+   "neck_thickness": 0.8,
+   "leg_length": 0.9,
+   "leg_thickness": 1.1,
+   "head_size": 0.8,
+   "beak": 2.4,
+   "hook": 0.1
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "insects",
    "lifestyle": "foraging"
   }
  }

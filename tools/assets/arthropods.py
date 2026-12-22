@@ -9,7 +9,7 @@ from sculpt import N24, Field, cone, cutout, sm, ss, unpinch
 from scipy.ndimage import gaussian_filter
 
 
-def finish(name, S, d, bones, weigh, paint, extra, spikes=(), soft=.6, cut=None):
+def finish(name, S, d, bones, weigh, paint, extra, spikes=(), soft=.6, cut=None, ivory=False):
     """Mesh a field, dress it with bones, groom, shade and regions, add closed spikes, write the part."""
     d = gaussian_filter(d, soft); d = np.maximum(d, cut) if cut is not None else d; v, tri = unpinch(*S.mesh(d)); _, lab = connected_components(adjacency(len(v), edges(tri))); keep = lab == np.bincount(lab).argmax(); new = np.cumsum(keep) - 1; tri = new[tri[keep[tri].all(1)]]; v = v[keep]; n = len(v)
     nr = np.stack([S.read(k, v) for k in np.gradient(d, S.h)], 1); nr /= np.maximum(np.linalg.norm(nr, axis=1, keepdims=True), 1e-9); ao = np.ones(n)
@@ -18,10 +18,10 @@ def finish(name, S, d, bones, weigh, paint, extra, spikes=(), soft=.6, cut=None)
     V, T, at, total = [v], [tri], [dict(W=W, ao=ao.clip(.15, 1), R=R, cap=np.zeros(n), claw=np.zeros(n), dir=dir_)], n
     for root, tip, rad, back, bone, both in spikes:
         for s in (1, -1) if both else (1,):
-            p, q = cone(np.array(root) * [s, 1, 1], np.array(tip) * [s, 1, 1], rad, back); k = len(p); V.append(p); T.append(q + total); total += k; l = np.zeros((k, 24)); l[:, N24.index("nose")] = 1; w = np.zeros((k, W.shape[1])); w[:, bone] = 1; at.append(dict(W=w, ao=np.full(k, .95), R=l, cap=np.zeros(k), claw=np.ones(k), dir=np.tile([0, 1., 0], (k, 1))))
+            p, q = cone(np.array(root) * [s, 1, 1], np.array(tip) * [s, 1, 1], rad, back); k = len(p); V.append(p); T.append(q + total); total += k; l = np.zeros((k, 24)); l[:, N24.index("lip" if ivory else "nose")] = 1; w = np.zeros((k, W.shape[1])); w[:, bone] = 1; at.append(dict(W=w, ao=np.full(k, .95), R=l, cap=np.zeros(k), claw=np.full(k, -1.0 if ivory else 1.0), dir=np.tile([0, 1., 0], (k, 1))))
     v, tri = np.vstack(V), np.vstack(T); A = {k: np.concatenate([q[k] for q in at]) for k in at[0]}; A["dir"] = A["dir"] * [1, -1, 1]; out = lambda p: [float(p[0]), -float(p[1]), float(p[2])]
     B = [dict(i=i, name=b[0], parent=b[1], head=out(b[2]), tail=out(b[3])) for i, b in enumerate(bones)]; extra = {k: (out(x) if k in {"eye", "gaze", "horn"} else {a: out(b) for a, b in x.items()} if k == "sockets" else x) for k, x in extra.items()}
-    write(name, v * [1, -1, 1], tri[:, ::-1], A, B, dict(donor="arachnid", height=.75, **extra))
+    write(name, v * [1, -1, 1], tri[:, ::-1], A, B, {"donor": "arachnid", "height": .75, **extra})
 
 
 def along(t, knots, soft):

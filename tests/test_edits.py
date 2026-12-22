@@ -14,7 +14,7 @@ from backend.revise import add, valid
 HERE = Path(__file__).parent / "fixtures/edits"; ROOT = Path(__file__).resolve().parents[1]
 ANSWERS = json.loads((HERE / "answers.json").read_text(encoding="utf-8"))
 CREATURES = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in HERE.glob("*.json") if p.stem != "answers"}
-ANSWERS["give it the head of a tapir"] = ANSWERS["give it the head of a camel"]      # recorded when the library held no camel; it still holds no tapir
+ANSWERS["give it the head of a saiga"] = ANSWERS["give it the head of a camel"]      # recorded when the library held no camel; it still holds no tapir
 PARTS = {p.stem for p in (ROOT / "static/assets3d/parts").glob("*.glb")} | {"flipper", "stalk", "head_dinosaur"}
 HEAD, WINGS, AGE, TAIL, RED, EIGHT = SIX = ("change its head to a dinosaur", "give it wings", "make it older and thinner", "remove the tail", "make it red", "eight legs")
 BARE = {"nose", "lid", "lip", "pad"}
@@ -72,7 +72,7 @@ def test_wings_touch_only_the_wings(who):
 
 @pytest.mark.parametrize("who", CREATURES)
 def test_older_and_thinner(who):
-    before, after, r = change(who, AGE); p, q = before["plan"], after["plan"]; loose = ("plan", "coat", "second", "eye", "state/grey", "parts/wings", "parts/horns")
+    before, after, r = change(who, AGE); p, q = before["plan"], after["plan"]; loose = ("plan", "coat", "second", "eye", "state/grey", "parts/wings", "parts/horns", "looks/arms")
     assert q["trunk"]["width"] < p["trunk"].get("width", 1) and after["state"]["grey"] > before["state"]["grey"] and without(before, *loose) == without(after, *loose)
     assert names(p) == names(q) and p["heads"] == q["heads"] and p.get("tail") == q.get("tail") and [l["at"] for l in p["limbs"]] == [l["at"] for l in q["limbs"]]
     if p.get("rise"): assert q["rise"]["width"] < 1                          # the human half is thinner too
@@ -87,7 +87,7 @@ def test_no_tail(who):
 
 @pytest.mark.parametrize("who", CREATURES)
 def test_red_all_over_but_not_the_eyes_or_the_nose(who):
-    before, after, r = change(who, RED); loose = ("coat", "second/coat", "glass", "parts/wings"); assert without(before, *loose) == without(after, *loose)
+    before, after, r = change(who, RED); loose = ("coat", "second/coat", "glass", "parts/wings", "looks/arms", "clothes"); assert without(before, *loose) == without(after, *loose)
     for old, new in [(before["coat"], after["coat"])] + ([(before["second"]["coat"], after["second"]["coat"])] if before["second"] else []):
         assert all(old[k] == new[k] for k in BARE) and all(row[0] > 1.8 * max(row[1], row[2]) for k, row in new.items() if k not in BARE)
         assert all(old[k][3] == new[k][3] for k in old)                     # the hair keeps its length
@@ -110,7 +110,7 @@ def test_many_legs_level_an_upright_body_and_two_legs_raise_a_level_one():
 def test_edits_add_up_and_the_later_one_wins():
     before, after, r = change("wolf", *SIX); plan = after["plan"]
     assert plan["heads"][0]["part"] == "head_dinosaur" and after["parts"]["wings"] and not plan.get("tail") and len(plan["limbs"]) == 4 and plan["trunk"]["width"] < 1 and after["coat"]["flank"][0] > 2 * after["coat"]["flank"][1] and after["second"]["coat"]["cheek"][0] > 2 * after["second"]["coat"]["cheek"][1]
-    camel = change({"genome": r["genome"], "decisions": r["decisions"]}, "give it the head of a tapir")
+    camel = change({"genome": r["genome"], "decisions": r["decisions"]}, "give it the head of a saiga")
     assert camel[1]["plan"]["heads"][0]["part"] != "head_dinosaur" and "giraffe" in camel[2]["note"] and sum(o["do"] == "head" for o in camel[2]["genome"]["edits"]) == 1
 
 

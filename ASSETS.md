@@ -15,6 +15,23 @@ Every sculpted part is listed in `static/assets3d/credits.json`, which the downl
 
 All were modified: re-meshed, cut into parts, reshaped, re-posed, joined and re-coloured.
 
-Made by this project, no outside source: `tentacle`, `flipper`, `stalk`, `head_dinosaur` (`tools/assets/sculpt.py` sculpts the dinosaur head), `trunk_arachnid`, `barrel_arachnid`, `head_arachnid`, `fore_arthropod` and `arm_pincer` (`tools/assets/arthropods.py` sculpts the hard-bodied animals) and the wings, horns, antlers and sting (`static/forge3d/skin/extras.js`).
+Made by this project, no outside source: `tentacle`, `flipper`, `stalk`, `head_dinosaur` (`tools/assets/sculpt.py` sculpts the dinosaur head), `trunk_arachnid`, `barrel_arachnid`, `head_arachnid`, `fore_arthropod` and `arm_pincer` (`tools/assets/arthropods.py` sculpts the hard-bodied animals), `head_serpent`, `head_crocodile`, `head_turtle`, `head_elephant`, `trunk_serpent`, `trunk_turtle`, `trunk_penguin`, `arm_trunk`, `arm_snout`, `arm_ear` and `trunk_shell` (`tools/assets/beasts.py`) and the wings, horns, antlers and sting (`static/forge3d/skin/extras.js`).
 
 `head_owl` is the barn owl scan with a new face, also from `tools/assets/sculpt.py`. The page loads the light copies in `static/assets3d/lite`, made by `node tools/assets/lite.mjs`.
+
+## Photographs used only by High
+
+Loaded only when somebody chooses High, one sky and one ground at a time. All from [Poly Haven](https://polyhaven.com), all [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/); changed here: the sun turned down, the brightness evened, the horizon veiled, the ground tinted.
+
+| File | Poly Haven asset |
+| --- | --- |
+| env/meadow.hdr | Meadow |
+| env/near_the_river_01.hdr | Near The River 01 |
+| env/goegap.hdr | Goegap |
+| env/snowy_forest_path_01.hdr | Snowy Forest Path 01 |
+| env/kiara_7_late-afternoon.hdr | Kiara 7 Late-Afternoon |
+| ground/snow.jpg | snow_02 |
+| ground/leaves.jpg | brown_mud_leaves_01 |
+| ground/mud.jpg, sand.jpg, rock.jpg | downloaded from the same place in the same way; the exact asset names were not kept |
+
+[three.js](https://threejs.org) r188 (static/vendor/three, MIT licence) draws High.

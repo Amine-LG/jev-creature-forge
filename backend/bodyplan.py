@@ -11,8 +11,8 @@ Every line of `why` says who decided it:
 """
 from __future__ import annotations
 
-from .crosses import EARS, HUMAN, MIX, family
-from .schemes import OWLS, hard_bodied, human_build, restage
+from .crosses import EARS, HUMAN, MIX, SPECIAL, body as anatomy_of, family
+from .schemes import LEAPERS, OWLS, hard_bodied, human_build, low_and_long, restage, sculpted_head
 from .species import NONE, library
 
 # What each sculpted part is good at. Parts are chosen by these numbers, not by a name.
@@ -65,17 +65,20 @@ def leaning(genome: dict, decisions: list[dict]) -> dict:
     mixed = [p for p in parts if genome.get(p) == MIX]
     if len(sources) < 2 or not mixed: return {}
     odds = {d["gene"]: d.get("probabilities") or {} for d in decisions if d.get("gene") in {*parts, "owner_skin"}}
-    out = {p: max(sources, key=lambda s: odds.get(p, {}).get(s, 0)) for p in mixed}; seen = {out.get(p, genome.get(p)) for p in parts}
+    wearable = lambda s: bool(set(SPECIAL.get(s, ())) & {"trunk", "tusks", "shell"})                       # known by a part that fits on anybody: such an animal leaves the head to the other one when Jev sees both there
+    out = {p: max(sources, key=lambda s: odds.get(p, {}).get(s, 0) + (.15 if p == "owner_head" and not wearable(s) and any(map(wearable, sources)) else 0)) for p in mixed}; seen = {out.get(p, genome.get(p)) for p in parts}
     for absent in [s for s in sources[:len(mixed)] if s not in seen][:1]:      # the part where the missing animal was the least unlikely becomes its own
         def share(p): return odds.get(p, {}).get(absent, 0) / (sum(odds.get(p, {}).get(s, 0) for s in sources) or 1)
         out["owner_torso" if absent == HUMAN and "owner_torso" in mixed else max(mixed, key=lambda p: (share(p), p == "owner_head"))] = absent
     if genome.get("owner_skin") == MIX and genome.get("cross_kind") == "blended": out["owner_skin"] = max(sources, key=lambda s: odds.get("owner_skin", {}).get(s, 0))
     fixed = {d.get("gene") for d in decisions if d.get("origin") in WORDS_ORIGIN}; torso = out.get("owner_torso", genome.get("owner_torso"))
+    derived = {d.get("gene") for d in decisions if d.get("origin") == "derived"}                                # a likeness that only followed from the first animal follows the owner of that part
     if HUMAN in sources and HUMAN not in {out.get(p, genome.get(p)) for p in ("owner_head", "owner_torso")}: torso = out["owner_torso"] = HUMAN      # arms alone do not read as a person
     if torso == HUMAN and genome.get("body_scheme") == "standing_on_legs" and not fixed & {"leg_count", "arm_count", "body_scheme"}: out.update(body_scheme="upright_two_legs", leg_count="two", arm_count="two")      # half a person stands like one
     if genome.get("cross_kind") == "blended" and "owner_head" in out: out["ears_from"] = next((s for s in sources if s not in {out["owner_head"], HUMAN}), None)
+    if out.get("owner_skin") not in {None, HUMAN} and "surface" not in fixed and not genome.get("unusual_material"): out["surface"] = anatomy_of(out["owner_skin"])["surface"]      # the coat that shows is the coat of the animal it leans to
     for likeness, part in (("head_like", "owner_head"), ("species_like", "owner_torso"), ("limb_like", "owner_hind_limbs"), ("coat_like", "owner_skin")):
-        if part in out and genome.get(likeness) in {None, NONE} and out[part] != HUMAN: out[likeness] = out[part]
+        if part in out and (genome.get(likeness) in {None, NONE} or likeness in derived) and out[part] != HUMAN: out[likeness] = out[part]
     return out
 
 
@@ -93,7 +96,7 @@ class Answers:
 
     def said(self, key) -> bool: return self.origin.get(key) in WORDS_ORIGIN
 
-    def judged(self, key) -> bool: return key in self.g and self.origin.get(key) in {"inferred", "creative"}
+    def judged(self, key) -> bool: return key in self.g and self.origin.get(key) in {"inferred", "creative", "switched"}
 
     def source(self, key) -> str: return "words" if self.said(key) else "jev" if self.judged(key) else "code"
 
@@ -134,11 +137,11 @@ def person(plan: dict, a: Answers, state: dict) -> None:
     if a["body_scheme"] != "upright_two_legs" or a["owner_torso"] != HUMAN or plan.get("ring") or plan.get("rise"): return
     build = human_build(a); old = plan["trunk"]; mine = a["owner_hind_limbs"] in {HUMAN, None, "none", MIX}; leg = next((l for l in plan["limbs"] if l["role"] == "leg"), None)
     plan["trunk"] = {"part": f"{'trunk' if a.said('arm_count') and a['arm_count'] == 'none' else 'bust'}_{build}", "size": 1.0, "length": round(old["length"] ** .5, 3), "width": old["width"], "depth": old["depth"], "neck": {"length": old["neck"].get("length", 1.0), "girth": 1.0}, "arms": {"drop": .30, "bend": .22}}
-    plan["limbs"] = [{"part": f"hind_{build}", "at": 0.0, "role": "leg", "length": round(a.factor("leg_length"), 3), "thick": round(old["width"] ** .5, 3), "foot": 1, "splay": 0.0, "spread": 1.0}] if mine or not leg else [{**leg, "at": 0.0, "splay": 0.0, "under": True, "thick": .62, "root": .35}]
+    plan["limbs"] = [{"part": f"hind_{build}", "at": 0.0, "role": "leg", "length": round(a.factor("leg_length"), 3), "thick": round(old["width"] ** .5, 3), "foot": 1, "splay": 0.0, "spread": 1.0}] if mine or not leg else [{**leg, "at": 0.0, "splay": 0.0, "under": True, "thick": .62, "root": .35, "foot": min(1.15, leg.get("foot", 1))}]
     if not mine and leg:                                        # the coat starts at the hips, so the person ends at the waist
         plan["trunk"]["owner"] = 1; plan["heads"][0]["owner"] = int(a["owner_head"] != a["owner_hind_limbs"]); state["owners"] = {"first": a["owner_hind_limbs"], "second": HUMAN, "seam": "waist"}
     head = plan["heads"][0]; plan["back"] = [b for b in plan["back"] if not mine]; plan.pop("stand", None)
-    if head["part"] not in {"head_human", "head_woman"}: head["size"] = round(head["size"] * .72, 3)
+    if head["part"] not in {"head_human", "head_woman"}: head["size"] = round(head["size"] * (.60 if head["part"] == "head_bear" else .72), 3); plan["trunk"]["neck"]["length"] = round(plan["trunk"]["neck"]["length"] * (1.35 if head["part"] == "head_bear" else 1.1), 3)
     if a["owner_tail"] in {HUMAN, None, "none"}: plan.pop("tail", None)
     a.why["body"] = []; a.because("body", "A person's trunk and arms, upright on two legs", "body_scheme"); a.why["legs"] = []; a.because("legs", "Two human legs" if mine else f"Two legs of {a.name(a['owner_hind_limbs'])}", "owner_hind_limbs")
 
@@ -158,16 +161,31 @@ def two_skins(plan: dict, a: Answers, state: dict) -> None:
     state["owners"] = {"first": a["owner_skin"] if a["owner_skin"] not in {None, "none", MIX} else trunk, "second": head, "seam": "neck"}; plan["heads"][0]["owner"] = 1
 
 
+def leaping(plan: dict, a: Answers, state: dict) -> None:
+    """The stance of a kangaroo, on any body: long feet flat on the ground, knees high beside the belly, a deep heavy rear, a light
+    chest with two small hands, and a thick tail that carries weight like a third leg."""
+    legs, arms = [l for l in plan["limbs"] if l["role"] == "leg"], [l for l in plan["limbs"] if l["role"] == "arm"]
+    if len(legs) != 1 or not state.get("leaps") or plan.get("ring") or plan.get("rise") or not plan["trunk"]["part"].startswith("trunk_") or plan["trunk"]["part"] in {"trunk_owl", "trunk_arachnid"}: return
+    trunk, leg = plan["trunk"], legs[0]; fore = leg["part"].replace("hind_", "fore_")
+    trunk.update(pitch=.78, length=round(trunk["length"] * .86, 3), hips=round(trunk.get("hips", 1) * 1.30, 3), chest=round(trunk.get("chest", 1) * .84, 3), depth=round(trunk["depth"] * 1.04, 3)); trunk["neck"].update(pitch=-.10, girth=round(trunk["neck"]["girth"] * .86, 3))
+    leg.update(at=0.0, splay=0.0, hop=True, length=round(.94 * leg["length"], 3), thick=round(1.30 * leg["thick"], 3), foot=round(1.05 * leg.get("foot", 1), 3), spread=1.12)
+    plan["limbs"] = [leg] + [{"part": l["part"] if l["part"].startswith("fore_") else fore, "at": l.get("at", 1.0), "role": "arm", "length": round(.50 * a.factor("arm_length"), 3), "thick": round(.62 * l.get("thick", 1), 3), "foot": round(.80 * l.get("foot", 1), 3), "swing": .75 - .2 * i, "spread": 1.05} for i, l in enumerate(arms)]
+    if plan.get("tail") and str(plan["tail"].get("part")).startswith("tail_") and not a.said("tail_style"): plan["tail"].update(part="tail_feline", thick=2.7, length=round(1.05 * a.factor("tail_length"), 3), lift=-.10)
+    a.because("legs", "Stands like a leaper: long feet flat on the ground, knees high, the tail as a third leg", "owner_hind_limbs")
+
+
 def standing(plan: dict, a: Answers, state: dict) -> None:
     """Whoever stands on two legs with free arms is built upright: shoulders above hips, hips above feet, arms that hang from a
     broad chest. The frame is the upright trunk of the kit; its weight, head, coat and legs stay the creature's own."""
     trunk, legs, arms = plan["trunk"], [l for l in plan["limbs"] if l["role"] == "leg"], [l for l in plan["limbs"] if l["role"] == "arm"]
-    if plan.get("ring") or plan.get("rise") or trunk["part"].split("_")[0] == "bust" or len(legs) != 1 or not arms or trunk.get("pitch", 0) <= .5: return
+    if plan.get("ring") or plan.get("rise") or trunk["part"].split("_")[0] == "bust" or len(legs) != 1 or legs[0].get("hop") or not arms or arms[0]["part"] == "flipper" or trunk.get("pitch", 0) <= .5: return
     leg, build = legs[0], a.factor("bulk"); heavy = clamp(trunk["width"] * trunk.get("chest", 1.0), .75, 1.75); strong = clamp(leg["thick"] ** .7 * (1.12 if a["role"] == "guardian" else 1), .8, 1.6)
-    plan["trunk"] = {"part": f"bust_{human_build(a)}", "size": 1.0, "length": round(clamp(trunk["length"], .8, 1.3), 3), "width": round(heavy, 3), "depth": round(clamp(trunk["depth"] ** .7 * heavy ** .3, .85, 1.5), 3), "chest": round(1.10 + .12 * (a["role"] == "guardian"), 3), "hips": .92, "neck": {"length": round(trunk["neck"]["length"], 3), "girth": 1.0}, "arms": {"drop": .24, "bend": .26, "thick": round(strong, 3), "length": round(clamp(a.factor("arm_length"), .7, 1.5), 3)}, **({"owner": trunk["owner"]} if trunk.get("owner") else {})}
-    leg.update(at=0.0, splay=0.0, under=True, length=round(leg["length"] * .92, 3), thick=round(.70 * clamp(leg["thick"], .8, 1.5), 3), root=round(.42 * heavy ** .5, 3), foot=round(leg.get("foot", 1) * .95, 3))
+    plan["trunk"] = {"part": f"bust_{human_build(a)}", "size": 1.0, "length": round(clamp(trunk["length"], .8, 1.3), 3), "beast": True, "width": round(1.16 * heavy, 3), "depth": round(clamp(1.22 * trunk["depth"] ** .7 * heavy ** .3, .95, 1.6), 3), "chest": round(1.06 + .12 * (a["role"] == "guardian"), 3), "hips": 1.0, "neck": {"length": round(trunk["neck"]["length"], 3), "girth": 1.25}, "arms": {"drop": .24, "bend": .26, "thick": round(1.30 * strong, 3), "length": round(clamp(1.10 * a.factor("arm_length"), .7, 1.6), 3)}, **({"owner": trunk["owner"]} if trunk.get("owner") else {})}
+    if leg["part"] == "hind_bear": leg["part"] = "hind_feline"          # a bear's hind leg is a pillar turned outward: under an upright body it reads as a boot
+    leg.update(at=0.0, splay=0.0, under=True, length=round(max(leg["length"] * .82, .74 * min(1.0, a.factor("leg_length"))), 3), thick=round(.80 * clamp(leg["thick"], .8, 1.5), 3), root=round(.42 * heavy ** .5, 3), foot=round(min(1.15, leg.get("foot", 1) * 1.05), 3))
     plan["limbs"] = [leg] + [{"part": f"fore_{human_build(a)}", "on": "bust", "at": round(1 - .16 * i, 3), "role": "arm", "length": round(.95 * a.factor("arm_length"), 3), "thick": round(strong, 3), "foot": 1, "drop": .34 + .1 * i, "swing": .25 - .25 * i, "bend": .3, "spread": .95} for i in range(1, len(arms))]
-    head = plan["heads"][0]; head["size"] = round(head["size"] * (.80 if head["part"] not in {"head_human", "head_woman"} else 1), 3); plan["back"] = [{**b, "size": round(b["size"] * .8, 3)} for b in plan["back"]]
+    head = plan["heads"][0]; broad = head["part"] == "head_bear"          # the widest skull of the kit, on the thickest neck: it needs a smaller size and a longer neck to stand clear of the shoulders
+    head["size"] = round(min(.98, head["size"] * (.68 if broad else .78)) if head["part"] not in {"head_human", "head_woman"} else head["size"], 3); plan["trunk"]["neck"]["length"] = round(plan["trunk"]["neck"]["length"] * (1 + .6 * max(0, head["size"] - .75) + .35 * broad), 3); plan["back"] = [{**b, "size": round(b["size"] * .8, 3)} for b in plan["back"]]
     if plan.get("tail") and plan["tail"].get("part") != "stalk": plan["tail"].update(lift=-.35, length=round(plan["tail"]["length"] * .8, 3))
     a.why["body"] = [w for w in a.why.get("body", []) if "Rears" not in w["text"] and "trunk" not in w["text"]]; a.because("body", "Stands upright: shoulders above the hips, hips above the feet", "body_scheme")
 
@@ -195,7 +213,7 @@ def design(genome: dict, decisions: list[dict] | None = None) -> tuple[dict, Ans
     if head_from:
         own = HEADS.get(kit(head_from)) or trait.get("head")
         if own: want = [w + (o - w) * trust for w, o in zip(want, own)]
-    head_part = nearest(HEADS, tuple(want)); size = a.factor("head_ratio"); axes = {k: 0.0 for k in ("muzzle_length", "muzzle_width", "cheek_width", "ear_length", "ear_width")}
+    head_part = kit(head_from) if head_from and kit(head_from) in HEADS and a["owner_head"] not in {None, NONE, MIX} else nearest(HEADS, tuple(want)); size = a.factor("head_ratio"); axes = {k: 0.0 for k in ("muzzle_length", "muzzle_width", "cheek_width", "ear_length", "ear_width")}
     note("head", {"tear": "A tearing mouth: strong jaw, medium muzzle", "crush": "A crushing mouth: short broad jaw, heavy cheeks", "hook": "A hooked mouth for gripping and ripping", "graze": "A grazing mouth: long narrow face", "probe": "A probing mouth: long thin snout", "strain": "A straining mouth: wide jaw", "swallow": "A gulping mouth: wide gape"}[a["mouth"]], "mouth")
     if a["mouth"] == "crush": axes["cheek_width"] += .22
     if a["mouth"] == "probe": axes["muzzle_length"] += .35; axes["muzzle_width"] -= .25
@@ -211,7 +229,7 @@ def design(genome: dict, decisions: list[dict] | None = None) -> tuple[dict, Ans
     head = {"part": f"head_{head_part}", "size": size, "axes": axes}
     disc = 0.0; beaked = a["head_shape"] == "beaked" or a["mouth"] == "hook" and not natural or bool(trait.get("beak"))
     if beaked:
-        own = head_from["axes"] if head_from and trait.get("beak") else {}
+        own = {k: v for k, v in head_from["axes"].items() if isinstance(v, (int, float))} if head_from and trait.get("beak") else {}      # a bald eagle's "beak" is a colour, not a size
         hook = own.get("hook", 1.0 if a["mouth"] in {"hook", "tear", "crush"} else .45); head["beak"] = {"size": round(trait.get("beak", .09) * own.get("beak", 1.25 if a["mouth"] == "probe" else 1), 3), "hook": hook, "depth": 1.2 if a["mouth"] == "crush" else 1.05}; axes["muzzle_length"] = -1.0; note("muzzle", "A horn beak set into a flat face" + (", hooked for tearing" if hook > .8 else ""), "mouth" if a["mouth"] == "hook" else "head_shape" if a["head_shape"] == "beaked" else "head_like")
     if a["cranial_detail"] == "facial_disc" or head_from and "owl" in head_from["name"].lower(): disc = 1.0; note("head", "Dish-shaped face that funnels sound to the ears", "cranial_detail" if a["cranial_detail"] == "facial_disc" else "head_like")
 
@@ -230,7 +248,7 @@ def design(genome: dict, decisions: list[dict] | None = None) -> tuple[dict, Ans
     eyes = {"count": min(n, 11), "size": round(clamp(eye, .6, 2.1), 3), "disc": disc, "forward": round(forward, 2)}
 
     # Two kinds of head are sculpted whole, with their own eyes and without outer ears.
-    whole = "head_owl" if disc and (a["head_like"] if a["head_like"] not in {None, NONE} else a["species_like"]) in OWLS and head_from else "head_dinosaur" if head_from and head_from["family"] in SCALED or not head_from and not natural and a["surface"] == "scales" else None
+    made = sculpted_head(a, a["head_like"] if a["head_like"] not in {None, NONE} and head_from else a["species_like"] if head_from else None, natural); whole = made if made else "head_owl" if disc and (a["head_like"] if a["head_like"] not in {None, NONE} else a["species_like"]) in OWLS and head_from else "head_dinosaur" if head_from and head_from["family"] in SCALED or not head_from and not natural and a["surface"] == "scales" else None
 
     # --- ears and whiskers
     ears = bool(a["has_ears"]) and not (beaked and not a.said("has_ears"))
@@ -275,6 +293,7 @@ def design(genome: dict, decisions: list[dict] | None = None) -> tuple[dict, Ans
     soft = a["limb_layout"] == "tentacles" or limb_trait.get("limbs") == "tentacle" or (contact == "suckers" and not natural)
     if soft and legs + arms < 4: legs, arms = 8 if limb_trait.get("limbs") == "tentacle" else max(legs + arms, 6), 0
     elif soft: legs, arms = legs + arms, 0
+    if limb_from and (limb_from.get("key") or a["limb_like"]) in LEAPERS and not soft and legs <= 4 and (legs == 2 or limb_from is not body_from and not a.said("leg_count")): state["leaps"] = True; legs, arms = 2, max(arms, 2)
     swims = not legs and not soft and a["medium"] in {"deep_water", "shallow_water"} and a["movement"] != "slither"
     if not legs and not arms and not soft and not swims and not a.said("leg_count") and not natural and a["body_plan"] != "serpentine" and a["movement"] != "slither": legs = 4; note("legs", "It still has to carry itself over ground, so the trunk stands on four limbs", "contact", "code")
     if legs % 2: note("legs", f"{legs} legs were asked for; joints are built in pairs, so the body has {legs + 1}", "leg_count", "code"); legs += 1
@@ -305,8 +324,8 @@ def design(genome: dict, decisions: list[dict] | None = None) -> tuple[dict, Ans
         strider = natural and limb_from and limb_from["family"] == "dinosaur" and legs == 2      # a hunting dinosaur balances a level trunk over its hips
         if legs == 2: trunk["pitch"] = max(trunk["pitch"], .18 if strider else .75 if arms or biped else .35); neck["pitch"] -= .25; arms = arms or (0 if a["has_wings"] else 2 if not natural else 0)
         for i in range(tall):
-            at = 0.0 if legs == 2 else 1 - i / (tall - 1); splay = clamp(.09 * (legs - 4) + (.18 if a["movement"] in {"scuttle", "climb"} else 0), 0, .55)
-            limbs.append({"part": f"{'hind' if at < .3 else 'fore'}_{leg_part}", "at": round(at, 3), "role": "leg", "length": round(length, 3), "thick": round(thick * (.9 if legs > 4 else 1), 3), "foot": round(foot, 3), "splay": round(splay, 3), "spread": 1.0})
+            at = 0.0 if legs == 2 else 1 - i / (tall - 1); splay = clamp(.022 * (legs - 4) + (.18 if a["movement"] in {"scuttle", "climb"} else 0), 0, .55)
+            limbs.append({"part": f"{'hind' if at < .3 else 'fore'}_{leg_part}", "at": round(at, 3), "role": "leg", "length": round(length, 3), "thick": round(thick * (.9 if legs > 4 else 1), 3), "foot": round(foot, 3), "splay": round(splay, 3), "spread": 1.18 if legs == 4 and leg_part in {"canine", "ungulate"} else 1.0})
         if legs > 4: trunk["length"] *= 1 + .10 * (tall - 2)
         if legs: note("legs", f"{legs} jointed legs" + (", stepping in a wave from back to front" if legs > 4 else ""), "leg_count"); note("feet", {"hooves": "Hooves for hard open ground", "pads": "Soft pads for quiet steps", "claws": "Claws that grip", "webbed": "Webbed feet", "suckers": "Gripping feet", "hands": "Grasping feet"}.get("hooves" if leg_part in {"ungulate", "equine"} else contact if contact != "hooves" else "pads", "Feet"), "contact")
         reach = a.factor("arm_length")
@@ -319,7 +338,7 @@ def design(genome: dict, decisions: list[dict] | None = None) -> tuple[dict, Ans
         style = a["tail_style"]; tr = r.get("tail_length", 1); by_style = {"whip": ("feline", 1.0, .9), "fluffy": ("canine", 1.1, 1.3), "short": ("ungulate", .8, 1.0), "feathered": ("canine", 1.1, 1.1), "fish": ("feline", .95, 1.7), "flukes": ("feline", .95, 1.8), "armored": ("feline", 1.0, 1.6), "tentacles": ("feline", 1.15, 1.6)}
         if style == "scorpion": tail = {"part": "tail_ungulate", "length": .3, "thick": 1.6, "lift": .6}; parts["stinger"] = True; note("tail", "A jointed tail that ends in a sting", "tail_style")
         else:
-            donor, ln, th = (kit(body_from, 1), tr, r.get("tail_thickness", 1)) if natural and body_from and kit(body_from, 1) in TRUNKS and not a.said("tail_style") else by_style.get(style, by_style["whip"]); ln = min(ln, 1.0) if donor == "bear" else ln; ln *= a.factor("tail_length"); tail = {"part": f"tail_{donor}", "length": round(clamp(ln, .15, 2.4), 3), "thick": round(th, 3), "lift": round(.30 + .10 * (a["temperament"] in {"playful", "noble", "fierce"}), 2)}
+            donor, ln, th = (kit(body_from, 1), tr, r.get("tail_thickness", 1)) if natural and body_from and kit(body_from, 1) in TRUNKS and not a.said("tail_style") else by_style.get(style, by_style["whip"]); donor = "feline" if donor == "bear" and tr >= 1.2 else donor; ln = min(ln, 1.0) if donor == "bear" else ln; ln *= a.factor("tail_length"); tail = {"part": f"tail_{donor}", "length": round(clamp(ln, .15, 2.4), 3), "thick": round(th, 3), "lift": round(.30 + .10 * (a["temperament"] in {"playful", "noble", "fierce"}), 2)}
             if body_from and body_from["family"] in {"dinosaur", "crocodilian", "squamate"} and not a.said("tail_style"): tail.update(thick=2.3 if body_from["family"] != "squamate" else 1.7, length=round(1.25 * a.factor("tail_length"), 3), lift=.45 if legs == 2 else .12)
             note("tail", {"feline": "A long balancing tail", "canine": "A full brush tail", "ungulate": "A short tail", "equine": "A tail of long hair", "bear": "A stub of a tail"}[donor], "tail_style" if a.source("tail_style") != "code" else "has_tail")
         if not natural and tail and (style in {"fish", "flukes"} or a["medium"] == "deep_water") and style != "scorpion": tail.update(fin="flukes" if style == "flukes" or comfort > menace else "fish", thick=round(max(tail["thick"], 2.6), 3), length=round(clamp(tail["length"], .8, 1.1), 3), lift=.45); note("tail", "The tail ends in a broad fin that drives it through water", "tail_style" if style in {"fish", "flukes"} else "medium")
@@ -357,8 +376,8 @@ def design(genome: dict, decisions: list[dict] | None = None) -> tuple[dict, Ans
             if isinstance(v, float) and k not in {"arch", "pitch"}: d[k] = round(clamp(v, lo, hi), 3)
     trunk["neck"] = neck; head["size"] = round(clamp(head["size"], .55, 1.75), 3); limit = {"muzzle_length": (-1.0, .7), "muzzle_width": (-.45, .8), "cheek_width": (-.4, .8), "ear_length": (-.6, 2.2), "ear_width": (-.45, 1.3)}
     head["axes"] = {k: round(clamp(v, *limit[k]), 3) for k, v in axes.items()}
-    if whole: head.update(part=whole, axes={}, size=round(head["size"] * (.95 if whole == "head_owl" else .88), 3)); head.pop("beak", None); head.pop("ears", None); eyes["disc"] = 0.0; eyes["size"] = round(1.0 * a.factor("eye_scale"), 3) if whole == "head_owl" else round(clamp(a.factor("eye_scale"), .6, 2.1), 3)
-    restage(plan, a, state); hard_bodied(plan, a, state); person(plan, a, state); standing(plan, a, state); perched(plan, a, state); two_skins(plan, a, state)
-    if plan["heads"][0]["part"] in {"head_human", "head_woman", "head_owl", "head_dinosaur", "head_arachnid"}: whiskers = None
+    if whole: head.update(part=whole, axes={"ear_length": 0.0}, size=round(head["size"] * (.95 if whole == "head_owl" else .88 if whole == "head_dinosaur" else {"head_elephant": 1.14, "head_crocodile": 1.0, "head_turtle": 1.0}.get(whole, 1.0)), 3)); head.pop("beak", None); head.pop("ears", None); eyes["disc"] = 0.0; eyes["size"] = round(1.0 * a.factor("eye_scale"), 3) if whole == "head_owl" else round(clamp(a.factor("eye_scale"), .6, 2.1), 3)
+    restage(plan, a, state); hard_bodied(plan, a, state); low_and_long(plan, a, state); person(plan, a, state); leaping(plan, a, state); standing(plan, a, state); perched(plan, a, state); two_skins(plan, a, state)
+    if plan["heads"][0]["part"] in {"head_human", "head_woman", "head_owl", "head_dinosaur", "head_arachnid", "head_serpent", "head_crocodile", "head_turtle", "head_elephant"}: whiskers = None
     state.update(whiskers=whiskers, stinger=parts.get("stinger", False), soft=soft, natural=natural)
     return plan, a, state

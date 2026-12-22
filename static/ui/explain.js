@@ -1,6 +1,6 @@
 // Why each part looks the way it does. Comes from the server's `explain`; older answers are read from `why` and the recorded probabilities. Nothing here is made up.
 import { NAMES } from './words.js';
-const NEAR = { muzzle: 'head', beak: 'muzzle', eyes: 'head', ears: 'head', horns: 'head', mane: 'neck', neck: 'body', back: 'coat', belly: 'coat', arms: 'legs', feet: 'legs', wings: 'body', tail: 'body', fin: 'body', coat: 'body' };
+const NEAR = { muzzle: 'head', trunk: 'muzzle', tusks: 'muzzle', shell: 'back', beak: 'muzzle', eyes: 'head', ears: 'head', horns: 'head', mane: 'neck', neck: 'body', back: 'coat', belly: 'coat', arms: 'legs', feet: 'legs', wings: 'body', tail: 'body', fin: 'body', coat: 'body' };
 export const sureness = p => p >= .93 ? 'certain' : p >= .78 ? 'nearly certain' : p >= .6 ? 'fairly sure' : p >= .45 ? 'leaning that way' : 'a close call';
 export const sentence = text => !text ? '' : /[.!?]$/.test(text) ? text : text + '.';
 

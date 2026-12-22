@@ -24,8 +24,8 @@ WORDS = {
     "chimpanzee": "chimp ape monkey", "western_gorilla": "gorilla", "bornean_orangutan": "orangutan", "lar_gibbon": "gibbon", "ring_tailed_lemur": "lemur", "rhesus_macaque": "macaque", "common_bottlenose_dolphin": "dolphin porpoise", "orca": "", "humpback_whale": "whale whales",
     "great_white_shark": "shark sharks", "scalloped_hammerhead": "hammerhead", "atlantic_salmon": "fish salmon trout", "nile_crocodile": "crocodile alligator croc", "komodo_dragon": "", "green_iguana": "lizard iguana reptile", "panther_chameleon": "chameleon", "leopard_gecko": "gecko",
     "boa_constrictor": "snake snakes serpent boa python", "king_cobra": "cobra", "western_diamondback": "rattlesnake viper", "common_frog": "frog toad", "praying_mantis": "mantis", "stag_beetle": "beetle insect", "western_honey_bee": "bee wasp", "monarch_butterfly": "butterfly moth",
-    "goliath_birdeater": "spider spiders tarantula", "emperor_scorpion": "scorpion scorpions", "red_king_crab": "crab lobster", "tyrannosaurus": "dinosaur", "african_elephant": "elephant", "white_rhinoceros": "rhino rhinoceros", "red_kangaroo": "kangaroo", "european_rabbit": "rabbit hare bunny",
-    "red_squirrel": "squirrel", "eurasian_otter": "otter", "european_badger": "badger", "common_raccoon": "raccoon", "spotted_hyena": "hyena", "large_flying_fox": "bat bats", "dromedary": "camels", "harbour_seal": "seal seals", "giant_anteater": "anteater", "least_weasel": "ferret stoat", "domestic_chicken": "hen rooster cockerel", "european_hedgehog": "hedgehogs porcupine", "common_octopus": "octopus octopuses squid cephalopod kraken",
+    "goliath_birdeater": "spider spiders tarantula", "emperor_scorpion": "scorpion scorpions", "red_king_crab": "crab lobster", "tyrannosaurus": "dinosaur", "african_elephant": "elephant elephants", "white_rhinoceros": "rhino rhinoceros", "red_kangaroo": "kangaroo", "european_rabbit": "rabbit hare bunny",
+    "red_squirrel": "squirrel", "eurasian_otter": "otter", "european_badger": "badger", "common_raccoon": "raccoon", "spotted_hyena": "hyena", "large_flying_fox": "bat bats", "dromedary": "camels", "harbour_seal": "seal seals", "giant_anteater": "anteater", "least_weasel": "ferret stoat", "domestic_chicken": "hen rooster cockerel", "european_hedgehog": "hedgehogs", "woolly_mammoth": "mammoth mammoths", "green_sea_turtle": "turtle turtles terrapin", "galapagos_tortoise": "tortoise tortoises", "brown_throated_sloth": "sloth sloths", "beluga_whale": "beluga", "crested_porcupine": "porcupines", "north_island_kiwi": "kiwis", "great_white_pelican": "pelicans", "bactrian_camel": "", "common_octopus": "octopus octopuses squid cephalopod kraken",
 }
 # Words that cover several library animals: Jev may pick a particular one when the description points to it.
 KINDS = {"fox": ("red_fox", "arctic_fox", "fennec_fox", "gray_fox"), "owl": ("great_horned_owl", "barn_owl", "snowy_owl"), "bear": ("brown_bear", "polar_bear", "american_black_bear", "sloth_bear"), "eagle": ("golden_eagle", "bald_eagle"), "deer": ("red_deer", "roe_deer", "fallow_deer", "reindeer", "moose"),
@@ -44,7 +44,7 @@ BODY = {
     "arachnid": ("standing_on_legs", "eight", "none", "none", "chitin"), "crustacean": ("standing_on_legs", "eight", "two", "none", "shell"), "feline": ("standing_on_legs", "four", "none", "whip", "fur"), "canine": ("standing_on_legs", "four", "none", "fluffy", "fur"),
     "proboscidean": ("standing_on_legs", "four", "none", "short", "skin"), "equine": ("standing_on_legs", "four", "none", "fluffy", "fur"), "bovine": ("standing_on_legs", "four", "none", "whip", "fur"),
 }
-EXCEPTIONS = {"triceratops": ("standing_on_legs", "four", "none", "whip", "scales"), "emperor_scorpion": ("standing_on_legs", "eight", "two", "scorpion", "chitin"), "axolotl": ("standing_on_legs", "four", "none", "fish", "skin"), "goliath_birdeater": ("standing_on_legs", "eight", "none", "none", "fur"), "komodo_dragon": ("standing_on_legs", "four", "none", "whip", "scales"), "large_flying_fox": ("winged_two_legs", "two", "none", "none", "fur"), "harbour_seal": ("swimmer", "none", "none", "flukes", "fur"), "walrus": ("swimmer", "none", "none", "flukes", "skin"), "koala": ("standing_on_legs", "four", "none", "none", "fur")}
+EXCEPTIONS = {"ground_pangolin": ("standing_on_legs", "four", "none", "armored", "scales"), "triceratops": ("standing_on_legs", "four", "none", "whip", "scales"), "emperor_scorpion": ("standing_on_legs", "eight", "two", "scorpion", "chitin"), "axolotl": ("standing_on_legs", "four", "none", "fish", "skin"), "goliath_birdeater": ("standing_on_legs", "eight", "none", "none", "fur"), "komodo_dragon": ("standing_on_legs", "four", "none", "whip", "scales"), "large_flying_fox": ("winged_two_legs", "two", "none", "none", "fur"), "harbour_seal": ("swimmer", "none", "none", "flukes", "fur"), "walrus": ("swimmer", "none", "none", "flukes", "skin"), "koala": ("standing_on_legs", "four", "none", "none", "fur")}
 FLIERS, FLIGHTLESS, LEATHER = {"avian", "insect"}, {"stag_beetle", "praying_mantis"}, {"large_flying_fox"}
 EARS = {"canine", "feline", "bear", "ungulate", "equine", "bovine", "small_mammal", "marsupial", "hyena", "proboscidean", "ape", "tailed_primate", "human"}
 
@@ -56,6 +56,16 @@ def family(source: str) -> str:
 def body(source: str) -> dict:
     row = EXCEPTIONS.get(source) or BODY.get(family(source), ("standing_on_legs", "four", "none", "short", "fur"))
     return dict(zip(("scheme", "legs", "arms", "tail", "surface"), row))
+
+
+# What people know an animal by when its measurements alone would not tell: parts it can lend, most telling first.
+SPECIAL = {
+    **dict.fromkeys(("african_elephant", "asian_elephant"), ("trunk", "tusks", "ears")), "woolly_mammoth": ("tusks", "trunk", "coat"), **dict.fromkeys(("green_sea_turtle", "galapagos_tortoise", "common_box_turtle"), ("shell", "head")),
+    "platypus": ("trunk", "tail"), "aardvark": ("trunk", "ears"), "malayan_tapir": ("trunk", "coat"), "nine_banded_armadillo": ("shell", "ears"), "ground_pangolin": ("coat", "tail"), "crested_porcupine": ("shell",), "narwhal": ("tusks",), "warthog": ("tusks", "head"), "stegosaurus": ("shell", "tail"),
+    "bactrian_camel": ("shell", "neck"), "great_white_pelican": ("neck", "wings"),
+    "white_rhinoceros": ("horns",), "hippopotamus": ("head",), "walrus": ("tusks",), "wild_boar": ("tusks", "head"), "dromedary": ("shell", "neck"), "european_hedgehog": ("shell",),
+    "giant_anteater": ("trunk", "tail"), "mallard": ("trunk", "wings"), "red_kangaroo": ("legs", "tail"), "european_rabbit": ("ears",), "house_mouse": ("ears", "tail"), "giraffe": ("neck", "coat"), "indian_peafowl": ("tail", "wings"), "north_american_beaver": ("tail", "head"), "koala": ("ears", "head"),
+}
 
 
 def extras(source: str) -> str | None:
@@ -91,7 +101,7 @@ def pattern() -> re.Pattern:
 
 PARTS = {"head": ("owner_head",), "face": ("owner_head",), "skull": ("owner_head",), "beak": ("owner_head",), "body": ("owner_torso",), "torso": ("owner_torso",), "chest": ("owner_torso",), "leg": ("owner_front_limbs", "owner_hind_limbs"), "feet": ("owner_front_limbs", "owner_hind_limbs"),
          "foreleg": ("owner_front_limbs",), "arm": ("owner_front_limbs",), "hand": ("owner_front_limbs",), "tentacle": ("owner_hind_limbs",), "hind leg": ("owner_hind_limbs",), "tail": ("owner_tail",), "wing": ("owner_extras",), "horn": ("owner_extras",), "antler": ("owner_extras",),
-         "skin": ("owner_skin",), "fur": ("owner_skin",), "scales": ("owner_skin",), "coat": ("owner_skin",), "feathers": ("owner_skin",), "eye": (), "ear": (), "nose": (), "snout": (), "muzzle": (), "trunk": (), "neck": (), "mane": (), "teeth": (), "claw": (), "spots": (), "stripes": ()}   # an empty one is a detail: it is applied to that part and does not make the animal a source
+         "skin": ("owner_skin",), "fur": ("owner_skin",), "scales": ("owner_skin",), "coat": ("owner_skin",), "feathers": ("owner_skin",), "eye": (), "ear": (), "nose": (), "snout": (), "muzzle": (), "trunk": (), "neck": (), "mane": (), "tusk": (), "shell": (), "hump": (), "quill": (), "spine": (), "bill": (), "teeth": (), "claw": (), "spots": (), "stripes": ()}   # an empty one is a detail: it is applied to that part and does not make the animal a source
 PART = "(" + "|".join(sorted(PARTS, key=len, reverse=True)) + r")(?:s|ed|d)?"
 UPPER, LOWER = ("owner_head", "owner_torso", "owner_front_limbs"), ("owner_hind_limbs",)
 SCENERY = r"\b(?:that|which|who|when|where|while|to|for|against|like|near|beside|under|behind|before|among|from|in|on|at|by|guard\w*|hunt\w*|eat\w*|chas\w*|frighten\w*|scar\w*|protect\w*|afraid|without|not|no)\b"
@@ -191,6 +201,13 @@ def questions(prompt: str) -> dict:
     return out
 
 
+def named_being(prompt: str) -> bool:
+    """A job with a world around it, "the baker of a village on the moon": somebody, but nobody says a human being. Its place, its element
+    and its temper make the body. A job alone, "a tired nurse", is a person, and so is everybody the words call a man or a woman."""
+    from .clothes import PERSON
+    return not re.search(rf"\b(?:{PERSON})\b", prompt.lower()) and bool(re.search(r"\b(?:of|who|that|which|whose|from|in|under|on|at|for|beneath|behind|inside|between|beyond|where)\b", prompt.lower()))
+
+
 def resolve(prompt: str, answers: dict | None = None) -> tuple[list[str], list[dict]]:
     """The final sources, at most three, and who settled each: the words or Jev."""
     answers, rows = answers or {}, []; found = mentions(prompt)[:6]; fulls = {}
@@ -214,6 +231,7 @@ def resolve(prompt: str, answers: dict | None = None) -> tuple[list[str], list[d
         like = answers.get(f"like_{i}")
         if like and like["choice"] != NONE: rows.append({"id": like["choice"], "word": word, "span": None, "accepted": True, "by": "jev", "p": like["probabilities"].get(like["choice"]), "owns": [], "given": None})
     pick = answers.get("which_animal")
+    if pick and pick["choice"] == HUMAN and named_being(prompt): pick = None
     # Two answers must agree: that a real being was named, and clearly which one. "A hunter from a dark world" passes the first by a hair.
     if pick and answers["is_real_animal"]["noul"] >= .5 and pick["choice"] != NONE and pick["probabilities"].get(pick["choice"], 0) >= .5:
         rows.append({"id": pick["choice"], "word": None, "span": None, "accepted": True, "by": "jev", "p": pick["probabilities"].get(pick["choice"]), "owns": [], "given": None})

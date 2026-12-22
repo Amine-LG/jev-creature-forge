@@ -53,8 +53,8 @@ function surface(body, at, d, reach) {
 
 // --- wings ---------------------------------------------------------------------------------------------------------
 // A wing is drawn in its own plane: s runs out along the arm, c runs back along the feathers, h stands off the plane.
-function wingSpace(F, k, pair) {
-  const lean = pair * .34, A = unit(add(mix([.58, .66, -.48], [.84, .40, -.36], F.upright), [0, -lean, -lean])), back = unit(add(mix([.06, -.42, -.90], [.16, -.93, -.34], F.upright), [0, -lean * .3, 0])), C = unit(add(back, A, -dot(back, A))), H = unit(cross(C, A));
+function wingSpace(F, k, pair, open = 0) {
+  const lean = pair * .34, A = unit(add(mix(mix([.58, .66, -.48], [.80, .56, -.20], open), [.84, .40, -.36], F.upright), [0, -lean, -lean])), back = unit(add(mix([.06, -.42, -.90], [.16, -.93, -.34], F.upright), [0, -lean * .3, 0])), C = unit(add(back, A, -dot(back, A))), H = unit(cross(C, A));
   // cupped like a hand: the far end bends back over the body
   return (o, s, c, h) => add(add(add(o, A, s * k), C, c * k), H, (h - .30 * s * s + .16 * c * c) * k);
 }
@@ -102,15 +102,29 @@ function insectWing(m, put, W) {
   const vein = mul(W.main, .22), pale = mix(W.main, [.75, .82, .85], .45); arm(m, put, curve([[-.05, .02], [.02, 0], [.08, -.01]]), table([[0, .06, .05], [.5, .034, .03], [1, .010, .010]]), () => vein, 6);
   for (const [len, wide, ang, off] of [[.86, .17, .10, 0], [.60, .19, .62, -.012]]) sheet(m, (t, u, h) => { const rear = Math.sin(Math.PI * clamp(t ** .72 * .985 + .02)) ** .75, fore = .077 * Math.sin(Math.PI * clamp(t * 1.02)) ** .6, x = len * t, y = (u * (fore * 1.6 + rear * 1.25) - fore * 1.6) * wide; return put(x * Math.cos(ang) - y * Math.sin(ang), x * Math.sin(ang) + y * Math.cos(ang), off + .010 * Math.sin(u * 16) * (1 - t) + h); }, 26, 13, .0016, (t, u, r, j) => mix(pale, vein, j === 0 || j === 12 || j % 3 === 1 || r % 5 === (j & 1) * 2 ? .85 : .08 + .2 * (1 - t)));
 }
-function wings(body, F, W) {
-  const U = body.unit, m = new Mesh(), pairs = clamp(W.pairs || 1, 1, 3), k0 = U * clamp(W.scale || 1, .35, 2.2) * .74, up = F.upright > .5, from = up ? unit([.62, .06, -.78]) : F.back;      // a four-legged back is open above; an upright one at the side of the shoulder blade
-  for (let n = 0; n < pairs; n++) { const k = k0 * (1 - .20 * n), at = add([up ? .012 * U : Math.max(F.scapula[0] * .72, .028 * U), F.scapula[1], F.scapula[2]], F.spine, (-.02 - .15 * n) * U), o = add(surface(body, at, from, .022 * U), from, -.080 * k), W0 = wingSpace(F, k, n), put = (s, c, h) => W0(o, s, c, h); if (W.kind === 'insect') insectWing(m, put, W); else if (W.kind === 'bat') batWing(m, put, W); else featherWing(m, put, W, 11 + n * 7, pairs > 1); }
+// Butterfly wings: a great fore wing and a round hind wing, dark veins, a dark edge with a row of pale spots.
+function broadWing(m, put, W) {
+  const main = W.main, dark = mul(main, .07), pale = mix(main, [.95, .92, .86], .8), bend = (t, u) => .05 * Math.sin(u * Math.PI) * t + .05 * t * t;
+  arm(m, put, curve([[-.05, .02], [.02, 0], [.08, -.01]]), table([[0, .05, .045], [.5, .034, .03], [1, .010, .010]]), () => dark, 6);
+  for (const [from, to, edge, off] of [[-.16, .66, u => 1 - .30 * Math.sin(u * Math.PI * .62) ** 1.3 - .06 * u + .012 * Math.cos(u * 44), 0], [.58, 1.62, u => .60 + .13 * Math.sin(u * Math.PI) + .016 * Math.cos(u * 50), -.014]])
+    sheet(m, (t, u, h) => { const a = from + (to - from) * u, r = edge(u) * (t + .10 * Math.sin(t * Math.PI) * (1 - u)); return put(r * Math.cos(a), r * Math.sin(a), off + bend(t, u) + h); }, 22, 19, .0018, (t, u, r, j) => {
+      if (t > .84) return r === 20 && j % 2 && j > 0 && j < 18 ? pale : dark; if (j === 0 || j === 18 || r < 2) return dark;
+      return t > .30 && j % 3 === 0 ? mix(main, dark, .82) : Math.abs(t - .42) < .03 ? mix(main, dark, .6) : mix(main, pale, .16 * (1 - t)); });
+}
+// Wings carry the animal, so they are measured against it: from tip to tip at least 1.6 times as wide as the body is long, and a
+// butterfly's nearly as high as the body is tall. An upright body keeps the size of its shoulders.
+const REACH = { insect: .60, bat: .56, feathered: .61 }, bodyLength = F => 2.35 * Math.hypot(...sub(F.chest.head, F.pelvis.head));
+function wings(body, F, W, plan) {
+  const U = body.unit, m = new Mesh(), pairs = clamp(W.pairs || 1, 1, 3), up = F.upright > .5, broad = W.kind === 'insect' && W.shape === 'broad', need = up ? 0 : .8 * bodyLength(F) / (REACH[W.kind] || .6), k0 = clamp(W.scale || 1, .35, 2.2) * Math.max(U * .74 * (broad ? 1.1 : 1), need), H0 = plan?.heads?.[0], ears = H0 && H0.ears !== 0 && (H0.part === 'head_elephant' || H0.ears?.kind === 'elephant'), behind = ears && !up ? .42 * Math.hypot(...sub(F.chest.head, F.pelvis.head)) : 0, from = up ? unit([.62, .06, -.78]) : F.back;      // a four-legged back is open above; an upright one at the side of the shoulder blade
+  for (let n = 0; n < pairs; n++) { const k = k0 * (1 - .20 * n), at = add([up ? .012 * U : Math.max(F.scapula[0] * .72, .028 * U), F.scapula[1], F.scapula[2]], F.spine, (-.02 - .15 * n) * U - behind), o = add(surface(body, at, from, .022 * U), from, -.080 * Math.min(k, .74 * U)), W0 = wingSpace(F, k, n, up ? 0 : 1), stub = Math.min(1, .5 * U / k), put = (s, c, h) => W0(o, s < 0 ? s * stub : s, c, h);      // the root stays inside the shoulder, however large the wing
+    if (broad) broadWing(m, put, W); else if (W.kind === 'insect') insectWing(m, put, W); else if (W.kind === 'bat') batWing(m, put, W); else featherWing(m, put, W, 11 + n * 7, pairs > 1); }
   return m.mirror().done('wings', F.chest.i, { insect: .6, bat: .35 }[W.kind] ?? .18, W.kind === 'insect' || W.kind === 'bat');
 }
 
 // --- horns ---------------------------------------------------------------------------------------------------------
 // start direction, bend axis, total turn, length, base radii, sideways drift, rings (count, depth), profile
 const HORNS = {
+  single: { d: [0, .93, .37], axis: [-1, 0, 0], turn: .10, len: .62, r: [.026, .025], rings: [13, .13], fade: .95, power: .8 },
   ibex: { d: [.16, .96, .10], axis: [-1, .10, 0], turn: 2.3, len: .80, r: [.034, .025], rings: [15, .13], power: .75 },
   curved: { d: [.30, .92, .05], axis: [-1, .2, .1], turn: 1.5, len: .42, r: [.030, .027], rings: [9, .06], power: .8 },
   spiral: { d: [.42, .62, -.55], axis: [-.93, .12, -.34], turn: 5.6, len: .95, r: [.046, .036], drift: .17, rings: [26, .055], power: .7 },
@@ -138,11 +152,20 @@ function antler(m, look, put, k) {
   m.sweep(Array.from({ length: 23 }, (_, i) => put(beam(i / 22))), t => { const r = (.034 * (1 - .60 * t) * (1 - smooth(.86, 1, t) * .82) + .001) * (1 + .5 * Math.exp(-((t - .10) ** 2) * 900)) * k; return [r, r]; }, (t, a) => paint(t * .8, a), { sides: 9, relief: (t, a) => 1 + .05 * Math.sin(a * 5 + t * 9) });
   for (const [at, d, bend, len, r] of [[.17, [.25, .35, .9], [0, .55, -.05], .19, .015], [.34, [.45, .25, .8], [-.1, .60, 0], .13, .012], [.55, [.35, .2, .9], [-.1, .75, -.1], .20, .015], [.80, [-.2, .55, .7], [-.15, .4, .05], .17, .013], [.88, [.55, .75, -.2], [-.2, .35, .1], .16, .012]]) { const o = beam(at), q = unit(d), R = t => (r * 1.35 * Math.max(0, 1 - t) ** .7 + .0015) * flare(t) * k; m.sweep([-.05, .12, .3, .5, .7, .86, 1].map(t => put(add(add(o, q, len * t), bend, len * t * t))), t => [R(t), R(t)], (t, a) => paint(.25 + .75 * t, a), { sides: 7 }); }
 }
+// A rhinoceros carries its horns on the nose: a great one bent back over a smaller one, both on the middle line.
+function noseHorns(body, F, H) {
+  const U = body.unit, h = F.B.head, m = new Mesh(), paint = hornPaint(H), L = h ? Math.hypot(...sub(h.tail, h.head)) : .2 * U, k = (H.scale || 1) * L / .24; if (!h) return null; const D = unit([0, h.tail[1] - h.head[1], h.tail[2] - h.head[2]]), N = [0, D[2], -D[1]];
+  for (const [t, size] of [[.90, 1], [.60, .52]]) { const p = mix(h.head, h.tail, t), o = add(surface(body, [0, p[1], p[2]], N, .012 * U), N, -.012 * k), put = q => add(add(o, N, q[1] * k * size), D, q[2] * k * size); m.sweep([[0, -.02, 0], [0, .03, .010], [0, .09, .022], [0, .15, .024], [0, .21, .014], [0, .26, -.008], [0, .295, -.030]].map(put), q => { const r = (.050 * (1 - q) ** .85 + .0012) * (1 + .22 * Math.exp(-q * 14)) * k * size; return [r * .86, r]; }, (q, w) => paint(q, w), { sides: 14, relief: (q, w) => 1 + .05 * Math.sin(w * 9 + q * 5) * (1 - q) }); }
+  return m.done('horns', h.i, H.gloss ?? .25);
+}
 function horns(body, F, H) {
-  const U = body.unit, h = F.B.head, k = (H.scale || 1) * U / 1.6, m = new Mesh(); let s = body.sockets?.horn, skull = 0; if (!s) { s = h ? add(mix(h.head, h.tail, .35), [.03 * U, 0, 0]) : [.03 * U, body.height, 0]; skull = 1; }
-  const at = surface(body, s, unit([.25, 1, 0]), .012 * U), o = add(skull || Math.hypot(...sub(at, s)) < .06 * U ? at : s, [0, -.010 * U, 0]), put = p => add(o, p, k);
+  if (H.kind === 'rhino') { const m = noseHorns(body, F, H); if (m) return m; }
+  // Horns are drawn for the skull of a goat or a deer; a smaller skull, such as a person's, carries smaller ones.
+  const U = body.unit, h = F.B.head, k = (H.scale || 1) * U / 1.6 * Math.min(1, (body.sockets?.skull || U) / (.072 * U)) ** .8, m = new Mesh(); let s = body.sockets?.horn, skull = 0; if (!s) { s = h ? add(mix(h.head, h.tail, .35), [.03 * U, 0, 0]) : [.03 * U, body.height, 0]; skull = 1; }
+  const one = H.count === 1; if (one) { s = [0, s[1], s[2]]; if (H.kind === 'curved') H = { ...H, kind: 'single' }; }          // a single horn stands in the middle of the forehead
+  const at = surface(body, s, unit(one ? [0, 1, .2] : [.25, 1, 0]), .012 * U), o = add(skull || Math.hypot(...sub(at, s)) < .06 * U ? at : s, [0, -.010 * U, 0]), put = p => add(o, one ? [p[0] * .15, p[1], p[2]] : p, k);
   if (H.kind === 'antlers') antler(m, H, put, k); else if (H.kind === 'crown') for (const [x, z, l] of [[0, 0, 1], [.03, -.05, .9], [.045, -.11, .75], [.05, -.17, .6]]) m.sweep([-.25, 0, .25, .5, .75, 1].map(t => put([x + .03 * t, .16 * l * t, z - .07 * t * t * l])), t => [(.017 * (1 - t) + .001) * k, (.017 * (1 - t) + .001) * k], hornPaint(H), { sides: 8 }); else horn(m, H.kind, H, put, k);
-  return m.mirror().done('horns', h?.i ?? 0, H.gloss ?? .3);
+  return (one ? m : m.mirror()).done('horns', h?.i ?? 0, H.gloss ?? .3);
 }
 
 // --- sting ---------------------------------------------------------------------------------------------------------
@@ -156,6 +179,6 @@ function sting(body, F, W) {
 }
 
 export function extras(body, ph) {
-  const P = ph?.parts || {}, F = frame(body), out = []; if (P.wings) out.push(wings(body, F, P.wings)); if (P.horns) out.push(horns(body, F, P.horns)); if (P.tail?.kind === 'scorpion') out.push(sting(body, F, P.tail));
+  const P = ph?.parts || {}, F = frame(body), out = []; if (P.wings) out.push(wings(body, F, P.wings, ph.plan)); if (P.horns) out.push(horns(body, F, P.horns)); if (P.tail?.kind === 'scorpion') out.push(sting(body, F, P.tail));
   return out;
 }

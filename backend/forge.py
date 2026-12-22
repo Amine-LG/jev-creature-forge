@@ -8,8 +8,11 @@ import uuid
 from typing import AsyncIterator
 
 from jev_lab.core import BudgetLedger, JevRequestError, SemanticEngine, utc_now
-from .firstwords import orders as first_words
+from .asked import missing_things, number_notes, number_orders
+from .special import details
+from .firstwords import lent as lent_parts, orders as first_words
 from .told import explain, landed
+from .clothes import figure
 from .card import card, questions as card_questions
 from .candidates import candidates, pick, question as candidate_question
 from .config import ARTIFACTS, LEDGER, MODEL, PASS_ID, PASS_SOFT_CAP
@@ -283,8 +286,8 @@ async def generate(prompt: str) -> AsyncIterator[dict]:
             {"field":None,"phrase":f["evidence"],"status":"unsupported","reason":"Anatomical attachment or renderer support is unresolved; not applied to body."}
             for f in properties if f["status"]!="supported"]
         gate_all = row["response"]["answers"]
-        sources, found = resolve_sources(prompt, gate_all)
-        genome["sources"] = sources; genome["card"] = card(gate_all); said = first_words(prompt); genome.update({"said": said} if said else {}); lent = borrowed_only(found); genome["human_build"] = human_build(found)
+        sources, found = resolve_sources(prompt, gate_all); found, small = details(found, prompt); found, borrowed, sorry = lent_parts(found); borrowed = borrowed + small; still = {f["id"] for f in found if f["accepted"]}; sources = [s for s in sources if s in still]
+        genome["sources"] = sources; genome["card"] = card(gate_all); said = borrowed + number_orders(prompt) + first_words(prompt); genome.update({"said": said} if said else {}); lent = borrowed_only(found); genome["human_build"] = figure(prompt) or human_build(found)
         for key, lock in owner_locks(found).items(): constraints.setdefault(key, lock)
         support += [{"field": key, "phrase": constraints[key]["evidence"], "status": "supported"} for key in owner_locks(found)]
         yield {"type": "constraints", "constraints": constraints, "warnings": warnings,
@@ -387,7 +390,7 @@ async def generate(prompt: str) -> AsyncIterator[dict]:
         resolved_anatomy = resolve_anatomy(genome)
         anatomy_issues = validate_anatomy(genome, resolved_anatomy)
         support = resolve_constraint_support(support, genome)
-        phenotype = build_phenotype(genome, decisions); note = " ".join(x for x in (missing(prompt, found), phenotype.get("approx")) if x) or None
+        phenotype = build_phenotype(genome, decisions); note = " ".join(x for x in (missing(prompt, found), sorry, *number_notes(prompt, phenotype), *missing_things(prompt, phenotype), phenotype.get("approx")) if x) or None
         if (genome.get("card") or {}).get("name"): yield {"type": "landed", "text": f"Jev names it {genome['card']['name']}", "sure": gate_all["name"]["probabilities"].get(genome["card"]["name"])}
         summary = {"run_id": run_id, "prompt": prompt, "explicit_constraints": constraints,
                    "constraint_support": support,

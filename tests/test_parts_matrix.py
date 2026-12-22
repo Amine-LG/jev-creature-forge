@@ -13,11 +13,12 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from backend.phenotype import build, linear, COLORS
 from backend.revise import PARTS, there, valid
+from backend.special import WORDS
 
 HERE = Path(__file__).parent / "fixtures"
 BASES = {n: json.loads((HERE / f).read_text(encoding="utf-8")) for n, f in {"wolf": "edits/wolf.json", "scorpion": "parts/scorpion.json", "griffin": "parts/griffin.json", "horned-owl": "parts/horned-owl.json", "human-horse": "edits/human-horse.json", "owl-octopus": "edits/owl-octopus.json", "church": "edits/church.json", "mermaid": "parts/mermaid.json", "shark-cat": "parts/shark-cat.json", "rabbit-deer": "parts/rabbit-deer.json"}.items()}
 # Who can lend this part, and which material and covering to try on it.
-LENDER = {"head": "lion", "muzzle": "nile_crocodile", "eyes": "domestic_cat", "ears": "european_rabbit", "neck": "horse", "body": "brown_bear", "legs": "horse", "feet": "horse", "tail": "red_fox", "coat": "tiger", "wings": "golden_eagle", "horns": "red_deer", "arms": "human", "belly": "red_fox", "back": "plains_zebra", "beak": "golden_eagle", "mane": "lion", "fin": None}
+LENDER = {"trunk": "african_elephant", "tusks": "walrus", "shell": "european_hedgehog", "head": "lion", "muzzle": "nile_crocodile", "eyes": "domestic_cat", "ears": "european_rabbit", "neck": "horse", "body": "brown_bear", "legs": "horse", "feet": "horse", "tail": "red_fox", "coat": "tiger", "wings": "golden_eagle", "horns": "red_deer", "arms": "human", "belly": "red_fox", "back": "plains_zebra", "beak": "golden_eagle", "mane": "lion", "fin": None}
 ACTIONS = ("recolour", "resize", "replace", "remove", "material", "covering")
 SHOWN = {"coat": "whole creature", "fin": "fins"}
 
@@ -60,6 +61,8 @@ def part_at(path: tuple, before: dict, after: dict) -> str:
     if top in {"coat", "second"}:
         if top == "second" and (before["second"] is None or path[1] != "coat"): return "head"
         r = path[1] if top == "coat" else path[2]; return ("beak" if there(before, "beak") or there(after, "beak") else "muzzle") if r == "nose" else REGION[r]
+    if top == "clothes": return REGION[path[2]] if path[1] == "parts" and len(path) > 2 else "coat"      # cloth lies over the parts of a person
+    if top == "looks" and path[1:3] == ("arms", "coat") and before.get("clothes") and path[3] in {"flank", "saddle", "belly"}: return REGION[path[3]]
     if top == "looks": return {"all": "coat"}.get(path[1], path[1])
     if top == "parts": return {"whiskers": "muzzle"}.get(path[1], path[1])
     if top == "eye": return "eyes"
@@ -74,12 +77,14 @@ def part_at(path: tuple, before: dict, after: dict) -> str:
         rows = [w["plan"]["limbs"][path[2]] for w in (before, after) if path[2] < len(w["plan"]["limbs"])]
         return "fin" if rows[0]["part"] == "flipper" else "arms" if rows[0]["role"] == "arm" else "feet" if path[-1] == "foot" else "legs"
     if key == "tail": return "fin" if path[-1] == "fin" else "tail"
+    if key in {"nose", "tusks"}: return {"nose": "trunk"}.get(key, key)
+    if key == "back" and {json.dumps(b, sort_keys=True) for b in before["plan"]["back"] if b["kind"] not in WORDS} == {json.dumps(b, sort_keys=True) for b in after["plan"]["back"] if b["kind"] not in WORDS}: return "shell"
     if key == "back": return "back" if any(b["kind"] != "sail" for w in (before, after) for b in w["plan"]["back"]) else "fin"
     return {"ring": "legs", "stand": "legs", "relief": "coat"}[key]
 
 
-INSIDE = {"head": {"head", "muzzle", "eyes", "ears", "beak"}, "muzzle": {"muzzle", "beak"}, "neck": {"neck", "mane"}, "mane": {"mane", "neck"}, "body": {"body", "belly", "back"}, "legs": {"legs", "feet", "limbs"}, "arms": {"arms", "limbs"}, "feet": {"feet"}, "tail": {"tail"}, "beak": {"beak", "muzzle"}, "fin": {"fin", "limbs"}, "eyes": {"eyes"}}
-WIDER = {("body", "replace"): {"neck"}, ("feet", "replace"): {"legs", "limbs"}, ("body", "resize"): set(), ("belly", "resize"): {"body"}, ("tail", "remove"): {"fin"}, ("tail", "replace"): {"fin"}, ("neck", "replace"): {"body"}}
+INSIDE = {"head": {"trunk", "tusks", "head", "muzzle", "eyes", "ears", "beak"}, "muzzle": {"muzzle", "beak"}, "neck": {"neck", "mane"}, "mane": {"mane", "neck"}, "body": {"body", "belly", "back", "shell"}, "legs": {"legs", "feet", "limbs"}, "arms": {"arms", "limbs"}, "feet": {"feet"}, "tail": {"tail"}, "beak": {"beak", "muzzle"}, "fin": {"fin", "limbs"}, "eyes": {"eyes"}}
+WIDER = {("body", "replace"): {"neck"}, ("feet", "replace"): {"legs", "limbs"}, ("body", "resize"): set(), ("belly", "resize"): {"body"}, ("tail", "remove"): {"fin"}, ("tail", "replace"): {"fin"}, ("neck", "replace"): {"body"}, ("trunk", "replace"): {"beak", "muzzle"}}      # a trunk takes the place of a beak
 
 
 def allowed(case: dict, before: dict) -> set[str]:

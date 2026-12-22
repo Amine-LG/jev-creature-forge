@@ -8,7 +8,8 @@ Run from the repository root, with the repo venv's Python. Normal checks do not 
 | Portable startup | `python -m tests.portable_smoke` | ASGI/static routes and a real isolated loopback server, no key, temporary ledger |
 | JS contracts and framing | `npm test` | Continuous geometry, anatomy exclusivity, regional isolation, import/export validation and stream/error parsing |
 | Settings and the real server | `npm run test:settings` | Own isolated server; fake keys saved, never shown again and forgotten; missing key; a saved creature opened through the server; no generation |
-| The page | `npm run test:page` | Own server and stand-ins for Jev, the body and the 3D view, GPU off: the old creature leaves within 100 ms, a new request cancels the old one, stages in order, one build and one reveal, notes, errors with retry, undo, save and open, 360 to 1920 px |
+| The page | `npm run test:page` | Own server and stand-ins for Jev, the body and the 3D view, no graphics card: the text stays, one request for a double click, decisions landing, notes and errors, undo, save, quality, background and sound choices remembered, keyboard, four screen sizes. On a slow computer run it in halves: `node tests/page.test.mjs visits` and `... journey` |
+| Every frame of every dance | `npm run test:dance` | Eleven kinds of body in five styles: nothing jumps, slides, or goes through the floor. `npm test` runs a short version |
 
 Install `requirements-dev.txt` for Python tests. Browser tests additionally need `npm ci` and `npx playwright install chromium`. `FORGE_PYTHON` overrides the interpreter used by the settings test. `FORGE_CHROME` names another browser. `FORGE_SCREENSHOTS=/some/folder` makes the page test save its pictures. Open the app with `?mock=1` to use the page with stand-ins for everything, `?mock=view` to keep the real server and replace only the 3D part, and `?dev=1` for real timings and the creature without Jev's answers.
 
@@ -35,6 +36,17 @@ bash tests/linux-clean-install.sh
 ```
 
 This copies only project source/tests/requirements to a fresh temporary directory, creates a new venv, installs dependencies, starts a real HTTP process and runs offline tests. It does not import a parent workspace or copy a credential/ledger. Its evidence directory is printed and retained. This is an installation smoke check, not a live semantic evaluation.
+
+## Looking and listening
+
+These make files to judge with your own eyes and ears. They need no key unless you forge something new.
+
+| Tool | What it makes |
+|---|---|
+| `node tools/test/shot.mjs OUT creature.json ...` | Pictures of finished creatures from three sides, without a browser |
+| `node tools/test/clip.mjs PORT OUT.mp4 dance:robot` | A clip of the real page, frame by frame, with the music of that dance |
+| `node tools/test/listen.mjs PORT OUT` | Every sound as a file, with its loudness, peak and brightness |
+| `node tools/test/whole.mjs creature.json ...` | Counts open edges and loose pieces of a body |
 
 ## Optional paid checks — not release defaults
 

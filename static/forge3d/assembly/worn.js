@@ -1,0 +1,54 @@
+// Features that make one animal special, made to fit whoever carries them: tusks, great ears, and what a back can bear: a domed or a
+// spiral shell, humps, quills, tall plates. Each takes its size from the head or the trunk it grows from.
+import { add, cross, dot, len, mix, mul, posed, sub, unit } from './pose.js';
+import { curve, noise, REGION, Sheet } from './grown.js';
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+
+// An elephant's own trunk, tusks and ears can be made larger, smaller or taken away: each shrinks or grows towards its root.
+export function ownFeatures(m, plan, H, { nose, ears }) {
+  const n = m.pos.length / 3, size = v => v === 0 ? .04 : v?.scale ? clamp(v.scale, .3, 2.2) : 1, about = (root, s, w) => { if (Math.abs(s - 1) < .01) return; for (let i = 0; i < n; i++) { const k = 1 + (s - 1) * w(i); for (let c = 0; c < 3; c++) m.pos[i * 3 + c] = root[c] + (m.pos[i * 3 + c] - root[c]) * k; } }, held = ids => i => { let w = 0; for (let j = 0; j < 4; j++) if (ids.has(m.joints[i * 4 + j])) w += m.weights[i * 4 + j]; return w; };
+  about(nose.at, size(plan.nose), held(new Set(nose.ids))); ears.forEach(e => about(e.at, size(H.ears), held(new Set([e.id]))));
+  const s = size(plan.tusks), F = cross(nose.X, [0, 1, 0]), at = i => [m.pos[i * 3], m.pos[i * 3 + 1], m.pos[i * 3 + 2]]; if (Math.abs(s - 1) > .01) for (const side of [1, -1]) {
+    const mine = [], f = i => dot(at(i), F); for (let i = 0; i < n; i++) if (m.claw[i] < -.5 && Math.sign(dot(sub(at(i), nose.at), nose.X)) === side) mine.push(i); if (!mine.length) continue; const lo = Math.min(...mine.map(f)), hi = Math.max(...mine.map(f)), root = mine.filter(i => f(i) < lo + .12 * (hi - lo)), c = root.reduce((q, i) => add(q, at(i), 1 / root.length), [0, 0, 0]), own = new Set(mine); about(c, s, i => own.has(i) ? 1 : 0); }
+}
+
+// A matrix that lays a part's own axes (x out, y up, z front) along three given directions, scaled one by one.
+const basis = (X, Y, Z, s, at) => { const m = new Float64Array(12); for (let r = 0; r < 3; r++) { m[r * 3] = X[r] * s[0]; m[r * 3 + 1] = Y[r] * s[1]; m[r * 3 + 2] = Z[r] * s[2]; m[9 + r] = at[r]; } return m; };
+
+export function tusks(spec, face, bone) {
+  const { at, F, X, wide, half, top, low } = face, k = clamp(spec.scale ?? 1, .4, 2.4), Y = [0, 1, 0], S = new Sheet(), P = (x, y, z) => add(add(add(at, X, x * wide), Y, y * wide), F, z * wide), lip = (low + (top - low) * .30 - at[1]) / wide, side = half / wide;
+  const one = (pts, r, n = 1.15) => S.tube(curve(pts, 26), s => { const w = r * wide * (1 - s) ** n * (1 - .25 * Math.exp(-s * 30)) + .0006; return [w, w * .92]; }, (s, q, T) => ({ region: REGION.lip, claw: -1, ao: s < .12 ? .55 : 1, dir: T, bones: [[bone, 1]] }), 14);
+  if (spec.kind === 'narwhal') {                               // one straight tusk with a groove wound round it
+    const L = 5.2 * k, N = 90, M = 16, a = P(0, .05, -.35), D = unit(add(F, Y, .10)), U_ = unit(sub(Y, mul(D, dot(Y, D)))), V = cross(D, U_), rows = []; for (let i = 0; i <= N; i++) { const s = i / N, r = wide * .19 * k ** .5 * ((1 - s) ** .85 + .03), c = add(a, D, L * wide * s), row = []; for (let j = 0; j < M; j++) { const q = j / M * 2 * Math.PI, w = r * (1 - .13 * Math.max(0, Math.cos(2 * q - s * 46)) ** 2); row.push(S.point(add(add(c, U_, Math.cos(q) * w), V, Math.sin(q) * w), { region: REGION.lip, claw: -1, ao: 1, dir: D, bones: [[bone, 1]] })); } rows.push(row); }
+    for (let i = 1; i <= N; i++) for (let j = 0; j < M; j++) { const p = rows[i - 1][j], b = rows[i - 1][(j + 1) % M], c = rows[i][j], d = rows[i][(j + 1) % M]; S.t.push(p, b, c, b, d, c); } for (const [row, c, f] of [[rows[0], a, 0], [rows[N], add(a, D, L * wide), 1]]) { const m = S.point(c, { region: REGION.lip, claw: -1, bones: [[bone, 1]] }); for (let j = 0; j < M; j++) f ? S.t.push(row[j], row[(j + 1) % M], m) : S.t.push(row[(j + 1) % M], row[j], m); }
+  } else for (const e of [1, -1]) {
+    if (spec.kind === 'walrus') one([P(e * side * .38, lip + .10, -.30), P(e * side * .44, lip - .25 * k, -.14), P(e * side * .48, lip - 1.1 * k, -.10), P(e * side * .44, lip - 2.1 * k, -.30)], .21 * k ** .4, .6);
+    else if (spec.kind === 'boar') one([P(e * side * .60, lip - .16, -.52), P(e * side * 1.02, lip - .04, -.36), P(e * side * 1.22, lip + .32 * k, -.24), P(e * side * 1.10, lip + .72 * k, -.34)], .13 * k ** .4, .8);
+    else one([P(e * side * .52, lip + .06, -.55), P(e * side * .78, lip - .20, .10), P(e * (side * .95 + .10 * k), lip - .42 * k, .95 * k), P(e * (side * .95 + .06 * k), lip - .30 * k, 1.9 * k), P(e * (side * .80), lip + .12 * k, 2.6 * k)], .25 * k ** .4, .62);
+  }
+  return { ...S.build(), grown: 4 };
+}
+
+// Great flat ears: a plate of skin on a short stalk, turned a little back from the face.
+export function greatEars(part, spec, roots, face, bones) {
+  const k = 1.12 * face.wide / .15 * clamp(spec.scale ?? 1, .4, 2); return [1, -1].map((e, i) => {
+    const X = unit(add(mul(face.X, e), face.F, -.42)), Z = unit(sub(face.F, mul(X, dot(face.F, X)))), at = add(add(roots[i], face.X, -e * .16 * face.wide), [0, 1, 0], -.12 * face.wide), m = posed({ ...part, deltas: {} }, [basis(X, [0, 1, 0], Z, [k, k, k], at)], [bones[i]]);
+    if (e < 0) for (let t = 0; t < m.tri.length; t += 3) { const q = m.tri[t]; m.tri[t] = m.tri[t + 1]; m.tri[t + 1] = q; } if (e < 0) for (let q = 0; q < m.normal.length; q++) m.normal[q] *= -1;
+    return { mesh: { ...m, count: m.pos.length / 3, ao: Float32Array.from(m.ao) }, tip: add(at, X, .32 * k) }; });
+}
+
+// Everything on a back. back(t) gives a point of the back line (0 hips .. 1 neck), its outward direction and the bone under it.
+export function onBack(D, { back, girth, deep, base, U, details, flesh, shell }) {
+  const k = clamp(D.scale ?? 1, .4, 2.2), mid = back(.42), w = Math.max(...[.15, .3, .45, .6, .75].map(girth)), span = len(sub(back(.95).p, back(.05).p)), side = [1, 0, 0];
+  if (D.kind === 'shell') { const up = mid.n[1] < .6, a = back(up ? .06 : .02), b = back(up ? .74 : .80), L = len(sub(b.p, a.p)), Z = unit(sub(b.p, a.p)), Y = unit(sub(mid.n, mul(Z, dot(mid.n, Z)))), sx = w * 1.50 * k ** .5 / .338, sz = L * (up ? .62 : .66) * k ** .5 / .385, sy = clamp((sx + sz) / 2 * 1.35, sx * .8, sx * 1.7) * k ** .5, rim = Math.min(w * .85, deep(.42) * .42), at = add(mix(a.p, b.p, .5), Y, dot(sub(mid.p, mix(a.p, b.p, .5)), Y) - rim), m = posed(shell, [basis(side, Y, Z, [sx, sy, sz], at)], [mid.bone]); details.push({ ...m, count: m.pos.length / 3, ao: Float32Array.from(m.ao), grown: 3 }); return; }
+  if (D.kind === 'snail') {                                    // a tube wound round itself in the upright plane, wider with every turn
+    const R = Math.max(w * 1.5, .40 * span) * k, turns = 2.6, n = 120, path = [], Z = mul(mid.back, -1), c = add(mid.p, mid.n, R * .74), rad = s => R * .43 * Math.exp((s - 1) * 1.95); for (let i = 0; i < n; i++) { const s = i / (n - 1), q = -(1 - s) * turns * 2 * Math.PI - .35, r = R * .60 * Math.exp((s - 1) * 1.95); path.push(add(add(add(c, Z, Math.sin(q) * r * -1), mid.n, -Math.cos(q) * r), side, R * (.42 * (1 - Math.exp((s - 1) * 2.2)) - .12))); }
+    const S = new Sheet(); S.tube(path, s => { const g = 1 + .030 * Math.sin(150 * s ** 1.6); return [rad(s) * 1.16 * g, rad(s) * g]; }, (s, q, T) => ({ region: REGION.saddle, claw: 1, ao: s < .985 ? 1 : .6, dir: T, bones: [[mid.bone, 1]] }), 26, side); details.push({ ...S.build(), grown: 3 }); return; }
+  if (D.kind === 'hump') { const n = clamp(D.count || 1, 1, 3), half = n > 1 ? .15 : .19; for (let i = 0; i < n; i++) { const c = n > 1 ? .20 + .46 * i / (n - 1) : .44, h = (n > 1 ? w * 1.05 : Math.max(w * 1.9, .24 * U)) * k, path = Array.from({ length: 9 }, (_, j) => { const u = j / 4 - 1, q = back(c + u * half); return add(q.p, q.n, -.36 * w + h * .62 * Math.cos(u * Math.PI / 2) ** 1.1); }); flesh.push({ path, radius: t => w * (n > 1 ? .50 : .56) * (.45 + .55 * Math.sin(Math.PI * t)), k: .10 * U, share: .5, region: { saddle: 1 }, bones: t => [[back(c + (t * 2 - 1) * half).bone, 1]] }); } return; }
+  if (D.kind === 'plates') { const S = new Sheet(), n = D.count || 13; for (let i = 0; i < n; i++) { const t = .97 - .97 * i / (n - 1), q = back(t), H = .27 * U * k * (.36 + .64 * Math.sin(Math.PI * clamp(.10 + .84 * i / (n - 1), 0, 1))), e = i & 1 ? 1 : -1, lean = unit(add(add(q.n, side, e * .20), q.back, .12)), path = Array.from({ length: 9 }, (_, j) => add(add(q.p, side, e * w * .10), lean, H * (j / 8 * 1.12 - .12))); S.tube(path, s => [H * .055 * (1 - s) ** .7 + .001, H * .42 * (s < .42 ? .62 + .38 * smooth(s / .42) : Math.max(0, 1 - ((s - .42) / .58) ** 1.5)) + .001], (s, a, T) => ({ region: REGION.saddle, claw: 1, ao: s < .15 ? .5 : 1, dir: T, bones: [[q.bone, 1]] }), 14, q.back); } details.push({ ...S.build(), grown: 3 }); return; }
+  // Quills: hundreds of stiff hairs over the whole back and the flanks, each rooted in the skin and swept towards the tail.
+  const m = base.mesh, rnd = noise(77), n = m.pos.length / 3, area = i => m.regions[i * 24 + REGION.saddle] + m.regions[i * 24 + REGION.nape] + m.regions[i * 24 + REGION.flank], cells = new Map(), g = .037 * U, S = new Sheet(), order = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  let made = 0; for (const i of order) { if (made > 640) break; const p = [m.pos[i * 3], m.pos[i * 3 + 1], m.pos[i * 3 + 2]], N = [m.normal[i * 3], m.normal[i * 3 + 1], m.normal[i * 3 + 2]], up = dot(N, mid.n); if (area(i) < .5 || up < .12) continue; const c = p.map(v => Math.floor(v / g)); let free = true; for (let a = -1; a < 2 && free; a++) for (let b = -1; b < 2 && free; b++) for (let d = -1; d < 2 && free; d++) for (const o of cells.get(`${c[0] + a},${c[1] + b},${c[2] + d}`) || []) if (len(sub(o, p)) < g * .9) { free = false; break; } if (!free) continue; const key = c.join(); cells.set(key, [...cells.get(key) || [], p]); made++;
+    const L = .125 * U * k * (.75 + .4 * rnd()) * smooth(.45 + up), D_ = unit(add(add(N, mid.back, .75), [(rnd() - .5), (rnd() - .5), (rnd() - .5)], .22)), path = [-.10, .45, 1].map(s => add(add(p, D_, L * s), mid.back, L * .10 * s * s)); let b = 0; for (let j = 1; j < 4; j++) if (m.weights[i * 4 + j] > m.weights[i * 4 + b]) b = j; const bone = m.joints[i * 4 + b]; S.tube(path, s => { const r = L * .085 * (1 - s) ** .7 + .0004; return [r, r]; }, (s, a, T) => ({ region: REGION.saddle, claw: 1, ao: s < .3 ? .55 : 1, dir: T, bones: [[bone, 1]] }), 4); }
+  details.push({ ...S.build(), grown: 3 });
+}

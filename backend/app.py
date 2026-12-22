@@ -206,7 +206,7 @@ async def info(response: Response):
 async def configure_api_key(request: Request):
     """Set or clear a process-local key without ever echoing the submitted value."""
     if run_lock.locked():
-        raise HTTPException(409, "Wait for the current forge operation before changing keys")
+        raise HTTPException(409, "A creature is still being made. Change the key when it is done.")
     try:
         body = await request.json()
     except (json.JSONDecodeError, UnicodeDecodeError):
@@ -245,7 +245,7 @@ async def begin(iterator, page: str = ""):
     try:
         await asyncio.wait_for(lock.acquire(), 2 if lock.locked() and running["stop"] else .05)
     except (asyncio.TimeoutError, TimeoutError):
-        raise HTTPException(409, "Another forge operation is running") from None
+        raise HTTPException(409, "One creature at a time: the last one is still being made.") from None
     stop = running["stop"] = asyncio.Event()
     line = lambda event: json.dumps(event, ensure_ascii=False, allow_nan=False) + "\n"
 
@@ -275,7 +275,7 @@ async def begin(iterator, page: str = ""):
         except JevRequestError as error:
             yield line({"type": "error", "code": error.code, "message": str(error)})
         except BudgetExceeded:
-            yield line({"type": "error", "code": "budget", "message": "The local Jev call budget has been reached. Changing API keys will not reset it."})
+            yield line({"type": "error", "code": "budget", "message": "Jev has answered as many questions as this app allows, so I stopped here. Changing API keys will not reset it."})
         except InvalidOperation as error:
             yield line({"type": "error", "code": "invalid_operation", "message": str(error)})
         except (OSError, sqlite3.Error):
@@ -332,7 +332,7 @@ async def look_at(settings: LookRequest, request: Request):
         raise HTTPException(503, "Making creatures needs a Jev key: the TypeSafe API key you can add in Settings. The ready-made creatures work without one.")
     lock = run_lock.of(page_of(request))["lock"]
     if lock.locked():
-        raise HTTPException(409, "Another forge operation is running")
+        raise HTTPException(409, "One creature at a time: the last one is still being made.")
     async with lock:
         try:
             return await look(decode_image(settings.image), settings.genome)

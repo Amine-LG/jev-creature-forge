@@ -1,27 +1,29 @@
 // The menu and its dialogs: Jev's decisions, cross two, credits, the key.
 import { info, setKey } from './server.js';
-import { NAMES, ANIMALS, PLACES, crossed, two } from './words.js';
+import { called, ANIMALS, PLACES, crossed, two } from './words.js';
 import { parts, reasons, sentence, sureness } from './explain.js';
 const $ = id => document.getElementById(id), el = (tag, text = '', props = {}) => Object.assign(document.createElement(tag), { textContent: text, ...props });
 
 export class Menu {
-  constructor({ place }) {
-    this.box = $('menu'); this.button = $('menu-button'); this.button.addEventListener('click', () => this.show(this.box.hidden));
-    this.box.addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#places')) this.show(false); });
+  constructor({ place, shown }) { this.shown = shown;
+    this.box = $('menu'); this.button = $('menu-button'); this.button.addEventListener('click', () => this.show(this.box.hidden)); $('menu-close').addEventListener('click', () => { this.show(false); this.button.focus(); });
+    this.box.addEventListener('click', e => { if (e.target.closest('.acts button')) this.show(false); });
     document.addEventListener('pointerdown', e => { if (!e.target.closest('.tools')) this.show(false); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !this.box.hidden) { this.show(false); this.button.focus(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !this.box.hidden) { e.preventDefault(); this.show(false); this.button.focus(); } });
     for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
     $('places').replaceChildren(...Object.entries(PLACES).map(([key, name]) => { const b = el('button', name, { type: 'button' }); b.dataset.place = key; b.addEventListener('click', () => place(key)); return b; }));
   }
   places(now, usable) { for (const b of $('places').children) { b.setAttribute('aria-pressed', String(b.dataset.place === now)); b.disabled = !usable; } }
-  show(open) { if (this.box.hidden === !open) return; this.box.hidden = !open; this.button.setAttribute('aria-expanded', String(open)); if (open) this.box.querySelector('button:not(:disabled)')?.focus({ preventScroll: true, focusVisible: false }); }
+  show(open) { if (this.box.hidden === !open) return; this.box.hidden = !open; this.button.setAttribute('aria-expanded', String(open)); this.shown?.(open); if (open) this.box.querySelector('button:not(:disabled)')?.focus({ preventScroll: true }); }
 }
 
+const was = sure => { const s = sureness(sure); return s === 'a close call' ? 'It was a close call' : `Jev was ${s}`; };
 // Everything that was decided, part by part, with who decided it. A second choice can be taken with one tap.
 export function showWhy(state, { swap, touch }) {
   const d = $('why-dialog'), tag = { jev: 'Jev', words: 'You', code: 'Code' };
-  const rows = parts(state).map(p => { const s = el('section'), h = el('h3'), b = el('button', NAMES[p], { type: 'button', title: 'Change this part' }), ul = el('ul'); b.addEventListener('click', () => { d.close(); touch(p); }); h.append(b);
-    ul.append(...reasons(state, p).map(e => { const li = el('li'), text = el('div', sentence(e.text)); if (e.from === 'jev' && typeof e.sure === 'number') text.append(el('small', `Jev was ${sureness(e.sure) === 'certain' ? 'certain' : sureness(e.sure) === 'a close call' ? 'torn: a close call' : sureness(e.sure)}`)); if (e.runner && e.gene) { const or = el('button', `Or: ${e.runner.label}`, { type: 'button' }); or.addEventListener('click', () => { d.close(); swap(e, p); }); text.append(or); } li.append(el('i', tag[e.from] || 'Code', { className: `from ${tag[e.from] ? e.from : 'code'}` }), text); return li; })); s.append(h, ul); return s; });
+  const rows = parts(state).map(p => { const s = el('section'), h = el('h3'), b = el('button', called(p, state.phenotype), { type: 'button', title: 'Change this part' }), ul = el('ul'); b.addEventListener('click', () => { d.close(); touch(p); }); h.append(b);
+    ul.append(...reasons(state, p).map(e => { const li = el('li'), text = el('div', sentence(e.text)); if (e.from === 'jev' && typeof e.sure === 'number') text.append(el('small', was(e.sure))); if (e.runner && e.gene) { const or = el('button', `Or: ${e.runner.label}`, { type: 'button' }); or.addEventListener('click', () => { d.close(); swap(e, p); }); text.append(or); } li.append(el('i', tag[e.from] || 'Code', { className: `from ${tag[e.from] ? e.from : 'code'}` }), text); return li; })); s.append(h, ul); return s; });
+  if (state.landed?.length) { const s = el('section'), ul = el('ul'); ul.append(...state.landed.map(e => { const li = el('li'), text = el('div', sentence(e.text)); if (typeof e.sure === 'number') text.append(el('small', was(e.sure))); li.append(el('i', 'Jev', { className: 'from jev' }), text); return li; })); s.append(el('h3', 'What it is like', { className: 'plain' }), ul); rows.unshift(s); }
   $('why-list').replaceChildren(...(rows.length ? rows : [el('p', 'Nothing was recorded for this one.')])); d.showModal(); d.scrollTop = 0;
 }
 

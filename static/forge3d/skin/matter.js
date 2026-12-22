@@ -12,7 +12,9 @@ const OF = { 9: KIND.metal, 10: KIND.gold, 11: KIND.glass, 12: KIND.crystal, 13:
 export const kindOf = cover => OF[cover] || 0;
 
 // Paints one point. c is changed in place. Returns [height, tilt, true where it is dull after all].
-const R = [0, 0, false], FIRE = [1, .27, .025];
+const R = [0, 0, false];
+// Energy in a warm colour is fire: it is painted as lava. In a cold one it is lightning.
+export const warm = c => !!c && c[0] > .12 && c[1] < .66 * c[0] && c[2] < .34 * c[0];
 export function matter(cover, c, x, y, z, big, up, wet) {
   let h = 0, j = 0, k = 1, dull = false;
   if (cover === 9 || cover === 10) {                  // metal: hammered dents, fine brushing, a dark film in the low places
@@ -22,17 +24,24 @@ export function matter(cover, c, x, y, z, big, up, wet) {
   } else if (cover === 12) {                          // crystal: flat facets with bright edges
     cells(x * 13, y * 13, z * 13); const id = CELL[2], e = 1 - smooth(CELL[1], .015, .06); j = dir(id); k = .62 + .75 * ((id * 7.13) % 1); for (let q = 0; q < 3; q++) c[q] = mix(c[q] * k, .95, .75 * e); k = 1;
   } else if (cover === 13) {                          // ice: clear in places, milky in others, with white cracks inside
-    cells(x * 8, y * 8, z * 8); const crack = (1 - smooth(CELL[1], .01, .05)) * smooth(pn(x * 5 + 2, y * 5, z * 5), .35, .55), milk = smooth(fbm(x * 9, y * 9, z * 9), .44, .64) * .6 + .3 * clamp(up); j = dir(CELL[2]); const w = Math.max(crack * .9, milk * .7); c[0] = mix(c[0], .88, w); c[1] = mix(c[1], .95, w); c[2] = mix(c[2], 1, w); h = .002 * milk;
+    cells(x * 8, y * 8, z * 8); const crack = (1 - smooth(CELL[1], .01, .05)) * smooth(pn(x * 5 + 2, y * 5, z * 5), .35, .55), milk = smooth(fbm(x * 9, y * 9, z * 9), .44, .64) * .6 + .3 * clamp(up); j = dir(CELL[2]); const w = Math.max(crack * .9, milk * .7), deep = (1 - w) * (.45 + .55 * CELL[2]); c[0] *= 1 - .66 * deep; c[1] *= 1 - .34 * deep; c[2] *= 1 - .03 * deep; c[0] = mix(c[0], .88, w); c[1] = mix(c[1], .95, w); c[2] = mix(c[2], 1, w); h = .002 * milk;
   } else if (cover === 14) {                          // slime: bubbles and slow lumps
     cells(x * 17, y * 17, z * 17); const b = CELL[0], r = .10 + .12 * CELL[2], bub = 1 - smooth(b, r, r + .03), rim = smooth(b, r - .05, r) * bub; k = (1 + .55 * bub - .75 * rim) * (.75 + .5 * big); const w = pn(x * 9, y * 9, z * 9); j = Math.abs(w - .5) > .07 ? dir(pn(x * 5 + 9, y * 5, z * 5)) : 0; h = .002 * w;
   } else if (cover === 16) {                          // energy: bright veins that wander over a glowing body
     const w = pn(x * 5, y * 5, z * 5) * 2.2, v = Math.abs(pn(x * 9 + w, y * 9 + w, z * 9) * 2 - 1), v2 = Math.abs(pn(x * 23 + w, y * 23, z * 23 + w) * 2 - 1), glow = Math.exp(-v * 7), core = Math.exp(-v * 34), fine = Math.exp(-v2 * 26) * (.25 + .75 * glow), hot = Math.min(1, core + .7 * fine); for (let q = 0; q < 3; q++) c[q] = mix(c[q] * (.05 + .85 * glow), Math.min(1, c[q] * .5 + .58), hot);
   } else if (cover === 17) {                          // smoke: the tilt number says how thick it is here
     const w = fbm(x * 7 + big, y * 5, z * 7) * .7 + pn(x * 19, y * 13, z * 19) * .3; j = clamp(((w - .36) * 60) | 0, 0, 15); k = .25 + .9 * w;
-  } else if (cover === 18) {                          // lava: black crust, and fire in the cracks between its plates
-    const hot = c[0] > .3 && c[0] > 2 * c[2] ? c : FIRE, a = hot[0], b = hot[1], e = hot[2], w = pn(x * 13, y * 13, z * 13) * .9; cells(x * 9 + w, y * 9 + w, z * 9 + w); const gap = CELL[1], id = CELL[2], heat = smooth(fbm(x * 4 + 7, y * 4, z * 4 + 2), .34, .60), open = .018 + .075 * heat, glow = Math.exp(-gap / (open * 1.5)) * (.35 + .65 * heat), core = 1 - smooth(gap, open * .25, open), rough = fbm(x * 40, y * 40, z * 40), rock = (.018 + .040 * rough) * (.7 + .6 * id); dull = core * (.4 + .6 * heat) < .22 && glow < .42; const yellow = core * core * heat; c[0] = rock * 1.10 + a * glow * .9 + .3 * yellow; c[1] = rock * .94 + b * glow * .75 + .52 * yellow; c[2] = rock * .92 + e * glow * .7 + .10 * yellow; h = .007 * smooth(gap, 0, .16) + .002 * rough;
+  } else if (cover === 18) {                          // lava: rough black crust in plates, and fire in the cracks between them, from deep red to yellow
+    const w = pn(x * 13, y * 13, z * 13) * .9; cells(x * 8 + w, y * 8 + w, z * 8 + w); const gap = CELL[1], id = CELL[2], low = 1 - smooth(y, .05, .75), heat = clamp(smooth(fbm(x * 4 + 7, y * 4, z * 4 + 2), .36, .62) * .75 + .30 * low - .18 * up), open = .014 + .060 * heat, halo = Math.exp(-gap / (open * 1.3)) * (.30 + .70 * heat), core = 1 - smooth(gap, open * .15, open), t = clamp(.50 * halo + .62 * core * (.35 + .65 * heat)), rough = fbm(x * 40, y * 40, z * 40), rock = (.006 + .026 * rough * rough) * (.6 + .8 * id);
+    dull = t < .20; const cold = c[2] > c[0] && Math.max(c[0], c[1], c[2]) > 1.6 * Math.min(c[0], c[1], c[2]), most = Math.max(c[0], c[1], c[2]) || 1, red = smooth(t, .06, .50), orange = smooth(t, .22, .72), yellow = smooth(t, .66, 1); for (let q = 0; q < 3; q++) c[q] = rock * [1.12, .95, .90][q] + (cold ? c[q] / most * (.25 * red + .55 * orange) + .35 * yellow : [.42, .012, .002][q] * red + [.30, .17, .008][q] * orange + [.10, .36, .06][q] * yellow); h = .010 * smooth(gap, 0, .14) + .003 * rough;
   }
   c[0] *= k; c[1] *= k; c[2] *= k; R[0] = h; R[1] = j; R[2] = dull; return R;
+}
+
+// Veins of light in a coat that stays what it is. w: how much of them there is here, so they thin out towards the edge. Returns how hot it is.
+export function veins(c, glow, x, y, z, w) {
+  const b = pn(x * 4, y * 4, z * 4) * 1.6, v = Math.abs(pn(x * 6.5 + b, y * 6.5 + b, z * 6.5) * 2 - 1), u = Math.abs(pn(x * 17 + b, y * 17, z * 17 + b) * 2 - 1), here = w * smooth(pn(x * 3 + 4, y * 3 + 1, z * 3) + .45 * w, .40, .70), core = Math.exp(-v * 24) * here, twig = Math.exp(-u * 28) * Math.exp(-v * 7) * here, halo = Math.exp(-v * 9) * here * .6, hot = Math.min(1, core * 1.2 + .8 * twig);
+  for (let q = 0; q < 3; q++) c[q] = mix(mix(c[q] * (1 - .10 * w), glow[q], halo * .8), Math.min(1, glow[q] * .85 + .16), hot); return hot;
 }
 
 // --- the little pictures of a ball, one per stuff ---------------------------------------------------------------------

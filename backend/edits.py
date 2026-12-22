@@ -14,6 +14,7 @@ import time
 import uuid
 
 from jev_lab.core import BudgetLedger, JevRequestError, SemanticEngine, utc_now
+from .clothes import BARE, WORN
 from .config import ARTIFACTS, LEDGER, MODEL, PASS_ID, PASS_SOFT_CAP
 from .constraints import extract_constraints
 from .crosses import HUMAN, animals, extras, family, mentions, strangers
@@ -26,6 +27,10 @@ from .revise import OVERS, add, belongs, called, there
 from .runtime_settings import get_api_key
 from .told import explain, typed
 from .schema import GENES
+from .revise import person
+from .special import ALIAS, asked as words_for
+from .revise import WORN_PARTS as SPECIALS
+from .asked import counts as counts_in, have, many, number_notes
 from .species import NONE, library
 
 EDIT_CALL_CAP = 2                    # one question batch plus its single retry
@@ -34,9 +39,10 @@ REPLACE, ADD, REMOVE = "replace", "add", "remove"
 PARTS = {
     "head": ("head or face", "replace bigger smaller", r"heads?|faces?|skulls?"), "muzzle": ("snout, mouth or nose", "replace bigger smaller", r"muzzles?|snouts?|noses?|mouths?|jaws?|lips?"), "beak": ("beak", "replace add remove bigger smaller", r"beaks?|bills?"),
     "eyes": ("eyes", "replace add remove bigger smaller", r"eyes?|eyed|pupils?|gaze"), "ears": ("ears", "replace add remove bigger smaller", r"ears?|eared"), "neck": ("neck or throat", "replace longer shorter", r"necks?|throat"), "mane": ("mane, the long hair on its neck", "replace add remove longer shorter", r"manes?|ruff|hair"),
-    "body": ("trunk as a whole, from chest to hips", "replace longer shorter", r"body|torso|trunk|chest"), "belly": ("belly", "replace bigger smaller", r"belly|stomach|tummy|underside"), "back": ("back, with any spikes, spines or plates on it", "replace add remove bigger smaller", r"back|spines?|spikes?|plates"),
+    "body": ("trunk as a whole, from chest to hips", "replace longer shorter", r"body|torso|chest"), "belly": ("belly", "replace bigger smaller", r"belly|stomach|tummy|underside"), "back": ("back, with any spikes, spines or plates on it", "replace add remove bigger smaller", r"back|spines?|spikes?|plates"),
     "legs": ("legs", "replace add remove longer shorter", r"legs?|legged|thighs?|knees?"), "feet": ("feet, paws, claws or hooves", "replace bigger smaller", r"feet|foot|paws?|claws?|hoof|hooves|talons?|toes?"), "arms": ("arms or hands", "replace add remove longer shorter", r"arms?|hands?|tentacles?|pincers"),
     "tail": ("tail, or the sting at the end of it", "replace add remove longer shorter", r"tails?|stings?|stingers?"), "wings": ("wings", "replace add remove bigger smaller", r"wings?|winged"), "horns": ("horns or antlers", "replace add remove bigger smaller", r"horns?|horned|antlers?"),
+    "trunk": ("trunk, the long nose of an elephant", "add remove longer shorter", r"trunks?|proboscis"), "tusks": ("tusks", "add remove bigger smaller", r"tusks?"), "shell": ("shell, hump or quills on its back", "add remove bigger smaller", r"shells?|humps?|quills?|carapace"),
     "fin": ("fins, flippers or a sail on its back", "add remove bigger smaller", r"fins?|flippers?|sail"), "coat": ("fur, feathers or skin all over", "replace remove longer shorter", r"coat|fur|skin|hide|pelt|feathers|scales|everything|whole|entire|all over|creature"),
 }
 ACTIONS = {
@@ -96,7 +102,7 @@ def pick(answers: dict, key: str, quiet: str = "nothing") -> str | None:
 
 
 NUMBER_WORDS = {**{k: v for k, v in NUMBER.items() if k != "many"}, "a": 1, "no": 0, "zero": 0}
-NOUNS = {"legs": r"legs?|feet|foot|paws?", "arms": r"arms?|hands?|tentacles?", "eyes": r"eyes?|eyed", "wings": r"wings?|winged", "head": r"heads?|headed", "tail": r"tails?|tailed"}
+NOUNS = {"horns": r"horns?|horned|antlers?", "legs": r"legs?|feet|foot|paws?", "arms": r"arms?|hands?|tentacles?", "eyes": r"eyes?|eyed", "wings": r"wings?|winged", "head": r"heads?|headed", "tail": r"tails?|tailed"}
 
 
 def numbers(text: str) -> dict[str, tuple[int, bool]]:
@@ -170,6 +176,21 @@ def orders(instruction: str, answers: dict, ph: dict, genome: dict, tapped: str 
     level = settled((answers.get("how_much") or {}).get("probabilities"), (answers.get("how_much") or {}).get("score", 1)); step = factor(text, target((1.18, 1.42, 1.9), level)); every = [f"{k}_{p}" for p in PARTS for k in ("do", "paint", "make")]; clear = .8 if any(about(answers, k) >= .9 for k in every + ["weight", "age", "cover", "pattern"]) else .5; act = {p: pick(answers, f"do_{p}") if about(answers, f"do_{p}") >= clear else None for p in PARTS}; whole = pick(answers, "do_whole"); plan = ph["plan"]
     made = for_parts(answers, "make", clear, spoken, tapped); painted = for_parts(answers, "paint", .8 if any(about(answers, f"paint_{p}") >= .9 for p in PARTS) else .5, spoken, tapped)
     source = lambda part: owned.get(part) or anyone
+    if any(l["part"] == "arm_pincer" for l in plan["limbs"]) and re.search(r"\b(?:claws?|pincers?)\b", text) and not re.search(r"\b(?:feet|foot|paws?)\b", text):      # the claws of a scorpion are its arms
+        for row in (act, made, painted):
+            if row.get("feet"): row["arms"] = row.get("arms") or row["feet"]; row["feet"] = None
+            if row is not act and "feet" in row: row.pop("feet")
+        spoken = (spoken - {"feet"}) | {"arms"}
+    if re.search(rf"\b(?:{WORN}|{BARE})\b", text):                                                                                     # clothes are nobody's fur: the words alone decide
+        for row in (act, made, painted):
+            for p in [p for p in row if p not in spoken]: row[p] = None
+        made, painted = ({p: v for p, v in t.items() if v} for t in (made, painted)); whole = None
+        bare = re.search(rf"\b(?:{BARE}|remove|take|without|no|off)\b", text)
+        if not ph.get("clothes") and not bare: out += [{"do": "dress"}, *([{"do": "paint", "part": "clothes", "value": named[0]}] if named and person(plan) else [])]
+        elif not ph.get("clothes"): notes.append("It wears no clothes.")
+        elif re.search(rf"\b(?:{BARE}|remove|take|without|no|off)\b", text): notes.append("People keep their clothes on here.")
+        elif named: out.append({"do": "paint", "part": "clothes", "value": named[0]})
+    if act["muzzle"] == REPLACE and act["beak"] in {REPLACE, REMOVE}: act["beak"] = None                                                 # the new muzzle takes its place
     if tapped and not spoken - {tapped, "coat"}:                                                                                     # a tapped part is what "it" means
         if whole in {"bigger", "smaller"} and not act[tapped]: act[tapped], whole = whole, None
         others = {p: v for p, v in act.items() if v and p != tapped}
@@ -177,6 +198,14 @@ def orders(instruction: str, answers: dict, ph: dict, genome: dict, tapped: str 
         act = {p: v if p == tapped else None for p, v in act.items()}
         if whole == REPLACE and anyone: act[tapped], whole = REPLACE, None
 
+    special = words_for(instruction, owned, lambda p: there(ph, p))
+    for part, row in special.items():                                                                                                # "the nose of an elephant" is a trunk, not a muzzle; "tusks" are no horns
+        whole = None if "from" in row or whole in {REPLACE, REMOVE} else whole
+        for q in (part, *ALIAS[part]): act[q] = None; owned.pop(q, None) if "from" in row else None; made.pop(q, None) if q != part and q not in spoken else None; painted.pop(q, None) if q != part and q not in spoken else None
+    for part in SPECIALS:                                                                                                            # and the other way round: what only these words named is about this part alone
+        if part in spoken and not special.get(part) and (part in made or part in painted or act[part]):
+            for q in ALIAS[part]:
+                if q not in spoken: act[q] = None; made.pop(q, None); painted.pop(q, None)
     if whole == REPLACE and not owned:
         act = {p: None if v == REPLACE else v for p, v in act.items()}
         who = anyone or next(iter(owned.values()), None)
@@ -197,21 +226,27 @@ def orders(instruction: str, answers: dict, ph: dict, genome: dict, tapped: str 
     for p in PARTS:
         if act[p] == REPLACE and p not in owned and p not in spoken and p != tapped and (owned or p in {"belly", "back", "neck", "muzzle"}): act[p] = None      # "cat eyes" is not a cat's head
         elif p in owned and not act[p] and p in spoken: act[p] = REPLACE if there(ph, p) else ADD
-    for part in ("wings", "horns", "tail", "beak", "mane", "fin"):                                                                    # "I want golden horns" on a head without any
+    for part in ("wings", "horns", "tail", "beak", "mane", "fin", *SPECIALS):                                                                    # "I want golden horns" on a head without any
         row = (answers.get(f"do_{part}") or {}).get("probabilities", {})
-        if (part in made or part in painted) and not act[part] and not there(ph, part) and (row.get("add", 0) >= .2 or re.search(r"\b(?:want|give|add|grow|needs?|with|have|get|put)\b", text)): act[part] = ADD
+        if (part in made or part in painted) and not act[part] and not there(ph, part) and (row.get("add", 0) >= .2 or re.search(r"\b(?:want|give|add|grow|needs?|with|have|get|put)\b", text) or part in spoken and not re.search(rf"\b(?:its|the|his|her|their) (?:\w+ )?(?:{PARTS[part][2]})\b", text)): act[part] = ADD
+    painted = {p: v for p, v in painted.items() if not (v == "gold" and made.get(p) == "gold")}
     if "energy" in made.values() and not named and re.search(r"\b(?:fire|flam\w*|burn\w*|lava|molten|blaz\w*)\b", text): painted.update({p: "ember" for p, v in made.items() if v == "energy" and p not in painted})      # fire is orange; other light is pale
     for part, value in list(made.items()):                                                                                             # fur on fur, or a covering no word speaks of
-        if value in FLESH and (not re.search(FLESH[value], text) and about(answers, f"make_{part}") < .97 or ph["cover"] == value and part in act and (part in painted or act[part])): made.pop(part)
-    order = ("body", "neck", "legs", "feet", "arms", "tail", "coat", "wings", "horns", "head", "muzzle", "beak", "ears", "eyes", "mane", "belly", "back", "fin")      # the trunk first, so what joins it is placed on the new one
+        if value in FLESH and (not re.search(FLESH[value], text) and about(answers, f"make_{part}") < .97 or ph["cover"] == value and not re.search(FLESH[value], text) and part in act and (part in painted or act[part])): made.pop(part)
+    for part in PARTS:                                                                                                                 # "give it a fluffy tail" when it has a tail: only the fluff is new
+        if act[part] == ADD and (part in made or part in painted) and there(ph, part) and part not in owned: act[part] = None
+    glowing = [p for p in ([tapped] if tapped and not spoken - {tapped} else spoken - {"coat"}) if made.get(p) in OVERS]
+    out += list(special.values())
+    order = ("trunk", "tusks", "shell", "body", "neck", "legs", "feet", "arms", "tail", "coat", "wings", "horns", "head", "muzzle", "beak", "ears", "eyes", "mane", "belly", "back", "fin")      # the trunk first, so what joins it is placed on the new one
     for part in order:
         do = act[part]; n = counts.get(part)
-        if n and part in {"legs", "arms", "eyes", "wings", "head", "tail"} and (do in {None, ADD, REMOVE, REPLACE}):
+        if n and part in {"legs", "arms", "eyes", "wings", "head", "tail", "horns"} and (do in {None, ADD, REMOVE, REPLACE}):
             if part == "arms" and act["legs"] and "legs" in counts and do is None: continue
-            now = {"eyes": plan["eyes"]["count"], "wings": 2 * (ph["parts"].get("wings") or {}).get("pairs", 0), "head": len(plan["heads"]), "tail": there(ph, "tail") + len(plan.get("tails") or [])}.get(part)
+            now = {"eyes": plan["eyes"]["count"], "wings": 2 * (ph["parts"].get("wings") or {}).get("pairs", 0), "head": len(plan["heads"]), "tail": there(ph, "tail") + len(plan.get("tails") or []), "horns": have(ph, "horns")}.get(part)
             if now is None: now = plan["ring"]["count"] if plan.get("ring") else 2 * sum(1 for l in plan["limbs"] if l["role"] == part[:-1] and l["part"] != "flipper")
             total = max(0, now - n[0]) if do == REMOVE and n[0] else now + n[0] if n[1] else n[0]
-            if part in {"legs", "head", "tail"} and do == REPLACE and owned.get(part): out.append({"do": part, "from": owned[part]})
+            if part == "horns" and total and (kind := pick(answers, "horn_kind")) and not there(ph, "horns"): out.append({"do": "horns", "on": True, "kind": kind})
+            if part in {"legs", "head", "tail", "horns"} and do in {REPLACE, *({ADD} if part == "horns" else ())} and owned.get(part): out.append({"do": part, "from": owned[part]})
             out.append({"do": "count", "part": "arms" if part == "arms" and not plan.get("ring") else "legs" if part in {"arms", "legs"} else part, "n": total}); continue
         if not do: continue
         if do in {"bigger", "longer", "smaller", "shorter"}:
@@ -229,6 +264,9 @@ def orders(instruction: str, answers: dict, ph: dict, genome: dict, tapped: str 
             kind = pick(answers, "wing_kind" if part == "wings" else "horn_kind"); lender = who if who in library() and (extras(who) == "wings" if part == "wings" else library()[who]["axes"].get("horns")) else None
             if do == REPLACE and part in made and not kind and not lender: continue                                                      # "turn the wings into glass" is about the material
             out.append({"do": part, "on": True, **({"kind": kind} if kind else {}), **({"from": lender} if lender else {})}); continue
+        if part in SPECIALS:
+            if part not in special: out.append({"do": part, **({"from": who} if who else {})})
+            continue
         if part == "back":
             kind = pick(answers, "back_kind")
             if kind == "sail": act["fin"] = None; out.append({"do": "fin", "on": True}); continue
@@ -245,6 +283,7 @@ def orders(instruction: str, answers: dict, ph: dict, genome: dict, tapped: str 
         value = made[part]
         if value in OVERS or value == "clean": out.append({"do": "over", "part": "all" if part == "coat" else part, "value": "none" if value == "clean" else value, **({"by": (.45, .8, 1.0)[level]} if value != "clean" else {}), **({"color": worn} if worn and value != "clean" else {})})
         else: out.append({"do": "cover", **({} if part == "coat" else {"part": part}), "value": value})
+    if glowing and re.search(r"\b(?:glow\w*|shin(?:e|es|ing) like|luminous)\b", text): out = [{"do": "cover", "part": p, "value": "energy"} for p in glowing] + out                                 # moss and light at once
     if (value := pick(answers, "pattern")) and not any(o["do"] == "coat" for o in out): out.append({"do": "pattern", "value": value})
     for part in sorted(PARTS, key=lambda p: p != "coat"):
         value = painted.get(part); fixed = (said.get(PAINT_GENES.get(part, "")) or {}).get("value")
@@ -291,12 +330,17 @@ def donor_tail(source: str) -> bool:
 def drawn(ph: dict) -> dict: return {k: v for k, v in ph.items() if k not in {"why", "explain"}}
 
 
+# Things people ask for that no kit part can show yet, each with one sentence about what does work.
+NOT_YET = ((r"tooth|teeth|fangs?|tongue", "Its mouth stays closed here, so I cannot change what is inside it yet."),
+           (r"crown|hat|cap|helmet|glasses|sunglasses|scarf|shoes?|boots?|gloves?|necklace|collar|backpack|bag|sword|umbrella|earrings?|tie|bow ?tie|cape|cloak", "I cannot give it things to wear or carry yet, but it can have armour, flowers, crystals, frost or moss."))
 UNCLEAR = "I did not find a change I can make in those words. Try a part, a colour, an animal or a number, such as “give it a longer tail”."
 
 
 def apply_answers(genome: dict, answers: dict, *, history: list[dict] | None = None, instruction: str = "", part: str | None = None) -> dict:
     """The edited creature. Everything the request does not mention comes out exactly as it went in."""
     history = [d for d in history or [] if d.get("gene") in GENES]; before = build(genome, history); wanted, genes, notes = orders(instruction, answers, before, genome, part); updated, decisions, changes = dict(genome), list(history), []
+    if (no := next((s for words, s in NOT_YET if re.search(rf"\b(?:{words})\b", instruction.lower())), None)) and not re.search(rf"\b(?:{WORN})\b", instruction.lower()):
+        named = {p for p, (_, _, words) in PARTS.items() if re.search(rf"\b(?:{words})\b", instruction.lower())}; wanted = [o for o in wanted if (o.get("part") or o["do"]) in {*named, "coat", "size", "weight", "all", "place"}]; notes.append(no)      # gold teeth are not a gold head
     for gene, value in genes.items():
         updated[gene] = value; text = {"old": "Older", "young": "Younger", "adult": "Grown up"}.get(value) if gene == "life_stage" else "A woman" if value == "woman" else "A man" if gene == "human_build" else "More frightening" if gene == "menace" and value >= 3 else "Gentler" if gene == "menace" else None
         if gene in GENES:
@@ -308,11 +352,15 @@ def apply_answers(genome: dict, answers: dict, *, history: list[dict] | None = N
         if not mine["done"] and len(trial["edits"]) <= len(old):                                   # it undoes an earlier edit: taking that one back is all there is to do
             undone = {**updated, "edits": trial["edits"][:-1]}
             if drawn(build(undone, decisions)) != drawn(build(updated, decisions)): trial, mine = undone, {"done": True, "part": belongs(one), "text": "Back to how it was", "note": None}
+        if not mine["done"] and one["do"] == "cover" and (mine["note"] or "").count("already made of") and any(c["part"] == one.get("part") for c in changes): continue      # a borrowed part came in its own covering
         if mine["note"] and mine["note"] not in notes: notes.append(mine["note"])
         if mine["done"]: updated = trial; changes.append({"part": mine["part"], "text": mine["text"], "order": one, "origin": "edit"})
     if not updated.get("edits"): updated.pop("edits", None)
     phenotype = build(updated, decisions) if changes else before
     if changes and not notes and drawn(phenotype) == drawn(before): notes.append("It already looks like that.")
+    wanted_numbers = counts_in(instruction)
+    for part, n in wanted_numbers.items():                      # a number is met, or it is said what there is instead
+        if n and not any(re.search(rf"\b{re.escape(many(part, 2))}\b", x, re.I) for x in notes): notes += number_notes(instruction, phenotype, only=part)
     if not changes and not notes: notes.append(UNCLEAR)
     return {"genome": updated, "decisions": decisions, "changes": changes, "phenotype": phenotype, "note": " ".join(notes) or None}
 

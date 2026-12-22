@@ -9,7 +9,7 @@ export const layer = o => o && o.kind ? lay(o) : null;
 
 // How much of it lies at this point. up: how much the skin looks at the sky. free: 0 at the eyes, nose and mouth.
 export function mask({ kind, amount }, x, y, z, up, free) {
-  const big = fbm(x * 5 + 2, y * 5 + 2, z * 5 + 2), mid = pn(x * 17, y * 17, z * 17), t = 1.30 - .95 * amount;
+  const big = fbm(x * 5 + 2, y * 5 + 2, z * 5 + 2), mid = pn(x * 17, y * 17, z * 17), t = 1.30 - .95 * amount - (kind === 'crystals' ? .25 : .95) * smooth(amount, .66, .82);          // "covered in" means everywhere; less than that leaves gaps
   if (kind === 'armour') return smooth(.80 + .25 * up + .2 * big, t - .02, t + .02) * smooth(free, .45, .55);
   const f = kind === 'frost' ? big * 1.1 + mid * .35 + .38 * up : kind === 'crystals' ? big * 1.2 + mid * .3 + .25 * up - .18 : kind === 'flowers' ? big * 1.2 + mid * .3 + .30 * up - .05 : big * 1.3 + mid * .25 + .30 * up + (up < -.5 ? .16 : 0);
   return smooth(f, t - .08, t + .08) * free;

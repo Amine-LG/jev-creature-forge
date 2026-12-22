@@ -8,7 +8,7 @@ const { loadPart } = await import(at('static/forge3d/assembly/library.js')), { a
 const TAN = Math.tan(13 * Math.PI / 180), load = n => loadPart(n, async n => readFileSync(join(ROOT, 'static/assets3d/lite', n + '.glb'))), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 // The whole model, as the page's worker makes it.
-export async function modelOf(ph, { size = 1024, detail = .46 } = {}) { const body = await assemble(ph.plan, load, detail), more = extras(body, ph), m = bake(body, ph, more, { size }); return { height: body.height, unit: body.unit, bones: body.bones, sockets: body.sockets, scene: ph.scene, extras: [], ...m, eye: ph.eye, body }; }
+export async function modelOf(ph, { size = 1024, detail = .46 } = {}) { const body = await assemble(ph.plan, load, detail), more = extras(body, ph), m = bake(body, ph, more, { size }); return { height: body.height, unit: body.unit, bones: body.bones, sockets: body.sockets, scene: ph.scene, extras: [], ...m, eye: m.eye || ph.eye, body }; }
 // One view as raw RGB on plain grey, with a soft shadow line, res x res.
 export function view(model, { yaw = .5, pitch = .12, res = 420 }) {
   const soft = new Soft(); soft.load(model); const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), Z = [sy * cp, sp, cy * cp], X = [cy, 0, -sy], Y = cross(Z, X), lo = [9e9, 9e9, 9e9], hi = [-9e9, -9e9, -9e9], sets = [model.skin, ...(model.extras || [])]; for (const { pos } of sets) for (let i = 0; i < pos.length; i++) { const k = i % 3; lo[k] = Math.min(lo[k], pos[i]); hi[k] = Math.max(hi[k], pos[i]); }

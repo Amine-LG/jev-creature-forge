@@ -5,7 +5,7 @@ const headers = { 'content-type': 'application/json', 'x-creature-forge': '1', '
 async function post(path, body, signal) {
   for (let tries = 0; ; tries++) {
     let response; try { response = await fetch(path, { method: 'POST', headers, body: JSON.stringify(body), signal }); }
-    catch (e) { if (e.name === 'AbortError') throw e; throw Object.assign(new Error('The app cannot reach its server. Is it still running?'), { plain: true }); }
+    catch (e) { if (e.name === 'AbortError') throw e; throw Object.assign(new Error('The app cannot reach its server right now.'), { plain: true }); }
     if (response.ok) return response;
     if (response.status === 409 && tries < 20) { await wait(200, signal); continue; }        // the run we just cancelled is still letting go
     const e = await responseError(response); if (response.status === 409) e.message = 'Another creature is still being made. Try again in a moment.'; if (response.status === 503 && /key/i.test(e.message)) { e.message = 'Add your key first, then try again.'; e.key = true; } throw e;

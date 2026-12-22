@@ -74,6 +74,16 @@ TEMPER = {"serene": (.25, .50, .05, .75, .10, .20), "timid": (.50, .08, .92, .50
 SAID = {"energy": ("slow", "quick"), "pride": ("humble", "proud"), "nerves": ("calm", "nervous"), "weight": ("light-footed", "heavy"), "grace": ("clumsy", "graceful"), "menace": ("gentle", "menacing"), "play": ("serious", "playful")}
 
 
+DANCES = {"serene": "elegant", "timid": "robot", "curious": "groovy", "playful": "chaotic", "noble": "elegant", "fierce": "stomp", "cunning": "groovy", "eerie": "robot"}
+
+
+def dance(a, decisions: list[dict] | None) -> dict:
+    """How it dances: Jev's answer with its odds, or, for a creature saved before that question, what its temper suggests."""
+    row = next((d for d in reversed(decisions or []) if d.get("gene") == "dance" and d.get("probabilities")), None) if a.g.get("dance") else None
+    if not row: return {"dance": a.g.get("dance") or DANCES.get(a["temperament"], "groovy"), "dance_from": "code", "dance_sure": None, "dance_odds": None}
+    odds = {k: round(v, 3) for k, v in row["probabilities"].items()}; return {"dance": a.g["dance"], "dance_from": "jev", "dance_sure": odds.get(a.g["dance"]), "dance_odds": odds}
+
+
 def manner(a, ph: dict, mass: float | None) -> dict:
     """How it carries itself, each from 0 to 1, from Jev's answers about temper, menace, comfort, speed, wear and bearing."""
     energy, pride, nerves, grace, menace, play = TEMPER.get(a["temperament"], TEMPER["curious"]); fright, comfort, quick, wear = (float(a[k]) for k in ("menace", "comfort", "quickness", "wear"))

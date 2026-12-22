@@ -97,7 +97,7 @@ def source_spans(prompt: str) -> list[tuple[int, int]]:
     return [tuple(f["span"]) for f in extract_source_properties(prompt)]
 ALIASES = {"torso":"body", "skin":"body", "coat":"body", "creature":"body", "entire creature":"body", "whole body":"body",
            "entire body":"body", "body":"body", "underside":"belly", "antler":"horn", "hooves":"claw",
-           "clothes":"clothing", "tunic":"clothing", "robe":"clothing", "feet":"foot", "paw":"foot",
+           **dict.fromkeys(("clothes", "tunic", "robe", "shirt", "outfit", "suit", "jacket", "trousers", "pants", "dress", "uniform", "jersey", "sweater", "cloak", "garment", "overalls", "raincoat"), "clothing"), "feet":"foot", "paw":"foot",
            "iris":"eye", "eyed":"eye", "eared":"ear", "winged":"wing", "tailed":"tail",
            "snout":"muzzle", "legged":"leg", "armed":"arm", "vein":"marking", "stripe":"marking", "spot":"marking"}
 for _slot in SLOTS:

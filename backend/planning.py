@@ -162,7 +162,9 @@ def planned_default(key, genome):
     if "sources" not in genome: return None                 # a bare fragment of a genome settles nothing
     where = situation(genome); sources = genome["sources"]; gene = GENES[key]
     if key == "cross_kind": return None if where == "cross" else "none"
-    if key == "unusual_material" or key in {"habitat", "climate", "life_stage", "condition", "feature", "wrongness", "believable", "made_of", "growth", "home", "temperament", "head_count", "tail_count"}: return None
+    if key == "unusual_material" or key in {"habitat", "climate", "life_stage", "condition", "feature", "wrongness", "believable", "made_of", "growth", "home", "temperament", "head_count", "tail_count", "dance"}: return None
+    if key in {"accent", "marking"}: return None if where == "none" else "none"
+    if key == "garment": return None if HUMAN in (genome.get("sources") or []) else "none"
     if key == "mark": return None if where == "none" or genome.get("sources") == [HUMAN] else "none"                             # a known animal already is what it is about
     if key in {"menace", "comfort"}: return None
     if key in {"wear", "quickness"}: return (1.0 if key == "wear" else 2.0) if where == "one" else None                  # the builder shows these only on bodies it designs itself

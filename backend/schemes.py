@@ -7,6 +7,7 @@ Owner 0 is the lower or carrying animal, owner 1 the other one; the skin uses it
 from __future__ import annotations
 
 from .crosses import HUMAN, MIX, family
+from .species import library
 from .levels import target
 
 NOBODY = {None, "none", MIX}
@@ -14,6 +15,9 @@ COUNT = {k: i for i, k in enumerate(("none", "one", "two", "three", "four", "fiv
 SPREAD = (.10, .16, .26, .42, .70)                    # how far one coat reaches into the other, in body heights
 RISE = {"equine": 1.42, "ungulate": 1.30, "feline": 1.34, "canine": 1.30, "bear": 1.46}         # an upper body whose shoulders suit the chest it grows from
 HARD = {"arachnid", "crustacean", "insect"}                       # animals that wear their skeleton outside
+MUZZLES = {"crocodilian": "crocodile", "serpent": "serpent", "squamate": "serpent"}                # families whose head is sculpted from code
+LEAPERS = {"red_kangaroo"}          # library animals that stand and travel on two long hind feet; a koala is a marsupial too, but climbs
+TRUNKED = {"african_elephant", "asian_elephant", "woolly_mammoth"}                                    # library animals with a trunk for a nose: rhinoceros and hippopotamus share the family, not the nose
 OWLS = {"barn_owl", "great_horned_owl", "snowy_owl"}
 
 
@@ -47,6 +51,9 @@ def stacked(plan: dict, a, state: dict, lower: str) -> None:
     plan["heads"][0].update(size=size, owner=1); plan["back"] = []; tail = owner(a, "tail")
     if a["body_scheme"] == "long_limbless": plan["tail"] = {"part": "stalk", "length": 1.9, "thick": .95}; plan["trunk"].update(length=.8, width=.8); plan["stand"] = .55; tail = None      # a person above, one long coil below
     if tail and plan.get("tail") and family(tail) in RISE: plan["tail"].update(part=f"tail_{family(tail)}", length=1.0, thick=1.0)
+    if a["body_scheme"] == "swimmer" and not plan["limbs"] and (plan.get("tail") or {}).get("part") == "stalk":          # a person to the hips, then one tail: the assembler lets the spine run straight down into it, with no second belly in between
+        plan["trunk"]["slim"] = True; plan["tail"].update(length=round(1.47 * a.factor("tail_length"), 3), thick=.64); plan["stand"] = 1.13
+        state["owners"] = {"first": lower, "second": HUMAN, "seam": "waist"}; a.why.pop("neck", None); a.because("body", f"A person to the hips; below them the body runs on as the tail of the {a.name(lower)}", "body_scheme"); return
     state["owners"] = {"first": lower, "second": HUMAN, "seam": "waist"}
     a.why.pop("neck", None); a.because("body", f"Two bodies in one: a human torso rises from the chest of the {a.name(lower)}", "body_scheme"); a.because("body", "They meet at the waist, where muscle runs from one spine to the other", "cross_seam")
 
@@ -76,7 +83,11 @@ def hard_bodied(plan: dict, a, state: dict) -> None:
     old = [l for l in plan["limbs"] if l["role"] == "leg"]; trunk = plan["trunk"]; bulk = trunk.get("width", 1.0) if natural else a.factor("bulk") * a.factor("torso_width") ** .5; owner_ = old[0].get("owner", 0) if old else 0
     if mine or below in HARD:
         plan["limbs"] = [{"part": "fore_arthropod", "at": round(1 - i / max(1, pairs - 1), 3), "role": "leg", "length": round((1.0 if mine else .92) * a.factor("leg_length") * {"insect": .84, "crustacean": .92}.get(kind, 1.0) * (.86 if sting else 1), 3), "thick": round({"insect": .72, "crustacean": 1.25}.get(kind, 1.0) * a.factor("bulk") ** .5, 3), "foot": 1, "splay": 0.0, "spread": 1.0, "owner": owner_} for i in range(pairs)] + [l for l in plan["limbs"] if l["role"] != "leg" and not mine]
-    if (kin["front_limbs"] == "crustacean" or sting) and not rise: plan["limbs"].append({"part": "arm_pincer", "at": 1.0, "role": "arm", "length": round(1.0 * a.factor("arm_length"), 3), "thick": 1.35 if kind == "crustacean" else 1.0, "foot": 1, "spread": 1.0}); a.because("legs", "Two arms that end in pincers", "arm_count")
+    if (kin["front_limbs"] == "crustacean" or sting) and not rise: plan["limbs"].append({"part": "arm_pincer", "at": 1.0, "role": "arm", "length": round(1.0 * a.factor("arm_length"), 3), "thick": 1.9 if kind == "crustacean" else 1.0, "foot": 1, "spread": 1.0}); a.because("legs", "Two arms that end in pincers", "arm_count")
+    if not mine and below in HARD and plan["trunk"]["part"].startswith("trunk_") and not rise:          # a warm body on hinged legs: its head stands up in front, or the legs are all one sees
+        head = plan["heads"][0]; neck = trunk["neck"]; neck.update(pitch=round(max(neck.get("pitch", 0), .30), 3), length=round(neck.get("length", 1.0) * 1.1, 3))
+        if head["part"] not in {"head_human", "head_woman"}: head["size"] = round(head.get("size", 1.0) * 1.28, 3)
+        if kind == "crustacean": trunk.update(width=round(trunk["width"] * 1.22, 3), length=round(trunk["length"] * .78, 3))
     if mine:
         shape = {"width": 1.75, "depth": .92, "length": .62, "hips": .42} if kind == "crustacean" else {"width": .92, "depth": .74, "length": 1.12, "hips": .74} if sting else {"width": .86, "depth": .92, "length": 1.12, "hips": .66} if kind == "insect" else {"width": 1.0, "depth": 1.0, "length": 1.0, "hips": 1.0}
         plan["trunk"] = {"part": "barrel_arachnid" if rise else "trunk_arachnid", "length": round(shape["length"] * a.factor("torso_length"), 3), "width": round(shape["width"] * max(.7, min(1.4, bulk)), 3), "depth": round(shape["depth"] * max(.8, min(1.3, bulk ** .5)), 3), "chest": 1.0, "hips": round(shape["hips"], 3), "arch": 0.0, "pitch": 0.0, "neck": {"length": a.factor("neck_length"), "girth": 1.0, "pitch": 0.0}, **({"owner": trunk["owner"]} if trunk.get("owner") else {})}
@@ -91,9 +102,59 @@ def hard_bodied(plan: dict, a, state: dict) -> None:
     a.why["legs"] = [w for w in a.why.get("legs", []) if "pincers" in w["text"]]; a.because("legs", f"{pairs * 2} thin jointed legs that arch out from the body", "leg_count"); a.why["feet"] = []; a.because("feet", "Each leg ends in two small hooks", "contact"); state["crouch"] = 0.0
 
 
+def sculpted_head(a, animal: str | None, natural: bool) -> str | None:
+    """The head part made for this animal's family, when its face is nothing like a mammal's or a dinosaur's."""
+    if not animal: return None
+    if domed(animal) or shelled(a, natural) and family(animal) in {"squamate", "crocodilian"}: return "head_turtle"
+    return "head_elephant" if animal in TRUNKED else f"head_{MUZZLES[family(animal)]}" if family(animal) in MUZZLES else None
+
+
+def domed(animal: str | None) -> bool:
+    """A turtle or a tortoise: its row in the library says that it lives in a shell."""
+    return bool(animal and (library().get(animal) or {}).get("axes", {}).get("shell"))
+
+
+def shelled(a, natural: bool) -> bool:
+    """A scaly animal on four legs whose own defence is armour carries it as one domed shell."""
+    return bool(natural and a["defence"] == "armour" and family(a["species_like"] or "") in {"squamate", "generalized"} and COUNT.get(a["leg_count"], 4) in {0, 4})
+
+
+def low_and_long(plan: dict, a, state: dict) -> None:
+    """Bodies that no mammal's trunk can stand for: a snake, a crocodile, a turtle, a penguin, an elephant. Each part follows its own owner."""
+    if plan.get("ring") or plan.get("rise") or plan["trunk"]["part"].split("_")[0] == "bust": return
+    natural = a["concept_type"] in {"ordinary", "modified"}; torso = owner(a, "torso") or (a["species_like"] if natural and a["species_like"] not in NOBODY | {"none_of_these"} else None)
+    if not torso: return
+    kin, trunk, neck, legs = family(torso), plan["trunk"], plan["trunk"]["neck"], [l for l in plan["limbs"] if l["role"] == "leg"]; long, bulk = a.factor("torso_length"), max(.7, min(1.5, a.factor("bulk") * a.factor("torso_width") ** .5)); alike = plan["heads"][0]["part"] in {"head_serpent", "head_crocodile", "head_turtle", "head_dinosaur"}
+    def body(text, gene="species_like" if natural else "owner_torso"): a.why["body"] = []; a.because("body", text, gene)
+    if kin == "serpent" and not legs and a["body_scheme"] in {"long_limbless", "swimmer"}:
+        plan["trunk"] = {"part": "trunk_serpent", "length": round(.92 * long ** .5, 3), "width": round(bulk, 3), "depth": round(bulk, 3), "chest": 1.0, "hips": 1.0, "arch": -.42, "pitch": .62, "neck": {"length": round(a.factor("neck_length"), 3), "girth": 1.0, "pitch": .15}, **({"owner": trunk["owner"]} if trunk.get("owner") else {})}
+        plan["tail"] = {"part": "stalk", "coil": round(1.55 * long * a.factor("tail_length") ** .5, 3), "thick": 1.0}; plan["limbs"] = []; plan["stand"] = round(.075 * bulk, 3); body("One long body in a coil, the head raised above it"); a.why["tail"] = []; a.because("tail", "The body runs on into a thin tip", "body_scheme"); a.why["legs"] = []; a.because("legs", "No legs: it slides on its belly", "leg_count")
+        if not alike: plan["heads"][0]["size"] = round(plan["heads"][0]["size"] * .62, 3)
+    elif domed(torso) or shelled(a, natural):
+        fins = a["medium"] in {"deep_water", "shallow_water"}; plan["trunk"] = {"part": "trunk_turtle", "length": round(long, 3), "width": round(bulk, 3), "depth": 1.0, "chest": 1.0, "hips": 1.0, "arch": 0.0, "pitch": 0.0, "neck": {"length": round(a.factor("neck_length"), 3), "girth": 1.0, "pitch": .12}}; plan["back"] = []; plan["stand"] = .30
+        if fins: plan["limbs"] = [{"part": "flipper", "at": 1.0, "role": "arm", "length": round(.98 * a.factor("leg_length"), 3), "thick": .95, "sweep": True}, {"part": "flipper", "at": 0.0, "role": "arm", "length": round(.52 * a.factor("leg_length"), 3), "thick": .85, "sweep": True}]; a.why["legs"] = []; a.because("legs", "Four paddles: two long ones that pull, two short ones that steer", "medium"); a.why["feet"] = []; a.because("feet", "No feet: the limbs are blades", "medium")
+        else:
+            for l in legs: l.update(part=("fore" if l["at"] > .5 else "hind") + "_bear", length=round(.36 * a.factor("leg_length"), 3), thick=.62, foot=.62, splay=.22, round=True)
+        plan["tail"] = {"part": "tail_feline", "length": round(.24 * a.factor("tail_length"), 3), "thick": 1.1, "lift": .05}; body("A domed shell of plates over a low body", "defence")
+    elif kin == "crocodilian" and len(legs) == 2:
+        trunk.update(width=round(trunk["width"] * 1.45, 3), depth=round(trunk["depth"] * .84, 3), length=round(trunk["length"] * 1.60, 3)); neck.update(length=round(neck["length"] * .72, 3), girth=round(neck["girth"] * 1.5, 3), pitch=-.30); plan["heads"][0]["size"] = round(plan["heads"][0]["size"] * 1.05, 3)
+        for l in legs: l.update(length=round(l["length"] * .80, 3), splay=.50, round=True, thick=round(l["thick"] * .72, 3), foot=round(l.get("foot", 1) * .8, 3))
+        plan["tail"] = {"part": "stalk", "length": round(1.55 * a.factor("tail_length"), 3), "thick": .92}
+        if not plan["back"]: plan["back"] = [{"kind": "plate", "from": 0.0, "to": .72, "count": 15, "size": .045}]
+        body("Low and long: a broad back carried between sprawled legs")
+    elif kin == "penguin" and len(legs) == 1 and not a["has_wings"]:
+        if plan["heads"][0].get("beak"): plan["heads"][0]["beak"].update(hook=.12, depth=.85, size=round(1.45 * plan["heads"][0]["beak"]["size"], 3))          # a straight slim bill for fish, not a hook for meat
+        plan["trunk"] = {"part": "trunk_penguin", "length": round(long, 3), "width": round(bulk, 3), "depth": round(bulk, 3), "chest": 1.0, "hips": 1.0, "arch": 0.0, "pitch": 1.44, "neck": {"length": round(.8 * a.factor("neck_length"), 3), "girth": 1.0, "pitch": .16}}; legs[0].update(length=round(.24 * a.factor("leg_length"), 3), thick=.52, foot=.72, at=0.0, spread=1.0, round=True)
+        plan["limbs"] = [legs[0], {"part": "flipper", "at": 1.0, "role": "arm", "length": round(.80 * a.factor("arm_length"), 3), "thick": .60, "hang": True}]; plan["tail"] = {"part": "tail_canine", "length": .22, "thick": .8, "lift": -.4}; plan["back"] = []; state["folded"] = True; body("An upright spindle of a body, the wings narrowed to paddles")
+    elif torso in TRUNKED and len(legs) == 2:
+        neck.update(length=round(neck["length"] * .62, 3), girth=round(neck["girth"] * 1.1, 3)); trunk["depth"] = round(trunk["depth"] * 1.10, 3)
+        for l in legs: l.update(length=round(l["length"] * 1.06, 3))
+        body("A deep heavy body on four pillars")
+
+
 def edge(a, state: dict) -> dict:
     """How the two skins meet: how wide the mixed zone is and which owner pushes further."""
     first, second = state["owners"]["first"], state["owners"]["second"]; skin = a["owner_skin"]
     spread = target(SPREAD, a["cross_spread"] or 0); push = .10 if skin == second else -.10 if skin == first else 0.0
-    if state["owners"]["seam"] == "waist" and human_build(a) == "woman" and second == HUMAN: push = min(push, -.27 * max(1.3, state.get("rise") or 0))      # the other animal's coat covers the chest
+    if state["owners"]["seam"] == "waist" and human_build(a) == "woman" and second == HUMAN: push = min(push, -(.165 if a["body_scheme"] in {"swimmer", "long_limbless"} else .27) * max(1.3, state.get("rise") or 0))      # the other animal's coat covers the chest
     return {"spread": spread, "shift": push}

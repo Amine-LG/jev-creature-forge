@@ -7,7 +7,7 @@ export class Viewer {
   glow(parts) { this.lit = parts; note(`glow ${!parts ? 'off' : parts.length > 5 ? 'all' : parts}`); }
   play(what) { this.playing = what; note(`play ${what}`); } place(where) { note(`place ${where}`); }
   leave() { note('leave'); this.model = null; const c = this.canvas; c.getContext('2d').clearRect(0, 0, c.width, c.height); }
-  reset() {} dispose() {} picture() { return new Promise(ok => this.canvas.toBlob(ok)); }
+  on() { return () => {}; } background(mode) { note(`background ${mode}`); } quality(level) { note(`quality ${level}`); return Promise.resolve(); } horizon() { return .83; } frame() {} reset() {} dispose() {} picture() { return new Promise(ok => this.canvas.toBlob(ok)); }
   draw() {
     const c = this.canvas, w = c.width = c.clientWidth, h = c.height = c.clientHeight, g = c.getContext('2d'), s = Math.min(w, h * 1.3) / 420; g.fillStyle = '#8fa39a'; g.fillRect(0, 0, w, h); g.translate(w / 2 - 200 * s, h * .47 - 150 * s); g.scale(s, s); g.fillStyle = this.model.ph.color || '#8c8468';
     for (const x of [120, 150, 215, 245]) g.fillRect(x, 170, 22, 88); g.beginPath(); g.ellipse(180, 160, 95, 42, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(300, 96, 46, 28, 0, 0, 7); g.fill(); g.lineWidth = 40; g.strokeStyle = g.fillStyle; g.beginPath(); g.moveTo(245, 150); g.lineTo(288, 104); g.stroke();

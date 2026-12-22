@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import re
 
-from .crosses import pattern
+from .clothes import WORN
+from .crosses import LEATHER, a, body, extras, family, pattern
 from .edits import PARTS
+from .revise import RHINO
 from .scopes import COLORS as WORDS
 
 STUFF = {"stone": r"stone|marble|granite|rock|rocky", "metal": r"metal|metallic|steel|iron|copper|bronze|brass|chrome|silver|tin", "gold": r"gold|golden|gilded", "glass": r"glass|glassy", "crystal": r"crystal|crystalline|diamond|ruby|sapphire|amethyst|quartz|jewel(?:l?ed)?", "ice": r"ice|icy|frozen",
@@ -38,4 +40,28 @@ def orders(prompt: str) -> list[dict]:
     shade = "|".join(sorted(WORDS, key=len, reverse=True))
     for part in COLOURED:
         if part not in spent and (m := re.search(rf"\b(?P<c>{shade})(?: [\w-]+)? {NOUNS[part]}\b", text)) and not re.search(r"\b(?:with|and)\b", m[0]): out.append({"do": "paint", "part": part, "value": WORDS[m["c"]]})
+    if re.search(rf"\b(?:in|with|wears?|wearing|has|having|dressed)\b[^.;]*\b(?:{WORN})\b", text) and not re.search(rf"\b(?:no|without) (?:\w+ )?(?:{WORN})\b", text): out.append({"do": "dress"})      # a body that would go without wears them because the words say so
+    if m := re.search(rf"\b(?P<c>{shade})(?: [\w-]+)? (?:{WORN})\b", text): out.append({"do": "paint", "part": "clothes", "value": WORDS[m["c"]]})
     return out
+
+
+FEATHERED = {"avian", "ratite", "penguin"}
+LENDS = {"tail": lambda i: body(i)["tail"] != "none", "legs": lambda i: body(i)["legs"] != "none" or body(i)["scheme"] == "ring_of_arms", "wings": lambda i: family(i) in FEATHERED | {"insect"} or i in LEATHER, "horns": lambda i: extras(i) == "horns" or i in RHINO}
+OWNS = {"tail": ("owner_tail",), "legs": ("owner_front_limbs", "owner_hind_limbs"), "wings": ("owner_extras",), "horns": ("owner_extras",)}
+SAID = {"tail": r"\btail", "legs": r"\b(?:legs?|feet)\b", "wings": r"\bwing", "horns": r"\b(?:horn|antler)"}
+
+
+def lent(rows: list[dict]) -> tuple[list[dict], list[dict], str | None]:
+    """Parts the words borrow from an animal: the rows without parts that animal does not have, the orders that bring the others
+    in their own colours and covering, and one sentence about the ones that cannot come."""
+    out, orders_, sorry = [], [], []
+    for r in rows:
+        r = {**r, "owns": list(r["owns"])}; out.append(r)
+        if not r["accepted"] or not r["given"]: continue
+        for part, said in SAID.items():
+            if not set(OWNS[part]) <= set(r["owns"]) or not re.search(said, r["given"].lower()): continue
+            if LENDS[part](r["id"]): orders_.append({"do": "wear", "part": "legs", "from": r["id"]} if part == "legs" else {"do": part, "from": r["id"]}); continue
+            r["owns"] = [o for o in r["owns"] if o not in OWNS[part]]
+            sorry.append(f"{a(r['word'] or 'animal').capitalize()} has no {part} to lend, so " + (f"the {part} are my own idea." if part in {"wings", "horns"} else f"the {part} did not change." if part == "tail" else "the legs did not change."))
+            if not r["owns"]: r["accepted"] = False                                                 # it was only named for that part
+    return out, orders_, " ".join(sorry) or None

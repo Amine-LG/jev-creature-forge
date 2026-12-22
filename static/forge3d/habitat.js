@@ -2,6 +2,7 @@
 // drifting specks of light. All plain arithmetic into a small picture that is stretched behind the creature, so it looks
 // softly out of focus and costs a few milliseconds. It turns with the camera, and is only redrawn when the camera moves.
 import { clamp, fbm, mix, pn, random, smooth } from './skin/noise.js';
+import { LEVELS, current } from './quality.js';
 export const PLACES = ['swamp', 'desert', 'forest', 'snow', 'water', 'cave', 'ruins', 'studio'];
 // Colours as seen on screen, 0 to 255. light: how the place colours the creature. sky, land: what shiny things reflect.
 const LOOK = {
@@ -18,11 +19,12 @@ export const known = h => typeof h === 'string' && h in LOOK;
 // What the painter needs to know: a colour cast for the creature, and the colours polished things mirror.
 export const lightOf = h => { const L = LOOK[h] || LOOK.studio; return { cast: L.light, sky: L.sky, ground: L.land, haze: L.haze, veil: { water: .10, swamp: .035, cave: .03 }[h] || .015 }; };
 
+const id = name => name + LEVELS[current()].props;          // a richer place is another place
 const PW = 1280, PH = 144, TOP = .40, BASE = -.05, GS = 512, SPAN = 6, places = new Map();
 const pack = (r, g, b) => 0xff000000 | clamp(b, 0, 255) << 16 | clamp(g, 0, 255) << 8 | clamp(r, 0, 255);
 // Made once per place, in small steps so the page can do it ahead of time without a hitch.
-function* making(name) { const p = { name, ...LOOK[name] }; p.ring = yield* ring(name); p.ground = yield* ground(name); yield; p.props = props(name); p.specks = specks(name); places.set(name, p); return p; }
-function placeOf(name) { let p = places.get(name); if (p) return p; const steps = making(name); for (;;) { const s = steps.next(); if (s.done) return s.value; } }
+function* making(name) { const p = { name, ...LOOK[name] }; p.ring = yield* ring(name); p.ground = yield* ground(name); yield; p.props = props(name); p.specks = specks(name); places.set(id(name), p); return p; }
+function placeOf(name) { let p = places.get(id(name)); if (p) return p; const steps = making(name); for (;;) { const s = steps.next(); if (s.done) return s.value; } }
 
 // --- far scenery: a ring of 360 degrees, from just below the horizon to about 23 degrees up -------------------------------
 function* ring(name) {
@@ -98,19 +100,28 @@ const SET = {
   ruins: [['column', 3, 9, 2.4, 7.5, [.9, 1.2]], ['greens', 2, 9, 1.5, 5, [.6, 1.1]]], studio: [],
 };
 const ALIAS = { snowrocks: ['rocks', [204, 214, 228]], searocks: ['rocks', [70, 104, 104]], greens: ['scrub', [104, 128, 62]] }, FAR = 9;
+// Nothing tall stands straight behind the creature as you first see it, where it would seem to grow out of its head.
+const BACK = Math.atan2(-Math.cos(.66), -Math.sin(.66)), CLEAR = .34;
+function clear(a, near) { if (near < 2.2) return a; const d = Math.atan2(Math.sin(a - BACK), Math.cos(a - BACK)); return Math.abs(d) < CLEAR ? BACK + (d < 0 ? -1 : 1) * (CLEAR + Math.abs(d) * .5) : a; }
 function props(name) {
   const r = random(name.length * 31 + name.charCodeAt(1)), out = []; let slot = 0; const total = SET[name].reduce((a, s) => a + s[2], 0);
-  for (const [kind, seeds, many, near, far, [s0, s1]] of SET[name]) { const [fn, c] = ALIAS[kind] || [kind], shapes = Array.from({ length: seeds }, (_, k) => MAKE[fn](k + 1, c)); for (let k = 0; k < many; k++) { const a = (slot++ * .618 + .1 * r()) * 6.28318, d = near + (far - near) * Math.sqrt((k + .5) / many); out.push({ ...shapes[k % seeds], x: Math.cos(a) * d, z: Math.sin(a) * d, s: s0 + (s1 - s0) * r(), yaw: r() * 6.28318, near }); } }
+  for (const [kind, seeds, many, near, far, [s0, s1]] of SET[name]) { const [fn, c] = ALIAS[kind] || [kind], shapes = Array.from({ length: seeds }, (_, k) => MAKE[fn](k + 1, c)); for (let k = 0; k < many * LEVELS[current()].props; k++) { const a = clear((slot++ * .618 + .1 * r()) * 6.28318, near), d = near + (far - near) * Math.sqrt((k + .5) / (many * LEVELS[current()].props)); out.push({ ...shapes[k % seeds], x: Math.cos(a) * d, z: Math.sin(a) * d, s: s0 + (s1 - s0) * r(), yaw: r() * 6.28318, near }); } }
   void total; return out;
 }
-function specks(name) { const r = random(99 + name.length), n = { fireflies: 26, dust: 34, motes: 30, snow: 90, bubbles: 34 }[LOOK[name].speck] || 0; return Array.from({ length: n }, () => [r() * 2 - 1, r(), r() * 2 - 1, r() * 6.28318, .5 + r()]); }
+function specks(name) { const r = random(99 + name.length), n = { fireflies: 26, dust: 34, motes: 30, snow: 90, bubbles: 34 }[LOOK[name].speck] || 0; return Array.from({ length: Math.round(n * LEVELS[current()].specks) }, () => [r() * 2 - 1, r(), r() * 2 - 1, r() * 6.28318, .5 + r()]); }
 
 // --- one frame -------------------------------------------------------------------------------------------------------------
 export class Habitat {
   constructor() { this.canvas = document.createElement('canvas'); this.key = ''; }
   // Draws the place behind the creature. unit: how big the creature is; the scenery is sized to match.
-  draw(ctx, cam, name, floor, fine, show) {
-    const w0 = ctx.canvas.width, h0 = ctx.canvas.height, W = Math.min(w0, fine ? 640 : 360), H = Math.max(1, Math.round(W * h0 / w0)), travel = floor?.travel || 0, key = [name, W, H, travel, show, cam.lift, cam.tanX, cam.tanY, ...cam.X, ...cam.Y, ...cam.eye, floor?.x, floor?.z, floor?.y, floor?.reach].join(), c = this.canvas; if (key !== this.key || this.shadow !== floor?.data) { this.key = key; this.shadow = floor?.data; if (c.width !== W || c.height !== H || !this.image) { c.width = W; c.height = H; this.image = new ImageData(W, H); this.px = new Uint32Array(this.image.data.buffer); this.z = new Float32Array(W * H); } this.render(this.px, this.z, W, H, cam, name, floor, travel, show); c.getContext('2d').putImageData(this.image, 0, 0); } ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low'; ctx.drawImage(c, 0, 0, w0, h0);
+  draw(ctx, cam, name, floor, fine, show, hole) {
+    const w0 = ctx.canvas.width, h0 = ctx.canvas.height, W = Math.min(w0, LEVELS[current()].place[fine ? 1 : 0]), H = Math.max(1, Math.round(W * h0 / w0)), travel = floor?.travel || 0, key = [name, W, H, travel, show, cam.lift, cam.tanX, cam.tanY, ...cam.X, ...cam.Y, ...cam.eye, floor?.x, floor?.z, floor?.y, floor?.reach].join(), c = this.canvas; if (key !== this.key || this.shadow !== floor?.data) { this.key = key; this.shadow = floor?.data; if (c.width !== W || c.height !== H || !this.image) { c.width = W; c.height = H; this.image = new ImageData(W, H); this.px = new Uint32Array(this.image.data.buffer); this.z = new Float32Array(W * H); } this.render(this.px, this.z, W, H, cam, name, floor, travel, show); c.getContext('2d').putImageData(this.image, 0, 0); } ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low'; if (hole) this.within(ctx, c, hole, w0, h0); else ctx.drawImage(c, 0, 0, w0, h0);
+  }
+  // Seen through a window only. Clipping a whole picture by a curved path is slow, so only the corners and the ground that runs out are cut by one.
+  within(ctx, c, { x, y, w, h, radius: r, spill }, w0, h0) {
+    const part = (x, y, w, h) => { const X = Math.max(0, x), Y = Math.max(0, y), W = Math.min(w0, x + w) - X, H = Math.min(h0, y + h) - Y; if (W > 0 && H > 0) ctx.drawImage(c, X * c.width / w0, Y * c.height / h0, W * c.width / w0, H * c.height / h0, X, Y, W, H); };
+    part(x, y, w, h); if (r > 0) { ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); for (const [cx, cy, a, b] of [[x, y, 1, 1], [x + w, y, -1, 1], [x + w, y + h, -1, -1], [x, y + h, 1, -1]]) { ctx.moveTo(cx, cy); ctx.lineTo(cx + a * r, cy); ctx.bezierCurveTo(cx + a * r * .448, cy, cx, cy + b * r * .448, cx, cy + b * r); ctx.closePath(); } ctx.fill(); ctx.restore(); }
+    if (spill && spill.y + spill.ry > y + h) { ctx.save(); ctx.beginPath(); ctx.ellipse(spill.x, spill.y, spill.rx, spill.ry, 0, 0, 6.2832); ctx.clip(); part(spill.x - spill.rx, y + h - r, spill.rx * 2, spill.y + spill.ry - y - h + r); ctx.restore(); }
   }
   render(px, zb, W, H, cam, name, floor, travel = 0, show = true) {
     const P = placeOf(name), { X, Y, Z, eye, lift } = cam, size = (floor?.reach || 1.1) / 1.1, k = 1 / size, fy = floor?.y || 0, below = Math.max(.02, eye[1] - fy), fx = floor?.x || 0, fz = floor?.z || 0, haze = P.haze, D = floor?.data, S = floor?.size || 0, yaw = Math.atan2(-Z[0], -Z[2]), soil = P.soil;
@@ -122,11 +133,11 @@ export class Habitat {
         const e = Math.atan2(dy, flat), v = clamp((TOP - e) / (TOP - BASE) * PH - .5, 0, PH - 1.001), v0 = v | 0, fv = (v - v0) * 256 | 0, A = v0 * PW, B = A + PW, R = P.ring; for (let x = 0; x < W; x++, i++) { const u = cols[x], u0 = u | 0, f = (u - u0) * 256 | 0, u1 = (u0 + 1) % PW, p = R[A + u0], q = R[A + u1], r = R[B + u0], s = R[B + u1], wa = (256 - f) * (256 - fv), wb = f * (256 - fv), wc = (256 - f) * fv, wd = f * fv; px[i] = 0xff000000 | ((p >>> 16 & 255) * wa + (q >>> 16 & 255) * wb + (r >>> 16 & 255) * wc + (s >>> 16 & 255) * wd) >>> 16 << 16 | ((p >>> 8 & 255) * wa + (q >>> 8 & 255) * wb + (r >>> 8 & 255) * wc + (s >>> 8 & 255) * wd) >>> 16 << 8 | ((p & 255) * wa + (q & 255) * wb + (r & 255) * wc + (s & 255) * wd) >>> 16; zb[i] = 0; } continue;
       }
       // The ground, one straight row at a time.
-      const lvl = clamp(Math.round(Math.log2(dist * .22 * cam.tanX * 640 / W)), 0, 4), { n, d } = P.ground[lvl], m = n - 1, sc = n / SPAN * k, fog = 1 - Math.exp(-((dist / P.fog) ** 1.5)), at = (s, a, h) => (eye[s ? 2 : 0] + (X[s ? 2 : 0] * a + h) * t), x0 = at(0, (1 / W - 1) * cam.tanX, hx), x1 = at(0, (1 - 1 / W) * cam.tanX, hx), z0 = at(1, (1 / W - 1) * cam.tanX, hz), z1 = at(1, (1 - 1 / W) * cam.tanX, hz), sx = (x1 - x0) / (W - 1 || 1), sz = (z1 - z0) / (W - 1 || 1), coarse = P.ground[4], cs = coarse.n / SPAN * k * .23, cm = coarse.n - 1; let gx = x0, gz = z0, u = (x0 - fx) * sc, v = (z0 - fz + travel) * sc, uu = (x0 - fx) * cs + 5, vv = (z0 - fz + travel) * cs + 9; const du = sx * sc, dv = sz * sc, duu = sx * cs, dvv = sz * cs, inv = 1 / (floor?.reach || 1), pool = P.pool || .2, keep = (1 - fog) * vig * (1 - pool * .5), BIG = 4096 * n, CBIG = 4096 * coarse.n, cd = coarse.d, cn = coarse.n;
+      const lvl = clamp(Math.round(Math.log2(dist * .22 * cam.tanX * 640 / W)), 0, 4), { n, d } = P.ground[lvl], m = n - 1, sc = n / SPAN * k, fog = 1 - Math.exp(-((dist / P.fog) ** 1.5)), at = (s, a, h) => (eye[s ? 2 : 0] + (X[s ? 2 : 0] * a + h) * t), x0 = at(0, (1 / W - 1) * cam.tanX, hx), x1 = at(0, (1 - 1 / W) * cam.tanX, hx), z0 = at(1, (1 / W - 1) * cam.tanX, hz), z1 = at(1, (1 - 1 / W) * cam.tanX, hz), sx = (x1 - x0) / (W - 1 || 1), sz = (z1 - z0) / (W - 1 || 1), coarse = P.ground[4], cs = coarse.n / SPAN * k * .23, cm = coarse.n - 1; let gx = x0, gz = z0, u = (x0 - fx) * sc, v = (z0 - fz + travel) * sc, uu = (x0 - fx) * cs + 5, vv = (z0 - fz + travel) * cs + 9; const du = sx * sc, dv = sz * sc, duu = sx * cs, dvv = sz * cs, inv = 1 / (floor?.reach || 1), pool = P.pool || .2, keep = (1 - fog) * vig * (1 - pool * .5), GL = show && floor?.glow, BIG = 4096 * n, CBIG = 4096 * coarse.n, cd = coarse.d, cn = coarse.n;
       for (let x = 0; x < W; x++, i++, gx += sx, gz += sz, u += du, v += dv, uu += duu, vv += dvv) {
         const p = d[(v + BIG & m) * n + (u + BIG & m)], big = (cd[(vv + CBIG & cm) * cn + (uu + CBIG & cm)] >>> 8 & 255) - soil[1], qx = (gx - fx) * inv, qz = (gz - fz) * inv, rr = qx * qx + qz * qz; let l = keep * (1 + big * .0022) * (1 + pool / (1 + rr * rr * .5));
         if (show && D && rr < 4) { const sx2 = (qx * .25 + .5) * S - .5, sz2 = (qz * .25 + .5) * S - .5, a0 = sx2 < 0 ? 0 : sx2 > S - 1.01 ? S - 1.01 : sx2, b0 = sz2 < 0 ? 0 : sz2 > S - 1.01 ? S - 1.01 : sz2, A = a0 | 0, B = b0 | 0, f = a0 - A, g = b0 - B, o = B * S + A; l *= 1 - .74 * ((D[o] * (1 - f) + D[o + 1] * f) * (1 - g) + (D[o + S] * (1 - f) + D[o + S + 1] * f) * g); }
-        const r = (p & 255) * l + haze[0] * fog, gg = (p >>> 8 & 255) * l + haze[1] * fog, bb = (p >>> 16 & 255) * l + haze[2] * fog; px[i] = 0xff000000 | (bb > 255 ? 255 : bb) << 16 | (gg > 255 ? 255 : gg) << 8 | (r > 255 ? 255 : r); zb[i] = 0;
+        const w = GL ? 2.4 * keep / (1 + 5 * rr * rr) : 0, r = (p & 255) * (l + (w && w * GL[0])) + haze[0] * fog, gg = (p >>> 8 & 255) * (l + (w && w * GL[1])) + haze[1] * fog, bb = (p >>> 16 & 255) * (l + (w && w * GL[2])) + haze[2] * fog; px[i] = 0xff000000 | (bb > 255 ? 255 : bb) << 16 | (gg > 255 ? 255 : gg) << 8 | (r > 255 ? 255 : r); zb[i] = 0;
       }
     }
     for (const o of P.props) this.stand(px, zb, W, H, cam, o, P, size, fx, fy, fz, travel); if (P.props.length) this.soften(px, W, H);
@@ -159,4 +170,5 @@ export class Habitat {
   }
 }
 // Ready before it is asked for: a few milliseconds at a time. Resolves when the place can be drawn at once.
-export function prepare(name) { if (!known(name) || places.has(name)) return Promise.resolve(); const steps = making(name); return new Promise(done => { const go = () => { const t = performance.now(); while (performance.now() - t < 7) if (places.has(name) || steps.next().done) return done(); setTimeout(go, 6); }; go(); }); }
+export const ready = name => places.has(id(name));
+export function prepare(name) { if (!known(name) || places.has(id(name))) return Promise.resolve(); const steps = making(name); return new Promise(done => { const go = () => { const t = performance.now(); while (performance.now() - t < 25) if (places.has(id(name)) || steps.next().done) return done(); setTimeout(go, 0); }; go(); }); }

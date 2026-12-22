@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import re
 
+from .clothes import WORN
+
 
 def _constraint(value, evidence: str) -> dict:
     return {"value": value, "evidence": evidence.strip(), "origin": "explicit"}
@@ -150,7 +152,7 @@ def _legacy_constraints(prompt: str) -> dict[str, dict]:
             locked[gene] = _constraint(value, (match.group() + suffix).strip())
             locked[gene]["color_token"] = match.group()
             locked[gene]["color_span"] = [match.start(), match.end()]
-        elif "primary_color" not in locked:
+        elif "primary_color" not in locked and not re.match(rf"\W*(?:[\w-]+ )?(?:{WORN})\b", text[match.end():]):      # the red of a red shirt is not the colour of the skin
             locked["primary_color"] = _constraint(value, match.group())
 
     if re.search(r"\b(?:clothes|clothing|tunic|robe)\b", text):

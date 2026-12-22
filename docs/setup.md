@@ -1,40 +1,24 @@
-# Setup, credentials and local data
+# Setup and keys
 
-## Requirements
+The [README](../README.md) has the short way. This page has the details.
 
-- Python **3.12 or newer**; release checks used Python 3.12 on Windows and Ubuntu Linux.
-- A current Chromium-based browser supporting JavaScript JSON import attributes. Other browsers have not been verified.
-- A TypeSafe API key with access to **`jev-1.13.0`**.
-- Node **22+ only for developer tests**. There is no frontend build, npm install or separate backend project needed to run the app.
+## What you need
 
-Runtime dependencies are pinned in [requirements.txt](../requirements.txt). All application modules are included in this repository; an editable package installation is not required.
+- Python **3.11 or newer**. On Ubuntu and Debian also the package `python3-venv`.
+- A current browser. Chrome is the one it is tested with.
+- For forging: a key from [console.typesafe.ai/keys](https://console.typesafe.ai/keys) that may use **`jev-1.16.0`**. The ready-made creatures work without one.
+- Node 22 or newer only for the developer tests. The app needs no build step.
 
-### Windows / PowerShell
+## Starting
 
-Clone or download this repository, open PowerShell in its root, then run:
+`start-windows.bat`, `start-mac.command` and `start.sh` all run `start.py`. It makes a private Python environment in `.venv`, installs the three packages of [requirements.txt](../requirements.txt) into it, starts the app and opens the page. If port 8050 is busy it takes the next free one.
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m backend.app
+```text
+python start.py --port 8060        another port
+python start.py --no-browser       do not open the page
 ```
 
-Open **http://127.0.0.1:8050**, click the gear beside **Describe a creature**, paste your key into **API settings**, then save. Keys entered here stay in server-process memory and are forgotten when it stops. No shell activation or PowerShell execution-policy change is required.
-
-Alternatively, set an environment key before starting. This prompts without placing the literal key in shell command history:
-
-```powershell
-$forgeKey = Read-Host 'TypeSafe API key' -AsSecureString
-$env:TYPESAFE_API_KEY = [System.Net.NetworkCredential]::new('', $forgeKey).Password
-.\.venv\Scripts\python.exe -m backend.app
-# After stopping the server:
-Remove-Item Env:TYPESAFE_API_KEY
-Remove-Variable forgeKey
-```
-
-### Linux / Bash
-
-From the cloned/downloaded repository root, using Python 3.12+:
+By hand, without `start.py`:
 
 ```bash
 python3 -m venv .venv
@@ -42,29 +26,28 @@ python3 -m venv .venv
 .venv/bin/python -m backend.app
 ```
 
-If venv support is missing on Ubuntu/Debian, install the `python3-venv` package appropriate to your Python installation. Open **http://127.0.0.1:8050** and use API settings as above. Or provide an environment key without recording its literal value in shell history:
+On Windows the second and third line begin with `.\.venv\Scripts\python.exe`.
 
-```bash
-read -r -s -p 'TypeSafe API key: ' TYPESAFE_API_KEY
-printf '\n'
-export TYPESAFE_API_KEY
-.venv/bin/python -m backend.app
-# After stopping the server:
-unset TYPESAFE_API_KEY
+To update, download the new version or run `git pull`, then start again. New packages are installed by themselves. Do not copy `.venv` to another computer.
+
+**What was tried:** a fresh copy in an empty folder on Linux (Red Hat family, Python 3.12). The Windows and macOS start files are written with care but have not been run on those systems yet.
+
+## Keeping your key
+
+A key typed into the page is kept in memory and forgotten when the app stops. To keep it, put one line into the file `.config/creature-forge/env` in your home folder:
+
+```text
+TYPESAFE_API_KEY=your key
 ```
 
-Both platforms run the same code. Stop with **Ctrl+C**. After pulling changes, reinstall requirements, restart the server and refresh the page. Create a new venv on each platform; do not copy a Windows venv to Linux or vice versa.
+Only you should be able to read that file. On Linux and macOS: `chmod 600 ~/.config/creature-forge/env`. Setting `TYPESAFE_API_KEY` in the terminal before starting works too. A key typed into the page comes first, then the file, then the terminal.
 
-## Credentials, data and spending
+## Your data and your spending
 
-- The app does **not** load `.env` files automatically and does not use OpenRouter. Never hardcode a credential.
-- An API-settings key overrides `TYPESAFE_API_KEY` for the current server session. **Forget session key** restores the environment key, if present. Saving confirms local storage only; the next generation tests provider authentication.
-- The API returns key status, never the configured key. The settings field is cleared after use; keys are not saved in browser storage. See [SECURITY.md](../SECURITY.md).
-- Keep the server on loopback. This is not a hardened public web service. Localhost guards are not user authentication.
-- Prompts and semantic state are sent to TypeSafe. Raw responses and summaries are saved in ignored `artifacts/runs/`; review them before sharing. Do not put secrets in prompts.
-- `artifacts/budget.sqlite3` persists attempt accounting, including retries. Limits are **5,000 cumulative**, a **1,500-attempt persistent development scope**, and **23 per generation / 21 per mutation**. These are local guardrails, not a currency cap. Changing keys does not reset them.
-- Live semantic caching is off. Replay/sculpt are local; new generation/mutation can spend calls. No unused request is represented as a model result.
-- The UI's estimate uses input tokens times the explicitly labeled local assumption in `backend/forge.py`. It is not an invoice or verified current pricing. Provider-reported cost, when absent, stays absent; consult TypeSafe directly for current commercial terms.
+- The page never shows or stores the key. See [SECURITY.md](../SECURITY.md).
+- What you type is sent to TypeSafe. Answers are saved in `artifacts/runs/` on your computer, with your words in them; look before you share that folder.
+- Keep the app on this computer. It is not built to be put on the internet.
+- `artifacts/budget.sqlite3` counts every question sent to Jev and stops at a limit, whatever key is used. This protects you from surprises; it is not a bill. Turning, walking, dancing, changing the place or the quality never asks Jev.
 
 Inspect the ledger with your venv Python:
 
