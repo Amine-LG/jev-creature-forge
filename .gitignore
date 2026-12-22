@@ -25,3 +25,7 @@ test-results/
 Thumbs.db
 .idea/
 .vscode/
+
+# Offline asset pipeline: portable tools and downloaded source meshes
+.tools/
+assets-src/

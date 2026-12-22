@@ -140,3 +140,18 @@ def test_unwritable_ledger_has_safe_error(transport_client, monkeypatch):
     assert "FORGE_DATA_DIR" in response.json()["detail"]
     assert str(path) not in response.text
     assert not requests
+
+
+def test_key_file_overrides_shell_and_stays_in_process(tmp_path, monkeypatch):
+    from backend import runtime_settings as settings
+    path = tmp_path / "env"
+    path.write_text("# comment\nexport TYPESAFE_API_KEY='file-value'\nOTHER=$(touch should-not-run)\n")
+    monkeypatch.setenv("FORGE_KEY_FILE", str(path))
+    monkeypatch.setenv("TYPESAFE_API_KEY", "older-shell-value")
+    monkeypatch.setattr(settings, "_runtime_api_key", None)
+    assert settings.get_api_key() == "file-value"
+    assert settings.api_key_status() == {"key_configured": True, "key_source": "file"}
+    import os
+    assert os.environ["TYPESAFE_API_KEY"] == "older-shell-value"  # never exported for children
+    path.unlink()
+    assert settings.get_api_key() == "older-shell-value"
