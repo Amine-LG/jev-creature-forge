@@ -3,6 +3,7 @@ import { loadPart } from './assembly/library.js';
 import { assemble } from './assembly/assemble.js';
 import { extras } from './skin/extras.js';
 import { bake } from './skin/bake.js';
+import { joint } from './motion.js';
 
 const DETAIL = .46, bodies = new Map(); let waiting = 0;
 async function bodyOf(plan) {
@@ -21,7 +22,7 @@ self.onmessage = async ({ data: { id, ph, size, warm } }) => {
     const t0 = performance.now(), { body, kept } = await bodyOf(ph.plan), t1 = performance.now(); self.postMessage({ id, stage: 'skin' });
     const more = extras(body, ph), baked = bake(body, ph, more, { size }), t2 = performance.now(); if (baked.hairMap) baked.hairMap = { ...baked.hairMap, data: baked.hairMap.data.slice() };      // the picture of a hair is shared by all creatures
     const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const p of [baked.skin.pos, ...(baked.extras || []).map(e => e.pos)]) for (let i = 0; i < p.length; i++) { const k = i % 3; if (p[i] < lo[k]) lo[k] = p[i]; if (p[i] > hi[k]) hi[k] = p[i]; }
-    const model = own({ height: body.height, unit: body.unit, box: { min: lo, max: hi }, extras: [], bones: body.bones, eyes: body.eyes, eye: ph.eye, scene: ph.scene, sockets: body.sockets, ...baked }, buffers(body));
+    const model = own({ height: body.height, unit: body.unit, box: { min: lo, max: hi }, extras: [], bones: body.bones, eyes: body.eyes, eye: ph.eye, scene: ph.scene, sockets: body.sockets, rig: { ...body.rig, legs: body.legs, arms: body.arms, chains: body.chains, upper: body.upper }, ...baked }, buffers(body)); joint(model, { pairs: ph.parts?.wings?.pairs });
     model.stats = { ...(baked.stats || {}), ms: { ...(baked.stats?.ms || {}), body: Math.round(t1 - t0), skin: Math.round(t2 - t1) }, kept, verts: baked.skin.pos.length / 3 };
     self.postMessage({ id, model }, [...buffers(model)]);
   } catch (error) { console.error(error); self.postMessage({ id, error: String(error?.message || error) }); } finally { waiting--; }

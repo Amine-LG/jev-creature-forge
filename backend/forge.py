@@ -8,12 +8,15 @@ import uuid
 from typing import AsyncIterator
 
 from jev_lab.core import BudgetLedger, JevRequestError, SemanticEngine, utc_now
+from .firstwords import orders as first_words
+from .told import explain, landed
+from .card import card, questions as card_questions
 from .candidates import candidates, pick, question as candidate_question
 from .config import ARTIFACTS, LEDGER, MODEL, PASS_ID, PASS_SOFT_CAP
 
 from .constraints import CREATIVE_GENES, constraint_support, constraint_warnings, extract_constraints, resolve_constraint_support
 from .schema import GATE_GENE_IDS, GENE_DEPENDENCIES, LIKENESS_GENE_IDS, GENES, MUTABLE_GENE_IDS, PRESENCE_GENE_IDS, VALIDITY, WAVES, Gene
-from .crosses import borrowed_only, locks as owner_locks, name as source_name, mentions, questions as source_questions, resolve as resolve_sources, strangers
+from .crosses import a as a_or_an, borrowed_only, locks as owner_locks, name as source_name, mentions, questions as source_questions, resolve as resolve_sources, strangers
 from .levels import settled
 from .semantics import PRESENCE, derivation_inputs, descendants, inactive_value, issues, state_issues, structural_question
 from .families import specialize
@@ -188,6 +191,14 @@ def possible_sources(prompt: str) -> tuple[list[str], bool]:
     return list(dict.fromkeys([f["id"] for f in found if f["owns"] or not f["given"]] + unknown))[:3], bool(unknown) or not found or any(not f["sure"] for f in found) or borrowed_only(accepted)
 
 
+def missing(prompt: str, found: list[dict]) -> str | None:
+    """One sentence about every name the words crossed that no measured animal stands for."""
+    plain = {f["id"] for f in found if f.get("accepted") and f.get("word") not in strangers(prompt)}; used = {f.get("word"): f["id"] for f in found if f.get("accepted") and f["id"] not in plain}; gone = [w for w in strangers(prompt) if w not in used]; near = [(w, used[w]) for w in strangers(prompt) if w in used and used[w] != "human" and w not in source_name(used[w]).lower()]
+    said = [f"I have never measured {a_or_an(w)}, so the closest animal Jev knows stands in: {a_or_an(source_name(i))}." for w, i in near]
+    if gone: said.append(f"I have never measured {' or '.join(a_or_an(w) for w in gone)}, so that part is missing.")
+    return " ".join(said) or None
+
+
 def totals(receipts: list[dict], ledger: BudgetLedger, run_id: str) -> dict:
     reported = [r["reported_cost_usd"] for r in receipts]
     return {
@@ -221,7 +232,7 @@ async def generate(prompt: str) -> AsyncIterator[dict]:
             support.append({"field":None,"phrase":fact["evidence"],"status":"unsupported",
                             "reason":"Property attachment or renderer support is unresolved; it is not applied to the body."})
     genome["scoped_properties"] = properties
-    branch_trace = []
+    branch_trace = []; told: set[str] = set()
     yield {"type": "stage", "stage": "understanding"}
     yield {"type": "start", "run_id": run_id, "prompt": prompt, "model": MODEL,
            "wave_count": len(WAVES), "timestamp": utc_now(), "budget_before": ledger.counts(run_id)}
@@ -237,7 +248,7 @@ async def generate(prompt: str) -> AsyncIterator[dict]:
             "state": {"description": prompt},             # never a guess about the sources: naming them here made Jev agree with the guess
             "questions": {VALIDITY.id: VALIDITY.question(), **source_questions(prompt),
                           **{key: specialize(GENES[key], {} if unsure else before, GENES[key].question()) for key in gate},
-                          **attachment_questions(prompt,properties)},
+                          **attachment_questions(prompt,properties), **card_questions(prompt)},
         }
         row = await engine.evaluate(validity_spec, MODEL)
         if row.get("status") != "ok":
@@ -256,7 +267,7 @@ async def generate(prompt: str) -> AsyncIterator[dict]:
         if accepted: yield {"type": "stage", "stage": "choosing"}
         if not accepted:
             summary = {"run_id": run_id, "prompt": prompt, "rejected": True,
-                       "reason": "The early Jev validity gate did not classify this as a creature request.",
+                       "reason": "Jev found no creature in those words. Try an animal, a mix of two, or something nobody has seen yet.",
                        "validity": validity, "model": MODEL,
                        "totals": totals(receipts, ledger, run_id), "completed_at": utc_now()}
             (output / "rejection-summary.json").write_text(
@@ -273,7 +284,7 @@ async def generate(prompt: str) -> AsyncIterator[dict]:
             for f in properties if f["status"]!="supported"]
         gate_all = row["response"]["answers"]
         sources, found = resolve_sources(prompt, gate_all)
-        genome["sources"] = sources; lent = borrowed_only(found); genome["human_build"] = human_build(found)
+        genome["sources"] = sources; genome["card"] = card(gate_all); said = first_words(prompt); genome.update({"said": said} if said else {}); lent = borrowed_only(found); genome["human_build"] = human_build(found)
         for key, lock in owner_locks(found).items(): constraints.setdefault(key, lock)
         support += [{"field": key, "phrase": constraints[key]["evidence"], "status": "supported"} for key in owner_locks(found)]
         yield {"type": "constraints", "constraints": constraints, "warnings": warnings,
@@ -282,13 +293,15 @@ async def generate(prompt: str) -> AsyncIterator[dict]:
         if len(sources) > 1 and gate_all.get("cross_kind", {}).get("choice") == "none":          # Jev confirmed several animals, so "not combined" is settled
             left = {k: v for k, v in gate_all["cross_kind"]["probabilities"].items() if k != "none"}
             gate_all["cross_kind"] = {**gate_all["cross_kind"], "choice": max(left, key=left.get)}
+        first = [{"gene": k, "value": decode(GENES[k], v)[0], "probabilities": decode(GENES[k], v)[1], "origin": "inferred"} for k, v in gate_all.items() if k in GENES and k not in constraints]
+        for event in landed(first, told, 5): yield event
         for wave_index, (wave_id, wave_label, genes) in enumerate(WAVES, 1):
             yield {"type": "wave_start", "wave": wave_id, "wave_label": wave_label,
                    "wave_index": wave_index}
             # Freeze the causal inputs for this Jev call. Inferred sibling answers
             # from the same batched response must not masquerade as prerequisites.
             wave_context = {**genome, **{key: entry["value"] for key, entry in constraints.items()},
-                            "_semantic_requests": semantic_requests, "_lent": lent, "_unsure": unsure, "_lent_only": lent and len(sources) > 1}
+                            "_semantic_requests": semantic_requests, "_lent": lent, "_unsure": unsure, "_made": (gate_all.get("made_of") or {}).get("probabilities"), "_lent_only": lent and len(sources) > 1}
             derived = derived_values(genes, wave_context, constraints)
             gate_answers = {gene.id: gate_all[gene.id] for gene in genes if gene.id in gate_all and gene.id not in constraints}
             unlocked = [gene for gene in genes if gene.id not in constraints and gene.id not in derived and gene.id not in gate_answers
@@ -351,6 +364,8 @@ async def generate(prompt: str) -> AsyncIterator[dict]:
                 yield event
             yield {"type": "wave_complete", "wave": wave_id, "wave_label": wave_label,
                    "updates": wave_updates, "genome": dict(genome)}
+            if unlocked:
+                for event in landed([d for d in decisions if d["gene"] in {g.id for g in unlocked}], told, 3): yield event
 
         rivals = candidates(genome, decisions, constraints) if COMPARE_WHOLE_CREATURES else []
         if rivals and len(receipts) < 5:                                                      # Jev was nearly undecided: compare whole creatures instead of guessing part by part
@@ -372,12 +387,13 @@ async def generate(prompt: str) -> AsyncIterator[dict]:
         resolved_anatomy = resolve_anatomy(genome)
         anatomy_issues = validate_anatomy(genome, resolved_anatomy)
         support = resolve_constraint_support(support, genome)
-        phenotype = build_phenotype(genome, decisions)
+        phenotype = build_phenotype(genome, decisions); note = " ".join(x for x in (missing(prompt, found), phenotype.get("approx")) if x) or None
+        if (genome.get("card") or {}).get("name"): yield {"type": "landed", "text": f"Jev names it {genome['card']['name']}", "sure": gate_all["name"]["probabilities"].get(genome["card"]["name"])}
         summary = {"run_id": run_id, "prompt": prompt, "explicit_constraints": constraints,
                    "constraint_support": support,
                    "genome": genome, "decisions": decisions, "sources": found,
                    "resolved_anatomy": resolved_anatomy,
-                   "phenotype": phenotype, "note": phenotype.get("approx"), "alternatives": alternatives(genome, decisions),
+                   "phenotype": phenotype, "note": note, "alternatives": alternatives(genome, decisions), "explain": explain(genome, decisions, phenotype, build_phenotype),
                    "branches": branch_trace, "warnings": warnings,
                    "structural_issues": state_issues(genome, decisions, constraints) + anatomy_issues,
                    "model": MODEL, "genome_schema_version": CURRENT_GENOME_VERSION,

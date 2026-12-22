@@ -35,7 +35,7 @@ def test_the_agreed_genes_exist_with_their_agreed_options():
     ("an owl crossed with an octopus, made of wet stone", {"great_horned_owl", "common_octopus"}),
     ("a woman whose lower half is a giant spider", {"human", "goliath_birdeater"}),
     ("a lion, an eagle and a snake in one body", {"lion", "golden_eagle", "boa_constrictor"}), ("a mermaid", {"human", "atlantic_salmon"}), ("a griffin", {"lion", "golden_eagle"}),
-    ("a dog with elephant ears", {"grey_wolf"}), ("something that guards a drowned church", set())])
+    ("a dog with elephant ears", {"domestic_dog"}), ("something that guards a drowned church", set())])
 def test_names_in_the_words_are_found_by_code(prompt, expected):
     assert set(resolve(prompt)[0]) == expected
 

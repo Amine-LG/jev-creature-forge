@@ -15,6 +15,6 @@ Every sculpted part is listed in `static/assets3d/credits.json`, which the downl
 
 All were modified: re-meshed, cut into parts, reshaped, re-posed, joined and re-coloured.
 
-Made by this project, no outside source: `tentacle`, `flipper`, `stalk`, `head_dinosaur` (`tools/assets/sculpt.py` sculpts the dinosaur head) and the wings, horns, antlers and sting (`static/forge3d/skin/extras.js`).
+Made by this project, no outside source: `tentacle`, `flipper`, `stalk`, `head_dinosaur` (`tools/assets/sculpt.py` sculpts the dinosaur head), `trunk_arachnid`, `barrel_arachnid`, `head_arachnid`, `fore_arthropod` and `arm_pincer` (`tools/assets/arthropods.py` sculpts the hard-bodied animals) and the wings, horns, antlers and sting (`static/forge3d/skin/extras.js`).
 
 `head_owl` is the barn owl scan with a new face, also from `tools/assets/sculpt.py`. The page loads the light copies in `static/assets3d/lite`, made by `node tools/assets/lite.mjs`.

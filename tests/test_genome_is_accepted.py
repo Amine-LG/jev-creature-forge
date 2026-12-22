@@ -21,5 +21,6 @@ def test_an_animal_with_a_part_keeps_its_own_body():
 
 def test_a_colour_inside_an_animals_name_is_not_a_paint_order():
     from backend.constraints import extract_constraints
-    for words in ("a red deer", "a Red Fox with wings", "a red fox"): assert "primary_color" not in extract_constraints(words), words
-    for words in ("a red wolfhound", "a red lion"): assert extract_constraints(words)["primary_color"]["value"] == "crimson", words
+    for words in ("a red deer", "a Red Panda with wings", "a red fox", "a brown bear", "a brown rat"): assert "primary_color" not in extract_constraints(words), words
+    for words in ("a red wolfhound", "a red lion", "a red bear"): assert extract_constraints(words)["primary_color"]["value"] == "crimson", words
+    assert extract_constraints("a white wolf")["primary_color"]["value"] == "white" and extract_constraints("a black bear")["primary_color"]["value"] == "black"

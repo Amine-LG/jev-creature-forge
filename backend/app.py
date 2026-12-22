@@ -12,12 +12,14 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .config import ROOT, MODEL, LEDGER, PASS_ID, PASS_SOFT_CAP
+from .card import valid as valid_card
+from .told import explain
 from .edits import edit, switch
 from .forge import generate, mutate
 from .looks import decode_image, look
 from .migrations import migrate_genome
 from .phenotype import alternatives, build, without_jev
-from .revise import valid as valid_edits
+from .revise import PARTS, SETTINGS, valid as valid_edits
 from .runtime_settings import (
     api_key_status,
     clear_runtime_api_key,
@@ -72,7 +74,7 @@ class GenomeBody(BaseModel):
     @field_validator("genome")
     @classmethod
     def genome_valid(cls, v):
-        if not v or set(v) - set(GENES) - {"scoped_properties", "likeness", "sources", "human_build", "edits"}:
+        if not v or set(v) - set(GENES) - {"scoped_properties", "likeness", "sources", "human_build", "edits", "card", "said"}:
             raise ValueError("Unknown or empty genome")
         if v.get("hands") == "hooves":                    # creatures forged before this was fixed must stay editable
             v = {**v, "hands": "human"}
@@ -92,7 +94,11 @@ class GenomeBody(BaseModel):
                 if value not in {"human", "woman"}:
                     raise ValueError("Invalid human build")
                 continue
-            if key == "edits":
+            if key == "card":
+                if not valid_card(value):
+                    raise ValueError("Invalid card")
+                continue
+            if key in {"edits", "said"}:
                 if not valid_edits(value):
                     raise ValueError("Invalid edits")
                 continue
@@ -111,6 +117,14 @@ class GenomeBody(BaseModel):
 
 class PhenotypeRequest(GenomeBody):
     without_jev: bool = False
+    habitat: str | None = None
+
+    @field_validator("habitat")
+    @classmethod
+    def habitat_known(cls, v):
+        if v is not None and v not in SETTINGS:
+            raise ValueError("Invalid place")
+        return v
 
 
 class MutateRequest(PromptRequest, GenomeBody):
@@ -127,6 +141,13 @@ class MutateRequest(PromptRequest, GenomeBody):
 
 class EditRequest(PromptRequest, GenomeBody):
     instruction: str = Field(min_length=2, max_length=400)
+    part: str | None = None                                # the part that was tapped, if any
+
+    @field_validator("part")
+    @classmethod
+    def part_known(cls, v):
+        if v is not None and v not in PARTS: raise ValueError("Unknown part")
+        return v
 
 
 class SwitchRequest(GenomeBody):
@@ -215,7 +236,7 @@ async def begin(iterator, page: str = ""):
     except ValueError as error:
         raise HTTPException(503, str(error)) from None
     if not key:
-        raise HTTPException(503, "Add a TypeSafe API key in Settings before forging")
+        raise HTTPException(503, "Making creatures needs a Jev key: the TypeSafe API key you can add in Settings. The ready-made creatures work without one.")
     # A new submission replaces the one before it from the same page: the old run stops, its calls with it.
     running = run_lock.of(page); lock = running["lock"]
     if lock.locked() and running["stop"]:
@@ -278,7 +299,7 @@ async def change(settings: MutateRequest, request: Request):
 
 @app.post("/api/edit")
 async def plain_edit(settings: EditRequest, request: Request):
-    return await begin(edit(settings.prompt.strip(), settings.instruction.strip(), settings.genome, settings.history), page_of(request))
+    return await begin(edit(settings.prompt.strip(), settings.instruction.strip(), settings.genome, settings.history, settings.part), page_of(request))
 
 
 @app.post("/api/phenotype")
@@ -287,7 +308,10 @@ async def phenotype(settings: PhenotypeRequest):
     genome, version = migrate_genome(settings.genome)
     if settings.without_jev:
         return {"genome": genome, "genome_schema_version": version, "phenotype": without_jev(genome, settings.history), "alternatives": []}
-    return {"genome": genome, "genome_schema_version": version, "phenotype": build(genome, settings.history), "alternatives": alternatives(genome, settings.history)}
+    if settings.habitat:                                             # chosen from the menu: the same order as "put it in the desert"
+        genome = {**genome, "edits": [*(o for o in genome.get("edits") or [] if o.get("do") != "place"), {"do": "place", "value": settings.habitat}]}
+    ph = build(genome, settings.history)
+    return {"genome": genome, "genome_schema_version": version, "phenotype": ph, "alternatives": alternatives(genome, settings.history), "explain": explain(genome, settings.history, ph, build)}
 
 
 @app.post("/api/switch")
@@ -297,14 +321,15 @@ async def runner_up(settings: SwitchRequest):
         genome, history = switch(settings.genome, settings.history, settings.gene, settings.value)
     except InvalidOperation as error:
         raise HTTPException(409, str(error)) from None
-    return {"genome": genome, "decisions": history, "phenotype": build(genome, history), "alternatives": alternatives(genome, history)}
+    ph = build(genome, history)
+    return {"genome": genome, "decisions": history, "phenotype": ph, "alternatives": alternatives(genome, history), "explain": explain(genome, history, ph, build)}
 
 
 @app.post("/api/look")
 async def look_at(settings: LookRequest, request: Request):
     """Optional: ask Jev what the current picture shows. Reports only."""
     if not get_api_key():
-        raise HTTPException(503, "Add a TypeSafe API key in Settings before forging")
+        raise HTTPException(503, "Making creatures needs a Jev key: the TypeSafe API key you can add in Settings. The ready-made creatures work without one.")
     lock = run_lock.of(page_of(request))["lock"]
     if lock.locked():
         raise HTTPException(409, "Another forge operation is running")

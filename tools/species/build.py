@@ -5,7 +5,7 @@ python tools/species/build.py [--fetch]   (fetches once, then works from the sav
 import json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 HERE = Path(__file__).parent; ROOT = HERE.parents[1]; EV = HERE / "evidence.json"
-TITLE = {"horse": "Horse", "cattle": "Cattle", "donkey": "African wild ass", "dingo": "Dingo", "domestic_cat": "Cat", "puma": "Cougar", "wildcat": "European wildcat", "tyrannosaurus": "Tyrannosaurus", "western_diamondback": "Western diamondback rattlesnake", "common_raccoon": "Raccoon", "praying_mantis": "European mantis", "grey_wolf": "Wolf", "barn_owl": "Western barn owl"}
+TITLE = {"horse": "Horse", "cattle": "Cattle", "donkey": "African wild ass", "dingo": "Dingo", "domestic_cat": "Cat", "puma": "Cougar", "wildcat": "European wildcat", "tyrannosaurus": "Tyrannosaurus", "western_diamondback": "Western diamondback rattlesnake", "common_raccoon": "Raccoon", "praying_mantis": "European mantis", "grey_wolf": "Wolf", "barn_owl": "Western barn owl", "north_american_beaver": "North American beaver", "european_hedgehog": "European hedgehog", "domestic_dog": "Labrador Retriever"}
 UNIT = {"mm": .1, "cm": 1, "m": 100, "metres": 100, "meters": 100, "centimetres": 1, "g": .001, "kg": 1, "grams": .001, "kilograms": 1, "tonnes": 1000, "t": 1000}
 NUM = r"(\d[\d,]*(?:\.\d+)?)"; SPAN = re.compile(NUM + r"(?:\s*(?:–|-|to|and)\s*" + NUM + r")?\s*(mm|cm|metres|meters|centimetres|m|kilograms|kg|grams|g|tonnes|t)\b")
 
@@ -32,7 +32,7 @@ def fetch():
     for r in rows():
         if r[0] in out: continue
         q = urllib.parse.urlencode(dict(action="query", prop="extracts|revisions", explaintext=1, rvprop="ids", redirects=1, format="json", formatversion=2, titles=TITLE.get(r[0], r[1])))
-        page = polite(urllib.request.Request("https://en.wikipedia.org/w/api.php?" + q, headers={"User-Agent": "creature-forge-species-builder/1.0"}))["query"]["pages"][0]
+        page = polite(urllib.request.Request("https://en.wikipedia.org/w/api.php?" + q, headers={"User-Agent": "species-measurements/1.0"}))["query"]["pages"][0]
         text = page.get("extract", ""); keep = []
         for s in re.split(r"(?<=[.;])\s+(?=[A-Z])", text):
             if SPAN.search(s) and re.search(r"shoulder|wither|height|tall|length|long|tail|weigh|mass|body", s): keep.append(s.strip()[:420])

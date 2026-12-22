@@ -12,7 +12,7 @@ from .config import ROOT
 
 # Library families that share one construction plan in the genome's vocabulary.
 PLAN = {"equine": "ungulate", "bovine": "ungulate", "ratite": "avian", "penguin": "avian", "proboscidean": "ungulate",
-        "hyena": "canine", "small_mammal": "generalized", "marsupial": "generalized"}
+        "hyena": "canine", "small_mammal": "generalized", "marsupial": "generalized", "amphibian": "generalized"}
 NONE = "none_of_these"
 
 

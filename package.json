@@ -12,7 +12,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node tests/renderer.test.mjs && node --test tests/transport.test.mjs tests/genome.test.mjs tests/scopes.test.mjs tests/readme.test.mjs tests/export.test.mjs",
+    "test": "node tests/renderer.test.mjs && node --test tests/transport.test.mjs tests/genome.test.mjs tests/scopes.test.mjs tests/readme.test.mjs tests/export.test.mjs tests/glb.test.mjs tests/motion.test.mjs",
+    "test:matrix": "node tests/gallery/matrix.mjs",
     "test:page": "node tests/page.test.mjs",
     "test:settings": "node tests/settings-browser.mjs",
     "test:download": "node tests/export-browser.mjs"

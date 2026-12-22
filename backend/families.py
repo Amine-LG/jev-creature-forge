@@ -212,7 +212,9 @@ def specialize(gene, genome, question):
     if gene.id == "body_scheme" and len(sources) > 1 and not stacked:
         question["criteria"] = {k: v for k, v in question["criteria"].items() if k != "stacked_torso"}
     if gene.id == "surface" and (genome.get("unusual_material") or genome.get("wrongness") == "wrong_material"):      # settled: no ordinary hide
-        question["criteria"] = {k: v for k, v in question["criteria"].items() if k in {"stone", "bark", "metal", "glass", "crystal", "slime", "smoke"}}
+        hard = {"stone", "bark", "metal", "glass", "crystal", "slime", "smoke"}; likely = {k for k in hard if not genome.get("_made") or genome["_made"].get(k, 0) >= .12}      # Jev's first answer about the material narrows this one
+        question["criteria"] = {k: v for k, v in question["criteria"].items() if (k in likely if likely else k not in hard)}
+    if gene.id == "mark" and sources: question["criteria"] = {**question["criteria"], "none": "None of these: an ordinary person"}
     if gene.id not in OWNERS or not sources: return question
     lenders = [s for s in sources if not (gene.id == "owner_tail" and body(s)["tail"] == "none") and not (gene.id == "owner_extras" and not extras(s))]
     options = {s: _OWNED[gene.id].format(X=a(name(s)).capitalize(), x=a(name(s)), skin=_COVERING.get(body(s)["surface"], "its hide"), extra=extras(s)) for s in lenders}

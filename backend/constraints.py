@@ -170,12 +170,15 @@ def _legacy_constraints(prompt: str) -> dict[str, dict]:
                    "zero": "none", "no": "none"}
     for endings, gene in (("legs?|legged", "leg_count"), ("arms?|armed", "arm_count"),
                           ("wings?|winged", "wing_count"), ("eyes?|eyed", "eye_count"),
-                          ("tentacles?", "arm_count")):
+                          ("tentacles?", "arm_count"), ("heads?|headed", "head_count"), ("tails?|tailed", "tail_count")):
         adjective = r"(?:(?:long|short|huge|tiny|enormous|glass|feathered|transparent|muscular|flexible|tentacle|blue|red|white|black|golden)\s+){0,3}"
         match = re.search(rf"\b({'|'.join(count_words)})[ -]{adjective}(?:{endings})\b", text)
         if match:
             token = match.group(1)
             value = count_words[token]
+            if gene in {"head_count", "tail_count"}:                                                # "no tail" is another question; more than can be built becomes the most there is
+                if value == "none": continue
+                value = names[min(names.index(value), 3 if gene == "head_count" else 9)]
             locked[gene] = _constraint(value, match.group())
 
     if re.search(r"\bwings?\b|\bwinged\b", text): locked["has_wings"] = _constraint(True, "wing")
@@ -300,9 +303,7 @@ def constraint_warnings(prompt: str, locked: dict) -> list[str]:
     for m in re.finditer(r"\b(\d+)[ -](legs?|arms?|wings?|eyes?|tentacles?)\b", prompt.lower()):
         if int(m.group(1)) > 12:
             warnings.append(f"Exact request '{m.group()}' exceeds the supported count range 0–12.")
-    for noun in ("heads", "tails"):
-        if re.search(rf"\b(?:two|three|four|[2-9])[ -]{noun}\b", prompt.lower()):
-            warnings.append(f"Multiple {noun} are not represented by this renderer.")
+    if re.search(r"\b(?:four|five|six|seven|eight|nine|ten|eleven|twelve|many|[4-9]|\d\d+)[ -]head(?:s|ed)\b", prompt.lower()): warnings.append("Three heads are the most that fit on one body.")
     return warnings
 
 
@@ -311,9 +312,8 @@ def constraint_support(prompt: str, locked: dict) -> list[dict]:
     records = [{"field": key, "phrase": value["evidence"], "status": "supported"}
                for key, value in locked.items()]
     text = prompt.lower()
-    for match in re.finditer(r"\b(?:two|three|four|[2-9])[ -](heads|tails)\b", text):
-        records.append({"field": None, "phrase": match.group(), "status": "unsupported",
-                        "reason": "The renderer has one exclusive head slot and one exclusive tail slot."})
+    for match in re.finditer(r"\b(?:four|five|six|seven|eight|nine|ten|eleven|twelve|many|[4-9]|\d\d+)[ -]head(?:s|ed)\b", text):
+        records.append({"field": None, "phrase": match.group(), "status": "unsupported", "reason": "Three heads are the most that fit on one body."})
     for match in re.finditer(r"\b(\d+)[ -](legs?|arms?|wings?|eyes?|tentacles?)\b", text):
         if int(match.group(1)) > 12:
             records.append({"field": None, "phrase": match.group(), "status": "unsupported",

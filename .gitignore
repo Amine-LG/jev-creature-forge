@@ -29,3 +29,7 @@ Thumbs.db
 # Offline asset pipeline: portable tools and downloaded source meshes
 .tools/
 assets-src/
+
+# In a worktree these are links, which a rule ending in a slash does not match.
+.venv
+node_modules

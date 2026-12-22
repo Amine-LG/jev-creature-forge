@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Creature Forge</title>
   <meta name="description" content="Describe a creature in your own words and see it in 3D. Turn it, change it, keep it.">
-  <meta name="theme-color" content="#14150f">
+  <meta name="theme-color" content="#e6ead8">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/static/ui/page.css">
   <script type="importmap">{"imports":{"three":"/static/vendor/three/three.module.js","three/addons/":"/static/vendor/three/addons/"}}</script>
@@ -14,7 +14,7 @@
   <h1 class="sr">Creature Forge</h1>
 
   <main class="stage" id="stage">
-    <canvas id="creature" tabindex="0" role="img" aria-label="Your creature. Drag to turn it, scroll or pinch to zoom, tap a part to see why it looks that way."></canvas>
+    <canvas id="creature" tabindex="0" role="img" aria-label="Your creature. Drag to turn it, scroll or pinch to zoom, tap a part to change it."></canvas>
     <div class="hello"><h2>Describe a creature</h2><p>What it does, where it lives, what it is made of.</p></div>
 
     <svg class="forming" id="forming" viewBox="0 0 400 300" aria-hidden="true">
@@ -27,9 +27,14 @@
       </g>
     </svg>
 
-    <div class="bubble" id="bubble" role="status" hidden></div>
+    <div class="bubble" id="bubble" role="dialog" aria-label="This part" hidden></div>
+
+    <div class="moves" id="moves" role="group" aria-label="How it moves" hidden>
+      <button type="button" data-move="rest" aria-pressed="true">Rest</button><button type="button" data-move="walk" aria-pressed="false">Walk</button><button type="button" data-move="dance" aria-pressed="false">Dance</button>
+    </div>
 
     <div class="progress" id="progress" role="status" aria-live="polite">
+      <ul id="landed" aria-live="off"></ul>
       <p id="progress-words"></p>
       <button id="stop" type="button" hidden>Stop</button>
       <button id="retry" type="button" hidden>Try again</button>
@@ -38,38 +43,67 @@
   </main>
 
   <header class="tools">
-    <button id="download" type="button" hidden>Download</button>
+    <button id="undo" type="button" title="Ctrl+Z" hidden>Undo</button>
+    <button id="card" type="button" aria-label="Make a creature card" hidden>Card</button>
+    <button id="download" type="button" aria-label="Download the 3D model" hidden>Download</button>
     <button id="menu-button" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
     <div class="menu" id="menu" hidden>
-      <button id="undo" type="button">Undo last change</button>
-      <button id="why" type="button">Why it looks this way</button>
-      <button id="picture" type="button">Save picture</button>
+      <div class="places" id="places" role="group" aria-label="Where it lives"></div>
       <hr>
+      <button id="picture" type="button">Save picture</button>
       <button id="save" type="button">Save this creature</button>
       <button id="open" type="button">Open a saved creature</button>
       <input id="file" type="file" accept="application/json,.json" hidden>
       <hr>
-      <button id="settings" type="button">Settings</button>
+      <button id="settings" type="button">Jev key</button>
       <button id="credits" type="button">Credits</button>
     </div>
   </header>
 
-  <form class="dock" id="ask" autocomplete="off">
-    <div class="choice" id="choice" role="radiogroup" aria-label="What your words do" hidden>
-      <label><input type="radio" name="mode" value="edit"><span>Change this one</span></label>
-      <label><input type="radio" name="mode" value="new"><span>New creature</span></label>
-    </div>
-    <div class="field">
-      <label class="sr" for="words" id="words-label">Describe a creature</label>
-      <textarea id="words" rows="1" spellcheck="true" enterkeyhint="go"></textarea>
-      <button class="primary" id="send" type="submit">Create</button>
-    </div>
-    <div class="examples" id="examples" role="group" aria-label="Examples"></div>
-  </form>
+  <div class="dock">
+    <section class="tag" id="tag" aria-label="This creature">
+      <h2 id="name">Creature Forge</h2>
+      <p id="manner">A field book of animals that should not exist.</p>
+      <button id="why" type="button" hidden>Jev's decisions</button>
+    </section>
+
+    <form class="ask" id="ask" autocomplete="off">
+      <div class="choice" id="choice" role="radiogroup" aria-label="What your words do" hidden>
+        <label><input type="radio" name="mode" value="edit"><span>Change this one</span></label>
+        <label><input type="radio" name="mode" value="new"><span>New creature</span></label>
+      </div>
+      <p class="nokey" id="nokey" hidden>Play with these. To forge your own, Jev needs a key. <button id="add-key" type="button">Add a key</button></p>
+      <div class="field">
+        <label class="sr" for="words" id="words-label">Describe a creature</label>
+        <textarea id="words" rows="1" spellcheck="true" enterkeyhint="go"></textarea>
+        <button class="primary" id="send" type="submit">Create</button>
+      </div>
+      <div class="chips" id="chips">
+        <button id="surprise" type="button">Surprise me</button><button id="cross" type="button">Cross two animals</button><span id="examples" role="group" aria-label="Quick changes"></span>
+      </div>
+    </form>
+
+    <section class="shelf" aria-labelledby="shelf-title"><h2 id="shelf-title">Ready-made</h2><div id="shelf"></div></section>
+  </div>
+
+  <dialog id="cross-dialog" aria-labelledby="cross-title">
+    <form id="cross-form" method="dialog">
+      <header><h2 id="cross-title">Cross two animals</h2><button type="button" data-close aria-label="Close">×</button></header>
+      <div class="flaps"><label><span class="sr">First animal</span><select id="cross-a"></select></label><b aria-hidden="true">×</b><label><span class="sr">Second animal</span><select id="cross-b"></select></label></div>
+      <footer><button id="shuffle" type="button">Shuffle</button><button class="primary" type="submit">Cross them</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="card-dialog" aria-labelledby="card-title">
+    <header><h2 id="card-title">Creature card</h2><button type="button" data-close aria-label="Close">×</button></header>
+    <img id="card-picture" alt="">
+    <footer><button id="card-share" type="button" hidden>Share</button><button class="primary" id="card-save" type="button">Save card</button></footer>
+  </dialog>
 
   <dialog id="why-dialog" aria-labelledby="why-title">
-    <header><h2 id="why-title">Why it looks this way</h2><button type="button" data-close aria-label="Close">×</button></header>
-    <dl id="why-list"></dl>
+    <header><h2 id="why-title">Jev's decisions</h2><button type="button" data-close aria-label="Close">×</button></header>
+    <p class="key"><i class="from jev">Jev</i> judged it <i class="from words">You</i> said it <i class="from code">Code</i> worked it out</p>
+    <div id="why-list"></div>
   </dialog>
 
   <dialog id="credits-dialog" aria-labelledby="credits-title">
@@ -81,11 +115,11 @@
 
   <dialog id="settings-dialog" aria-labelledby="settings-title">
     <form id="key-form" method="dialog">
-      <header><h2 id="settings-title">Settings</h2><button type="button" data-close aria-label="Close">×</button></header>
+      <header><h2 id="settings-title">Jev key</h2><button type="button" data-close aria-label="Close">×</button></header>
       <p id="key-status">Checking…</p>
       <label for="api-key">TypeSafe API key</label>
       <div class="secret"><input id="api-key" type="password" maxlength="4096" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste your key"><button id="reveal" type="button" aria-label="Show the key" aria-pressed="false">Show</button></div>
-      <p class="quiet">Creatures need a key to reach Jev. It stays on this computer and is forgotten when the app stops.</p>
+      <p class="quiet">Jev decides what your words mean, and needs a TypeSafe key to do it. The key stays on this computer and is forgotten when the app stops.</p>
       <p class="feedback" id="key-feedback" role="status"></p>
       <footer><button id="forget-key" type="button" hidden>Forget this key</button><button class="primary" id="save-key" type="submit">Save key</button></footer>
     </form>

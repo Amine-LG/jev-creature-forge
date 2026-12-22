@@ -1,6 +1,7 @@
 // The download: a creature as one .glb, written from the finished Model alone. Skeleton, skin with its picture,
-// hair cards, wings and horns, eyes, and the names of the people whose sculptures it is made of.
+// hair cards, wings and horns, eyes, three movements, and the names of the people whose sculptures it is made of.
 import { Glb, png, zip } from './export/files.js';
+import { loops } from './motion.js';
 import { creditsFor, creditsText, loadCredits, oneLine } from './export/credits.js';
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), srgb = v => 255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const floats = (a, k = 1) => { const o = new Float32Array(a.length), n = a instanceof Uint16Array ? k / 65535 : a instanceof Uint8Array || a instanceof Uint8ClampedArray ? k / 255 : k; for (let i = 0; i < a.length; i++) o[i] = a[i] * n; return o; };
@@ -44,6 +45,12 @@ export async function toGLB(model, ph, { title = 'Creature', book } = {}) {
   if (model.hair && model.hairMap && model.hair.tri.length) { const { width, height, data } = model.hairMap, count = width * height, w = data.length / count, rgba = new Uint8ClampedArray(count * 4); for (let i = 0; i < count; i++) for (let k = 0; k < 4; k++) rgba[i * 4 + k] = w >= 4 ? data[i * w + k] : k < 3 ? 255 : data[i * w]; put('Coat', part(model.hair), glb.material({ name: 'Coat', doubleSided: true, alphaMode: 'MASK', alphaCutoff: .4, pbrMetallicRoughness: { baseColorTexture: { index: await picture({ data: rgba, width, height }, 'Coat', 4) }, metallicFactor: 0, roughnessFactor: .9 } })); }
   for (const e of model.extras || []) if (e.tri.length) put(e.name[0].toUpperCase() + e.name.slice(1), part(e), glb.material({ name: e.name, doubleSided: !!e.twoSided, pbrMetallicRoughness: { baseColorFactor: [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: clamp(.9 - .7 * (e.gloss ?? .2), .1, 1) } }));
   if (model.eyes?.length) { const e = eyeMeshes(model.eyes, scale); put('Eyes', { position: Float32Array.from(e.position), normal: normals(e.normal), uv: Float32Array.from(e.uv), index: e.index, ...bound(e.joints, e.weights, n) }, glb.material({ name: 'Eyes', pbrMetallicRoughness: { baseColorTexture: { index: await picture(iris(model.eye || ph?.eye), 'Eye', 3) }, metallicFactor: 0, roughnessFactor: .08 } })); }
+  // Rest, Walk and Dance: only the bones that really move get a track.
+  for (const clip of loops(model, ph?.manner)) {
+    const a = { name: clip.name, channels: [], samplers: [] }, input = glb.accessor(clip.times, 1, { bounds: true }), track = (node, path, rows, width) => { a.samplers.push({ input, output: glb.accessor(Float32Array.from(rows.flat()), width), interpolation: 'LINEAR' }); a.channels.push({ sampler: a.samplers.length - 1, target: { node, path } }); };
+    model.bones.forEach((b, i) => { const up = b.parent >= 0 && b.parent !== i && model.bones[b.parent] ? model.bones[b.parent].head : [0, 0, 0], rest = [0, 1, 2].map(k => b.head[k] - up[k]); if (clip.turns[i].some(q => Math.abs(q[3]) < .999999)) track(nodes[i], 'rotation', clip.turns[i], 4); if (clip.places[i].some(p => Math.hypot(p[0] - rest[0], p[1] - rest[1], p[2] - rest[2]) > 1e-4)) track(nodes[i], 'translation', clip.places[i].map(p => p.map(v => v * scale)), 3); });
+    if (a.channels.length) glb.add('animations', a);
+  }
   return new Blob([glb.bytes()], { type: 'model/gltf-binary' });
 }
 

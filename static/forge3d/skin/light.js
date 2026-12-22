@@ -15,7 +15,8 @@ export class Shade {
   // 1 in full sun, 0 in shadow, soft at the edge.
   at(x, y, z, nx, ny, nz) { const { c, X, Y, s, size, d, cell } = this, o = cell * 1.8; x += nx * o - c[0]; y += ny * o - c[1]; z += nz * o - c[2]; const u = (x * X[0] + z * X[2]) * s + size / 2 - .5, v = (x * Y[0] + y * Y[1] + z * Y[2]) * s + size / 2 - .5, w = x * SUN[0] + y * SUN[1] + z * SUN[2] + cell * 2.2, U = Math.round(u), V = Math.round(v); let lit = 0; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const a = U + i, b = V + j; if (a < 0 || b < 0 || a >= size || b >= size || d[b * size + a] < w) lit++; } return lit / 25; }
 }
-export function mood(scene = {}) {
+export function mood(scene = {}, habitat = null) {
+  if (habitat) scene = {};                 // the place colours the finished picture instead (soft.js), so it can change without new light
   // Water, fog and night tint the air; the creature itself always stays easy to see.
   const t = scene.tint ? scene.tint.map(v => v / (.3 * scene.tint[0] + .5 * scene.tint[1] + .2 * scene.tint[2])) : [1, 1, 1], k = scene.tint ? .42 : 0, m = t.map(v => 1 + (clamp(v, .5, 1.7) - 1) * k); return { sun: [1.95 * m[0], 1.80 * m[1], 1.56 * m[2]], sky: [.60 * m[0], .70 * m[1], .82 * m[2]], ground: [.30 * m[0], .27 * m[1], .23 * m[2]], rim: [.42 * m[0], .50 * m[1], .62 * m[2]] };
 }

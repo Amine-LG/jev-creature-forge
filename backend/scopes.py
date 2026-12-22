@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import json
 import re
+from functools import lru_cache
 from .config import ROOT
+from .species import library
 
 CONTRACT = json.loads((ROOT / "static/scope-contract.json").read_text(encoding="utf-8"))
 SLOTS = CONTRACT["slots"]
@@ -146,9 +148,21 @@ def supported(fact: dict) -> bool:
 BODY_MATERIALS = {"stone":"stone","granite":"stone","marble":"stone","basalt":"stone","rock":"stone","bark":"bark","wood":"bark","wooden":"bark","ice":"ice","metal":"metal","steel":"metal","iron":"metal","bronze":"metal","crystal":"crystal","glass":"glass","slime":"slime","smoke":"smoke"}
 
 
+@lru_cache(maxsize=1)
+def whole_names() -> set[str]:
+    return {"red " + n for n in "deer fox foxes squirrel squirrels wolf wolves kangaroo kangaroos kite kites pandas".split()} | {v["name"].lower() for v in library().values()}
+
+
+@lru_cache(maxsize=1)
+def coloured_names() -> re.Pattern:
+    """Library animals whose name begins with a colour: red panda, brown bear, grey wolf, black-backed jackal."""
+    names = {n for n in whole_names() if " " in n and n.split()[0] in COLORS}
+    return re.compile(r"\b(" + "|".join(sorted({n.split()[0] for n in names}, key=len, reverse=True)) + r")(?=(" + "|".join(re.escape(n[len(n.split()[0]):]) for n in sorted(names, key=len, reverse=True)) + r")\b)", re.I)
+
+
 def extract_properties(prompt: str) -> list[dict]:
-    # In "red deer" the colour is part of the name, not an order to paint. Same length, so every quoted span still fits.
-    prompt = re.sub(r"\bred(?= (?:deer|fox(?:es)?|squirrels?|wolf|wolves|kangaroos?|kites?)\b)", "   ", prompt, flags=re.I)
+    # In "red panda" the colour is part of the name, not an order to paint. Same length, so every quoted span still fits.
+    prompt = coloured_names().sub(lambda m: " " * len(m[1]) if (m[1] + m[2]).lower() in whole_names() else m[1], prompt)
     text = prompt.lower()
     facts = []
     # "made of wet stone" states the material of the whole body; "a stone bridge" does not.

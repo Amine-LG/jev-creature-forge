@@ -57,12 +57,13 @@ def test_stale_descendant_detection_preserves_explicit_fact_semantics():
 
 
 def test_constraint_support_discloses_supported_and_unsupported_details():
-    prompt='a white animal with blue front legs and three heads'
+    prompt='a white animal with blue front legs and five heads'
     locks=extract_constraints(prompt)
     status=constraint_support(prompt,locks)
     assert locks['front_leg_color']['value']=='cobalt'
     assert any(x['status']=='supported' and x['field']=='front_leg_color' for x in status)
-    assert any(x['status']=='unsupported' and 'heads' in x['phrase'] for x in status)
+    assert any(x['status']=='unsupported' and 'heads' in x['phrase'] for x in status) and locks['head_count']['value']=='three'
+    assert extract_constraints('a two-headed wolf with nine tails')['tail_count']['value']=='nine'
     upright=resolve_constraint_support(status,{'body_plan':'biped'})
     assert any(x['status']=='partially_supported' and x['field']=='front_leg_color' for x in upright)
 

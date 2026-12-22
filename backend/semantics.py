@@ -95,6 +95,8 @@ def structural_question(gene, constraints: dict, state: dict, question: dict) ->
             legs, {"upright_two_legs", "winged_two_legs", "ring_of_arms", "long_limbless", "swimmer"} if legs else set())
         if constraints.get("has_wings", {}).get("value") is False: impossible = impossible | {"winged_two_legs"}
         options = {key: value for key, value in options.items() if key not in impossible}
+    if gene.id == "surface" and state.get("_made"):                # what the first answer all but ruled out is not offered again
+        kept = {key: value for key, value in options.items() if key not in {"stone", "bark", "metal", "glass", "crystal", "slime", "smoke"} or state["_made"].get(key, 0) >= .12}; options = kept or options
     if gene.id in {"wing_count", "eye_count"} and state.get(PRESENCE[gene.id]):
         options.pop("none", None)
     if gene.id in PRESENCE and state.get(PRESENCE[gene.id]) not in (False, "none", None):

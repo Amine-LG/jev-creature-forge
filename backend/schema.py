@@ -249,9 +249,9 @@ GENE_DEPENDENCIES: dict[str, tuple[str, ...]] = {}
 
 VALIDITY = replace(N(
     "is_creature_request", "Creature request",
-    "Is `description` a request for a creature, animal, person or other living being?"), boundary={
-    "true": "The thing described does something a living being does, such as guard, hunt, scare or comfort, or it is named as an animal, person, monster or spirit",
-    "false": "The words name only an object, a place, an idea or a task"})
+    "Someone is asked which creature they would like to see, and answers with `description`. Can a creature be made from that answer?"), boundary={
+    "true": "It names or describes a being, or a thing, a mood, a memory or an idea that can be imagined as one, such as loneliness or a toaster",
+    "false": "It asks for something else, such as a text, an answer, a recipe or a program, or it means nothing at all"})
 
 # Structural primitives are independent of species. A six-legged mammal does
 # not acquire insect joints merely because it has six legs.
@@ -473,6 +473,8 @@ grade("leg_length", "How long are the legs of the creature in `description`?", "
 grade("torso_length", "How long is the body of the creature in `description`, without neck and tail?", "Almost round, like a toad", "Short and compact, like a cat sitting", "Ordinary, like a wolf", "Long, like a crocodile", "Very long, like a weasel or a dragon")
 grade("head_ratio", "How big is the head of the creature in `description` compared with its body?", "Tiny, like an ostrich", "Small, like a horse", "Ordinary, like a wolf", "Big, like a lion cub", "Huge, like an owl or a cartoon")
 
+GENES["temperament"] = replace(GENES["temperament"], instructions="Which temper fits the creature in `description` best?")
+
 # Four separate amounts instead of one forced way of moving.
 GENES["move_walk"] = S("move_walk", "Walking", "How much does the creature in `description` walk or run on legs?", "Never", "A few clumsy steps", "Sometimes, between other ways of moving", "Most of the time", "All the time: its body is built for it")
 GENES["move_swim"] = S("move_swim", "Swimming", "How much does the creature in `description` swim?", "Never", "Only to cross water", "Often, but it also lives out of water", "Most of the time", "All the time: it never leaves the water")
@@ -524,13 +526,30 @@ GENES["believable"] = C("believable", "What must stay believable", "What must lo
 GENES["unusual_material"] = replace(N("unusual_material", "Unusual material", "Does `description` say that the body itself is made of something no animal is made of?"),
     boundary={"true": "The body is said to be stone, glass, metal, wood, ice, fire, smoke, cloth, light or another material", "false": "No material is stated, or it is only fur, feathers, scales, skin, shell or bone, or the material belongs to a place or object"})
 
+# --- v7: what it is made of, what grows on it, the one extra that says what it is about, and where it is at home
+GENES["made_of"] = C("made_of", "Made of", "What is the body of the creature in `description` made of?", flesh="Flesh, like any animal or person. Also when nothing else is suggested, or when only its fur, its colour or a thing near it is described",
+    stone="Stone or rock", metal="Metal, iron, rust or machine parts", gold="Solid gold", glass="Glass", crystal="Crystal, diamond or gems", ice="Ice", bark="Wood, bark or roots", slime="Slime or jelly", energy="Fire, lava, lightning or light", smoke="Smoke, shadow, mist or darkness itself")
+GENES["growth"] = C("growth", "What grows on it", "What does `description` say grows on the creature or lies over its body?", none="Nothing is said to, or it is only something near the creature",
+    moss="Moss, grass, leaves or ivy", frost="Frost, snow or icicles", crystals="Crystals or gems growing out of it", armour="Armour that was made for it, such as a knight's. Not a natural shell or scales", flowers="Flowers or blossoms")
+GENES["mark"] = C("mark", "The detail that says it all", "Which one of these details would show best what the creature in `description` is about?", none="None of these would fit", horns="Big horns, because it is fierce or proud", crown="A crown of horns, because it rules over something", antlers="Antlers, because it belongs to the woods or the old days",
+    spines="Spines along its back, because nobody should touch it", plates="Plates on its back, because it is well defended", sail="A tall fin on its back, because it belongs to water or storms", mane="A great mane, because it is grand", ears="Enormous ears, because it listens or is timid", stare="Huge round eyes, because it watches, waits or is surprised",
+    many_eyes="Many eyes, because nothing escapes it", sting="A tail with a sting, because it hurts", glow="Glowing eyes, because of light, fire, magic or ghosts")
+GENES["home"] = C("home", "Where it is at home", "In which of these places would the creature in `description` be most at home?", swamp="A swamp, a river or a jungle", desert="A desert or a dry savanna", forest="A forest, a meadow or a farm", snow="Snow and ice, or high mountains", water="Under water, in the sea or a deep lake", cave="A cave, or the dark under the ground", ruins="Ruins, an old building, a castle or a city", studio="A plain studio")
+GENES["primary_color"] = replace(GENES["primary_color"], instructions="Which colour covers most of the body of the creature in `description`? If no colour is given, choose the one that shows best what it is about; gray only for something that really is gray.")
+GENES["secondary_color"] = replace(GENES["secondary_color"], instructions="Which second colour marks the belly and edges of the creature in `description`? If none is given, choose one that goes well with what it is about and stands out from its main colour.")
+GENES["mark"] = replace(GENES["mark"], asked=tuple(k for k in GENES["mark"].options if k != "none"))      # how sure Jev is decides whether it is used
+GENES["home"] = replace(GENES["home"], asked=tuple(k for k in GENES["home"].options if k != "studio"))
+GENES["head_count"] = C("head_count", "Heads", "How many heads does the creature in `description` have?", one="One, like almost everything. Also when nothing is said and its name does not imply more", two="Two", three="Three, like Cerberus, or more, like a hydra")
+GENES["tail_count"] = C("tail_count", "Tails", "How many tails does the creature in `description` have?", one="At most one. Also when nothing is said and its name does not imply more", two="Two", three="Three", four="Four", five="Five", six="Six", seven="Seven", eight="Eight", nine="Nine or more, like a kitsune")
+NEW_GENE_IDS = ("made_of", "growth", "mark", "home", "head_count", "tail_count")
+
 # Which question belongs to which batch. A gene is asked only when code cannot settle it (see planning.py).
-_concept = "unusual_material cross_kind " + " ".join(LIFE_GENE_IDS) + " " + " ".join(MOVE_GENE_IDS) + " size bulk habitat climate life_stage condition " + " ".join(WHOLE_GENE_IDS) + " concept_type archetype needs_morphology needs_appearance temperament strangeness diet lifestyle"
+_concept = "unusual_material cross_kind made_of growth mark home head_count tail_count " + " ".join(LIFE_GENE_IDS) + " " + " ".join(MOVE_GENE_IDS) + " size bulk habitat climate life_stage condition " + " ".join(WHOLE_GENE_IDS) + " concept_type archetype needs_morphology needs_appearance temperament strangeness diet lifestyle"
 _routing = " ".join(OWNERS) + " body_scheme cross_seam cross_spread anatomy_mode anatomy_family"
 _structure = "head_family body_family limb_family appendage_family species_like head_like coat_like limb_like appendage_like has_wings has_horns leg_count arm_count limb_layout surface primary_color secondary_color pattern tail_style wing_style horn_style neck_adornment neck_length leg_length torso_length head_ratio finish translucent"
 _morphology = "has_tail has_tusks has_ears has_fins has_visible_eyes body_plan movement expression adaptation body_shape posture stance segmentation symmetry muzzle_length brow torso_width shoulder_width hip_width head_shape face_structure cranial_detail foreleg_style hands feet hair_style clothing"
 _detail = "muzzle_width wing_pose horn_scale tusk_scale wing_count wing_scale tail_length ear_style ear_scale eye_count eye_scale hand_scale arm_length neck_adornment_scale face_surface leg_surface arm_surface wing_surface tail_surface leg_color left_leg_color right_leg_color front_leg_color rear_leg_color arm_color left_arm_color right_arm_color hand_color left_hand_color right_hand_color foot_color left_foot_color right_foot_color back_color belly_color face_color ear_color left_ear_color right_ear_color nose_color mouth_color eye_color left_eye_color right_eye_color horn_color left_horn_color right_horn_color tusk_color claw_color wing_color left_wing_color right_wing_color tail_color hair_color clothing_color marking_color horn_finish pattern_placement"
-GATE_GENE_IDS = tuple("unusual_material cross_kind".split()) + LIFE_GENE_IDS + MOVE_GENE_IDS + ("size", "bulk", "habitat", "climate", "life_stage", "condition") + WHOLE_GENE_IDS
+GATE_GENE_IDS = tuple("unusual_material cross_kind".split()) + LIFE_GENE_IDS + MOVE_GENE_IDS + ("size", "bulk", "habitat", "climate", "life_stage", "condition") + WHOLE_GENE_IDS + NEW_GENE_IDS + ("temperament",)
 
 # What each answer really depends on. Derived genes list the facts their rule reads; asked genes list the settled
 # decisions Jev is shown with the question, and nothing else.

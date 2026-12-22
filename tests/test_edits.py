@@ -14,6 +14,7 @@ from backend.revise import add, valid
 HERE = Path(__file__).parent / "fixtures/edits"; ROOT = Path(__file__).resolve().parents[1]
 ANSWERS = json.loads((HERE / "answers.json").read_text(encoding="utf-8"))
 CREATURES = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in HERE.glob("*.json") if p.stem != "answers"}
+ANSWERS["give it the head of a tapir"] = ANSWERS["give it the head of a camel"]      # recorded when the library held no camel; it still holds no tapir
 PARTS = {p.stem for p in (ROOT / "static/assets3d/parts").glob("*.glb")} | {"flipper", "stalk", "head_dinosaur"}
 HEAD, WINGS, AGE, TAIL, RED, EIGHT = SIX = ("change its head to a dinosaur", "give it wings", "make it older and thinner", "remove the tail", "make it red", "eight legs")
 BARE = {"nose", "lid", "lip", "pad"}
@@ -28,7 +29,7 @@ def change(who, *sentences):
 
 def without(ph, *paths):
     """The whole drawing as text, minus the places an edit is allowed to touch."""
-    ph = json.loads(json.dumps({k: v for k, v in ph.items() if k != "why"}))
+    ph = json.loads(json.dumps({k: v for k, v in ph.items() if k not in {"why", "explain", "manner", "ratings", "name"}}))
     for path in paths:
         row, keys = ph, path.split("/")
         for k in keys[:-1]: row = (row or {}).get(k) or {}
@@ -109,7 +110,7 @@ def test_many_legs_level_an_upright_body_and_two_legs_raise_a_level_one():
 def test_edits_add_up_and_the_later_one_wins():
     before, after, r = change("wolf", *SIX); plan = after["plan"]
     assert plan["heads"][0]["part"] == "head_dinosaur" and after["parts"]["wings"] and not plan.get("tail") and len(plan["limbs"]) == 4 and plan["trunk"]["width"] < 1 and after["coat"]["flank"][0] > 2 * after["coat"]["flank"][1] and after["second"]["coat"]["cheek"][0] > 2 * after["second"]["coat"]["cheek"][1]
-    camel = change({"genome": r["genome"], "decisions": r["decisions"]}, "give it the head of a camel")
+    camel = change({"genome": r["genome"], "decisions": r["decisions"]}, "give it the head of a tapir")
     assert camel[1]["plan"]["heads"][0]["part"] != "head_dinosaur" and "giraffe" in camel[2]["note"] and sum(o["do"] == "head" for o in camel[2]["genome"]["edits"]) == 1
 
 
@@ -128,7 +129,8 @@ def test_an_edit_can_be_taken_back():
 
 def test_what_cannot_be_done_is_said_in_a_sentence():
     assert change("wolf", "tell me a joke")[2]["note"] == UNCLEAR
-    assert "one head" in change("wolf", "give it three heads")[2]["note"]
+    assert len(change("wolf", "give it three heads")[2]["phenotype"]["plan"]["heads"]) == 3
+    assert "Three heads are the most" in apply_answers(CREATURES["wolf"]["genome"], ANSWERS["give it three heads"], history=CREATURES["wolf"]["decisions"], instruction="give it seven heads")["note"]
     assert "crocodile" in change("wolf", "make it look like stone, with a crocodile tail")[2]["note"]
 
 

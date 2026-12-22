@@ -80,7 +80,7 @@ def protocol(monkeypatch,tmp_path):
     return ProtocolEngine
 
 
-@pytest.mark.parametrize('prompt,sources', [('a dog',['grey_wolf']),('a dog with blue ears',['grey_wolf']),('a dog with a crocodile face',['grey_wolf','nile_crocodile'])])
+@pytest.mark.parametrize('prompt,sources', [('a dog',['domestic_dog']),('a dog with blue ears',['domestic_dog']),('a dog with a crocodile face',['domestic_dog','nile_crocodile'])])
 def test_routing_prunes_irrelevant_questions_and_preserves_scope(protocol,prompt,sources):
     done=collect(forge.generate(prompt))[-1]
     assert done['type']=='done' and done['genome']['sources']==sources
@@ -88,7 +88,7 @@ def test_routing_prunes_irrelevant_questions_and_preserves_scope(protocol,prompt
     assert not {'head_family','body_family','limb_family','appendage_family','species_like','wing_style','horn_style','wing_scale','primary_color','leg_count','body_plan','movement'} & questions
     if len(sources)==1:                                           # a named animal: its body is a fact, one call asks how it lives
         assert len(protocol.calls)==1 and 'cross_kind' not in questions and 'body_scheme' not in questions
-        assert done['genome']['owner_head']=='grey_wolf'
+        assert done['genome']['owner_head']=='domestic_dog'
     else:                                                         # the head was given in words, so only the other owners are asked
         assert len(protocol.calls)<=3 and 'owner_head' not in questions and 'owner_skin' in questions
         assert done['genome']['owner_head']=='nile_crocodile'

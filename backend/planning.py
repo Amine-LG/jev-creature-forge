@@ -7,7 +7,7 @@
 """
 from __future__ import annotations
 
-from .crosses import EARS, HUMAN, MIX, OWNERS, body, extras, family
+from .crosses import EARS, HUMAN, MIX, OWNERS, body, extras, family, wings
 from .families import FAMILIES, PRESENCE_DEFAULTS, ROUTES, family_value
 from .scopes import field_address
 from .species import NONE, library, plan_of
@@ -139,7 +139,7 @@ def part_fact(key: str, genome: dict, where: str):
         skin = owner(genome, "owner_skin"); return "wool" if skin == "sheep" else body(skin)["surface"]
     if key in {"wing_style", "horn_style"} and where != "none" and genome.get("owner_extras" if where == "cross" else "sources"):
         lender = genome.get("owner_extras") if where == "cross" else sources[0]
-        if lender in sources and extras(lender): return ("insect" if family(lender) == "insect" else "feathered") if key == "wing_style" else {"antlers": "branching", "small_antlers": "branching", "palmate": "branching", "spiral": "spiral", "spiral_long": "spiral", "straight_long": "straight"}.get(library()[lender]["axes"].get("horns"), "curved")
+        if lender in sources and extras(lender): return wings(lender) if key == "wing_style" else {"antlers": "branching", "small_antlers": "branching", "palmate": "branching", "spiral": "spiral", "spiral_long": "spiral", "straight_long": "straight"}.get(library()[lender]["axes"].get("horns"), "curved")
     return None
 
 
@@ -152,7 +152,7 @@ def likeness(key: str, genome: dict, where: str):
     source = owner(genome, whose); return source if source in library() else NONE
 
 
-STILL = {"needs_morphology": False, "needs_appearance": False, "temperament": "curious", "strangeness": 0.0, "diet": "unspecified", "lifestyle": "unspecified", "expression": "alert", "adaptation": "none", "finish": "satin", "translucent": False, "hair_style": "none", "clothing": "none",
+STILL = {"needs_morphology": False, "needs_appearance": False, "strangeness": 0.0, "diet": "unspecified", "lifestyle": "unspecified", "expression": "alert", "adaptation": "none", "finish": "satin", "translucent": False, "hair_style": "none", "clothing": "none",
          "pattern_placement": "all", "symmetry": "bilateral", "segmentation": "organic", "cranial_detail": "plain", "foreleg_style": "walking", "wing_pose": "spread", "eye_count": "two", "wing_count": "two", "horn_finish": "satin", "ear_style": "pointed", "face_structure": "muzzle", "stance": "digitigrade"}
 
 
@@ -162,7 +162,8 @@ def planned_default(key, genome):
     if "sources" not in genome: return None                 # a bare fragment of a genome settles nothing
     where = situation(genome); sources = genome["sources"]; gene = GENES[key]
     if key == "cross_kind": return None if where == "cross" else "none"
-    if key == "unusual_material" or key in {"habitat", "climate", "life_stage", "condition", "feature", "wrongness", "believable"}: return None
+    if key == "unusual_material" or key in {"habitat", "climate", "life_stage", "condition", "feature", "wrongness", "believable", "made_of", "growth", "home", "temperament", "head_count", "tail_count"}: return None
+    if key == "mark": return None if where == "none" or genome.get("sources") == [HUMAN] else "none"                             # a known animal already is what it is about
     if key in {"menace", "comfort"}: return None
     if key in {"wear", "quickness"}: return (1.0 if key == "wear" else 2.0) if where == "one" else None                  # the builder shows these only on bodies it designs itself
     if key in {"size", "bulk"}: return 2.0 if where != "none" and genome.get("_unsure") else None            # 2 is the usual size of a known animal; asked "compared with usual" once the sources are certain

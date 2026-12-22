@@ -26,7 +26,7 @@ try {
   assert.equal((await (await fetch(`${base}/api/info`)).json()).key_source, 'session');
 
   // A reload keeps nothing in the page; the server remembers until it is told to forget.
-  await load(); assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0); await open(); await page.waitForFunction(() => /until the app stops/.test(document.querySelector('#key-status').textContent)); assert.doesNotMatch(await page.content(), /offline-session-key/);
+  await load(); assert.doesNotMatch(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }])), /offline-session-key|api_key/i); await open(); await page.waitForFunction(() => /until the app stops/.test(document.querySelector('#key-status').textContent)); assert.doesNotMatch(await page.content(), /offline-session-key/);
   await key.fill('peek'); await page.locator('#reveal').click(); assert.equal(await key.getAttribute('type'), 'text'); await page.keyboard.press('Escape'); await page.waitForFunction(() => document.querySelector('#api-key').value === ''); assert.equal(await key.getAttribute('type'), 'password');
   await open(); await page.locator('#forget-key').click(); await page.waitForFunction(() => /No key/.test(document.querySelector('#key-status').textContent)); assert.equal((await (await fetch(`${base}/api/info`)).json()).key_configured, false); await page.keyboard.press('Escape');
 

@@ -7,8 +7,9 @@ then Jev's answers; then rules and defaults written here. Every visible choice r
 from __future__ import annotations
 
 from .bodyplan import WORDS_ORIGIN, Answers, clamp, design, interpolate, lead
+from .card import manner, ratings
 from .crosses import body as anatomy
-from .revise import called, revise
+from .revise import count, MADE, MATERIAL_TONE, SETTING, SETTINGS, Cannot, called, dress, look, made_of, over, revise, say, skins, spoken, there, tint
 from .schemes import edge
 from .species import NONE, blend_weights, library
 
@@ -35,7 +36,7 @@ COLORS = {"deep_red": "7a1a16", "pale_gold": "d8c088", "dark_brown": "3a261a", "
 PUPIL = {"round": (.36, .36), "slit": (.13, .52), "horizontal": (.62, .24)}
 FEATHERS = {"throat": .050, "ruff": .058, "nape": .058, "flank": .060, "saddle": .070, "belly": .050, "leg_upper": .048, "leg_lower": .014, "tail": .11, "tail_tip": .13, "paw": .006, "cheek": .015, "forehead": .014, "muzzle": .008, "chin": .010, "bridge": .006, "eyering": .0032, "browspot": .006, "ear_in": .012, "ear_out": .014}
 GLASSY = {"glass", "crystal", "ice", "energy", "smoke", "slime"}
-COVER = {"fur": "fur", "wool": "fur", "scales": "scales", "feathers": "feathers", "skin": "skin", "chitin": "chitin", "shell": "chitin", "stone": "stone", "bark": "bark", "metal": "metal"}
+COVER = {"fur": "fur", "wool": "fur", "scales": "scales", "feathers": "feathers", "skin": "skin", "chitin": "chitin", "shell": "chitin", "stone": "stone", "bark": "bark", "metal": "metal", "gold": "metal"}
 
 
 
@@ -115,7 +116,7 @@ def axes_of(species_id: str, base_id: str) -> dict[str, float]:
         out["tail_length"] = (m["tail_cm"] / m["body_cm"]) / (n["tail_cm"] / n["body_cm"])
     # Small animals have relatively larger, rounder heads.
     out.update({k: v for k, v in s["axes"].items() if k in AXES})
-    return {k: min(max(v, .5), 2.9) for k, v in out.items()}
+    return {k: min(max(v, .12 if k == "tail_length" else .4), 3.2) for k, v in out.items()}
 
 
 COLD = {"arctic": 2, "cold": 1, "temperate": 0, "hot": -1, "tropical": -1}
@@ -196,7 +197,7 @@ def imagined_coat(a: Answers) -> dict:
     if a["primary_color"] in COLORS and (a.said("primary_color") or a["light_level"] != "lightless"): a.because("coat", f"Main colour {a['primary_color'].replace('_', ' ')}", "primary_color")
     if a["display"] == "hide" and place and not a.said("primary_color") and a["light_level"] != "lightless": back, under = toward(back, linear(place[0]), .62), toward(under, linear(place[1]), .62); a.because("coat", f"Coloured to disappear in {a['habitat']} surroundings", "display")
     elif a["display"] in {"warn", "attract"} and a["light_level"] != "lightless": under = toward(under, [min(1, x * 1.8) for x in under], .5); a.because("coat", "Strong contrast that warns others away" if a["display"] == "warn" else "Bright contrast meant to be seen", "display")
-    if a["light_level"] == "lightless" and not a.said("primary_color"): pale = linear("d9cbc0"); back, under = toward(back, pale, .72), toward(under, pale, .8); a.because("coat", "Evolved without light: skin and coat have lost their pigment", "light_level")
+    if a["light_level"] == "lightless" and not a.said("primary_color") and a["surface"] not in MADE and not (a.judged("primary_color") and a["primary_color"] not in {"white", "gray", "tan", "pink", "pale_gold"}): pale = linear("d9cbc0"); back, under = toward(back, pale, .72), toward(under, pale, .8); a.because("coat", "Evolved without light: skin and coat have lost their pigment", "light_level")
     below = {"belly": 1, "throat": .9, "chin": 1, "muzzle": .7, "ear_in": .8, "cheek": .5, "browspot": .7, "paw": .35, "leg_lower": .25}
     for region, row in coat.items():
         if region in BARE: continue
@@ -207,10 +208,85 @@ def imagined_coat(a: Answers) -> dict:
 
 def build(genome: dict, decisions: list[dict] | None = None, report: list | None = None) -> dict:
     """The complete, deterministic description the renderer draws: the described creature, then every edit in order."""
-    return revise(described(genome, decisions), genome.get("edits"), report)
+    ph = revise(described(genome, decisions), genome.get("edits"), report); a = Answers(genome, decisions); body = lead(a, "species_like") if a["concept_type"] in {"ordinary", "modified"} else None
+    ph["manner"] = manner(a, ph, body["measures"].get("mass_kg") if body else 70 if genome.get("sources") == ["human"] else None); ph["ratings"] = ratings(genome, decisions); ph["name"] = (genome.get("card") or {}).get("name")
+    return ph
+
+
+# The one detail Jev chose for an imagined creature, in the words of the questions the builder already reads.
+MARKS = {"horns": {"has_horns": True, "horn_style": "curved"}, "crown": {"has_horns": True, "horn_style": "crown"}, "antlers": {"has_horns": True, "horn_style": "branching"}, "spines": {"adaptation": "spines"}, "plates": {"defence": "armour"}, "sail": {"adaptation": "dorsal_sail"}, "mane": {"neck_adornment": "mane"},
+         "ears": {"has_ears": True, "ear_scale": 4.0}, "stare": {"has_visible_eyes": True, "eye_scale": 4.0, "main_sense": "sight"}, "many_eyes": {"has_visible_eyes": True, "eye_count": "six", "main_sense": "sight"}, "sting": {"has_tail": True, "tail_style": "scorpion"}, "glow": {"has_visible_eyes": True, "main_sense": "sight"}}
+
+
+def marked(genome: dict, decisions: list[dict] | None) -> tuple[dict, list[dict], dict]:
+    """Put the chosen detail and the material into the answers they concern. What the user said about them stays."""
+    said = {d.get("gene") for d in decisions or [] if d.get("origin") in WORDS_ORIGIN}; told = next((d.get("probabilities") or {} for d in reversed(decisions or []) if d.get("gene") == "mark"), {}); chosen = genome.get("mark") if told.get(genome.get("mark"), 1) >= .3 or any(d.get("gene") == "mark" and d.get("origin") == "switched" for d in decisions or []) else None
+    if chosen == "many_eyes" and genome.get("head_count") in {"two", "three"}: chosen = None                      # several heads already see everything
+    wish = dict(MARKS.get(chosen, {})) if genome.get("concept_type") == "invented" or genome.get("sources") == ["human"] else {}; source = dict.fromkeys(wish, "mark")
+    if genome.get("made_of") not in {None, "flesh"} and not ("surface" in said and genome.get("surface") in MADE): wish["surface"] = genome["made_of"]; source["surface"] = "made_of"; wish["unusual_material"] = True; source["unusual_material"] = "made_of"
+    wish = {k: v for k, v in wish.items() if k not in said or k == "surface"}; rows = [d for d in decisions or [] if d.get("gene") not in wish]
+    return {**genome, **wish}, rows + [{"gene": k, "origin": "inferred", "value": v} for k, v in wish.items()] if decisions else decisions, source
 
 
 def described(genome: dict, decisions: list[dict] | None = None) -> dict:
+    before = genome; genome, decisions, moved = marked(genome, decisions); ph = drawn_from(genome, decisions)
+    for rows in ph["why"].values():
+        for r in rows:
+            if r["gene"] in moved: r["gene"] = moved[r["gene"]]
+    if genome.get("mark") == "glow" and moved.get("has_visible_eyes") == "mark" and ph["plan"]["eyes"]["count"]: look(ph, "eyes")["material"] = "energy"; ph["why"].setdefault("eyes", []).append({"text": "Its eyes glow", "kind": "jev", "gene": "mark"})
+    wears(ph, genome, Answers(genome, decisions)); ph["habitat"] = habitat_of(before, ph)
+    if ph["state"].get("moss") and ph["habitat"] not in {"forest", "swamp", "ruins"}:                          # old stone cracks everywhere, but moss needs rain
+        ph["state"]["moss"] = 0
+        for r in ph["why"].get("coat", []): r["text"] = r["text"].replace("eroded, cracked and grown over with moss", "eroded and cracked")
+    return ph
+
+
+PLACE_OF = {"wing": "wings", "tail": "tail", "face": "head", "leg": "legs", "arm": "arms"}
+
+
+def wears(ph: dict, genome: dict, a: Answers) -> None:
+    """Materials and coverings the words or Jev gave, on the whole body or on one part. The same code as an edit, so both look the same."""
+    surface = a["surface"]
+    if surface in MADE:
+        look(ph, "all")["material"] = surface; natural = a["concept_type"] in {"ordinary", "modified", "hybrid"}; tone = MATERIAL_TONE[surface]
+        if (natural or surface == "gold") and not a.said("primary_color"):                                    # the brown of a horse does not belong on a horse of metal
+            for rows in skins(ph):
+                reference = luma(rows["flank"][:3])
+                for r, row in rows.items(): tint(row, linear(tone[0]), tone[1], reference)
+        elif surface in {"ice", "energy", "slime", "smoke"} and not a.said("primary_color"): ph["glass"] = linear(tone[0])
+        if natural and surface in GLASSY and not a.said("primary_color"): ph["glass"] = linear(tone[0])
+        for key in ("wings", "horns", "tail"):
+            if ph["parts"].get(key): dress(ph, ph["parts"][key])
+    for region, part in PLACE_OF.items():
+        value = a[f"{region}_surface"]
+        if value in {None, "inherit"} or not (a.said(f"{region}_surface") or a.judged(f"{region}_surface")) or not there(ph, part): continue
+        try: text, _ = made_of(ph, part, value); ph["why"].setdefault(part, []).append({"text": text, "kind": a.source(f"{region}_surface"), "gene": f"{region}_surface"})
+        except Cannot: pass
+    if a["wing_style"] == "crystal" and ph["parts"].get("wings") and "material" not in ph["parts"]["wings"]: made_of(ph, "wings", "crystal")
+    for gene, part in (("horn_color", "horns"), ("wing_color", "wings")):
+        if a[gene] == "gold" and a.said(gene) and ph["parts"].get(part) and "material" not in ph["parts"][part]: made_of(ph, part, "gold")      # golden horns are gold, not yellow
+    for gene, part, words in (("head_count", "head", "heads"), ("tail_count", "tail", "tails")):
+        n = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9}.get(genome.get(gene))
+        if n and (part == "head" or there(ph, "tail") and not ph["parts"].get("tail")): text, _ = count(ph, {"part": part, "n": n}); ph["why"].setdefault(part, []).insert(0, {"text": text, "kind": a.source(gene), "gene": gene})
+    said = [o for o in genome.get("said") or [] if there(ph, o["part"])]; done = revise(ph, said); ph.clear() if done is not ph else None; ph.update(done)                    # what the first sentence says about one part, done the way an edit does it
+    if any(o["do"] == "over" and o["value"] == a["growth"] for o in said): return
+    growing = {"crystals": "crystal", "frost": "ice"}.get(a["growth"]); worn = {a[f"{r}_surface"] for r in PLACE_OF} | {a["wing_style"], surface}
+    if a["growth"] not in {None, "none"} and growing not in worn:                                             # crystal wings are not crystals growing on the whole lion
+        try: text, _ = over(ph, {"part": "all", "value": a["growth"], "by": .85}); ph["why"].setdefault("coat", []).insert(0, {"text": text, "kind": a.source("growth"), "gene": "growth"})
+        except Cannot: pass
+
+
+def habitat_of(genome: dict, ph: dict) -> str:
+    """Jev's choice of a place. Creatures from before that question get the place their old answers point to."""
+    if genome.get("home") in SETTINGS: return genome["home"]
+    for key in ("habitat", "climate"):
+        if genome.get(key) in SETTING and genome.get(key) != "temperate": return SETTING[genome[key]]
+    if genome.get("medium") == "deep_water": return "water"
+    if genome.get("light_level") == "lightless" or genome.get("medium") == "underground": return "cave"
+    animal = library().get(genome.get("species_like")); own = (animal or {}).get("ecology") or {}; return SETTING.get(own.get("habitat")) or SETTING.get(own.get("climate")) or "studio"
+
+
+def drawn_from(genome: dict, decisions: list[dict] | None = None) -> dict:
     plan, a, state = design(genome, decisions); lib = library(); natural = state["natural"]; body = lead(a, "species_like") if natural else None
     hybrid = a["concept_type"] == "hybrid"; coat, coat_from = measured_coat(a, genome.get("likeness") or {}) if natural or hybrid else (None, None); coat = coat or imagined_coat(a)
     first = (state.get("owners") or {}).get("first")                  # with two skins, the first belongs to the animal that carries the body
@@ -235,7 +311,7 @@ def described(genome: dict, decisions: list[dict] | None = None) -> dict:
         if tone or dark: a.because("coat", f"{habitat.capitalize()}: {'paler' if tone else 'slightly darker'} coat", "habitat")
         for region, row in coat.items():
             if region not in BARE: row.update({k: [x * (1 - dark) for x in toward(row[k], sand, tone)] for k in ("main", "tip", "root")})
-    if cover != "fur" or not natural: a.because("coat", {"fur": "Covered in fur", "feathers": "Covered in overlapping feathers", "scales": "Covered in overlapping scales", "skin": "Bare skin", "wet": "Bare wet skin", "chitin": "A hard glossy shell", "stone": "Made of stone", "bark": "Made of bark", "metal": "Made of metal"}[cover] if not material else f"Made of {material}", "surface")
+    if cover != "fur" or not natural: a.because("coat", {"fur": "Covered in fur", "feathers": "Covered in overlapping feathers", "scales": "Covered in overlapping scales", "skin": "Bare skin", "wet": "Bare wet skin", "chitin": "A hard glossy shell", "stone": "Made of stone", "bark": "Made of bark", "metal": "Made of gold" if surface == "gold" else "Made of metal"}[cover] if not material else f"Made of {material}", "surface")
     feathers = FEATHERS
     stature = (.75 / max(.12, (body["measures"]["shoulder_cm"] or 75) / 100)) ** .7 if body else 1.0
     grey = linear("c8c4bc"); mane = (not natural or a.said("neck_adornment")) and (a["neck_adornment"] in {"mane", "ruff"} or a["adaptation"] == "mane")   # a real animal already wears its own
@@ -311,7 +387,7 @@ def other_skin(a: Answers, state: dict, plan: dict, coat: dict, cover: str, hair
         for region, row in mine.items():
             t = state["grey"] * (1.6 if region == "nape" else .1) if source == "human" else state["grey"] * AGED.get(region, .28) * .8
             if region not in BARE: row.update({k: toward(row[k], grey, min(1, t)) for k in ("main", "tip", "root")})
-    join = edge(a, state); a.because("coat", f"Where the {a.name(state['owners']['first'])} ends and the {a.name(source)} begins, one skin grows into the other in tongues and patches", "cross_seam")
+    join = edge(a, {**state, "rise": (plan.get("rise") or {}).get("size")}); a.because("coat", f"Where the {a.name(state['owners']['first'])} ends and the {a.name(source)} begins, one skin grows into the other in tongues and patches", "cross_seam")
     return {"coat": packed(mine), "cover": wears, "edge": join}
 
 
