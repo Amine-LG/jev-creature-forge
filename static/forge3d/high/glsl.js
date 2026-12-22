@@ -158,9 +158,17 @@ const FINISH = /* glsl */`
 {
   vec3 L = directionalLights[0].direction, Vv = geometryViewDir; float nl = dot(geometryNormal, L), nv = clamp(dot(geometryNormal, Vv), 0., 1.); vec3 sunC = directionalLights[0].color;
 #if defined(SKIN) || defined(FURRY)
-  float sh = mix(.30, 1., vShelter); reflectedLight.indirectDiffuse *= sh; reflectedLight.indirectSpecular *= sh * sh;
+  float sh = mix(.42, 1., vShelter); reflectedLight.indirectDiffuse *= sh; reflectedLight.indirectSpecular *= sh * sh;
 #endif
 #if defined(SKIN) && !defined(SEE)
+  // A wet back glints; it does not turn into a lamp.
+  if (stuff != 1 && stuff != 2) { reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(.8));
+#ifdef USE_CLEARCOAT
+    clearcoatSpecularDirect = min(clearcoatSpecularDirect, vec3(.8));
+#endif
+  }
+  // Dull skin, moss and bark keep their own colour: hardly any white shine on them.
+  if (stuff == 0) { float dull = smoothstep(.45, .85, roughnessFactor); reflectedLight.indirectSpecular *= 1. - .85 * dull; reflectedLight.directSpecular *= 1. - .65 * dull; }
   // Light that enters the skin and comes out again: redder, and round the edge of the shadow.
   if (stuff == 0) { float wrap = max(0., (nl + .42) / 1.42) - max(0., nl), lit = .35 + .65 * vShelter; reflectedLight.directDiffuse += material.diffuseContribution * vec3(1.15, .48, .30) * sunC * wrap * wrap * 1.6 * vWear.w * lit; }
 #endif
@@ -182,7 +190,7 @@ const FINISH = /* glsl */`
   { float back = max(0., -nl); reflectedLight.directDiffuse += material.diffuseContribution * sunC * back * .75; }
 #endif
 #ifdef MOSS
-  reflectedLight.directDiffuse += material.diffuseContribution * sunC * max(0., .45 - .45 * nl) * .30;
+  reflectedLight.directSpecular *= .25; reflectedLight.indirectSpecular *= .15; reflectedLight.directDiffuse += material.diffuseContribution * sunC * max(0., .45 - .45 * nl) * .30;
 #endif
   totalEmissiveRadiance += vec3(1., .52, .20) * vGlow * (.10 + .55 * pow(1. - nv, 2.)) ;
 }

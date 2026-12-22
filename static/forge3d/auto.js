@@ -11,6 +11,8 @@ export function processor(ms = 12, now = () => performance.now()) {
 // How long the graphics card needs for a heavy picture. A computer without one answers slowly or not at all.
 export function graphics(make = () => document.createElement('canvas')) {
   let gl; try { const c = make(); c.width = c.height = 768; gl = c.getContext('webgl2', { antialias: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true }); if (!gl) return { works: false, ms: null };
+    // A graphics card that is only imitated by the processor is no card, and measuring it makes Chrome drop the page's own picture for a second.
+    const card = gl.getExtension('WEBGL_debug_renderer_info'); if (card && /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(card.UNMASKED_RENDERER_WEBGL))) return { works: false, ms: null };
     const shader = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; }, p = gl.createProgram();
     gl.attachShader(p, shader(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 v=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(v,0.,1.);}')); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, '#version 300 es\nprecision highp float;out vec4 o;void main(){vec2 p=gl_FragCoord.xy*.01;float s=0.;for(int i=0;i<90;i++){p=vec2(sin(p.y*1.7+s),cos(p.x*1.3-s));s+=dot(p,p)*.01;}o=vec4(s,p,1.);}'));
     gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return { works: false, ms: null }; gl.useProgram(p); const px = new Uint8Array(4), draw = n => { const from = performance.now(); for (let i = 0; i < n; i++) gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - from; };

@@ -3,7 +3,7 @@
 // softly out of focus and costs a few milliseconds. It turns with the camera, and is only redrawn when the camera moves.
 import { clamp, fbm, mix, pn, random, smooth } from './skin/noise.js';
 import { LEVELS, current } from './quality.js';
-export const PLACES = ['swamp', 'desert', 'forest', 'snow', 'water', 'cave', 'ruins', 'studio'];
+export const PLACES = ['swamp', 'desert', 'forest', 'snow', 'water', 'cave', 'ruins', 'volcano', 'studio'];
 // Colours as seen on screen, 0 to 255. light: how the place colours the creature. sky, land: what shiny things reflect.
 const LOOK = {
   swamp: { high: [92, 112, 104], low: [186, 194, 164], haze: [158, 170, 142], soil: [70, 72, 48], light: [1.0, 1.02, .91], sky: [.66, .76, .62], land: [.16, .17, .10], far: 'trees', tint: [66, 82, 62], fog: 15, speck: 'fireflies' },
@@ -13,6 +13,7 @@ const LOOK = {
   water: { high: [64, 170, 190], low: [22, 96, 128], haze: [20, 92, 124], soil: [98, 150, 142], pool: .45, light: [.74, 1.0, 1.10], sky: [.30, .75, .90], land: [.05, .20, .25], far: 'deep', tint: [10, 62, 92], fog: 9, speck: 'bubbles' },
   cave: { high: [24, 26, 36], low: [66, 72, 92], haze: [62, 68, 88], soil: [104, 100, 106], pool: .75, light: [.90, .93, 1.05], sky: [.32, .40, .58], land: [.10, .10, .12], far: 'rock', tint: [58, 58, 68], fog: 10, speck: 'motes' },
   ruins: { high: [126, 156, 184], low: [238, 214, 178], haze: [218, 202, 172], soil: [150, 142, 116], light: [1.07, 1.0, .88], sky: [.80, .84, .90], land: [.32, .28, .20], far: 'hills', tint: [140, 144, 122], fog: 20, speck: 'motes' },
+  volcano: { high: [30, 22, 28], low: [158, 72, 42], haze: [116, 60, 44], soil: [58, 51, 53], pool: .55, light: [1.12, .95, .85], sky: [.62, .34, .26], land: [.62, .20, .05], far: 'cone', tint: [44, 34, 38], fog: 15, speck: 'embers' },
   studio: { high: [150, 154, 150], low: [208, 203, 192], haze: [206, 201, 190], soil: [214, 208, 196], light: [1, 1, 1], sky: [.80, .90, 1.0], land: [.34, .31, .28], far: null, fog: 11, speck: null },
 };
 export const known = h => typeof h === 'string' && h in LOOK;
@@ -28,24 +29,35 @@ function placeOf(name) { let p = places.get(id(name)); if (p) return p; const st
 
 // --- far scenery: a ring of 360 degrees, from just below the horizon to about 23 degrees up -------------------------------
 function* ring(name) {
-  const L = LOOK[name], out = new Uint32Array(PW * PH), R = random(name.length * 7 + 3), layers = { trees: [[.115, .62, 26], [.085, .38, 17], [.050, .10, 9]], dunes: [[.055, .72, 2.2], [.034, .38, 3.1]], peaks: [[.135, .60, 2.6], [.070, .25, 5]], hills: [[.060, .70, 2.4], [.036, .40, 5]], rock: [[.24, .5, 4], [.14, .2, 7]], deep: [[.11, .78, 3], [.06, .5, 5]] }[L.far] || [];
+  const L = LOOK[name], out = new Uint32Array(PW * PH), R = random(name.length * 7 + 3), layers = { trees: [[.115, .62, 26], [.085, .38, 17], [.050, .10, 9]], dunes: [[.055, .72, 2.2], [.034, .38, 3.1]], peaks: [[.135, .60, 2.6], [.070, .25, 5]], hills: [[.060, .70, 2.4], [.036, .40, 5]], rock: [[.24, .5, 4], [.14, .2, 7]], deep: [[.11, .78, 3], [.06, .5, 5]], cone: [[.10, .30, 1], [.026, .10, 5]] }[L.far] || [];
   for (let x = 0; x < PW; x++) {
     if (!(x & 31)) yield; const a = x / PW * 6.28318, cx = Math.cos(a), cz = Math.sin(a), n = (f, o = 0) => pn(cx * f + 20 + o, cz * f + 20 + o * 1.7, o * 3.1), tops = layers.map(([h, , f], k) => {
       if (L.far === 'trees') { const crown = Math.abs(n(f * 2.2, k) * 2 - 1), tip = n(f * 9, k + 5); return h * (.42 + .42 * n(3 + k, k) + .30 * (1 - crown) + .16 * tip); }
       if (L.far === 'peaks') { const r = 1 - Math.abs(n(f, k) * 2 - 1); return h * (.25 + .62 * r * r + .22 * (1 - Math.abs(n(f * 3.4, k + 2) * 2 - 1)) + .06 * n(f * 14, k)); }
+      if (L.far === 'cone' && !k) return cone(a);
       if (L.far === 'dunes') { const r = 1 - Math.abs(n(f, k) * 2 - 1); return h * (.25 + .85 * r ** 1.6); }
       if (L.far === 'rock') return h * (.45 + .8 * n(f, k) + .18 * n(f * 6, k));
       return h * (.35 + .75 * n(f, k) + .12 * n(f * 5, k)); });
     for (let y = 0; y < PH; y++) {
       const e = TOP - (TOP - BASE) * (y + .5) / PH, up = clamp(e / .34), t = Math.pow(up, .72); let r = mix(L.low[0], L.high[0], t), g = mix(L.low[1], L.high[1], t), b = mix(L.low[2], L.high[2], t);
-      if (L.far && L.far !== 'rock' && L.far !== 'deep') { const c = smooth(fbm(cx * 3.2 + 9, e * 26 + 4, cz * 3.2 + 9), .50, .68) * smooth(e, .02, .10) * .45; r = mix(r, 250, c); g = mix(g, 248, c); b = mix(b, 242, c); }
+      if (L.far && L.far !== 'rock' && L.far !== 'deep' && L.far !== 'cone') { const c = smooth(fbm(cx * 3.2 + 9, e * 26 + 4, cz * 3.2 + 9), .50, .68) * smooth(e, .02, .10) * .45; r = mix(r, 250, c); g = mix(g, 248, c); b = mix(b, 242, c); }
+      if (L.far === 'cone') {                           // heavy clouds lit from below, and smoke that leans away from the crater
+        const c = smooth(fbm(cx * 3 + 9, e * 15 + 4, cz * 3 + 9), .40, .66) * smooth(e, .03, .16), s = smoke(a, e); r = mix(mix(r, 70, c * .55), 62 + 60 * (1 - up), s); g = mix(mix(g, 40, c * .55), 50 + 22 * (1 - up), s); b = mix(mix(b, 40, c * .55), 54 + 10 * (1 - up), s); const f = fire(a, e); r += 235 * f; g += 104 * f; b += 26 * f; }
       if (L.far === 'deep') { const s = smooth(pn(cx * 11 + e * 4 + 30, 3, cz * 11 + 30), .52, .80) * up * .55; r = mix(r, 170, s); g = mix(g, 236, s); b = mix(b, 236, s); }
       layers.forEach(([h, far], k) => { const d = tops[k] - e; if (d <= 0) return; const edge = clamp(d * 500), low = smooth(d, 0, h), v = .86 + .28 * pn(cx * 60 + k, e * 90, cz * 60), snowy = L.far === 'peaks' && k === 0 ? smooth(d, .05, .0) : 0, side = L.far === 'peaks' || L.far === 'dunes' ? .78 + .5 * smooth(n(layers[k][2] * 1.0 + .05, k) - n(layers[k][2], k) + .5, .46, .54) : 1, m = far + (1 - far) * .55 * low; for (const [q, c] of [[0, L.tint], [1, L.tint], [2, L.tint]]) { let s = c[q] * v * side * (L.far === 'rock' ? .5 + .7 * pn(cx * 9, e * 30, cz * 9) : 1); s = mix(s, [240, 245, 250][q], snowy * .85); s = mix(s, L.haze[q], m); if (q === 0) r = mix(r, s, edge); else if (q === 1) g = mix(g, s, edge); else b = mix(b, s, edge); } });
+      if (L.far === 'cone') { const f = stream(a, e, tops[0]); r = mix(r, 255, f); g = mix(g, 128, f); b = mix(b, 34, f); }
       const w = smooth(e, .030, -.004); r = mix(r, L.haze[0], w); g = mix(g, L.haze[1], w); b = mix(b, L.haze[2], w); out[y * PW + x] = pack(r, g, b);
     }
   }
   void R; return out;
 }
+
+// The mountain: seen a little to the side of the first view, with a smaller one on the other side of the world.
+const PEAKS = [[3.80 - .17, .098, .25], [3.80 + 2.5, .075, .24], [3.80 - 1.7, .055, .20]], turn = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+function cone(a) { let h = 0; for (const [at, top, wide] of PEAKS) { const d = Math.abs(turn(a, at)), side = 1 - d / wide; if (side > 0) h = Math.max(h, Math.min(top * .84 + .003 * Math.sin(d * 330), top * side ** 1.7 + .010 * (pn(a * 26, 3, 7) - .5) * (1 - side))); } return h; }
+function smoke(a, e) { let s = 0; for (const [at, top] of PEAKS.slice(0, 2)) { const up = e - top * .80; if (up < 0) continue; const d = turn(a, at) - up * .85 - .05 * Math.sin(up * 22), wide = .020 + up * .50, puff = pn(d / wide * 2.2 + 30, up * 15, 5) * .6 + pn(d / wide * 5 + 30, up * 34, 9) * .4; s = Math.max(s, smooth(1 - Math.abs(d) / wide + (puff - .5) * 1.1, .05, .75) * (.92 - up * 1.4)); } return clamp(s); }
+function fire(a, e) { const [at, top] = PEAKS[0], x = turn(a, at) * 1.0, y = e - top * .86; return (y < -.02 ? 0 : .85) * Math.exp(-(x * x / .0016 + y * y / .0007)); }
+function stream(a, e, top) { const [at, high] = PEAKS[0], down = high * .84 - e, d = turn(a, at); if (down < 0 || e > top) return 0; let f = 0; for (const [lean, w, long] of [[-.35, .0026, 1], [.62, .0019, .70], [.12, .0016, .45]]) { const x = d - lean * down * (1 + 2.0 * down) - .005 * Math.sin(down * 130 + lean * 9), q = w * (1 + 9 * down); f = Math.max(f, (1 - smooth(Math.abs(x), q * .4, q)) * (1 - smooth(down / high, long * .6, long))); } return f * .95; }
 
 // --- the ground: one square of 6 units that repeats, and its half, quarter and eighth sizes ---------------------------------
 function* ground(name) {
@@ -60,6 +72,9 @@ function* ground(name) {
     else if (name === 'water') { const u = n(x, y, 2, 4) * 2, c1 = 1 - Math.abs(n(x + u, y, 3, 11) * 2 - 1), c2 = 1 - Math.abs(n(x, y + u, 4, 12) * 2 - 1), ca = Math.pow(c1 * c2, 5); v = .78 + .12 * mid + .05 * (fine - .5); r = mix(r, 220, ca * .5); g = mix(g, 255, ca * .55); b = mix(b, 245, ca * .5); }
     else if (name === 'cave') { const cr = 1 - smooth(Math.abs(n(x, y, 3, 5) * 2 - 1), 0, .07); v = (.55 + .55 * big + .22 * (fine - .5)) * (1 - .4 * cr); }
     else if (name === 'ruins') { const gx = x / 4 + .16 * (n(x, y, 1, 3) - .5), row = Math.floor(y / 4), gy = y / 4, ox = gx + (row & 1) * .5, dx = Math.abs(ox - Math.round(ox)) * 4, dy = Math.abs(gy - Math.round(gy)) * 4, joint = 1 - smooth(Math.min(dx, dy) + .16 * (mid - .5), .06, .22), id = n(Math.floor(ox + .0001) * 5.3 + 1, row * 7.7 + 1, 1, 9), grass = clamp(joint * .9 + smooth(big, .56, .66)); v = (.80 + .26 * id + .16 * (mid - .5) + .12 * (fine - .5)) * (1 - .25 * joint); r = mix(r, 96, grass); g = mix(g, 112, grass); b = mix(b, 58, grass); }
+    else if (name === 'volcano') {                      // black plates; lava runs between them, and leaves the middle dry, where the creature stands
+      const dx = Math.min(x, 32 - x), dy = Math.min(y, 32 - y), dry = 1 - smooth(Math.hypot(dx, dy), 4.5, 10), wob = .5 * n(x, y, 2, 6), river = Math.abs((n(x, y, 1, 5) + .10 * n(x, y, 3, 14) - .55) * 2 + dry * 1.1), wide = .15, hot = 1 - smooth(river, wide * .25, wide), near = Math.exp(-river * 7) * (1 - dry * .8), c1 = Math.abs(n(x + wob, y, 3, 4) * 2 - 1), c2 = Math.abs(n(x, y + wob, 4, 8) * 2 - 1), crack = 1 - smooth(Math.min(c1, c2 * 1.2), .015, .085), glow = crack * smooth(near, .30, .75), skin = smooth(n(x, y, 7, 10), .50, .66) * (1 - smooth(river, 0, wide * .6)) * .75;
+      v = (.62 + .55 * big + .30 * (mid - .5) + .22 * (fine - .5)) * (1 - .62 * crack) * (1 + .12 * smooth(c1, .1, .5)); r = r * v + 120 * near; g = g * v + 26 * near; b = b * v + 6 * near; const f = Math.max(hot * (1 - .7 * skin), glow * .85); if (f > 0) { r = mix(r, 255, smooth(f, 0, .45)); g = mix(g, 70 + 150 * smooth(f, .45, 1), smooth(f, .10, .6)); b = mix(b, 12 + 70 * smooth(f, .7, 1), smooth(f, .10, .6)); } v = 1; }
     else if (name === 'studio') v = 1 + .012 * (fine - .5);
     d[i] = pack(r * v, g * v, b * v);
   }
@@ -91,15 +106,19 @@ const MAKE = {
   coral: s => { const p = new Prop(s), r = p.r, c = [[226, 118, 104], [236, 168, 96], [190, 110, 170]][s % 3]; for (let k = 0; k < 7; k++) { const a = k * .9 + r() * .4, l = .28 + .22 * r(), lean = k ? .5 : 0; p.post([0, .35, .7, 1].map(t => [l * t * 1.3, .040 * (1 - .4 * t), Math.cos(a) * lean * l * t, Math.sin(a) * lean * l * t]), 6, c, { rough: .2 }); } return p.done(); },
   spike: s => { const p = new Prop(s), r = p.r, c = [104, 98, 106]; for (let k = 0; k < 4; k++) { const x = k ? (r() - .5) * .7 : 0, z = k ? (r() - .5) * .7 : 0, h = k ? .3 + .6 * r() : 1.0 + 1.0 * r(), w = .10 + h * .10; p.post([[0, w, x, z], [h * .12, w * .72, x, z], [h * .45, w * .42, x, z], [h * .8, w * .18, x, z], [h, .01, x, z]], 8, c, { rough: .3 }); } return p.done(); },
   gems: s => { const p = new Prop(s), r = p.r, c = [[96, 214, 236], [170, 120, 246]][s % 2]; for (let k = 0; k < 6; k++) { const a = k * 1.1, d = k ? .07 : 0, h = (k ? .13 : .30) + .14 * r(), w = .030 + .012 * r(), o = (k ? .55 : .05) * h; p.post([[0, w, Math.cos(a) * d, Math.sin(a) * d], [h * .75, w * 1.1, Math.cos(a) * (d + o * .75), Math.sin(a) * (d + o * .75)], [h, .002, Math.cos(a) * (d + o), Math.sin(a) * (d + o)]], 6, t => c.map(v => v * (1 + .3 * t))); } return p.done(); },
+  // Lava that cooled in six-sided columns, broken off at different heights.
+  basalt: s => { const p = new Prop(s), r = p.r; for (let k = 0; k < 11; k++) { const ring = k ? k < 7 ? 1 : 2 : 0, a = k * 1.047 + (ring === 2 ? .5 : 0), w = .115, d = ring * w * 1.72, h = (1.25 - .42 * ring) * (.55 + .75 * r()), x = Math.cos(a) * d, z = Math.sin(a) * d; p.post([[0, w, x, z], [h * .5, w, x, z], [h, w * .97, x, z]], 6, t => [70 + 16 * t, 62 + 14 * t, 66 + 14 * t], { rough: .05 }); } return p.done(); },
+  // A small mouth in the ground with fire in it.
+  vent: s => { const p = new Prop(s); p.post([[0, .34], [.10, .25], [.24, .155], [.33, .12], [.35, .10], [.30, .07]], 11, t => t > .75 ? [330, 150, 40] : t > .55 ? [150, 62, 40] : [64, 54, 56], { rough: .28 }); return p.done(); },
   column: s => { const p = new Prop(s), r = p.r, c = t => [196 - 14 * t, 184 - 10 * t, 156], h = [2.6, 1.3, .75][s % 3] + .3 * r(), w = .17; p.post([[0, w * 1.7], [.10, w * 1.7], [.101, w * 1.35], [.19, w * 1.25]], 14, c, { cap: false }); p.post([[.19, w * 1.02], [h * .5, w], [h * .96, w * .90], [h, w * .7, .03]], 20, c, { flute: .13, rough: s % 3 ? .10 : .02 }); if (s % 3 === 0) p.post([[h, w * .95], [h + .10, w * 1.35], [h + .101, w * 1.6], [h + .22, w * 1.6]], 14, c); else { p.rock(.42, .1, .16, .16, [186, 174, 146]); p.rock(-.35, .22, .11, .10, [186, 174, 146]); } for (let k = 0; k < 4; k++) p.blade(Math.cos(k * 1.7) * w * 1.02, Math.sin(k * 1.7) * w * 1.02, h * (.3 + .4 * r()), .035, k * 1.7, -.02, [92, 118, 58], { tip: .3 }); return p.done(); },
 };
 // kind, seeds, how many, nearest and farthest distance, size
 const SET = {
   swamp: [['reeds', 3, 11, 1.7, 5, [.8, 1.3]], ['deadtree', 2, 5, 3.6, 7.5, [.8, 1.2]]], desert: [['cactus', 3, 6, 2.6, 8, [.7, 1.2]], ['rocks', 2, 5, 1.9, 7, [.6, 1.3]], ['scrub', 2, 8, 1.5, 5, [.8, 1.3]]], forest: [['trunk', 3, 11, 2.7, 8, [.9, 1.4]], ['fern', 3, 10, 1.5, 5, [.7, 1.2]]],
   snow: [['fir', 3, 10, 3.0, 8.5, [.8, 1.3]], ['snowrocks', 2, 4, 1.8, 6, [.6, 1.1]]], water: [['weed', 3, 9, 1.8, 5.5, [.8, 1.3]], ['coral', 3, 7, 1.6, 5, [.7, 1.3]], ['searocks', 2, 4, 2.2, 6, [.7, 1.4]]], cave: [['spike', 3, 11, 2.2, 7, [.7, 1.4]], ['gems', 2, 7, 1.6, 5, [.8, 1.6]]],
-  ruins: [['column', 3, 9, 2.4, 7.5, [.9, 1.2]], ['greens', 2, 9, 1.5, 5, [.6, 1.1]]], studio: [],
+  ruins: [['column', 3, 9, 2.4, 7.5, [.9, 1.2]], ['greens', 2, 9, 1.5, 5, [.6, 1.1]]], volcano: [['basalt', 3, 8, 2.8, 8, [.8, 1.7]], ['vent', 2, 5, 2.2, 6.5, [.7, 1.4]], ['blackrocks', 2, 7, 1.7, 6, [.6, 1.4]]], studio: [],
 };
-const ALIAS = { snowrocks: ['rocks', [204, 214, 228]], searocks: ['rocks', [70, 104, 104]], greens: ['scrub', [104, 128, 62]] }, FAR = 9;
+const ALIAS = { snowrocks: ['rocks', [204, 214, 228]], searocks: ['rocks', [70, 104, 104]], greens: ['scrub', [104, 128, 62]], blackrocks: ['rocks', [72, 62, 64]] }, FAR = 9;
 // Nothing tall stands straight behind the creature as you first see it, where it would seem to grow out of its head.
 const BACK = Math.atan2(-Math.cos(.66), -Math.sin(.66)), CLEAR = .34;
 function clear(a, near) { if (near < 2.2) return a; const d = Math.atan2(Math.sin(a - BACK), Math.cos(a - BACK)); return Math.abs(d) < CLEAR ? BACK + (d < 0 ? -1 : 1) * (CLEAR + Math.abs(d) * .5) : a; }
@@ -108,7 +127,7 @@ function props(name) {
   for (const [kind, seeds, many, near, far, [s0, s1]] of SET[name]) { const [fn, c] = ALIAS[kind] || [kind], shapes = Array.from({ length: seeds }, (_, k) => MAKE[fn](k + 1, c)); for (let k = 0; k < many * LEVELS[current()].props; k++) { const a = clear((slot++ * .618 + .1 * r()) * 6.28318, near), d = near + (far - near) * Math.sqrt((k + .5) / (many * LEVELS[current()].props)); out.push({ ...shapes[k % seeds], x: Math.cos(a) * d, z: Math.sin(a) * d, s: s0 + (s1 - s0) * r(), yaw: r() * 6.28318, near }); } }
   void total; return out;
 }
-function specks(name) { const r = random(99 + name.length), n = { fireflies: 26, dust: 34, motes: 30, snow: 90, bubbles: 34 }[LOOK[name].speck] || 0; return Array.from({ length: Math.round(n * LEVELS[current()].specks) }, () => [r() * 2 - 1, r(), r() * 2 - 1, r() * 6.28318, .5 + r()]); }
+function specks(name) { const r = random(99 + name.length), n = { fireflies: 26, dust: 34, motes: 30, snow: 90, bubbles: 34, embers: 46 }[LOOK[name].speck] || 0; return Array.from({ length: Math.round(n * LEVELS[current()].specks) }, () => [r() * 2 - 1, r(), r() * 2 - 1, r() * 6.28318, .5 + r()]); }
 
 // --- one frame -------------------------------------------------------------------------------------------------------------
 export class Habitat {
@@ -162,10 +181,11 @@ export class Habitat {
       if (kind === 'fireflies') { x += .25 * Math.sin(t * .5 * q + f); y = .15 + b * 1.5 + .12 * Math.sin(t * .8 + f * 3); z += .25 * Math.cos(t * .4 * q + f); r = .011; glow = Math.max(0, Math.sin(t * 1.6 * q + f)) ** 2; col = '236,255,130'; }
       else if (kind === 'snow') { y = 2.4 - (b * 2.4 + t * .30 * q) % 2.4; x += .12 * Math.sin(t * .9 + f); r = .006 + .007 * (q - .5); glow = .85; col = '255,255,255'; }
       else if (kind === 'bubbles') { y = (b * 2.4 + t * .22 * q) % 2.4; x += .05 * Math.sin(t * 2.2 + f); r = .007 + .012 * (q - .5); glow = .55; col = '210,250,255'; }
+      else if (kind === 'embers') { const u = (b + t * .13 * q) % 1; y = u * 2.6; x += .22 * Math.sin(t * .9 * q + f) + .5 * u * u; z += .16 * Math.cos(t * .7 + f); r = .0055 + .004 * (q - .5); glow = (1 - u) * (.65 + .35 * Math.sin(t * 7 * q + f * 5)); col = u < .4 ? '255,196,90' : '255,120,44'; }
       else if (kind === 'dust') { x = ((a + 1) * 2.6 + t * .35 * q) % 5.2 - 2.6; y = b * b * 1.2; r = .006; glow = .30; col = '255,232,190'; }
       else { x += .15 * Math.sin(t * .25 * q + f); y += .10 * Math.sin(t * .33 + f * 2); r = .006; glow = .28 + .22 * Math.sin(t * .7 + f); }
       x = fx + x * size - eye[0]; y = fy + y * size - eye[1]; z = fz + z * size - eye[2]; const away = -(x * Z[0] + y * Z[1] + z * Z[2]); if (away < D * .3 || (away < D) !== front) continue; const sx = w / 2 + (x * X[0] + z * X[2]) * F / away, sy = h / 2 - lift * h / 2 - (x * Y[0] + y * Y[1] + z * Y[2]) * F / away, R = Math.max(.6, r * size * F / away); if (sx < -9 || sy < -9 || sx > w + 9 || sy > h + 9 || glow < .03) continue;
-      ctx.fillStyle = `rgba(${col},${(glow * (front ? .8 : .6)).toFixed(2)})`; ctx.beginPath(); ctx.arc(sx, sy, R, 0, 6.2832); if (kind === 'bubbles') { ctx.lineWidth = Math.max(.7, R * .25); ctx.strokeStyle = ctx.fillStyle; ctx.stroke(); } else ctx.fill(); if (kind === 'fireflies') { ctx.fillStyle = `rgba(${col},${(glow * .16).toFixed(2)})`; ctx.beginPath(); ctx.arc(sx, sy, R * 3.6, 0, 6.2832); ctx.fill(); }
+      ctx.fillStyle = `rgba(${col},${(glow * (front ? .8 : .6)).toFixed(2)})`; ctx.beginPath(); ctx.arc(sx, sy, R, 0, 6.2832); if (kind === 'bubbles') { ctx.lineWidth = Math.max(.7, R * .25); ctx.strokeStyle = ctx.fillStyle; ctx.stroke(); } else ctx.fill(); if (kind === 'fireflies' || kind === 'embers') { ctx.fillStyle = `rgba(${col},${(glow * .16).toFixed(2)})`; ctx.beginPath(); ctx.arc(sx, sy, R * 3.6, 0, 6.2832); ctx.fill(); }
     } ctx.restore();
   }
 }

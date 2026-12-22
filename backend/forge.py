@@ -10,7 +10,7 @@ from typing import AsyncIterator
 from jev_lab.core import BudgetLedger, JevRequestError, SemanticEngine, utc_now
 from .asked import missing_things, number_notes, number_orders
 from .special import details
-from .firstwords import lent as lent_parts, orders as first_words
+from .firstwords import first as first_words, lent as lent_parts
 from .told import explain, landed
 from .clothes import figure
 from .card import card, questions as card_questions

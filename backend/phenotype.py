@@ -163,7 +163,7 @@ def parts_of(a: Answers, state: dict, coat: dict) -> dict:
         if a.said("horn_style") or not kind: kind = HORN_STYLES.get(a["horn_style"], "curved")
         antler = kind in {"antlers", "small_antlers", "palmate"}; scale = {"small_antlers": .5, "palmate": 1.1}.get(kind, 1.0) * a.factor("horn_scale") * (1 + .10 * (float(a["menace"]) - 2) if not state["natural"] else 1); base = linear("6a4a30") if antler else linear("4a3c30") if kind != "nubs" else coat["forehead"]["main"]
         parts["horns"] = {"kind": "antlers" if antler else kind, "scale": round(scale, 3), "main": colour("horn_color", base), "tip": colour("horn_color", linear("d8c8a8") if antler else [x * .5 for x in base]), "gloss": {"matte": .05, "gloss": .9}.get(a["horn_finish"], .3)}
-        gene = "has_horns" if a["has_horns"] else "defence"; a.because("horns", f"{'Antlers' if antler else 'Horns'}{' shaped like those of a ' + donor['name'].lower() if given and kind == given and donor else ''}" + (" to defend itself" if gene == "defence" else ""), "appendage_like" if given and kind == given and not a.said("has_horns") else gene)
+        gene = "has_horns" if a["has_horns"] else "defence"; a.because("horns", f"{'Antlers' if antler else 'A crown of spikes' if kind == 'crown' else 'Horns'}{' shaped like those of a ' + donor['name'].lower() if given and kind == given and donor else ''}" + (" to defend itself" if gene == "defence" else ""), "appendage_like" if given and kind == given and not a.said("has_horns") else gene)
     if a["has_wings"] and state.get("folded"): a.because("wings", "Its wings lie folded along its sides, part of the same skin", "has_wings")
     elif a["has_wings"]:
         kind = WING_KINDS.get(a["wing_style"], "feathered"); main = colour("wing_color", coat["saddle"]["main"] if a["surface"] != "stone" else coat["flank"]["main"]); pairs = max(1, min(3, {"four": 2, "six": 3}.get(a["wing_count"], 1)))
@@ -307,7 +307,7 @@ def wears(ph: dict, genome: dict, a: Answers, decisions: list[dict] | None = Non
         wear(ph, worn or accent)
         if worn: ph["why"].setdefault("body", []).insert(0, {"text": f"{'Orange' if worn == 'ember' else called_colour(worn).capitalize()} clothes suit what it does", "kind": a.source("garment"), "gene": "garment"})
     born(ph, genome, a)
-    said = [o for o in genome.get("said") or [] if o["do"] in {*PARTS, "count"} or o["do"] == "wear" and ph["second"] is None or o["do"] != "wear" and there(ph, o["part"])]; done = revise(ph, said); ph.clear() if done is not ph else None; ph.update(done)                    # what the first sentence says about one part, done the way an edit does it
+    said = [o for o in genome.get("said") or [] if o["do"] in {*PARTS, "count", "pattern"} or o["do"] == "wear" and ph["second"] is None or o["do"] != "wear" and "part" in o and there(ph, o["part"])]; done = revise(ph, said); ph.clear() if done is not ph else None; ph.update(done)                    # what the first sentence says about one part, done the way an edit does it
     both_show(ph, genome, decisions, a); mirror(ph)
     if any(o["do"] == "over" and o["value"] == a["growth"] for o in said): return
     growing = {"crystals": "crystal", "frost": "ice"}.get(a["growth"]); worn = {a[f"{r}_surface"] for r in PLACE_OF} | {a["wing_style"], surface}

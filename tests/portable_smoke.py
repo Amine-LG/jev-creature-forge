@@ -23,11 +23,11 @@ with TestClient(app) as client:
     root_response = client.get('/')
     asset_response = client.get('/static/anatomy-contract.json')
     assert root_response.status_code == asset_response.status_code == 200
-    assert root_response.headers['cache-control'] == asset_response.headers['cache-control'] == 'no-store, max-age=0'
+    assert root_response.headers['cache-control'] == asset_response.headers['cache-control'] == 'no-cache'
     assert '/static/app.js' in root_response.text and './ui/progress.js' in client.get('/static/app.js').text
     info = client.get('/api/info').json()
     assert info['model'] == 'jev-1.16.0'
-    assert [wave['id'] for wave in info['schema']['waves']] == ['concept', 'routing', 'structure', 'morphology', 'detail']
+    assert [wave['id'] for wave in client.get('/api/schema').json()['waves']] == ['concept', 'routing', 'structure', 'morphology', 'detail']
     assert info['budget']['phase_reserved'] == 0
 print('Standalone startup, API and static assets passed; no Jev calls.')
 

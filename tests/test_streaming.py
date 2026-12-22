@@ -3,6 +3,7 @@ import asyncio
 
 import httpx
 import pytest
+from starlette.requests import Request
 
 import backend.app as server
 
@@ -19,7 +20,7 @@ def slow(monkeypatch):
             await asyncio.sleep(30 if "slow" in prompt else 0)
             yield {"type": "done", "prompt": prompt}
         finally: state["stopped"].append(prompt)
-    monkeypatch.setattr(server, "generate", generate); monkeypatch.setattr(server, "get_api_key", lambda: "test"); monkeypatch.setattr(server, "run_lock", server.Turns())
+    monkeypatch.setattr(server, "generate", generate); monkeypatch.setattr(server.visitors, "own_key", lambda: "test"); monkeypatch.setattr(server, "run_lock", server.Turns())
     return state
 
 
@@ -36,7 +37,7 @@ def test_a_new_request_replaces_the_running_one(slow):
 
 def test_a_dropped_connection_stops_the_work(slow):
     async def drop():
-        gen = server.generate("slow one"); response = await server.begin(gen); body = response.body_iterator; assert "understanding" in await anext(body)
+        gen = server.generate("slow one"); response = await server.begin(gen, Request({"type": "http", "headers": [], "client": ("127.0.0.1", 1)})); body = response.body_iterator; assert "understanding" in await anext(body)
         waiting = asyncio.ensure_future(anext(body)); await asyncio.sleep(.02); waiting.cancel(); await asyncio.gather(waiting, return_exceptions=True); await asyncio.sleep(.02)
     asyncio.run(drop()); assert slow["stopped"] == ["slow one"] and not server.run_lock.locked()
 

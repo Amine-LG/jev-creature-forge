@@ -53,7 +53,7 @@ def test_public_info_never_exposes_environment_key(monkeypatch):
     assert response.json()["key_configured"] is True
     assert response.json()["key_source"] == "environment"
     assert secret not in response.text
-    assert len(response.json()["schema"]["waves"]) == len(WAVES)
+    assert len(TestClient(app).get("/api/schema").json()["waves"]) == len(WAVES) and len(response.content) < 1000
 
 
 def test_runtime_api_key_is_process_local_clearable_and_never_echoed(monkeypatch):

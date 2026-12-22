@@ -361,7 +361,7 @@ def horns(ph: dict, o: dict) -> tuple[str, str | None]:
     old = parts.get("horns"); style = {"straight": "straight_long", "branching": "antlers"}.get(kind, kind or "curved"); brown = linear("6a4a30" if style == "antlers" else "4a3c30")
     if old and not lent and (not kind or old["kind"] == style): raise Cannot("It already has horns.")
     parts["horns"] = lent or {"kind": style, "scale": old["scale"] if old else 1.0, "main": brown, "tip": linear("d8c8a8") if style == "antlers" else [x * .5 for x in brown], "gloss": .3}; dress(ph, parts["horns"]); ph["why"]["horns"] = []
-    return ("Antlers" if parts["horns"]["kind"] == "antlers" else "Horns") + (f" of {a(called(source))}" if source else ""), None
+    return {"antlers": "Antlers", "crown": "A crown of spikes"}.get(parts["horns"]["kind"], "Horns") + (f" of {a(called(source))}" if source else ""), None
 
 
 GREAT = dict.fromkeys(("african_elephant", "asian_elephant"), "elephant")                                                          # ears with a shape of their own
@@ -546,6 +546,8 @@ def count(ph: dict, o: dict, source: str | None = None) -> tuple[str, str | None
         if not n: return horns(ph, {"on": False})
         if not ph["parts"].get("horns"): horns(ph, {"on": True})
         row, want = ph["parts"]["horns"], min(n, 2)
+        if row["kind"] == "crown" and n <= 2: row["kind"] = "curved"; ph["why"]["horns"] = []; row.pop("count", None); return ("Two horns", None) if n == 2 else (row.update(count=1) or "One horn", None)      # a comb of spikes is not a pair of horns
+        if row["kind"] == "crown": raise Cannot(f"{WORD.get(n, str(n)).capitalize()} horns do not fit here, so it keeps its crown of small spikes.")
         if row.get("count", 2) == want: raise Cannot(f"It already has {'one horn' if want == 1 else 'two horns'}." if n <= 2 else "Two horns are the most that fit, so it has two.")
         row.pop("count", None)
         if want == 1: row["count"] = 1
@@ -799,12 +801,16 @@ def over(ph: dict, o: dict) -> tuple[str, str | None]:
     return GROWS[value].format(p="it" if whole else f"its {shown(part)}"), None
 
 
+def called_shade(value: str) -> str: return {"crimson": "red", "cobalt": "blue", "emerald": "green", "deep_red": "dark red", "ice_blue": "pale blue"}.get(value, value.replace("_", " "))
+
+
 def pattern(ph: dict, o: dict) -> tuple[str, str | None]:
-    from .phenotype import linear
-    if ph["pattern"] == o["value"]: raise Cannot(f"It already has {o['value']}." if o["value"] != "none" else "It has no pattern to remove.")
+    from .phenotype import COLORS, linear
+    ink = [round(x * .95, 5) for x in linear(COLORS[o["color"]])] if o.get("color") else None
+    if ph["pattern"] == o["value"] and (ink is None or ink == ph["ink"]): raise Cannot(f"It already has {o['value']}." if o["value"] != "none" else "It has no pattern to remove.")
     ph["pattern"] = o["value"]
-    if o["value"] != "none": ph["ink"] = [x * .9 for x in linear("1c130d")]
-    return f"{o['value'].capitalize()} around the body" if o["value"] != "none" else "One plain coat without a pattern", None
+    if o["value"] != "none": ph["ink"] = ink or [x * .9 for x in linear("1c130d")]
+    return f"{(called_shade(o['color']) + ' ' + o['value']).capitalize() if ink else o['value'].capitalize()} around the body" if o["value"] != "none" else "One plain coat without a pattern", None
 
 
 SETTING = {"forest": "forest", "savanna": "desert", "grassland": "forest", "desert": "desert", "mountain": "ruins", "tundra": "snow", "swamp": "swamp", "river": "swamp", "coast": "water", "ocean": "water", "cave": "cave", "ruins": "ruins", "urban": "ruins", "arctic": "snow", "cold": "snow", "temperate": "forest", "hot": "desert", "tropical": "swamp"}      # which of the eight comes closest

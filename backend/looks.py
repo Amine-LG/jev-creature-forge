@@ -7,10 +7,10 @@ import json
 import time
 import uuid
 
-from jev_lab.core import BudgetLedger, JevRequestError, SemanticEngine, utc_now
-from .config import ARTIFACTS, LEDGER, MODEL, PASS_ID, PASS_SOFT_CAP
+from jev_lab.core import JevRequestError, SemanticEngine, utc_now
+from .config import MODEL
 from .errors import InvalidOperation
-from .runtime_settings import get_api_key
+from .visitors import folder, get_api_key, ledger as open_ledger
 from .species import NONE, library, options, plan_of
 
 LOOK_CALL_CAP = 2
@@ -56,10 +56,10 @@ async def look(image: bytes, genome: dict) -> dict:
     if not api_key:
         raise RuntimeError("A TypeSafe API key is not configured")
     run_id = "look-" + time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:8]
-    output = ARTIFACTS / run_id
+    output = folder(run_id)
     output.mkdir(parents=True, exist_ok=False)
     (output / ("picture.png" if image[:4] == b"\x89PNG" else "picture.jpg")).write_bytes(image)
-    ledger = BudgetLedger(LEDGER, pass_id=PASS_ID, pass_cap=PASS_SOFT_CAP)
+    ledger = open_ledger()
     engine = SemanticEngine(ledger=ledger, run_id=run_id, cap=LOOK_CALL_CAP, output=output, api_key=api_key, concurrency=1)
     species_id = genome.get("species_like")
     try:

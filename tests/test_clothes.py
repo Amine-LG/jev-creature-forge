@@ -67,3 +67,9 @@ def test_clothes_for_an_animal_end_in_a_sentence():
     from backend.asked import missing_things
     wolf = json.loads((Path(__file__).parent / "fixtures" / "edits" / "wolf.json").read_text()); ph = build(wolf["genome"], wolf["decisions"]); assert any("clothes only fit" in x for x in missing_things("a wolf in a red jacket", ph))
     got = apply_answers(wolf["genome"], CALM, history=wolf["decisions"], instruction="give it a red jacket"); assert "clothes only fit" in got["note"]
+
+
+def test_a_centaur_in_a_red_shirt_wears_it():
+    """'Put clothes on it' names no part of the body; the first sentence may still say it about a body that is dressed already."""
+    ph = build({**MERMAID["genome"], "said": [{"do": "dress"}, {"do": "paint", "part": "clothes", "value": "crimson"}]}, HISTORY)
+    hue = [round(x, 5) for x in linear(COLORS["crimson"])]; assert [round(x, 5) for x in ph["clothes"]["color"]] == hue

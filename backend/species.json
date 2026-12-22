@@ -10906,5 +10906,707 @@
    "diet": "insects",
    "lifestyle": "foraging"
   }
+ },
+ "reef_manta_ray": {
+  "name": "Manta ray",
+  "latin": "Mobula alfredi",
+  "family": "fish",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 220.0,
+   "tail_cm": null,
+   "mass_kg": 700.0
+  },
+  "sources": {
+   "page": "Reef manta ray",
+   "url": "https://en.wikipedia.org/wiki/Reef_manta_ray?oldid=1374816135",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "24282c",
+    "2c3136",
+    "f0f0ec"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "0a0a0c",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "tropical",
+   "diet": "meat",
+   "lifestyle": "swimming"
+  }
+ },
+ "common_stingray": {
+  "name": "Stingray",
+  "latin": "Dasyatis pastinaca",
+  "family": "fish",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 60.0,
+   "tail_cm": null,
+   "mass_kg": 10.0
+  },
+  "sources": {
+   "page": "Common stingray",
+   "url": "https://en.wikipedia.org/wiki/Common_stingray?oldid=1387132663",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "6a604c",
+    "7a7058",
+    "eeeae0"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "b8a860",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "swimming"
+  }
+ },
+ "european_eel": {
+  "name": "Eel",
+  "latin": "Anguilla anguilla",
+  "family": "fish",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 70.0,
+   "tail_cm": null,
+   "mass_kg": 1.0
+  },
+  "sources": {
+   "page": "European eel",
+   "url": "https://en.wikipedia.org/wiki/European_eel?oldid=1392671638",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Adults in the yellow phase are typically around 45–65 centimetres (18–26 in) and rarely reach more than 1.0 metre (3 ft 3 in), but they can reach a length of up to 1.33 metres (4 ft 4 in) in exceptional cases."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "3a4030",
+    "565c40",
+    "d8d0a0"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "c8b860",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "river",
+   "climate": "temperate",
+   "diet": "fish",
+   "lifestyle": "swimming"
+  }
+ },
+ "humpback_anglerfish": {
+  "name": "Anglerfish",
+  "latin": "Melanocetus johnsonii",
+  "family": "fish",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 15.0,
+   "tail_cm": null,
+   "mass_kg": 0.3
+  },
+  "sources": {
+   "page": "Humpback anglerfish",
+   "url": "https://en.wikipedia.org/wiki/Humpback_anglerfish?oldid=1390416659",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "1c1614",
+    "261e1a",
+    "1a1412"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "5a8a9a",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "cold",
+   "diet": "fish",
+   "lifestyle": "ambush"
+  }
+ },
+ "common_seahorse": {
+  "name": "Seahorse",
+  "latin": "Hippocampus kuda",
+  "family": "fish",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 15.0,
+   "tail_cm": null,
+   "mass_kg": 0.02
+  },
+  "sources": {
+   "page": "Hippocampus kuda",
+   "url": "https://en.wikipedia.org/wiki/Hippocampus_kuda?oldid=1362931956",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "c89a34",
+    "d8ae4c",
+    "ecd9a0"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "bands"
+  },
+  "eye": {
+   "iris": "c8a050",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "tropical",
+   "diet": "meat",
+   "lifestyle": "swimming"
+  }
+ },
+ "longspine_porcupinefish": {
+  "name": "Pufferfish",
+  "latin": "Diodon holocanthus",
+  "family": "fish",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 25.0,
+   "tail_cm": null,
+   "mass_kg": 0.8
+  },
+  "sources": {
+   "page": "Long-spine porcupinefish",
+   "url": "https://en.wikipedia.org/wiki/Long-spine_porcupinefish?oldid=1387346558",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a88a5a",
+    "c4a878",
+    "f4f0e4"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "spots"
+  },
+  "eye": {
+   "iris": "d8c060",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "tropical",
+   "diet": "meat",
+   "lifestyle": "swimming"
+  }
+ },
+ "moon_jellyfish": {
+  "name": "Jellyfish",
+  "latin": "Aurelia aurita",
+  "family": "jelly",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 30.0,
+   "tail_cm": null,
+   "mass_kg": 0.5
+  },
+  "sources": {
+   "page": "Aurelia aurita",
+   "url": "https://en.wikipedia.org/wiki/Aurelia_aurita?oldid=1383738367",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "cfd6ea",
+    "dfe4f2",
+    "e8d8ea"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "1a1a22",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "swimming"
+  }
+ },
+ "european_squid": {
+  "name": "Squid",
+  "latin": "Loligo vulgaris",
+  "family": "cephalopod",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 35.0,
+   "tail_cm": null,
+   "mass_kg": 1.2
+  },
+  "sources": {
+   "page": "European squid",
+   "url": "https://en.wikipedia.org/wiki/European_squid?oldid=1369871122",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "The European squid can grow up to 30–40 cm in the mantle length, but more usually they are 15–25 cm long."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "c89a90",
+    "dcb8ae",
+    "f0e2dc"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "spots"
+  },
+  "eye": {
+   "iris": "b8c0b0",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "temperate",
+   "diet": "fish",
+   "lifestyle": "swimming"
+  }
+ },
+ "edible_crab": {
+  "name": "Crab",
+  "latin": "Cancer pagurus",
+  "family": "crustacean",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 15.0,
+   "tail_cm": null,
+   "mass_kg": 2.0
+  },
+  "sources": {
+   "page": "Cancer pagurus",
+   "url": "https://en.wikipedia.org/wiki/Cancer_pagurus?oldid=1392671703",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Males typically have a carapace 60 mm (2+1⁄4 in) long, and females 98 mm (3+3⁄4 in) long, although they may reach up to 150 mm (6 in) long in exceptional cases."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a85a34",
+    "b86a40",
+    "e8d4b8"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "cold",
+   "diet": "meat",
+   "lifestyle": "foraging"
+  }
+ },
+ "european_lobster": {
+  "name": "Lobster",
+  "latin": "Homarus gammarus",
+  "family": "crustacean",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 45.0,
+   "tail_cm": null,
+   "mass_kg": 4.0
+  },
+  "sources": {
+   "page": "Homarus gammarus",
+   "url": "https://en.wikipedia.org/wiki/Homarus_gammarus?oldid=1391547812",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "24304c",
+    "2e3e5e",
+    "b87a50"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "0a0a0c",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "cold",
+   "diet": "omnivore",
+   "lifestyle": "foraging"
+  }
+ },
+ "housefly": {
+  "name": "Fly",
+  "latin": "Musca domestica",
+  "family": "insect",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 0.7,
+   "tail_cm": null,
+   "mass_kg": 1e-05
+  },
+  "sources": {
+   "page": "Housefly",
+   "url": "https://en.wikipedia.org/wiki/Housefly?oldid=1388382407",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Authors sometimes choose the housefly to speak of the brevity of life, as in William Blake's 1794 poem \"The Fly\", which deals with mortality subject to uncontrollable circumstances.\n\n\n== Description ==\nAdult houseflies are usually 6 to 7 mm (1⁄4 to 9⁄32 in) long with a wingspan of 13 to 15 mm (1⁄2 to 19⁄32 in)."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "4a4a48",
+    "5a5a56",
+    "6e6858"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "8a2a20",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "temperate",
+   "diet": "omnivore",
+   "lifestyle": "flying"
+  }
+ },
+ "red_wood_ant": {
+  "name": "Ant",
+  "latin": "Formica rufa",
+  "family": "insect",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 0.8,
+   "tail_cm": null,
+   "mass_kg": 1e-05
+  },
+  "sources": {
+   "page": "Formica rufa",
+   "url": "https://en.wikipedia.org/wiki/Formica_rufa?oldid=1391087205",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Workers are polymorphic, measuring 4.5–9 mm in length."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5a2418",
+    "8a3a22",
+    "2a1612"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "omnivore",
+   "lifestyle": "foraging"
+  }
+ },
+ "emperor_dragonfly": {
+  "name": "Dragonfly",
+  "latin": "Anax imperator",
+  "family": "insect",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 7.8,
+   "tail_cm": null,
+   "mass_kg": 0.001
+  },
+  "sources": {
+   "page": "Emperor dragonfly",
+   "url": "https://en.wikipedia.org/wiki/Emperor_dragonfly?oldid=1378655735",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "It is 73–82 mm (2.9–3.2 in) long, with average being 78 mm (3.1 in) and males growing larger than females."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "3a8ab0",
+    "5aa86a",
+    "2a5a78"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "bands"
+  },
+  "eye": {
+   "iris": "4a9ab0",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "lake",
+   "climate": "temperate",
+   "diet": "insects",
+   "lifestyle": "flying"
+  }
+ },
+ "meadow_grasshopper": {
+  "name": "Grasshopper",
+  "latin": "Pseudochorthippus parallelus",
+  "family": "insect",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 2.0,
+   "tail_cm": null,
+   "mass_kg": 0.0003
+  },
+  "sources": {
+   "page": "Pseudochorthippus parallelus",
+   "url": "https://en.wikipedia.org/wiki/Pseudochorthippus_parallelus?oldid=1334919449",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "6a9a3c",
+    "82aa4c",
+    "b8b870"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "5a4a2a",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "temperate",
+   "diet": "plants",
+   "lifestyle": "ambush"
+  }
+ },
+ "garden_snail": {
+  "name": "Snail",
+  "latin": "Cornu aspersum",
+  "family": "gastropod",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 3.5,
+   "tail_cm": null,
+   "mass_kg": 0.01
+  },
+  "sources": {
+   "page": "Cornu aspersum",
+   "url": "https://en.wikipedia.org/wiki/Cornu_aspersum?oldid=1388856172",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8a7a62",
+    "9c8c72",
+    "a89c84",
+    "0",
+    "8a7a62",
+    "9c8c72",
+    "0",
+    "7a4a26",
+    "c8a878"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "bands"
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "temperate",
+   "diet": "plants",
+   "lifestyle": "nocturnal"
+  }
  }
 }

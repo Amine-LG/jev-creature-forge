@@ -152,7 +152,7 @@ def _legacy_constraints(prompt: str) -> dict[str, dict]:
             locked[gene] = _constraint(value, (match.group() + suffix).strip())
             locked[gene]["color_token"] = match.group()
             locked[gene]["color_span"] = [match.start(), match.end()]
-        elif "primary_color" not in locked and not re.match(rf"\W*(?:[\w-]+ )?(?:{WORN})\b", text[match.end():]):      # the red of a red shirt is not the colour of the skin
+        elif "primary_color" not in locked and not re.match(rf"\W*(?:[\w-]+ )?(?:{WORN}|{MARKS})\b", text[match.end():]):      # the red of a red shirt is not the colour of the skin
             locked["primary_color"] = _constraint(value, match.group())
 
     if re.search(r"\b(?:clothes|clothing|tunic|robe)\b", text):
@@ -339,6 +339,7 @@ def resolve_constraint_support(records: list[dict], genome: dict) -> list[dict]:
     return resolved
 
 
+MARKS = r"stripes?|spots?|dots?|speckles?|freckles|patches|bands?|rings?|markings?|patterns?|tips?|collars?"                # what a colour may belong to without being the colour of the skin
 CREATIVE_GENES = {"temperament", "pattern", "secondary_color", "expression", "adaptation", "strangeness"}
 
 

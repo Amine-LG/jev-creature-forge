@@ -5,7 +5,7 @@ import pytest
 
 from backend.asked import MOST, counts, many, missing_things, number_notes, number_orders, have
 from backend.crosses import mentions
-from backend.firstwords import lent, orders as first_words
+from backend.firstwords import first as first_words, lent
 from backend.phenotype import build
 from backend.revise import there, valid
 from backend.special import BACKS, NOSES, TUSKS, SPECIAL, details, marks

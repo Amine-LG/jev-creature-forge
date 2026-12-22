@@ -2,15 +2,17 @@
 import asyncio
 import json
 import math
+import os
 import sqlite3
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from . import visitors
+from .assets import Assets
 from .config import ROOT, MODEL, LEDGER, PASS_ID, PASS_SOFT_CAP
 from .card import valid as valid_card
 from .told import explain
@@ -20,12 +22,7 @@ from .looks import decode_image, look
 from .migrations import migrate_genome
 from .phenotype import alternatives, build, without_jev
 from .revise import PARTS, SETTINGS, valid as valid_edits
-from .runtime_settings import (
-    api_key_status,
-    clear_runtime_api_key,
-    get_api_key,
-    set_runtime_api_key,
-)
+from .runtime_settings import api_key_status, clear_runtime_api_key, set_runtime_api_key
 from .schema import GENES, LIKENESS_GENE_IDS, PRESENCE_GENE_IDS, public_schema
 from .errors import InvalidOperation
 from .scopes import validate_properties
@@ -36,13 +33,16 @@ app = FastAPI(
     description="Local semantic creature compiler powered by Jev and deterministic 3D anatomy.",
     version="2.0.0",
 )
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
-app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver", *visitors.HOSTS])
+app.mount("/static", Assets(directory=ROOT / "static", long=visitors.PUBLIC), name="static")
+
+
 class Turns:
     """One forge at a time for each open page. Two pages, or two people, never stop each other's work."""
     def __init__(self): self.pages: dict[str, dict] = {}
     def of(self, page: str) -> dict: return self.pages.setdefault(page, {"lock": asyncio.Lock(), "stop": None})
-    def locked(self) -> bool: return any(t["lock"].locked() for t in self.pages.values())
+    def locked(self) -> bool: return self.busy() > 0
+    def busy(self, start: str = "") -> int: return sum(t["lock"].locked() for page, t in self.pages.items() if page.startswith(start))
     def tidy(self, page: str) -> None:
         if len(self.pages) > 50 and not self.pages[page]["lock"].locked(): self.pages.pop(page)
 
@@ -159,19 +159,24 @@ class LookRequest(GenomeBody):
     image: str = Field(max_length=9_000_000)
 
 
+SAFE = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY"}
+
+
 @app.middleware("http")
 async def local_guard(request: Request, call_next):
     if request.method == "POST":
         origin = request.headers.get("origin")
-        allowed_origins = {"http://127.0.0.1:8050", "http://localhost:8050"}
+        allowed_origins = {"http://127.0.0.1:8050", "http://localhost:8050", *(f"https://{h}" for h in visitors.HOSTS)}
         if request.url.hostname in {"localhost", "127.0.0.1"}:
             allowed_origins.add(f"{request.url.scheme}://{request.url.netloc}")
         if request.headers.get("x-creature-forge") != "1" or (origin and origin not in allowed_origins):
             return JSONResponse({"detail": "Local request header/origin required"}, status_code=403)
+        size = request.headers.get("content-length", "")
+        if not size.isdigit() or int(size) > (9_500_000 if request.url.path == "/api/look" else 2_000_000):
+            return JSONResponse({"detail": "This request is too large."}, status_code=413)
     response = await call_next(request)
-    if request.url.path == "/" or request.url.path.startswith("/static/"):
-        response.headers["Cache-Control"] = "no-store, max-age=0"
-        response.headers["Pragma"] = "no-cache"
+    response.headers.update(SAFE)
+    if request.url.path == "/": response.headers["Cache-Control"] = "no-cache"
     return response
 
 
@@ -195,16 +200,25 @@ async def storage_error(request: Request, error: Exception):
 
 
 @app.get("/api/info")
-async def info(response: Response):
+async def info(request: Request, response: Response):
     response.headers["Cache-Control"] = "no-store"
+    if visitors.PUBLIC:                                              # nothing about the owner's key or calls, to anybody
+        return {"model": MODEL, "key_configured": False, "key_source": "none", **visitors.status(request)}
     return {"model": MODEL, **api_key_status(),
-            "schema": public_schema(),
             "budget": BudgetLedger(LEDGER, pass_id=PASS_ID, pass_cap=PASS_SOFT_CAP).counts()}
+
+
+@app.get("/api/schema")
+async def schema():
+    """Every question Jev may be asked, for people who want to read them. The page does not need it."""
+    return public_schema()
 
 
 @app.post("/api/settings/api-key")
 async def configure_api_key(request: Request):
     """Set or clear a process-local key without ever echoing the submitted value."""
+    if visitors.PUBLIC:
+        raise HTTPException(403, "On this site your key stays in your browser.")
     if run_lock.locked():
         raise HTTPException(409, "A creature is still being made. Change the key when it is done.")
     try:
@@ -227,16 +241,14 @@ async def configure_api_key(request: Request):
 
 
 def page_of(request: Request) -> str:
-    return request.headers.get("x-creature-page", "")[:40]
+    page = request.headers.get("x-creature-page", "")[:40]
+    return f"{visitors.visitor(request)} {page}" if visitors.PUBLIC else page
 
 
-async def begin(iterator, page: str = ""):
-    try:
-        key = get_api_key()
-    except ValueError as error:
-        raise HTTPException(503, str(error)) from None
-    if not key:
-        raise HTTPException(503, "Making creatures needs a Jev key: the TypeSafe API key you can add in Settings. The ready-made creatures work without one.")
+async def begin(iterator, request: Request):
+    page = page_of(request)
+    if visitors.PUBLIC and not run_lock.of(page)["lock"].locked() and (run_lock.busy() >= visitors.AT_ONCE or run_lock.busy(page.split()[0]) >= 3):
+        raise HTTPException(503, "Many creatures are being made right now. Try again in a moment.")
     # A new submission replaces the one before it from the same page: the old run stops, its calls with it.
     running = run_lock.of(page); lock = running["lock"]
     if lock.locked() and running["stop"]:
@@ -246,7 +258,12 @@ async def begin(iterator, page: str = ""):
         await asyncio.wait_for(lock.acquire(), 2 if lock.locked() and running["stop"] else .05)
     except (asyncio.TimeoutError, TimeoutError):
         raise HTTPException(409, "One creature at a time: the last one is still being made.") from None
-    stop = running["stop"] = asyncio.Event()
+    try:
+        key, shared = visitors.pays(request)                         # after the lock: a second click never costs a second creature
+    except ValueError as error:
+        lock.release(); run_lock.tidy(page)
+        raise HTTPException(503, str(error)) from None
+    stop = running["stop"] = asyncio.Event(); run_id = None
     line = lambda event: json.dumps(event, ensure_ascii=False, allow_nan=False) + "\n"
 
     async def clean_up(step):
@@ -257,10 +274,12 @@ async def begin(iterator, page: str = ""):
             await iterator.aclose()
         finally:
             if running["stop"] is stop: running["stop"] = None
+            visitors.forget(run_id)
             lock.release(); run_lock.tidy(page)
 
     async def events():
-        step, halt = None, asyncio.ensure_future(stop.wait())
+        nonlocal run_id
+        visitors.use(key, shared); step, halt = None, asyncio.ensure_future(stop.wait())
         try:
             while True:
                 step = asyncio.ensure_future(anext(iterator))
@@ -271,6 +290,7 @@ async def begin(iterator, page: str = ""):
                     event = step.result()
                 except StopAsyncIteration:
                     return
+                run_id = event.get("run_id") or run_id
                 yield line(event)
         except JevRequestError as error:
             yield line({"type": "error", "code": error.code, "message": str(error)})
@@ -289,17 +309,17 @@ async def begin(iterator, page: str = ""):
 
 @app.post("/api/generate")
 async def create(settings: GenerateRequest, request: Request):
-    return await begin(generate(settings.prompt.strip()), page_of(request))
+    return await begin(generate(settings.prompt.strip()), request)
 
 
 @app.post("/api/mutate")
 async def change(settings: MutateRequest, request: Request):
-    return await begin(mutate(settings.prompt.strip(), settings.genome, settings.history, settings.mode, settings.property_id), page_of(request))
+    return await begin(mutate(settings.prompt.strip(), settings.genome, settings.history, settings.mode, settings.property_id), request)
 
 
 @app.post("/api/edit")
 async def plain_edit(settings: EditRequest, request: Request):
-    return await begin(edit(settings.prompt.strip(), settings.instruction.strip(), settings.genome, settings.history, settings.part), page_of(request))
+    return await begin(edit(settings.prompt.strip(), settings.instruction.strip(), settings.genome, settings.history, settings.part), request)
 
 
 @app.post("/api/phenotype")
@@ -328,8 +348,8 @@ async def runner_up(settings: SwitchRequest):
 @app.post("/api/look")
 async def look_at(settings: LookRequest, request: Request):
     """Optional: ask Jev what the current picture shows. Reports only."""
-    if not get_api_key():
-        raise HTTPException(503, "Making creatures needs a Jev key: the TypeSafe API key you can add in Settings. The ready-made creatures work without one.")
+    try: visitors.use(*visitors.pays(request))
+    except ValueError as error: raise HTTPException(503, str(error)) from None
     lock = run_lock.of(page_of(request))["lock"]
     if lock.locked():
         raise HTTPException(409, "One creature at a time: the last one is still being made.")
@@ -346,4 +366,4 @@ async def look_at(settings: LookRequest, request: Request):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=8050, access_log=False)
+    uvicorn.run(app, host=os.environ.get("FORGE_BIND", "127.0.0.1"), port=int(os.environ.get("FORGE_PORT", 8050)), access_log=False)

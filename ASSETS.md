@@ -32,6 +32,16 @@ Loaded only when somebody chooses High, one sky and one ground at a time. All fr
 | env/kiara_7_late-afternoon.hdr | Kiara 7 Late-Afternoon |
 | ground/snow.jpg | snow_02 |
 | ground/leaves.jpg | brown_mud_leaves_01 |
-| ground/mud.jpg, sand.jpg, rock.jpg | downloaded from the same place in the same way; the exact asset names were not kept |
+| ground/mud.jpg | brown_mud_03 |
+| ground/sand.jpg | sandy_gravel_02 |
+| ground/rock.jpg | rocks_ground_02 |
 
 [three.js](https://threejs.org) r188 (static/vendor/three, MIT licence) draws High.
+
+## Letters
+
+[Bricolage Grotesque](https://github.com/ateliertriay/bricolage), Copyright 2022 The Bricolage Grotesque Project Authors, [SIL Open Font License 1.1](https://openfontlicense.org). Latin subset, unchanged. The licence stands next to the file in `static/ui/fonts`.
+
+## May all of this be published?
+
+Yes. CC0 asks for nothing. CC BY 4.0 asks for the author, the source, the licence and a note that it was changed: all four are above, in `static/assets3d/credits.json`, in the page's credits and inside every downloaded creature. MIT and the Open Font License ask that their text stays with the files, and it does. The measurements in `backend/species.json` come from Wikipedia pages (CC BY-SA 4.0); each one names its page and revision.

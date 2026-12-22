@@ -1,5 +1,7 @@
 // Reads part files into plain arrays. No renderer here, so the same code runs in the page, in a worker and in tests.
 import { MeshoptDecoder } from '../../vendor/three/addons/libs/meshopt_decoder.module.js';
+import { REGION } from './grown.js';
+import { complete, grownParts } from './registry.js';
 const TYPES = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, WIDTH = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, UNIT = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 };
 // Asset files are Z-up facing -Y; bodies are Y-up facing +Z with +X on their left.
 const swap = a => { for (let i = 0; i < a.length; i += 3) { const y = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = -y; } return a; }, turn = p => [p[0], p[2], -p[1]];
@@ -17,4 +19,5 @@ export async function readPart(buffer) {
   return { ...meta, ...extra, name: meta.part, count: n, pos: swap(pos), normal: swap(read(at.NORMAL, 3)), tri: Uint32Array.from(read(prim.indices)), dir: swap(dir), claw, ao, cap, regions, joints: read(at.JOINTS_0, 4), weights: read(at.WEIGHTS_0, 4), deltas, bones: meta.bones.map(b => ({ name: b.name, parent: b.parent, head: turn(b.head), tail: turn(b.tail) })) };
 }
 const store = new Map();
-export function loadPart(name, fetcher = async n => (await fetch(`/static/assets3d/lite/${n}.glb`)).arrayBuffer()) { if (!store.has(name)) { const job = fetcher(name).then(readPart); job.catch(() => store.delete(name)); store.set(name, job); } return store.get(name); }
+// A part comes from its file, or from the rule that sculpts it (registry.js); nobody behind this line can tell which.
+export function loadPart(name, fetcher = async n => (await fetch(`/static/assets3d/lite/${n}.glb`)).arrayBuffer()) { if (!store.has(name)) { const make = Object.hasOwn(grownParts, name) && grownParts[name], job = make ? Promise.resolve().then(() => make({ name, height: .75, REGION, load: n => loadPart(n, fetcher) })).then(p => complete(p, name)) : fetcher(name).then(readPart); job.catch(() => store.delete(name)); store.set(name, job); } return store.get(name); }

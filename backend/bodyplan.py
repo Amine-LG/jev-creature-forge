@@ -14,6 +14,7 @@ from __future__ import annotations
 from .crosses import EARS, HUMAN, MIX, SPECIAL, body as anatomy_of, family
 from .schemes import LEAPERS, OWLS, hard_bodied, human_build, low_and_long, restage, sculpted_head
 from .species import NONE, library
+from . import bodies_land, bodies_water
 
 # What each sculpted part is good at. Parts are chosen by these numbers, not by a name.
 HEADS = {"canine": (.75, .35, .50), "feline": (.30, .60, .75), "bear": (.50, .85, .90), "ungulate": (.88, .28, .20), "equine": (1.0, .45, .25)}                 # length, breadth, bite
@@ -31,6 +32,12 @@ SCALED = {"dinosaur", "squamate", "crocodilian", "serpent", "fish", "cetacean", 
 # Which trunk and which legs come closest for animals the kit has no parts for, and how long those legs are.
 NEAR = {"dinosaur": ("bear", "feline", 1.15), "crocodilian": ("feline", "bear", .5), "squamate": ("feline", "feline", .5), "proboscidean": ("bear", "bear", 1.25), "bovine": ("equine", "ungulate", .85), "hyena": ("canine", "canine", 1.0), "generalized": ("bear", "feline", .5), "ape": ("bear", "bear", .8), "tailed_primate": ("feline", "canine", .8), "marsupial": ("ungulate", "canine", 1.0),
         "small_mammal": ("canine", "feline", .7), "arachnid": ("bear", "ungulate", .9), "crustacean": ("bear", "ungulate", .6), "insect": ("canine", "ungulate", .8), "cetacean": ("bear", "bear", 1.0), "fish": ("feline", "bear", 1.0), "penguin": ("bear", "bear", .4), "ratite": ("ungulate", "ungulate", 1.3)}
+# Families with books of their own (water: fish, whales, crabs, squid ...; land: insects, frogs, birds ...). A book has:
+#   FEATURES  family -> what its animals lend to a foreign body, as above       NEAR  family -> nearest trunk and legs, as above
+#   head(a, animal, natural) -> the name of a head part of its own, or None     HEAD_SIZE  head part -> its size beside the body
+#   shape(plan, a, state)    lays the finished plan out for its own bodies, part by part and owner by owner; leaves every other plan alone
+BOOKS = (bodies_water, bodies_land)
+for book in BOOKS: FEATURES.update(book.FEATURES); NEAR.update(book.NEAR)
 WORDS_ORIGIN = {"explicit", "edit"}
 
 # The neutral answer to every question this module reads: what the forge builds when nobody has judged anything.
@@ -248,7 +255,7 @@ def design(genome: dict, decisions: list[dict] | None = None) -> tuple[dict, Ans
     eyes = {"count": min(n, 11), "size": round(clamp(eye, .6, 2.1), 3), "disc": disc, "forward": round(forward, 2)}
 
     # Two kinds of head are sculpted whole, with their own eyes and without outer ears.
-    made = sculpted_head(a, a["head_like"] if a["head_like"] not in {None, NONE} and head_from else a["species_like"] if head_from else None, natural); whole = made if made else "head_owl" if disc and (a["head_like"] if a["head_like"] not in {None, NONE} else a["species_like"]) in OWLS and head_from else "head_dinosaur" if head_from and head_from["family"] in SCALED or not head_from and not natural and a["surface"] == "scales" else None
+    model = a["head_like"] if a["head_like"] not in {None, NONE} and head_from else a["species_like"] if head_from else None; made = next((h for book in BOOKS if (h := book.head(a, model, natural))), None) or sculpted_head(a, model, natural); whole = made if made else "head_owl" if disc and (a["head_like"] if a["head_like"] not in {None, NONE} else a["species_like"]) in OWLS and head_from else "head_dinosaur" if head_from and head_from["family"] in SCALED or not head_from and not natural and a["surface"] == "scales" else None
 
     # --- ears and whiskers
     ears = bool(a["has_ears"]) and not (beaked and not a.said("has_ears"))
@@ -376,8 +383,8 @@ def design(genome: dict, decisions: list[dict] | None = None) -> tuple[dict, Ans
             if isinstance(v, float) and k not in {"arch", "pitch"}: d[k] = round(clamp(v, lo, hi), 3)
     trunk["neck"] = neck; head["size"] = round(clamp(head["size"], .55, 1.75), 3); limit = {"muzzle_length": (-1.0, .7), "muzzle_width": (-.45, .8), "cheek_width": (-.4, .8), "ear_length": (-.6, 2.2), "ear_width": (-.45, 1.3)}
     head["axes"] = {k: round(clamp(v, *limit[k]), 3) for k, v in axes.items()}
-    if whole: head.update(part=whole, axes={"ear_length": 0.0}, size=round(head["size"] * (.95 if whole == "head_owl" else .88 if whole == "head_dinosaur" else {"head_elephant": 1.14, "head_crocodile": 1.0, "head_turtle": 1.0}.get(whole, 1.0)), 3)); head.pop("beak", None); head.pop("ears", None); eyes["disc"] = 0.0; eyes["size"] = round(1.0 * a.factor("eye_scale"), 3) if whole == "head_owl" else round(clamp(a.factor("eye_scale"), .6, 2.1), 3)
-    restage(plan, a, state); hard_bodied(plan, a, state); low_and_long(plan, a, state); person(plan, a, state); leaping(plan, a, state); standing(plan, a, state); perched(plan, a, state); two_skins(plan, a, state)
-    if plan["heads"][0]["part"] in {"head_human", "head_woman", "head_owl", "head_dinosaur", "head_arachnid", "head_serpent", "head_crocodile", "head_turtle", "head_elephant"}: whiskers = None
+    if whole: head.update(part=whole, axes={"ear_length": 0.0}, size=round(head["size"] * (.95 if whole == "head_owl" else .88 if whole == "head_dinosaur" else {"head_elephant": 1.14, "head_crocodile": 1.0, "head_turtle": 1.0, **{k: v for book in BOOKS for k, v in book.HEAD_SIZE.items()}}.get(whole, 1.0)), 3)); head.pop("beak", None); head.pop("ears", None); eyes["disc"] = 0.0; eyes["size"] = round(1.0 * a.factor("eye_scale"), 3) if whole == "head_owl" else round(clamp(a.factor("eye_scale"), .6, 2.1), 3)
+    restage(plan, a, state); hard_bodied(plan, a, state); low_and_long(plan, a, state); [book.shape(plan, a, state) for book in BOOKS]; person(plan, a, state); leaping(plan, a, state); standing(plan, a, state); perched(plan, a, state); two_skins(plan, a, state)
+    if plan["heads"][0]["part"] in {"head_human", "head_woman", "head_owl", "head_dinosaur", "head_arachnid", "head_serpent", "head_crocodile", "head_turtle", "head_elephant"} or plan["heads"][0]["part"] in {h for book in BOOKS for h in book.HEAD_SIZE}: whiskers = None
     state.update(whiskers=whiskers, stinger=parts.get("stinger", False), soft=soft, natural=natural)
     return plan, a, state

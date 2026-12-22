@@ -14,7 +14,7 @@ STUFF = {"stone": r"stone|marble|granite|rock|rocky", "metal": r"metal|metallic|
 OVER = {"moss": r"moss|mossy|moss-covered|ivy|overgrown", "frost": r"frost|frosty|frosted|frost-covered|snow-covered|icicles", "crystals": r"crystals|gems|crystal-covered|diamonds", "armour": r"armou?r|armou?red|armou?r-plated", "flowers": r"flowers?|flowery|flowering|blossoms?|blossoming|roses|daisies"}
 WHOLE = {"body", "coat"}
 SOFT = {"mane", "tail", "coat", "belly", "back", "ears", "eyes", "neck"}                       # golden here is a colour, not a metal
-COLOURED = ("beak", "mane", "neck", "fin")                                                       # the other colours are read by the constraints
+COLOURED = ("beak", "mane", "neck", "fin", "belly", "back", "feet", "ears", "trunk", "tusks", "shell")                                                       # the other colours are read by the constraints
 GROUP = lambda table: "|".join(f"(?P<{k}>{w})" for k, w in table.items())
 NOUNS = {p: rf"(?:{w})" for p, (_, _, w) in PARTS.items() if p not in WHOLE}
 
@@ -40,9 +40,48 @@ def orders(prompt: str) -> list[dict]:
     shade = "|".join(sorted(WORDS, key=len, reverse=True))
     for part in COLOURED:
         if part not in spent and (m := re.search(rf"\b(?P<c>{shade})(?: [\w-]+)? {NOUNS[part]}\b", text)) and not re.search(r"\b(?:with|and)\b", m[0]): out.append({"do": "paint", "part": part, "value": WORDS[m["c"]]})
+    if m := re.search(rf"\b(?P<c>{shade})(?: [\w-]+)? nose\b", text): out.append({"do": "paint", "part": "nose", "value": WORDS[m["c"]]})
     if re.search(rf"\b(?:in|with|wears?|wearing|has|having|dressed)\b[^.;]*\b(?:{WORN})\b", text) and not re.search(rf"\b(?:no|without) (?:\w+ )?(?:{WORN})\b", text): out.append({"do": "dress"})      # a body that would go without wears them because the words say so
     if m := re.search(rf"\b(?P<c>{shade})(?: [\w-]+)? (?:{WORN})\b", text): out.append({"do": "paint", "part": "clothes", "value": WORDS[m["c"]]})
     return out
+
+
+def first(prompt: str) -> list[dict]:
+    """Every order in the first sentence: what the whole is made of, the parts it is given, how each part looks, and the marking."""
+    text = re.sub(r"\s+", " ", pattern().sub(" @ ", prompt.lower()).replace("’", "'"))
+    has = r"\b(?:with|has|have|having|plus)\b(?:(?!\b(?:no|without|of|like|but)\b)[^.;])*?"
+    given = re.sub(r"\b(?:no|without)(?: an?| any)? [\w-]+", " ", text)
+    parts = [{"do": part, "on": True} for part in ("beak", "mane", "fin") if re.search(rf"{has}\b{NOUNS[part]}\b(?! of\b)", given) and not re.search(rf"@ (?:\w+ )?{NOUNS[part]}\b", text)]
+    return whole(text) + parts + orders(prompt) + marked(text)
+
+
+DRAWN = {"stripes": r"stripes?|bands?|rings?", "spots": r"spots?|dots?|speckles?|freckles|patches"}
+MORE = {"stone": r"jade|onyx|obsidian|slate|basalt|limestone|sandstone|concrete|clay|terracotta|bricks?|pebbles?", "metal": r"pewter|titanium|alumini?um|platinum|rust|rusty|lead|zinc|tinfoil|nickel", "bark": r"driftwood|timber|twigs?|willow|pine|cedar|mahogany|bamboo|roots?|branches", "crystal": r"emeralds?|topaz|opals?|garnets?|gemstones?|gems", "ice": r"icicles?|frozen water"}      # other names of what the kit has
+SHAPED = r"(?:made|built|carved|cast|forged|sculpted|chisell?ed|shaped|formed|assembled|crafted|blown|hewn|cut|moulded|molded|welded|hammered|turned|constructed|composed|consisting)"
+
+
+def material_of(word: str) -> str | None:
+    """The material of this app a word stands for."""
+    return next((k for table in (STUFF, MORE) for k, w in table.items() if re.fullmatch(w, word)), None)
+
+
+def whole(text: str) -> list[dict]:
+    """What the whole creature is made of, however it is said: "cast in bronze", "whose body is jade", "a statue of slate"."""
+    for form in (rf"\b{SHAPED}\s+(?:\w+ly\s+)?(?:out of|of|from|in|into|to)\s+(?P<x>[a-z ]+)", r"\b(?:whose|its|his|her|with a) (?:whole |entire )?(?:body|skin|flesh|hide)\s+(?:is|was|of|made of|like)\s+(?P<x>[a-z ]+)"):
+        for m in re.finditer(form, text):
+            if re.search(rf"\b(?:{'|'.join(NOUNS.values())})\b(?: \w+)?\s*$", text[:m.start()]): continue                   # horns made of glass say nothing about the rest
+            for w in m["x"].split()[:4]:
+                if w in {"with", "and", "but", "who", "that"}: break
+                if kind := material_of(w): return [{"do": "cover", "part": "coat", "value": kind}]
+    return []
+
+
+def marked(text: str) -> list[dict]:
+    """A marking in a colour of its own: "with blue spots", "green tiger stripes"."""
+    shade = "|".join(sorted(WORDS, key=len, reverse=True)); out = []
+    for kind, words in DRAWN.items():
+        if m := re.search(rf"\b(?P<c>{shade})(?:,? (?!and\b|with\b|on\b|in\b)[\w@-]+){{0,2}} (?:{words})\b", text) or re.search(rf"\b(?:{words}) (?:that are |which are |are |in |of )(?:\w+ )?(?P<c>{shade})\b(?! (?:light|fire|flames?|smoke|glow))", text): out.append({"do": "pattern", "value": kind, "color": WORDS[m["c"]]})
+    return out[:1]
 
 
 FEATHERED = {"avian", "ratite", "penguin"}

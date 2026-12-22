@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Library lab</title><meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="/static/ui/page.css"><link rel="stylesheet" href="/static/ui/library/library.css">
+<style>body{display:block;padding:0;background:linear-gradient(var(--high),var(--low))}#seat{position:fixed;left:14px;bottom:120px;max-width:min(700px,calc(100vw - 28px))}#who{position:fixed;left:30px;top:30px;color:var(--ink)}</style>
+<body><p id="who"></p><div id="seat"></div><div id="library"></div>
+<script type="module">
+import * as lib from '/static/ui/library/index.js';
+const opened = [], said = [], onOpen = c => { opened.push(c); document.getElementById('who').textContent = c.prompt; lib.at(c); };
+await lib.start({ onTrouble: t => said.push(t) }); const line = lib.mountTimeline(document.getElementById('seat'), { onOpen }), box = lib.mountLibrary(document.getElementById('library'), { onOpen, onShow: () => said.push('shown'), onClose: () => said.push('closed') });
+window.lab = { lib, line, box, opened, said, now: () => lib.here };
+</script></body></html>

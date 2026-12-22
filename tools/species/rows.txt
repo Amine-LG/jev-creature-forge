@@ -177,3 +177,18 @@ tasmanian_devil|Tasmanian devil|Sarcophilus harrisii|marsupial|30,60,25,8|1a1614
 stegosaurus|Stegosaurus|Stegosaurus stenops|dinosaur|0,650,0,5000|5a5a34 6e6c40 a09468|0,0|bands|8a5a28,round|||forest,hot,plants,herding
 great_white_pelican|Pelican|Pelecanus onocrotalus|avian|0,155,18,11|f2efe8 f4f2ec f6f4ee e0a878 f2efe8 e8b040 0 f2efe8 2a2420|0,0|waterfowl|8a2a1c,round|neck_length=2.2,neck_thickness=.6,leg_length=.7,head_size=.9,beak=2.6,hook=.25||lake,hot,fish,swimming
 north_island_kiwi|Kiwi|Apteryx mantelli|ratite|0,40,0,2.4|5a4230 6a4e38 7a5e46 a08a70 6a5240 c8b49c 0 5a4230 5a4230|0,0|ratite|14100e,round|neck_length=1.0,neck_thickness=.8,leg_length=.9,leg_thickness=1.1,head_size=.8,beak=2.4,hook=.1||forest,temperate,insects,foraging
+reef_manta_ray|Manta ray|Mobula alfredi|fish|0,220,0,700|24282c 2c3136 f0f0ec|0,0||0a0a0c,round|||ocean,tropical,meat,swimming
+common_stingray|Stingray|Dasyatis pastinaca|fish|0,60,0,10|6a604c 7a7058 eeeae0|0,0||b8a860,round|||ocean,temperate,meat,swimming
+european_eel|Eel|Anguilla anguilla|fish|0,70,0,1|3a4030 565c40 d8d0a0|0,0||c8b860,round|||river,temperate,fish,swimming
+humpback_anglerfish|Anglerfish|Melanocetus johnsonii|fish|0,15,0,.3|1c1614 261e1a 1a1412|0,0||5a8a9a,round|||ocean,cold,fish,ambush
+common_seahorse|Seahorse|Hippocampus kuda|fish|0,15,0,.02|c89a34 d8ae4c ecd9a0|0,0|bands|c8a050,round|||ocean,tropical,meat,swimming
+longspine_porcupinefish|Pufferfish|Diodon holocanthus|fish|0,25,0,.8|a88a5a c4a878 f4f0e4|0,0|spots|d8c060,round|||ocean,tropical,meat,swimming
+moon_jellyfish|Jellyfish|Aurelia aurita|jelly|0,30,0,.5|cfd6ea dfe4f2 e8d8ea|0,0||1a1a22,round|||ocean,temperate,meat,swimming
+european_squid|Squid|Loligo vulgaris|cephalopod|0,35,0,1.2|c89a90 dcb8ae f0e2dc|0,0|spots|b8c0b0,round|||ocean,temperate,fish,swimming
+edible_crab|Crab|Cancer pagurus|crustacean|0,15,0,2|a85a34 b86a40 e8d4b8|0,0||14100e,round|||ocean,cold,meat,foraging
+european_lobster|Lobster|Homarus gammarus|crustacean|0,45,0,4|24304c 2e3e5e b87a50|0,0||0a0a0c,round|||ocean,cold,omnivore,foraging
+housefly|Fly|Musca domestica|insect|0,.7,0,.00001|4a4a48 5a5a56 6e6858|0,0||8a2a20,round|||grassland,temperate,omnivore,flying
+red_wood_ant|Ant|Formica rufa|insect|0,.8,0,.00001|5a2418 8a3a22 2a1612|0,0||14100e,round|||forest,temperate,omnivore,foraging
+emperor_dragonfly|Dragonfly|Anax imperator|insect|0,7.8,0,.001|3a8ab0 5aa86a 2a5a78|0,0|bands|4a9ab0,round|||lake,temperate,insects,flying
+meadow_grasshopper|Grasshopper|Pseudochorthippus parallelus|insect|0,2,0,.0003|6a9a3c 82aa4c b8b870|0,0||5a4a2a,round|||grassland,temperate,plants,ambush
+garden_snail|Snail|Cornu aspersum|gastropod|0,3.5,0,.01|8a7a62 9c8c72 a89c84 0 8a7a62 9c8c72 0 7a4a26 c8a878|0,0|bands|14100e,round|||grassland,temperate,plants,nocturnal

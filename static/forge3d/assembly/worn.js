@@ -7,7 +7,13 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), smooth = t => { t = clam
 // An elephant's own trunk, tusks and ears can be made larger, smaller or taken away: each shrinks or grows towards its root.
 export function ownFeatures(m, plan, H, { nose, ears }) {
   const n = m.pos.length / 3, size = v => v === 0 ? .04 : v?.scale ? clamp(v.scale, .3, 2.2) : 1, about = (root, s, w) => { if (Math.abs(s - 1) < .01) return; for (let i = 0; i < n; i++) { const k = 1 + (s - 1) * w(i); for (let c = 0; c < 3; c++) m.pos[i * 3 + c] = root[c] + (m.pos[i * 3 + c] - root[c]) * k; } }, held = ids => i => { let w = 0; for (let j = 0; j < 4; j++) if (ids.has(m.joints[i * 4 + j])) w += m.weights[i * 4 + j]; return w; };
-  about(nose.at, size(plan.nose), held(new Set(nose.ids))); ears.forEach(e => about(e.at, size(H.ears), held(new Set([e.id]))));
+  // A trunk grows in length much more than in girth. Where it would reach the ground it sweeps forward in an even curve instead.
+  const long = size(plan.nose), trunk = held(new Set(nose.ids)); if (long > 1.01) {
+    const G = cross(nose.X, [0, 1, 0]), wide = long ** .2, rel = i => sub([m.pos[i * 3], m.pos[i * 3 + 1], m.pos[i * 3 + 2]], nose.at); let deepest = 0; for (let i = 0; i < n; i++) if (trunk(i) > .5) deepest = Math.max(deepest, -(m.pos[i * 3 + 1] - nose.at[1]));
+    const whole = deepest * long, room = Math.min(whole, nose.at[1] * .84); let turn = 1e-3; while (turn < 2.4 && Math.max(...[.4, .6, .8, 1].map(t => Math.sin(Math.min(turn * t, Math.PI / 2)) / turn)) * whole > room) turn += .02; const k = turn / Math.max(whole, 1e-6);
+    for (let i = 0; i < n; i++) { const w = trunk(i); if (w <= 0) continue; const q = rel(i), run = -q[1] * long; if (run <= 0) continue; const a = k * run, f = dot(q, G) * wide, x = dot(q, nose.X) * wide, t = add(add(mul(nose.X, x), G, (1 - Math.cos(a)) / k + f * Math.cos(a)), [0, -Math.sin(a) / k + f * Math.sin(a), 0]); for (let c = 0; c < 3; c++) m.pos[i * 3 + c] += (t[c] - q[c]) * w; }
+  } else about(nose.at, long, trunk);
+  ears.forEach(e => about(e.at, size(H.ears), held(new Set([e.id]))));
   const s = size(plan.tusks), F = cross(nose.X, [0, 1, 0]), at = i => [m.pos[i * 3], m.pos[i * 3 + 1], m.pos[i * 3 + 2]]; if (Math.abs(s - 1) > .01) for (const side of [1, -1]) {
     const mine = [], f = i => dot(at(i), F); for (let i = 0; i < n; i++) if (m.claw[i] < -.5 && Math.sign(dot(sub(at(i), nose.at), nose.X)) === side) mine.push(i); if (!mine.length) continue; const lo = Math.min(...mine.map(f)), hi = Math.max(...mine.map(f)), root = mine.filter(i => f(i) < lo + .12 * (hi - lo)), c = root.reduce((q, i) => add(q, at(i), 1 / root.length), [0, 0, 0]), own = new Set(mine); about(c, s, i => own.has(i) ? 1 : 0); }
 }

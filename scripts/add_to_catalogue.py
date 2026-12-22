@@ -1,0 +1,105 @@
+"""Puts saved creatures into the ready-made catalogue, static/gallery. Asks Jev nothing. See scripts/add-to-catalogue.
+
+Every file is checked first: only known fields are read, the server's own rules check the genome, and the creature is worked out again.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+FORMATS, KEYS = {"creature-forge-catalogue", "jev-creature-forge"}, re.compile(r"^(api[_-]?key|authorization|secret|token|password)$", re.I)
+KINDS = {b"\xff\xd8\xff": "jpg", b"\x89PNG": "png", b"RIFF": "webp"}
+
+
+class Refused(Exception):
+    """One plain sentence about what is wrong with the file."""
+
+
+def has_key(value) -> bool:
+    if isinstance(value, dict): return any(KEYS.match(str(k)) and isinstance(v, str) and len(v) > 11 or has_key(v) for k, v in value.items())
+    return isinstance(value, list) and any(map(has_key, value))
+
+
+def read(path: Path) -> dict:
+    try:
+        if path.stat().st_size > 10_000_000: raise Refused("The file is too large for one creature.")
+        data = json.loads(path.read_text("utf-8"))
+    except (OSError, ValueError): raise Refused("The file cannot be read as a saved creature.") from None
+    if not isinstance(data, dict) or data.get("format") not in FORMATS: raise Refused("This is not a file from \"Save for the catalogue\".")
+    if has_key(data): raise Refused("The file seems to contain a key, so it was not added.")
+    prompt, name = data.get("prompt"), data.get("name") or ""
+    if not isinstance(prompt, str) or not 2 <= len(prompt.strip()) <= 1000 or not isinstance(name, str) or len(name) > 120: raise Refused("The creature has no usable prompt or name.")
+    landed = [{"text": str(x["text"])[:300], "sure": x.get("sure")} for x in data.get("landed") or [] if isinstance(x, dict) and x.get("text") and isinstance(x.get("sure"), (int, float, type(None)))][:60]
+    return {"prompt": prompt, "name": name, "genome": data.get("genome"), "decisions": data.get("decisions") or [], "landed": landed, "picture": data.get("picture") or ""}
+
+
+def built(row: dict) -> dict:
+    """The creature as the server makes it. Refuses what the server would refuse."""
+    from pydantic import ValidationError
+    from backend.app import PhenotypeRequest
+    from backend.migrations import migrate_genome
+    from backend.phenotype import build
+    from backend.told import explain
+    try: request = PhenotypeRequest(genome=row["genome"], history=row["decisions"])
+    except ValidationError as error: raise Refused(f"The creature does not fit this version of the app ({error.errors()[0]['msg']}).") from None
+    genome, _ = migrate_genome(request.genome); ph = build(genome, request.history)
+    return {**row, "genome": genome, "name": row["name"] or ph.get("name") or row["prompt"][:60], "phenotype": ph, "explain": explain(genome, request.history, ph, build)}
+
+
+def picture(row: dict) -> tuple[bytes, str]:
+    """The picture the app made, or a new one drawn here when the file has none."""
+    if m := re.fullmatch(r"data:image/(?:webp|jpeg|png);base64,([A-Za-z0-9+/]+=*)", row["picture"] if isinstance(row["picture"], str) else ""):
+        raw = base64.b64decode(m[1]); kind = next((k for head, k in KINDS.items() if raw.startswith(head)), None)
+        if kind and len(raw) < 100_000: return raw, kind
+    if not shutil.which("node") or not (ROOT / "node_modules/sharp").exists(): raise Refused("The file has no picture. Save the creature again with \"Save for the catalogue\".")
+    with tempfile.TemporaryDirectory() as folder:
+        source = Path(folder) / "creature.json"; source.write_text(json.dumps(row["phenotype"]), "utf-8"); code = "import { readFileSync, writeFileSync } from 'fs'; import sharp from 'sharp'; const { modelOf, view } = await import(process.argv[1]); const m = await modelOf(JSON.parse(readFileSync(process.argv[2]))); writeFileSync(process.argv[3], await sharp(view(m, { res: 240 }), { raw: { width: 240, height: 240, channels: 3 } }).webp({ quality: 82 }).toBuffer());"
+        done = subprocess.run(["node", "--input-type=module", "-e", code, (ROOT / "tools/test/shot.mjs").as_uri(), str(source), str(Path(folder) / "small.webp")], cwd=ROOT, capture_output=True, text=True, timeout=120)
+        if done.returncode: raise Refused(f"The picture could not be drawn: {done.stderr.strip().splitlines()[-1] if done.stderr.strip() else 'node stopped'}")
+        return (Path(folder) / "small.webp").read_bytes(), "webp"
+
+
+def write(gallery: Path, rows: list[dict]) -> None: (gallery / "index.json").write_text("[\n" + ",\n".join(" " + json.dumps(r, ensure_ascii=False) for r in rows) + "\n]\n", "utf-8")
+
+
+def add(path: Path, gallery: Path) -> str:
+    row = built(read(path)); raw, kind = picture(row); rows = json.loads((gallery / "index.json").read_text("utf-8")); base = re.sub(r"[^a-z0-9]+", "-", row["name"].lower()).strip("-")[:40] or "creature"
+    old = next((r for r in rows if r["prompt"] == row["prompt"] and r["name"] == row["name"]), None); slug, n = base, 2      # the same creature again takes the place of the one before
+    if old: slug = old["file"].removesuffix(".json")
+    else:
+        while (gallery / f"{slug}.json").exists(): slug, n = f"{base}-{n}", n + 1
+    entry = {"id": f"ready-{slug}", "file": f"{slug}.json", "prompt": row["prompt"], "name": row["name"], "picture": f"/static/gallery/{slug}-small.{kind}"}
+    (gallery / f"{slug}-small.{kind}").write_bytes(raw); (gallery / f"{slug}.json").write_text(json.dumps({"id": entry["id"], **{k: row[k] for k in ("prompt", "name", "genome", "decisions", "phenotype", "explain", "landed")}}, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    write(gallery, [entry if r is old else r for r in rows] if old else [*rows, entry]); return f"{'Replaced' if old else 'Added'}: {row['name']} (\"{row['prompt'][:70]}\"). {len(rows) + (not old)} creatures are in the catalogue."
+
+
+def remove(name: str, gallery: Path) -> str:
+    rows = json.loads((gallery / "index.json").read_text("utf-8")); gone = [r for r in rows if name.lower() in {r["name"].lower(), r["file"].removesuffix(".json").lower(), r["id"].lower()}]
+    if not gone: raise Refused(f"No creature called \"{name}\" is in the catalogue. Use --list to see the names.")
+    write(gallery, [r for r in rows if r not in gone]); return f"Taken out: {gone[0]['name']}. Its files stay in {gallery.name}, so you can put it back. {len(rows) - len(gone)} creatures are left."
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="add-to-catalogue", description="Adds creatures saved with \"Save for the catalogue\" to the ready-made ones."); p.add_argument("files", nargs="*"); p.add_argument("--list", action="store_true"); p.add_argument("--remove", metavar="NAME"); p.add_argument("--from", dest="here", default=".", help=argparse.SUPPRESS); p.add_argument("--gallery", type=Path, default=ROOT / "static/gallery", help=argparse.SUPPRESS)
+    a = p.parse_args(argv); bad = 0
+    if a.list: print("\n".join(f"{r['name']}: {r['prompt']}" for r in json.loads((a.gallery / "index.json").read_text("utf-8")))); return 0
+    if not a.files and not a.remove: p.print_help(); return 2
+    try:
+        if a.remove: print(remove(a.remove, a.gallery))
+    except Refused as error: print(error, file=sys.stderr); return 1
+    for f in a.files:
+        try: print(add(Path(a.here) / f, a.gallery))
+        except Refused as error: print(f"{f}: {error}", file=sys.stderr); bad = 1
+    return bad
+
+
+if __name__ == "__main__": sys.exit(main())
