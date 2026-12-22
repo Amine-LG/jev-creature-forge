@@ -7,6 +7,9 @@ then Jev's answers; then rules and defaults written here. Every visible choice r
 from __future__ import annotations
 
 from .bodyplan import WORDS_ORIGIN, Answers, clamp, design, interpolate, lead
+from .crosses import body as anatomy
+from .revise import called, revise
+from .schemes import edge
 from .species import NONE, blend_weights, library
 
 PHENOTYPE_VERSION = 2
@@ -30,6 +33,7 @@ GROUPS = {"back_color": ("saddle", "nape"), "belly_color": ("belly", "throat", "
 COLORS = {"deep_red": "7a1a16", "pale_gold": "d8c088", "dark_brown": "3a261a", "crimson": "a01a20", "ember": "b84a1c", "orange": "c86a1e", "gold": "b88a2c", "yellow": "d8b830", "lime": "9ac030", "emerald": "1f7a48", "mint": "a0d8bc", "teal": "1f7a7a", "cyan": "30a8c0",
           "ice_blue": "bcd8e4", "cobalt": "2448a0", "navy": "1a2444", "violet": "5a2c90", "magenta": "b02a88", "pink": "e09ab0", "rose": "b8707c", "white": "f0eee8", "silver": "b0b4b8", "gray": "85827e", "charcoal": "34322f", "black": "141210", "brown": "6a4a30", "tan": "b8986c"}
 PUPIL = {"round": (.36, .36), "slit": (.13, .52), "horizontal": (.62, .24)}
+FEATHERS = {"throat": .050, "ruff": .058, "nape": .058, "flank": .060, "saddle": .070, "belly": .050, "leg_upper": .048, "leg_lower": .014, "tail": .11, "tail_tip": .13, "paw": .006, "cheek": .015, "forehead": .014, "muzzle": .008, "chin": .010, "bridge": .006, "eyering": .0032, "browspot": .006, "ear_in": .012, "ear_out": .014}
 GLASSY = {"glass", "crystal", "ice", "energy", "smoke", "slime"}
 COVER = {"fur": "fur", "wool": "fur", "scales": "scales", "feathers": "feathers", "skin": "skin", "chitin": "chitin", "shell": "chitin", "stone": "stone", "bark": "bark", "metal": "metal"}
 
@@ -51,8 +55,18 @@ def toward(a, b, t) -> list[float]:
     return [x + (y - x) * t for x, y in zip(a, b)]
 
 
+def human_coat() -> dict[str, dict]:
+    """Bare skin with hair on the scalp that runs on down the neck. The tone is a plain middle one: the question is never put to Jev."""
+    skin, hair = linear("a8734f"), linear("1c1410"); warm = {"cheek": "b0704f", "eyering": "8e5d42", "paw": "a06a4a", "ear_in": "a5644a", "ear_out": "a86c4c", "belly": "ad7a57", "throat": "a8724f", "chin": "a57050"}; out = {}
+    for region in REGIONS:
+        c = linear(warm[region]) if region in warm else skin; out[region] = {"main": c, "length": 0, "tip": [c[0] * .92, c[1] * .74, c[2] * .70], "share": 0, "root": [x * .7 for x in c], "wet": 0}
+    out["lip"].update(main=linear("8c4a40"), tip=linear("8c4a40"), root=linear("8c4a40"), wet=.09); out["lid"].update(main=linear("7a4c38"), tip=linear("7a4c38"), root=linear("4a2c22"), wet=.09)
+    out["nape"].update(main=hair, length=.13, tip=[x * 1.7 for x in hair], share=.25, root=[x * .6 for x in hair]); return out
+
+
 def coat_of(species_id: str) -> dict[str, dict]:
     """One animal's coat, region by region, in linear light."""
+    if species_id == "human": return human_coat()
     s = library()[species_id]
     coat, special = s["coat"], s["coat"]["colors"] == ["*wolf"]
     colors = coat["colors"] + coat["colors"][-1:] * 9
@@ -125,7 +139,7 @@ def scene_for(genome: dict, own: dict) -> dict:
     if winter: return {"sky": "snowy_forest_path_01", "ground": "snow", "name": "winter woodland", "exposure": 2.2}
     if habitat == "desert": return {"sky": "goegap", "ground": "sand", "name": "desert edge", "exposure": 1.7}
     if habitat in {"savanna", "grassland"}: return {"sky": "kiara_5_noon", "ground": "dry", "name": "dry savanna" if habitat == "savanna" else "open grassland", "exposure": 1.7}
-    if habitat in {"swamp", "river", "coast", "ocean"}: return {"sky": "near_the_river_01", "ground": "mud", "name": "wetland edge", "exposure": 1.8}
+    if habitat in {"swamp", "river", "coast", "ocean"} or habitat == "unspecified" and genome.get("medium") == "shallow_water": return {"sky": "near_the_river_01", "ground": "mud", "name": "wetland edge", "exposure": 1.8}
     if habitat == "mountain": return {"sky": "alps_field", "ground": "rock", "name": "mountain meadow", "exposure": 1.8}
     return {"sky": "autumn_forest_04", "ground": "leaves", "name": "autumn forest", "exposure": 1.8}
 
@@ -139,13 +153,14 @@ def parts_of(a: Answers, state: dict, coat: dict) -> dict:
     parts, lib = {}, library(); body = lead(a, "species_like") if state["natural"] else None; donor = lib.get(a["appendage_like"]); own = body["axes"].get("horns") if body else None; given = donor["axes"].get("horns") if donor else None
     colour = lambda gene, default: linear(COLORS[a[gene]]) if a[gene] in COLORS and (a.said(gene) or not state["natural"]) else default
     wants = bool(a["has_horns"]) or own is not None or a["defence"] == "horns" and not state["natural"]
-    if wants and not (a.said("has_horns") and not a["has_horns"]) and not (state["natural"] and not own and a["concept_type"] == "ordinary"):
+    if wants and not (a.said("has_horns") and not a["has_horns"]) and (a.said("has_horns") or not (state["natural"] and not own and a["concept_type"] == "ordinary")):
         kind = own if own and donor in (body, None) else given
         if a.said("horn_style") or not kind: kind = HORN_STYLES.get(a["horn_style"], "curved")
         antler = kind in {"antlers", "small_antlers", "palmate"}; scale = {"small_antlers": .5, "palmate": 1.1}.get(kind, 1.0) * a.factor("horn_scale") * (1 + .10 * (float(a["menace"]) - 2) if not state["natural"] else 1); base = linear("6a4a30") if antler else linear("4a3c30") if kind != "nubs" else coat["forehead"]["main"]
         parts["horns"] = {"kind": "antlers" if antler else kind, "scale": round(scale, 3), "main": colour("horn_color", base), "tip": colour("horn_color", linear("d8c8a8") if antler else [x * .5 for x in base]), "gloss": {"matte": .05, "gloss": .9}.get(a["horn_finish"], .3)}
         gene = "has_horns" if a["has_horns"] else "defence"; a.because("horns", f"{'Antlers' if antler else 'Horns'}{' shaped like those of a ' + donor['name'].lower() if given and kind == given and donor else ''}" + (" to defend itself" if gene == "defence" else ""), "appendage_like" if given and kind == given and not a.said("has_horns") else gene)
-    if a["has_wings"]:
+    if a["has_wings"] and state.get("folded"): a.because("wings", "Its wings lie folded along its sides, part of the same skin", "has_wings")
+    elif a["has_wings"]:
         kind = WING_KINDS.get(a["wing_style"], "feathered"); main = colour("wing_color", coat["saddle"]["main"] if a["surface"] != "stone" else coat["flank"]["main"]); pairs = max(1, min(3, {"four": 2, "six": 3}.get(a["wing_count"], 1)))
         parts["wings"] = {"kind": kind, "scale": round(a.factor("wing_scale"), 3), "main": main, "tip": [x * .35 for x in main], "spread": 1, "pairs": pairs}
         a.because("wings", f"{ {1: 'Two', 2: 'Four', 3: 'Six'}[pairs]} {kind} wings, joined above the shoulder blades", "has_wings")
@@ -190,15 +205,22 @@ def imagined_coat(a: Answers) -> dict:
     return coat
 
 
-def build(genome: dict, decisions: list[dict] | None = None) -> dict:
-    """The complete, deterministic description the renderer draws."""
+def build(genome: dict, decisions: list[dict] | None = None, report: list | None = None) -> dict:
+    """The complete, deterministic description the renderer draws: the described creature, then every edit in order."""
+    return revise(described(genome, decisions), genome.get("edits"), report)
+
+
+def described(genome: dict, decisions: list[dict] | None = None) -> dict:
     plan, a, state = design(genome, decisions); lib = library(); natural = state["natural"]; body = lead(a, "species_like") if natural else None
-    if natural and body and body["family"] in FLAT: return {"version": PHENOTYPE_VERSION, "plan": None, "fallback": f"A true {body['name'].lower()} needs a body this kit cannot build convincingly yet, so this one uses the 2D drawing.", "why": a.why}
     hybrid = a["concept_type"] == "hybrid"; coat, coat_from = measured_coat(a, genome.get("likeness") or {}) if natural or hybrid else (None, None); coat = coat or imagined_coat(a)
+    first = (state.get("owners") or {}).get("first")                  # with two skins, the first belongs to the animal that carries the body
+    if first == "human" or not first and bare_person(a): coat, coat_from = human_coat(), None; a.because("coat", "Human skin, in a plain middle tone", "owner_skin")
+    elif first in lib and first != a["coat_like"]: coat, coat_from = coat_of(first), lib[first]
     climate, habitat = a["climate"], a["habitat"]; own = body["ecology"] if body else {"climate": "temperate", "habitat": "unspecified", "diet": "unspecified", "lifestyle": "unspecified"}
 
     # What covers the body: the words, then Jev, then what the measured animal wears.
     surface = a["surface"]; material = surface if surface in GLASSY else None; cover = COVER.get(surface, "fur")
+    if first and not material and not a.said("surface") and not a["unusual_material"]: cover = COVER.get(anatomy(first)["surface"], "fur")
     if cover == "skin" and state["wet"] > .5: cover = "wet"
     hair = 1.0
     if natural: hair = 1.0
@@ -214,7 +236,7 @@ def build(genome: dict, decisions: list[dict] | None = None) -> dict:
         for region, row in coat.items():
             if region not in BARE: row.update({k: [x * (1 - dark) for x in toward(row[k], sand, tone)] for k in ("main", "tip", "root")})
     if cover != "fur" or not natural: a.because("coat", {"fur": "Covered in fur", "feathers": "Covered in overlapping feathers", "scales": "Covered in overlapping scales", "skin": "Bare skin", "wet": "Bare wet skin", "chitin": "A hard glossy shell", "stone": "Made of stone", "bark": "Made of bark", "metal": "Made of metal"}[cover] if not material else f"Made of {material}", "surface")
-    feathers = {"throat": .050, "ruff": .058, "nape": .058, "flank": .060, "saddle": .070, "belly": .050, "leg_upper": .048, "leg_lower": .014, "tail": .11, "tail_tip": .13, "paw": .006, "cheek": .015, "forehead": .014, "muzzle": .008, "chin": .010, "bridge": .006, "eyering": .0032, "browspot": .006, "ear_in": .012, "ear_out": .014}
+    feathers = FEATHERS
     stature = (.75 / max(.12, (body["measures"]["shoulder_cm"] or 75) / 100)) ** .7 if body else 1.0
     grey = linear("c8c4bc"); mane = (not natural or a.said("neck_adornment")) and (a["neck_adornment"] in {"mane", "ruff"} or a["adaptation"] == "mane")   # a real animal already wears its own
     for region, row in coat.items():
@@ -222,12 +244,13 @@ def build(genome: dict, decisions: list[dict] | None = None) -> dict:
         row["length"] = 0 if material or cover not in {"fur", "feathers"} else feathers[region] * hair if cover == "feathers" else max(.0032, row["length"] * hair * stature)
         if mane and cover in {"fur", "feathers"} and region in {"ruff", "nape", "throat"}: row["length"] = max(row["length"], (.10 if a["neck_adornment"] == "ruff" else .15) * a.factor("neck_adornment_scale"))
         if state["grey"]:
-            t = state["grey"] * {"muzzle": 1.6, "chin": 1.5, "browspot": 1.6, "bridge": 1.1, "eyering": 1.2, "cheek": .9, "forehead": .7}.get(region, .28) * .8; row.update({k: toward(row[k], grey, min(1, t)) for k in ("main", "tip", "root")})
+            t = state["grey"] * AGED.get(region, .28) * .8; row.update({k: toward(row[k], grey, min(1, t)) for k in ("main", "tip", "root")})
     if mane: a.because("neck", "A mane or ruff around the neck", "neck_adornment" if a["neck_adornment"] in {"mane", "ruff"} else "adaptation")
     paint(a, coat, coat_from, natural or hybrid)
     if cover not in {"fur", "feathers", "skin", "wet"} and not material:            # stone, shell and scale have no wet nose or lips
         for region, near in {"nose": "bridge", "lip": "muzzle", "lid": "eyering", "pad": "paw"}.items(): coat[region].update({k: [x * .8 for x in coat[near][k]] for k in ("main", "tip", "root")}, wet=0)
 
+    second = other_skin(a, state, plan, coat, cover, hair) if state.get("owners") else None
     stern = float(a["menace"]) >= 2.5 and float(a["comfort"]) < 2.8; eye_from = lead(a, "head_like") if natural or hybrid else None
     iris = [x * .8 for x in linear(eye_from["eye"]["iris"])] if eye_from else linear("d89a28" if stern else "5a3a22"); pupil = eye_from["eye"]["pupil"] if eye_from else "slit" if a["role"] == "ambusher" else "round"
     if plan["eyes"]["count"]: a.because("eyes", f"Eye colour measured from a {eye_from['name'].lower()}" if eye_from else "Amber eyes that stare" if stern else "Dark gentle eyes", "head_like" if eye_from and a.judged("head_like") else "species_like" if eye_from else "menace" if stern else "comfort")
@@ -252,9 +275,44 @@ def build(genome: dict, decisions: list[dict] | None = None) -> dict:
         "version": PHENOTYPE_VERSION, "plan": plan, "label": label, "height_m": round(metres, 3), "cover": cover,
         "coat": {r: [*(round(x, 5) for x in c["main"]), round(c["length"], 5), *(round(x, 5) for x in c["tip"]), round(c["share"], 4), *(round(x, 5) for x in c["root"]), round(c["wet"], 3)] for r, c in coat.items()},
         "pattern": pattern, "ink": [x * .9 for x in linear("1c130d")] if pattern != "white_spots" else linear("efe6d6"), "material": material, "glass": glass, "parts": parts,
-        "eye": {"iris": [round(x, 4) for x in iris], "pupil": [round(x, 3) for x in wide]}, "state": {k: state[k] for k in ("wet", "crouch", "grey", "scars", "moss", "scale")}, "movement": a["movement"], "expression": a["expression"],
-        "scene": {**scene_for({**DEFAULT_PLACE, **{k: genome[k] for k in DEFAULT_PLACE if k in genome}}, own), **mood(a, natural)}, "why": a.why, "fallback": None,
+        "second": second, "eye": {"iris": [round(x, 4) for x in iris], "pupil": [round(x, 3) for x in wide], **HUMAN_EYE} if "human" in plan["heads"][0]["part"] or "woman" in plan["heads"][0]["part"] else {"iris": [round(x, 4) for x in iris], "pupil": [round(x, 3) for x in wide]}, "state": {k: state[k] for k in ("wet", "crouch", "grey", "scars", "moss", "scale")}, "movement": a["movement"], "expression": a["expression"],
+        "scene": {**scene_for({**DEFAULT_PLACE, **{k: genome[k] for k in DEFAULT_PLACE if k in genome}, "medium": a["medium"]}, own), **mood(a, natural)}, "why": a.why, "fallback": None,
+        "approx": f"The kit has no sculpted {called(name_of(body))} body yet, so this is the nearest one it can build." if natural and body and body["family"] in UNSCULPTED else None,
     }
+
+
+AGED = {"muzzle": 1.6, "chin": 1.5, "browspot": 1.6, "bridge": 1.1, "eyering": 1.2, "cheek": .9, "forehead": .7}      # where grey hair shows first
+HUMAN_EYE = {"iris": [.085, .045, .022], "pupil": [.40, .40], "size": .50, "white": [.60, .555, .52]}
+
+
+def packed(coat: dict) -> dict:
+    return {r: [*(round(x, 5) for x in c["main"]), round(c["length"], 5), *(round(x, 5) for x in c["tip"]), round(c["share"], 4), *(round(x, 5) for x in c["root"]), round(c["wet"], 3)] for r, c in coat.items()}
+
+
+def bare_person(a: Answers) -> bool:
+    """The skin that covers most of it is a person's. Imagined creatures and measured animals keep their own route."""
+    return a["owner_skin"] == "human" and a["surface"] == "skin" or a["owner_torso"] == "human" and a["body_scheme"] == "upright_two_legs" and a["owner_skin"] in {"mix", "none", None}
+
+
+def other_skin(a: Answers, state: dict, plan: dict, coat: dict, cover: str, hair: float) -> dict:
+    """The second owner's own skin, and how the first one invades it. A material the words name covers both."""
+    source = state["owners"]["second"]; mine = coat_of(source); wears = "skin" if source == "human" else COVER.get(anatomy(source)["surface"], "fur")
+    if a.said("surface") or a["unusual_material"]:
+        wears, feathered = cover, wears == "feathers"
+        for region, row in mine.items():                    # one material over the whole body; feathers stay only where the bird is, cut from it
+            if region in BARE: row.update({k: list(coat[region][k]) for k in ("main", "tip", "root")}, wet=0); continue
+            row.update({k: toward(row[k], coat[region][k], .72) for k in ("main", "tip", "root")}, length=FEATHERS[region] * .62 if feathered else 0)
+        if feathered: a.because("coat", f"Feathers on the {a.name(source)}'s side thin out until only {a['surface']} is left", "surface")
+    elif wears == "feathers":
+        for region, row in mine.items():
+            if region not in BARE: row["length"] = FEATHERS[region] * hair
+    if state["grey"]:                                           # age shows on both skins; on a person it shows in the hair
+        grey = linear("c8c4bc")
+        for region, row in mine.items():
+            t = state["grey"] * (1.6 if region == "nape" else .1) if source == "human" else state["grey"] * AGED.get(region, .28) * .8
+            if region not in BARE: row.update({k: toward(row[k], grey, min(1, t)) for k in ("main", "tip", "root")})
+    join = edge(a, state); a.because("coat", f"Where the {a.name(state['owners']['first'])} ends and the {a.name(source)} begins, one skin grows into the other in tongues and patches", "cross_seam")
+    return {"coat": packed(mine), "cover": wears, "edge": join}
 
 
 def mood(a: Answers, natural: bool) -> dict:
@@ -283,8 +341,13 @@ def paint(a: Answers, coat: dict, coat_from: dict | None, measured: bool) -> Non
 
 
 DEFAULT_PLACE = {"habitat": "unspecified", "climate": "unspecified"}
-# Real animals whose whole architecture is missing from the kit. Crosses and invented creatures are always assembled.
-FLAT = {"ratite", "penguin", "fish", "cetacean", "serpent", "insect", "arachnid", "crustacean", "cephalopod", "squamate", "crocodilian", "amphibian", "turtle", "ape", "tailed_primate", "proboscidean", "dinosaur", "humanoid"}
+
+
+# Real animals whose own body is not in the kit: they are built from the nearest parts, and the page says so.
+UNSCULPTED = {"ratite", "penguin", "fish", "cetacean", "serpent", "insect", "arachnid", "crustacean", "cephalopod", "squamate", "crocodilian", "amphibian", "turtle", "ape", "tailed_primate", "proboscidean", "dinosaur", "generalized", "bovine"}
+
+
+def name_of(animal: dict) -> str: return next(k for k, v in library().items() if v is animal)
 
 
 def without_jev(genome: dict, decisions: list[dict] | None) -> dict:

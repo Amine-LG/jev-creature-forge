@@ -1,0 +1,121 @@
+{
+ "_note": "One entry in parts for every file in static/assets3d/parts. grown lists parts made by code, which need no credit. Add new sources and parts here.",
+ "sources": {
+  "fennec": {
+   "title": "Fennec Fox",
+   "author": "yanix",
+   "url": "https://sketchfab.com/3d-models/fennec-fox-32bdd73dbf4949c28e56fe350d036033",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "changes": "Modified: re-meshed, cut into parts, reshaped, re-posed, joined to other parts and re-coloured."
+  },
+  "lioness": {
+   "title": "Free strong lioness - 4k",
+   "author": "Pedro B. Goulart",
+   "url": "https://sketchfab.com/3d-models/free-strong-lioness-4k-84d56e6cfcf247cb8fe468312f371677",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "changes": "Modified: re-meshed, cut into parts, reshaped, re-posed, joined to other parts and re-coloured."
+  },
+  "deer": {
+   "title": "deer_full body",
+   "author": "zcxsad1",
+   "url": "https://sketchfab.com/3d-models/deer-full-body-2205809f7e61444db62640b2d02c89f3",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "changes": "Modified: re-meshed, cut into parts, reshaped, re-posed, joined to other parts and re-coloured."
+  },
+  "horse": {
+   "title": "FREE Horse 3D model",
+   "author": "DinoReplicas",
+   "url": "https://sketchfab.com/3d-models/free-horse-3d-model-e4ebd72418bb4256b04d0adca6324cdd",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "changes": "Modified: re-meshed, cut into parts, reshaped, re-posed, joined to other parts and re-coloured."
+  },
+  "bear": {
+   "title": "Sculpting Shack - Bear",
+   "author": "Pat Crandley",
+   "url": "https://sketchfab.com/3d-models/sculpting-shack-bear-9501ebf9f3f54176a7d2863b6f912be7",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "changes": "Modified: re-meshed, cut into parts, reshaped, re-posed, joined to other parts and re-coloured."
+  },
+  "makehuman": {
+   "title": "MakeHuman base mesh",
+   "author": "The MakeHuman community",
+   "url": "https://github.com/makehumancommunity/makehuman",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Modified: adult shapes blended, cut into parts, re-posed, joined to other parts and re-coloured."
+  },
+  "barn_owl": {
+   "title": "Barn owl",
+   "author": "Virtual Museums of Małopolska",
+   "url": "https://sketchfab.com/3d-models/barn-owl-0e65de5934db4f0eae02835ba7227dcc",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Modified: re-meshed, face re-sculpted, cut into parts, joined to other parts and re-coloured."
+  },
+  "octopus": {
+   "title": "Octopus Tentacle",
+   "author": "Daniel Gryningstjerna",
+   "url": "https://sketchfab.com/3d-models/octopus-tentacle-3227ddffbf3c4ade8825df70ccc17f2e",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "changes": "Modified: re-meshed, straightened, re-posed, joined to other parts and re-coloured."
+  }
+ },
+ "parts": {
+  "antler": "deer",
+  "arm_octopus": "octopus",
+  "barrel_bear": "bear",
+  "barrel_canine": "fennec",
+  "barrel_equine": "horse",
+  "barrel_feline": "lioness",
+  "barrel_ungulate": "deer",
+  "bust_human": "makehuman",
+  "bust_woman": "makehuman",
+  "fore_bear": "bear",
+  "fore_canine": "fennec",
+  "fore_equine": "horse",
+  "fore_feline": "lioness",
+  "fore_human": "makehuman",
+  "fore_ungulate": "deer",
+  "fore_woman": "makehuman",
+  "head_bear": "bear",
+  "head_canine": "fennec",
+  "head_equine": "horse",
+  "head_feline": "lioness",
+  "head_human": "makehuman",
+  "head_owl": "barn_owl",
+  "head_ungulate": "deer",
+  "head_woman": "makehuman",
+  "hind_bear": "bear",
+  "hind_canine": "fennec",
+  "hind_equine": "horse",
+  "hind_feline": "lioness",
+  "hind_human": "makehuman",
+  "hind_ungulate": "deer",
+  "hind_woman": "makehuman",
+  "tail_bear": "bear",
+  "tail_canine": "fennec",
+  "tail_equine": "horse",
+  "tail_feline": "lioness",
+  "tail_ungulate": "deer",
+  "trunk_bear": "bear",
+  "trunk_canine": "fennec",
+  "trunk_equine": "horse",
+  "trunk_feline": "lioness",
+  "trunk_human": "makehuman",
+  "trunk_owl": "barn_owl",
+  "trunk_ungulate": "deer",
+  "trunk_woman": "makehuman"
+ },
+ "grown": [
+  "tentacle",
+  "flipper",
+  "stalk",
+  "head_dinosaur"
+ ]
+}

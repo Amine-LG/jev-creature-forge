@@ -7,11 +7,10 @@ Run from the repository root, with the repo venv's Python. Normal checks do not 
 | Python offline suite | `python -m pytest tests -q` | Constraints, dependency DAG, atomic questions, anatomy ownership, migrations, SDK transport fixtures, budgeting, safe errors |
 | Portable startup | `python -m tests.portable_smoke` | ASGI/static routes and a real isolated loopback server, no key, temporary ledger |
 | JS contracts and framing | `npm test` | Continuous geometry, anatomy exclusivity, regional isolation, import/export validation and stream/error parsing |
-| Settings/browser safety | `npm run test:settings` | Own isolated server; fake credentials, intercepted generation, reload/forget/errors, small viewport |
-| Renderer browser smoke | `npm run test:browser` | Ten authored genomes, fitting, silhouette diversity, anatomy inspection and desktop layout; requires running app |
-| Responsive UI | `npm run test:responsive` | Ten widths from 320 to 1440px; intercepted authored stream, free replay, Stop/restore, zoom and fit; requires running app |
+| Settings and the real server | `npm run test:settings` | Own isolated server; fake keys saved, never shown again and forgotten; missing key; a saved creature opened through the server; no generation |
+| The page | `npm run test:page` | Own server and stand-ins for Jev, the body and the 3D view, GPU off: the old creature leaves within 100 ms, a new request cancels the old one, stages in order, one build and one reveal, notes, errors with retry, undo, save and open, 360 to 1920 px |
 
-Install `requirements-dev.txt` for Python tests. Browser tests additionally need `npm ci` and `npx playwright install chromium`. `FORGE_PYTHON` overrides the interpreter used by the settings test; `FORGE_BASE_URL` overrides renderer/responsive test URLs. The renderer test submits no generation; the responsive test intercepts its single generation request with an explicitly authored stream, never forwarding it to the backend. `FORGE_SCREENSHOTS` optionally changes the renderer test's ignored default output directory.
+Install `requirements-dev.txt` for Python tests. Browser tests additionally need `npm ci` and `npx playwright install chromium`. `FORGE_PYTHON` overrides the interpreter used by the settings test. `FORGE_CHROME` names another browser. `FORGE_SCREENSHOTS=/some/folder` makes the page test save its pictures. Open the app with `?mock=1` to use the page with stand-ins for everything, `?mock=view` to keep the real server and replace only the 3D part, and `?dev=1` for real timings and the creature without Jev's answers.
 
 ```powershell
 # Windows, from the repository root
@@ -39,7 +38,6 @@ This copies only project source/tests/requirements to a fresh temporary director
 
 ## Optional paid checks — not release defaults
 
-`tests/studio-live.mjs` performs one real UI generation and then local replay/sculpt checks. It requires a running authenticated app and **`FORGE_LIVE=1`**. Generation uses one to five requests depending on which stages remain relevant. Set the environment variable only when you deliberately intend to spend requests. Existing persistent cumulative/scope limits still apply. The runner saves evidence under ignored `artifacts/`.
 
 `python scripts/semantic_eval.py --live` runs 12 varied named, implied, ecological, bilateral, hybrid, invented, negated, and modified prompts and records their typed genomes. The 20 September 2026 release run used 46 requests. It is an inspection harness, not an accuracy benchmark.
 

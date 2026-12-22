@@ -1,0 +1,91 @@
+// What colour the animal is at every point of its skin: regions, patterns, scars, the meeting of two animals, and the
+// look of each covering (fur, feathers, scales, stone, shell, bark, metal, skin). Ported from the old shaders.
+import { BLOCK, CELL, cells, clamp, fbm, hash, mix, pn, random, smooth } from './noise.js';
+export const REGIONS = ['ear_in', 'ear_out', 'nose', 'lid', 'lip', 'bridge', 'muzzle', 'chin', 'browspot', 'cheek', 'eyering', 'forehead', 'tail', 'tail_tip', 'pad', 'paw', 'leg_lower', 'leg_upper', 'throat', 'ruff', 'nape', 'belly', 'saddle', 'flank'];
+export const PART_NAMES = ['head', 'muzzle', 'eyes', 'ears', 'neck', 'body', 'legs', 'feet', 'tail', 'coat', 'wings', 'horns'];
+const PART_OF = { ear_in: 'ears', ear_out: 'ears', nose: 'muzzle', lip: 'muzzle', bridge: 'muzzle', muzzle: 'muzzle', chin: 'muzzle', lid: 'eyes', eyering: 'eyes', browspot: 'eyes', cheek: 'head', forehead: 'head', tail: 'tail', tail_tip: 'tail', pad: 'feet', paw: 'feet', leg_lower: 'legs', leg_upper: 'legs', throat: 'neck', ruff: 'neck', nape: 'neck', belly: 'body', saddle: 'body', flank: 'body' };
+export const COVERS = { fur: 0, wool: 0, skin: 1, wet: 2, scales: 3, stone: 4, clay: 4, chitin: 5, shell: 5, plates: 5, metal: 6, bark: 7, feathers: 8 };
+const PATTERNS = { none: 0, stripes: 1, zebra: 2, rosettes: 3, rosettes_dot: 3, clouds: 3, spots: 4, soft_spots: 4, tabby: 5, thin_stripes: 5, faint_stripes: 5, brindle: 5, leg_stripes: 5, wild_dog: 6, white_spots: 7, patches: 8, giraffe: 9 };
+const BASE = { saddle: 1, flank: 1, nape: .9, ruff: .8, leg_upper: .7, leg_lower: .55, tail: .9, tail_tip: 1, forehead: .5, cheek: .45, belly: .28, throat: .2, paw: .15, eyering: .1, ear_out: 0 };
+const REACH = {
+  zebra: { belly: .55, leg_lower: 1, leg_upper: 1, paw: .8, cheek: 1, forehead: 1, ruff: 1, nape: 1, throat: 1, bridge: .8, eyering: .8, muzzle: 0, tail_tip: 0 }, tabby: { leg_lower: .8 }, leg_stripes: { saddle: 0, flank: 0, nape: 0, ruff: 0, leg_upper: 1, leg_lower: .9, tail: 0, tail_tip: 0, forehead: 0, cheek: 0, belly: 0, throat: 0 },
+  white_spots: { nape: .3, ruff: .15, leg_upper: .3, leg_lower: 0, tail: 0, tail_tip: 0, forehead: 0, cheek: 0, belly: 0, throat: 0, paw: 0 }, giraffe: { leg_lower: .4, forehead: .3, cheek: .3, nape: 1, ruff: 1, throat: 1, leg_upper: 1 },
+  patches: { leg_lower: .3, forehead: .8, cheek: .8, belly: .6 }, wild_dog: { forehead: 0, cheek: 0, belly: 1, leg_lower: 1, leg_upper: 1, throat: .5 },
+};
+
+// Values kept at every corner: main 0-2, tip 3-5, root 6-8, hair length 9, share of light tips 10, wet 11.
+export const W = 12;
+// Long hair lies over its neighbours, so where regions meet its colour wins.
+const add = (O, o, A, a, w) => { const c = w * (1 + 26 * A[a + 9]); for (let k = 0; k < 9; k++) O[o + k] += c * A[a + k]; for (let k = 9; k < W; k++) O[o + k] += w * A[a + k]; };
+const even = (O, o, s) => { const c = s + 26 * O[o + 9]; for (let k = 0; k < 9; k++) O[o + k] /= c; for (let k = 9; k < W; k++) O[o + k] /= s; };
+export function paint(body, ph) {
+  const n = body.count, R = body.regions, table = c => { const t = new Float32Array(24 * W); REGIONS.forEach((r, i) => { const s = c[r] || c.flank; if (s) t.set([s[0], s[1], s[2], s[4], s[5], s[6], s[8], s[9], s[10], s[3], s[7], s[11]], i * W); }); return t; };
+  const A = table(ph.coat), two = ph.second && body.kin, B = two ? table(ph.second.coat) : null, one = new Float32Array(n * W), other = two ? new Float32Array(n * W) : null, part = new Uint8Array(n), mark = new Float32Array(n), kind = PATTERNS[ph.pattern] ?? 0;
+  const amount = REGIONS.map(r => ({ ...BASE, ...REACH[ph.pattern] })[r] ?? 0), parts = REGIONS.map(r => PART_NAMES.indexOf(PART_OF[r]));
+  for (let i = 0; i < n; i++) {
+    let s = 0, top = 0; const o = i * W; for (let r = 0; r < 24; r++) { const w = R[i * 24 + r]; if (w <= 0) continue; s += w; mark[i] += w * amount[r]; if (w > top) { top = w; part[i] = parts[r]; } add(one, o, A, r * W, w); if (B) add(other, o, B, r * W, w); }
+    if (!s) s = 1; mark[i] = kind ? mark[i] / s : 0; even(one, o, s); if (B) even(other, o, s);
+  }
+  // How much the second animal shows. The border runs in irregular tongues, never in a straight line.
+  let blend = null; if (two) { const { spread = .1, shift = 0 } = ph.second.edge || {}, H = body.height; blend = new Float32Array(n); for (let i = 0; i < n; i++) { const d = body.kin[i] / H + shift; if (Math.abs(d) > spread * 2.2) { blend[i] = d > 0 ? 3 : -3; continue; } const x = body.pos[i * 3] / H, y = body.pos[i * 3 + 1] / H, z = body.pos[i * 3 + 2] / H, q = (pn(x * 9, y * 5, z * 9) - .5) * .9 + (pn(x * 24, y * 15, z * 24) - .5) * .6; blend[i] = clamp((d + q * spread) / (spread * .55), -3, 3); } }
+  return { one, other, blend, part, mark, kind };
+}
+
+const ink = [0, 0, 0];
+// Adds the coat pattern to colour c (three numbers, changed in place). geo: distance from the nose along the body.
+export function patterned(c, x, y, z, geo, m, kind, colour, U) {
+  if (!kind || m < .01) return; x /= U; y /= U; z /= U; geo /= U; let a = 0; const ax = Math.abs(x) + .013 * Math.sin(y * 31);
+  if (kind === 1 || kind === 5) { const wob = pn(x * 5, y * 3.2, z * 5) + .5 * pn(x * 13, y * 13, z * 13), k = kind === 5 ? 1.7 : 1, w = Math.sin(6.2832 * (geo * 13.5 * k + 1.25 * wob)), cut = .30 + 2.1 * (pn(x * 8 + 7, y * 4 + 7, z * 13 + 7) - .47) + .35 * (1 - m); a = smooth(w, cut, cut + .22) * (kind === 5 ? .55 : 1); }
+  else if (kind === 2) { a = smooth(Math.sin(6.2832 * (geo * 9.5 + .55 * pn(x * 3, y * 2.4, z * 3))), -.02, .16); }
+  else if (kind === 3) { const f = mix(26, 15.5, m), j = .35 * pn(x * 20, y * 20, z * 20); cells(x * f + j, y * f + j, z * f + j); const d = CELL[0], ring = smooth(d, .17, .23) * (1 - smooth(d, .33, .40)) * smooth(pn(x * f * 2.3 + CELL[2] * 9, y * f * 2.3, z * f * 2.3), .28, .42), dot = 1 - smooth(d, .24, .31), big = smooth(m, .55, .8), in_ = big * (1 - smooth(d, .2, .3)); a = mix(dot, ring, big); c[0] *= 1 - .3 * in_; c[1] *= 1 - .42 * in_; c[2] *= 1 - .54 * in_; }
+  else if (kind === 4) { cells(x * 27, y * 27, z * 27); a = 1 - smooth(CELL[0], .20 + .10 * CELL[2], .27 + .10 * CELL[2]); }
+  else if (kind === 7) { cells(x * 17, y * 17, z * 15); a = 1 - smooth(CELL[0], .15, .23); }
+  else if (kind === 6) { const p = smooth(pn(x * 6.5, y * 6.5, z * 6.5) + .35 * pn(x * 15, y * 15, z * 15), .72, .78), q = smooth(pn(x * 5.5 + 11, y * 5.5 + 11, z * 5.5 + 11) + .35 * pn(x * 14 + 5, y * 14 + 5, z * 14 + 5), .86, .91) * m; c[0] = mix(mix(c[0], .40, p), .82, q); c[1] = mix(mix(c[1], .20, p), .76, q); c[2] = mix(mix(c[2], .07, p), .66, q); return; }
+  else if (kind === 8) a = smooth(pn(x * 3.1 + 2, y * 3.1 + 2, z * 3.1 + 2) + .22 * pn(x * 9, y * 9, z * 9), .60, .64);
+  else if (kind === 9) { const j = .25 * pn(x * 9, y * 9, z * 9); cells(x * 7.5 + j, y * 7.5 + j, z * 7.5 + j); a = smooth(CELL[1], .05, .13); }
+  a *= smooth(m, 0, .35); const v = .75 + .5 * pn(x * 90, y * 90, z * 90); for (let k = 0; k < 3; k++) c[k] = mix(c[k], colour[k] * v, a);
+}
+
+// Old wounds sit where fights leave them: face, shoulder, flank and foreleg.
+export function scars(body, amount, seed = 3) {
+  if (!amount) return []; const rnd = random(seed * 9301 + 7), P = body.pos, N = body.normal, out = [];
+  [['cheek', .055, .55], ['bridge', .045, .4], ['ruff', .10, 1.1], ['flank', .13, 1.4], ['leg_upper', .10, 1.2], ['flank', .10, 1.1]].forEach(([region, len, wide], k) => {
+    const r = REGIONS.indexOf(region), pool = []; for (let i = 0; i < body.count; i++) if (body.regions[i * 24 + r] > .45 && (P[i * 3] > 0) === (k !== 5)) pool.push(i); if (!pool.length) return;
+    const i = pool[(rnd() * pool.length) | 0] * 3, a = rnd() * 6.283, n = [N[i], N[i + 1], N[i + 2]]; let d = [Math.cos(a), Math.sin(a) * .8, Math.sin(a + 1)]; const q = d[0] * n[0] + d[1] * n[1] + d[2] * n[2]; d = d.map((v, j) => v - n[j] * q); const l = Math.hypot(...d) || 1, L = len * body.unit / 2; out.push({ a: [0, 1, 2].map(j => P[i + j] - d[j] / l * L), ab: d.map(v => v / l * 2 * L), w: wide * .0045 * body.unit * amount });
+  }); return out;
+}
+export function scarred(list, x, y, z) { let s = 0; for (const { a, ab, w } of list) { const px = x - a[0], py = y - a[1], pz = z - a[2], t = clamp((px * ab[0] + py * ab[1] + pz * ab[2]) / (ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2)), d = Math.hypot(px - ab[0] * t, py - ab[1] * t, pz - ab[2] * t), r = w * (.35 + .65 * Math.sin(3.1416 * clamp(t, .04, .96))); s = Math.max(s, 1 - smooth(d, r * .7, r * 1.25)); } return s; }
+
+// Hard and bare coverings. c: colour, changed in place; returns the height of the surface in units of the body.
+// t: groom direction, s: across it, big: slow noise prepared per corner, face: 1 on the face, up: how much it looks at the sky.
+export function covering(cover, c, tip, x, y, z, T, S, big, face, up, ao, wet, moss, scale) {
+  let h = 0, k = 1;
+  if (cover === 1 || cover === 2) {                   // bare skin: soft mottling, faint creases, warmer in the folds
+    const slow = pn(x * 34, y * 34, z * 34), fine = pn(x * 150, y * 150, z * 150), t = smooth(big, .50, .66) * .45; for (let j = 0; j < 3; j++) c[j] = mix(c[j], tip[j], t);
+    k = (.93 + .10 * slow) * (.955 + .09 * fine); h = .0005 * fine; if (cover === 2) { cells(x * 60, y * 60, z * 60); const crease = 1 - smooth(CELL[1], 0, .16); k *= 1 - .20 * crease; h += .0010 * (1 - smooth(CELL[0], .05, .45)) - .0007 * crease; } k *= 1 - .22 * wet; const warm = (1 - ao) * (1 - ao) * .5; c[0] *= 1 + .35 * warm; c[1] *= 1 + .08 * warm;
+  } else if (cover === 3) {                           // overlapping scales, each lifted at its free edge
+    const f = scale; tile(x * f, y * f, z * f, T, S, .72); const edge = 1 - smooth(TILE[1], 0, .13), t = smooth(big, .45, .7) * .6; for (let j = 0; j < 3; j++) c[j] = mix(c[j], tip[j], t); k = (.74 + .5 * TILE[2]) * (1 - .55 * edge) * (.85 + .30 * smooth(TILE[3], -.4, .5)); h = .0030 * (62 / f) * (TILE[3] * .6 + smooth(TILE[1], 0, .3)); k *= 1 - .2 * wet;
+  } else if (cover === 4) {                           // stone: strata, pits, cracks, lichen, and moss where rain settles
+    const fine = fbm(x * 46 + big * 3, y * 46, z * 46), grain = pn(x * 230, y * 230, z * 230), strata = pn(x * 3, y * 38 + big * 7, z * 3), j = big * 1.7; cells(x * 7 + j, y * 7 + j, z * 7 + j); const crack = (1 - smooth(CELL[1], 0, .045)) * smooth(pn(x * 5.3 + 2, y * 5.3 + 2, z * 5.3 + 2), .42, .6), g = c[0] * .3 + c[1] * .5 + c[2] * .2, pit = smooth(pn(x * 85 + 4, y * 85 + 4, z * 85 + 4), .66, .78);
+    k = (.62 + .55 * big + .55 * (fine - .5) + .26 * (strata - .5)) * (.88 + .24 * grain) * (1 - .7 * crack) * (1 - .35 * pit); for (let q = 0; q < 3; q++) c[q] = mix(g, c[q], .72) * k;
+    const li = smooth(pn(x * 13 + 21, y * 13 + 21, z * 13 + 21), .60, .80) * (1 - face) * .34 * (1 - .4 * wet), lv = .7 + .6 * fine; c[0] = mix(c[0], .27 * lv, li); c[1] = mix(c[1], .27 * lv, li); c[2] = mix(c[2], .20 * lv, li);
+    const m = moss ? moss * smooth(up + (fine - .5) * 1.2, .2, .9) * smooth(big + .10 * moss, .42, .58) * (1 - face) : 0; if (m > 0) { const v = .55 + 1.1 * pn(x * 210, y * 210, z * 210); c[0] = mix(c[0], .055 * v, m); c[1] = mix(c[1], .095 * v, m); c[2] = mix(c[2], .022 * v, m); }
+    k = 1 - .46 * wet * (1 - m); h = .0042 * fine + .0008 * grain - .0036 * crack - .0014 * pit + .004 * m;
+  } else if (cover === 5) {                           // hard shell: lacquer, fine punctures, growth lines
+    cells(x * 60, y * 60, z * 60); const pit = 1 - smooth(CELL[0], .10, .30), line = pn(x * 9 + big * 3, y * 9 + big * 3, z * 60 + big * 3); k = (.72 + .55 * big) * (1 - .3 * pit) * (.88 + .24 * line); h = -.0010 * pit + .0010 * line;
+  } else if (cover === 6) {                           // metal: brushed, worn, rust in the low places
+    const slow = pn(x * 10, y * 10, z * 10), scratch = pn(x * 200, y * 12, z * 12); k = .72 + .4 * slow + .18 * scratch; h = .0005 * scratch; const r = smooth(fbm(x * 15 + 4, y * 15 + 4, z * 15 + 4), .58, .70) * .7; c[0] = mix(c[0], .16, r); c[1] = mix(c[1], .055, r); c[2] = mix(c[2], .02, r);
+  } else if (cover === 7) {                           // bark: ridges that run with the limb
+    const w = pn(x * 16, y * 5, z * 16) * 2, u = x * S[0] + y * S[1] + z * S[2], rid = Math.abs(pn(x * 26 + w, y * 6 + w, z * 26 + w) * 2 - 1), fine = pn(x * 120, y * 120, z * 120); k = (.45 + .9 * rid) * (.8 + .4 * fine); h = .007 * smooth(rid, 0, .5) + .001 * fine + 0 * u; const m = moss ? moss * smooth(big + .15 * up, .5, .7) * (1 - face) : 0; for (let q = 0; q < 3; q++) c[q] = mix(c[q] * k, [.05, .09, .02][q] * (.5 + fine), m); k = 1 - .3 * wet;
+  } else if (cover === 8) {                           // feathers: overlapping vanes with a shaft and barbs
+    const f = face ? 46 : 27; tile(x * f, y * f, z * f, T, S, .52); const a = TILE[3], s = TILE[4], edge = 1 - smooth(TILE[1], 0, .16), barb = .5 + .5 * Math.sin((a * 1.0 + Math.abs(s) * .9) * 34), shaft = 1 - smooth(Math.abs(s), .015, .06), t = smooth(a, .10, .55); for (let j = 0; j < 3; j++) c[j] = mix(c[j], tip[j], t * .75); k = (.80 + .34 * TILE[2]) * mix(.62, 1.08, smooth(a, -.55, .25)) * (1 - .42 * edge) * (.90 + .16 * barb) * (1 + .28 * shaft); h = .0040 * (.5 * a + smooth(TILE[1], 0, .25)) + .0005 * barb; k *= 1 - .35 * wet;
+  }
+  c[0] *= k; c[1] *= k; c[2] *= k; return h;
+}
+// Nearest overlapping tile along the groom: [1] gap to the next, [2] its random number, [3] place along it, [4] place across it.
+const TILE = new Float64Array(5);
+function tile(x, y, z, T, S, squash) {
+  const bx = Math.floor(x - .5), by = Math.floor(y - .5), bz = Math.floor(z - .5); let best = 99, second = 99;
+  for (let k = 0; k < 8; k++) { const cx = bx + (k & 1), cy = by + (k >> 1 & 1), cz = bz + (k >> 2), dx = x - cx - .5 - (hash(cx, cy, cz) - .5) * .45, dy = y - cy - .5 - (hash(cx + 11, cy + 5, cz + 3) - .5) * .45, dz = z - cz - .5 - (hash(cx + 7, cy + 19, cz + 13) - .5) * .45, al = dx * T[0] + dy * T[1] + dz * T[2], d = Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - al * al * (1 - squash * squash))) - al * .22; if (d < best) { second = best; best = d; TILE[2] = hash(cx + 3, cy + 23, cz + 29); TILE[3] = al; TILE[4] = dx * S[0] + dy * S[1] + dz * S[2]; } else if (d < second) second = d; }
+  TILE[1] = second - best; TILE[0] = best;
+}

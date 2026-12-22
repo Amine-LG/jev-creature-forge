@@ -13,6 +13,7 @@ root = Path(__file__).resolve().parents[1]
 (root / "artifacts").mkdir(exist_ok=True)
 os.environ["FORGE_DATA_DIR"] = tempfile.mkdtemp(prefix="startup-test-", dir=root / "artifacts")
 os.environ.pop("TYPESAFE_API_KEY", None)
+os.environ["FORGE_KEY_FILE"] = str(Path(os.environ["FORGE_DATA_DIR"]) / "no-key")
 
 # Configure isolation before importing anything which resolves the data path.
 from fastapi.testclient import TestClient
@@ -23,7 +24,7 @@ with TestClient(app) as client:
     asset_response = client.get('/static/anatomy-contract.json')
     assert root_response.status_code == asset_response.status_code == 200
     assert root_response.headers['cache-control'] == asset_response.headers['cache-control'] == 'no-store, max-age=0'
-    assert '/static/app.js?v=6' in root_response.text and '/static/renderer.js?v=6' in client.get('/static/app.js').text
+    assert '/static/app.js' in root_response.text and './ui/progress.js' in client.get('/static/app.js').text
     info = client.get('/api/info').json()
     assert info['model'] == 'jev-1.16.0'
     assert [wave['id'] for wave in info['schema']['waves']] == ['concept', 'routing', 'structure', 'morphology', 'detail']

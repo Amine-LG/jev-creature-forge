@@ -8,31 +8,35 @@ import uuid
 from typing import AsyncIterator
 
 from jev_lab.core import BudgetLedger, JevRequestError, SemanticEngine, utc_now
+from .candidates import candidates, pick, question as candidate_question
 from .config import ARTIFACTS, LEDGER, MODEL, PASS_ID, PASS_SOFT_CAP
 
 from .constraints import CREATIVE_GENES, constraint_support, constraint_warnings, extract_constraints, resolve_constraint_support
 from .schema import GATE_GENE_IDS, GENE_DEPENDENCIES, LIKENESS_GENE_IDS, GENES, MUTABLE_GENE_IDS, PRESENCE_GENE_IDS, VALIDITY, WAVES, Gene
-from .semantics import PRESENCE, derivation_inputs, descendants, inactive_value, issues, shortlist, state_issues, structural_question
-from .families import contract, specialize
+from .crosses import borrowed_only, locks as owner_locks, name as source_name, mentions, questions as source_questions, resolve as resolve_sources, strangers
+from .levels import settled
+from .semantics import PRESENCE, derivation_inputs, descendants, inactive_value, issues, state_issues, structural_question
+from .families import specialize
 from .anatomy_contract import resolve_anatomy, validate_anatomy
 from .migrations import CURRENT_GENOME_VERSION, migrate_genome
+from .planning import FORCEABLE, IMAGINED, force_semantic_question
 from .phenotype import alternatives, build as build_phenotype
 from .runtime_settings import get_api_key
 from .errors import InvalidOperation
 from .scopes import extract_properties, field_address, semantic_evidence, local_semantic_evidence, attachment_questions, bind_attachments, unresolved_requests
 
 INPUT_PRICE_PER_MILLION_USD = 0.042
+COMPARE_WHOLE_CREATURES = False      # a whole extra round trip for a choice few people would see; kept for experiments with the questions
 
 
 def dependency_values(gene_id: str, genome: dict) -> dict:
     return {key: genome[key] for key in GENE_DEPENDENCIES.get(gene_id, ()) if key in genome}
 
 
-def question_with_scope(gene: Gene, constraints: dict) -> dict:
-    """Tell each regional question which physically filtered state field is its evidence."""
+def question_with_scope(gene: Gene, constraints: dict, genome: dict | None = None) -> dict:
+    """Tell a question about a named detail which physically filtered state field is its evidence."""
     question = gene.question()
-    binding = field_address(gene.id)
-    if binding and binding.get("target") != "body":
+    if force_semantic_question(gene.id, genome or {}):
         question["instructions"] += (
             f" Use `regional_evidence.{gene.id}` as the local phrase evidence for this anatomical slot; "
             "modifiers scoped to other slots are not evidence for this answer."
@@ -57,33 +61,25 @@ def color_contexts(prompt: str, constraints: dict, genes: list[Gene]) -> dict:
 
 def semantic_state(prompt: str, genome: dict, constraints: dict | None = None,
                    active_genes: list[Gene] | None = None) -> dict:
-    """Return compact evidence, locks and declared prerequisites for one stage."""
+    """The user's words and the settled decisions these questions depend on. Nothing else: extra context costs accuracy."""
     constraints = constraints or {}
-    dependency_source = {**genome, **{key: entry["value"] for key, entry in constraints.items()}}
+    known = {**genome, **{key: entry["value"] for key, entry in constraints.items()}}
     active = active_genes or []
     needed = {key for gene in active for key in GENE_DEPENDENCIES.get(gene.id, ())}
-    stage_inputs = {key: dependency_source[key] for key in needed if key in dependency_source}
     facts = genome.get("scoped_properties", extract_properties(prompt))
-    state = {"description": semantic_evidence(prompt, facts),
-             "explicit_locks": {k: v["value"] for k, v in constraints.items()
-                                if k in needed or k in {g.id for g in active}}}
-    if stage_inputs:
-        state["stage_inputs"] = stage_inputs
+    state = {"description": semantic_evidence(prompt, facts)}
+    if len(genome.get("sources") or []) > 1 and "cross_kind" in needed:
+        state["built_from"] = [source_name(source) for source in genome["sources"]]
+    settled_now = {key: known[key] for key in GENES if key in needed and key in known and known[key] not in {"none", "unspecified", "inherit", False}}
+    if settled_now:
+        state["already_decided"] = {GENES[key].label.lower(): (GENES[key].options or {}).get(value, value).split(". ")[0] if isinstance(value, str) else value for key, value in settled_now.items()}
     scoped = {}
     for gene in active:
         binding = field_address(gene.id)
-        if binding and binding.get("target") != "body":
+        if gene.id in FORCEABLE and binding and binding.get("target") != "body" and force_semantic_question(gene.id, genome):
             scoped[gene.id] = local_semantic_evidence(prompt, facts, binding)
     if scoped:
         state["regional_evidence"] = scoped
-    if genome.get("anatomy_family"):
-        authored = contract(genome)
-        relevant = {gene.id for gene in active} | needed
-        state["anatomy_contract"] = {
-            "family": genome.get("body_family") or genome.get("anatomy_family"),
-            "guidance": authored.get("guidance"),
-            "natural_values": {key: value for key, value in authored.get("natural", {}).items() if key in relevant},
-        }
     return state
 
 
@@ -113,18 +109,19 @@ def decode(gene: Gene, answer: dict, genome: dict | None = None) -> tuple[object
     if gene.primitive == "noul":
         p = float(answer["noul"])
         return p >= 0.5, {"true": p, "false": 1 - p}
-    return float(answer["score"]), answer["probabilities"]
+    return float(settled(answer["probabilities"], answer["score"])), answer["probabilities"]      # a designed level, never a fraction
 
 
 def event_for(gene: Gene, answer: dict, wave_id: str, wave_label: str, index: int,
               receipt: dict, genome: dict, origin: str | None = None) -> tuple[dict, dict]:
     value, probabilities = decode(gene, answer, genome)
+    said = gene.id in {"size", "bulk"} and genome.get("sources") and not genome.get("_unsure") and value != 2         # that question asks what the words say, so a departure is the user's own
     decision = {
         "index": index, "gene": gene.id, "label": gene.label, "primitive": gene.primitive,
         "value": value, "probabilities": probabilities, "confidence": answer.get("confidence"),
         "wave": wave_id, "wave_label": wave_label,
-        "origin": origin or ("creative" if gene.id in CREATIVE_GENES and genome.get("concept_type") in {"invented", "hybrid"} else "inferred"),
-        "evidence": None, "jev_value": answer.get("choice", value),
+        "origin": origin or ("explicit" if said else "creative" if gene.id in CREATIVE_GENES and genome.get("concept_type") in {"invented", "hybrid"} else "inferred"),
+        "evidence": "The words, as Jev read them" if said else None, "jev_value": answer.get("choice", value), **({"score_mean": round(float(answer["score"]), 3)} if gene.primitive == "score" else {}),
         "renderer_rule_id": f"geometry:{gene.id}",
         "depends_on": list(dependency_values(gene.id, genome)),
         "dependency_values": dependency_values(gene.id, genome),
@@ -135,7 +132,7 @@ def event_for(gene: Gene, answer: dict, wave_id: str, wave_label: str, index: in
 
 
 def compiled_question(gene: Gene, constraints: dict, genome: dict) -> dict:
-    return specialize(gene, genome, structural_question(gene, constraints, genome, question_with_scope(gene, constraints)))
+    return specialize(gene, genome, structural_question(gene, constraints, genome, question_with_scope(gene, constraints, genome)))
 
 
 def derived_values(genes, state: dict, constraints: dict) -> dict:
@@ -160,45 +157,35 @@ def remember_likeness(genome: dict, gene_id: str, probabilities: dict) -> None:
         genome["likeness"] = stored
 
 
-async def explore_plans(engine, prompt, genome, decisions, constraints, answer):
-    """Two body plans survive through one dependent anatomy expansion and comparison."""
-    candidates = shortlist(answer)
-    if len(candidates) < 2:
-        return None
-    genes = next(genes for wid, _, genes in WAVES if wid == "morphology")
-    branches, receipts, continuations = [], [], {}
-    for index, (plan, prior) in enumerate(candidates):
-        bid = f"candidate_{index + 1}"
-        context = {**genome, "body_plan": plan}
-        state = semantic_state(prompt, context, constraints, list(genes))
-        questions = {g.id: compiled_question(g, constraints, context) for g in genes if g.id not in constraints}
-        row = await engine.evaluate({"id": f"branch-{bid}", "group": "forge-branch", "state": state, "questions": questions}, MODEL)
-        if row.get("status") != "ok":
-            raise JevRequestError(row)
-        receipts.append(public_receipt(row))
-        answers = row["response"]["answers"]
-        continuation = {g.id: constraints[g.id]["value"] if g.id in constraints else decode(g, answers[g.id], context)[0] for g in genes}
-        complete = {**context, **continuation}
-        branches.append({"id": bid, "plan": plan, "prior": prior, "anatomy": continuation,
-                         "structural_issues": issues(complete, constraints)})
-        continuations[bid] = answers
-    eligible = [b for b in branches if not b["structural_issues"]]
-    if not eligible:
-        return {"branches": branches, "receipts": receipts, "selected": None, "answers": {}}
-    comparison = {"type": "choice", "instructions": "Which candidate anatomy best matches `description` and `explicit_locks`?",
-                  "criteria": {b["id"]: f"Candidate with {b['plan']} body plan" for b in eligible}}
-    row = await engine.evaluate({"id": "branch-comparison", "group": "forge-branch",
-                                 "state": {"description": prompt,
-                                           "explicit_locks": {k: v["value"] for k, v in constraints.items()},
-                                           "candidates": {b["id"]: {"body_plan": b["plan"], "morphology": b["anatomy"]} for b in eligible}},
-                                 "questions": {"candidate": comparison}}, MODEL)
-    if row.get("status") != "ok":
-        raise JevRequestError(row)
-    receipts.append(public_receipt(row))
-    choice = row["response"]["answers"]["candidate"]
-    selected = next(b for b in eligible if b["id"] == choice["choice"])
-    return {"branches": branches, "receipts": receipts, "selected": selected,
-            "probabilities": choice["probabilities"], "answers": continuations[selected["id"]]}
+def changeable(key: str, genome: dict) -> bool:
+    """A person may ask for any look of a part that is there, even one the planner left neutral. Facts of the body are not up for a vote."""
+    parent = PRESENCE.get(key)
+    if parent and genome.get(parent) in (False, "none"): return False
+    return key in FORCEABLE | IMAGINED or inactive_value(key, genome) is None
+
+
+def settle(genes, context: dict, constraints: dict, answers: dict, before: dict | None = None) -> dict:
+    """What code decides for this batch once Jev's answers are in. A settled fact replaces a question asked ahead of need."""
+    derived, known = {}, dict(context)
+    for gene in genes:
+        if gene.id in constraints: known[gene.id] = constraints[gene.id]["value"]; continue
+        value = inactive_value(gene.id, known)
+        if value is None and gene.id not in answers: value = (before or {}).get(gene.id)         # settled ahead of the call and never asked
+        if value is None and gene.id in answers: known[gene.id] = decode(gene, answers[gene.id], known)[0]
+        elif value is not None: known[gene.id] = derived[gene.id] = value
+    return derived
+
+
+def human_build(found: list[dict]) -> str:
+    """The word the user chose for the person: a woman is sculpted as a woman; every other word keeps the plain figure."""
+    return "woman" if any(f.get("accepted") and f.get("word") in {"woman", "women", "lady", "girl"} for f in found) else "human"
+
+
+def possible_sources(prompt: str) -> tuple[list[str], bool]:
+    """Every living thing the words might be built from, and whether any of it is still in doubt."""
+    found, unknown = mentions(prompt), strangers(prompt)
+    accepted = [{**f, "accepted": True} for f in found]
+    return list(dict.fromkeys([f["id"] for f in found if f["owns"] or not f["given"]] + unknown))[:3], bool(unknown) or not found or any(not f["sure"] for f in found) or borrowed_only(accepted)
 
 
 def totals(receipts: list[dict], ledger: BudgetLedger, run_id: str) -> dict:
@@ -212,7 +199,7 @@ def totals(receipts: list[dict], ledger: BudgetLedger, run_id: str) -> dict:
     }
 
 
-async def generate(prompt: str, *, explore: bool = False) -> AsyncIterator[dict]:
+async def generate(prompt: str) -> AsyncIterator[dict]:
     api_key = get_api_key()
     if not api_key:
         raise RuntimeError("A TypeSafe API key is not configured")
@@ -235,16 +222,21 @@ async def generate(prompt: str, *, explore: bool = False) -> AsyncIterator[dict]
                             "reason":"Property attachment or renderer support is unresolved; it is not applied to the body."})
     genome["scoped_properties"] = properties
     branch_trace = []
-    pending_answers = None
-    pending_receipt = None
+    yield {"type": "stage", "stage": "understanding"}
     yield {"type": "start", "run_id": run_id, "prompt": prompt, "model": MODEL,
            "wave_count": len(WAVES), "timestamp": utc_now(), "budget_before": ledger.counts(run_id)}
     try:
+        # Names code is sure of settle many questions before the first call; doubtful names leave them open.
+        possible, unsure = possible_sources(prompt)
+        before = {"sources": possible, "_lent": unsure}
+        open_question = lambda key: inactive_value(key, before) is None or unsure and inactive_value(key, {"sources": []}) is None      # a doubtful name may turn out to be nobody
+        gate = [key for key in GATE_GENE_IDS if key not in constraints and open_question(key)]
+        if (unsure or len(possible) < 2) and "body_scheme" not in constraints and open_question("body_scheme"): gate.append("body_scheme")      # needs nothing but the words, so it does not cost a round of its own
         validity_spec = {
             "id": "creature-validity", "group": "forge-validity",
-            "state": {"description": prompt},
-            "questions": {VALIDITY.id: VALIDITY.question(),
-                          **{key: GENES[key].question() for key in GATE_GENE_IDS if key not in constraints},
+            "state": {"description": prompt},             # never a guess about the sources: naming them here made Jev agree with the guess
+            "questions": {VALIDITY.id: VALIDITY.question(), **source_questions(prompt),
+                          **{key: specialize(GENES[key], {} if unsure else before, GENES[key].question()) for key in gate},
                           **attachment_questions(prompt,properties)},
         }
         row = await engine.evaluate(validity_spec, MODEL)
@@ -261,6 +253,7 @@ async def generate(prompt: str, *, explore: bool = False) -> AsyncIterator[dict]
                     "distribution": validity_distribution, "contested": contested,
                     "primitive": "noul"}
         yield {"type": "validity", "validity": validity, "receipt": validity_receipt}
+        if accepted: yield {"type": "stage", "stage": "choosing"}
         if not accepted:
             summary = {"run_id": run_id, "prompt": prompt, "rejected": True,
                        "reason": "The early Jev validity gate did not classify this as a creature request.",
@@ -278,27 +271,33 @@ async def generate(prompt: str, *, explore: bool = False) -> AsyncIterator[dict]
         support=constraint_support(prompt,constraints)+[
             {"field":None,"phrase":f["evidence"],"status":"unsupported","reason":"Anatomical attachment or renderer support is unresolved; not applied to body."}
             for f in properties if f["status"]!="supported"]
+        gate_all = row["response"]["answers"]
+        sources, found = resolve_sources(prompt, gate_all)
+        genome["sources"] = sources; lent = borrowed_only(found); genome["human_build"] = human_build(found)
+        for key, lock in owner_locks(found).items(): constraints.setdefault(key, lock)
+        support += [{"field": key, "phrase": constraints[key]["evidence"], "status": "supported"} for key in owner_locks(found)]
         yield {"type": "constraints", "constraints": constraints, "warnings": warnings,
                "support": support}
+        yield {"type": "sources", "sources": sources, "found": [{k: f.get(k) for k in ("id", "word", "accepted", "by", "p", "given")} for f in found]}
+        if len(sources) > 1 and gate_all.get("cross_kind", {}).get("choice") == "none":          # Jev confirmed several animals, so "not combined" is settled
+            left = {k: v for k, v in gate_all["cross_kind"]["probabilities"].items() if k != "none"}
+            gate_all["cross_kind"] = {**gate_all["cross_kind"], "choice": max(left, key=left.get)}
         for wave_index, (wave_id, wave_label, genes) in enumerate(WAVES, 1):
             yield {"type": "wave_start", "wave": wave_id, "wave_label": wave_label,
                    "wave_index": wave_index}
             # Freeze the causal inputs for this Jev call. Inferred sibling answers
             # from the same batched response must not masquerade as prerequisites.
             wave_context = {**genome, **{key: entry["value"] for key, entry in constraints.items()},
-                            "_semantic_requests": semantic_requests}
+                            "_semantic_requests": semantic_requests, "_lent": lent, "_unsure": unsure, "_lent_only": lent and len(sources) > 1}
             derived = derived_values(genes, wave_context, constraints)
-            gate_answers = {key: row["response"]["answers"][key] for key in GATE_GENE_IDS if key in row["response"]["answers"]} if wave_id=="concept" else {}
-            unlocked = [gene for gene in genes if gene.id not in constraints and gene.id not in derived and gene.id not in gate_answers]
+            gate_answers = {gene.id: gate_all[gene.id] for gene in genes if gene.id in gate_all and gene.id not in constraints}
+            unlocked = [gene for gene in genes if gene.id not in constraints and gene.id not in derived and gene.id not in gate_answers
+                        and not (gene.id == "body_scheme" and wave_context.get("cross_kind") == "stacked")]          # the lower animal decides it
             answers = dict(gate_answers)
             receipt = validity_receipt if gate_answers else None
-            state = semantic_state(prompt, genome, constraints, unlocked)
-            if wave_id == "morphology" and pending_answers is not None:
-                answers = pending_answers
-                receipt = pending_receipt
-                pending_answers = None
-            elif unlocked:
-                questions = {gene.id: compiled_question(gene, constraints, wave_context) for gene in unlocked}
+            state = semantic_state(prompt, wave_context, constraints, unlocked)
+            if unlocked:
+                questions = {gene.id: compiled_question(gene, constraints, {**wave_context, **derived}) for gene in unlocked}
                 spec = {"id": f"wave-{wave_index}-{wave_id}", "group": "forge-generation",
                         "state": state, "questions": questions}
                 row = await engine.evaluate(spec, MODEL)
@@ -308,22 +307,7 @@ async def generate(prompt: str, *, explore: bool = False) -> AsyncIterator[dict]
                 receipts.append(receipt)
                 answers.update(row["response"]["answers"])
             source_receipt = receipt
-            branch_selection = None
-            if explore and wave_id == "structure" and "body_plan" in answers:
-                exploration = await explore_plans(engine, prompt, {**genome, **{k: decode(GENES[k], v, genome)[0] for k, v in answers.items()}}, decisions, constraints, answers["body_plan"])
-                if exploration:
-                    # Emit the original proposal receipt before candidate calls.
-                    if receipt:
-                        yield {"type": "call", "receipt": receipt}
-                        receipt = None
-                    receipts.extend(exploration["receipts"])
-                    branch_selection = exploration["selected"]
-                    pending_answers = exploration["answers"] if branch_selection else None
-                    if branch_selection:
-                        pending_receipt = next(r for r in exploration["receipts"] if f"branch-{branch_selection['id']}:" in r["request_id"])
-                    trace = {key: value for key, value in exploration.items() if key != "answers"}
-                    branch_trace.append({key: value for key, value in trace.items() if key != "receipts"})
-                    yield {"type": "branch", **trace}
+            derived = settle(genes, wave_context, constraints, answers, derived)
             wave_updates = {}
             attached_receipt = False
             for gene in genes:
@@ -339,7 +323,7 @@ async def generate(prompt: str, *, explore: bool = False) -> AsyncIterator[dict]
                                 "dependency_values": dependency_values(gene.id, wave_context)}
                     event = {"type": "gene", **decision, "receipt": None}
                 elif gene.id in derived:
-                    causes = derivation_inputs(gene.id, wave_context)
+                    causes = derivation_inputs(gene.id, {**wave_context, **genome})
                     decision = {"index": len(decisions) + 1, "gene": gene.id, "label": gene.label,
                                 "primitive": gene.primitive, "value": derived[gene.id], "probabilities": {},
                                 "wave": wave_id, "wave_label": wave_label, "origin": "derived",
@@ -351,13 +335,6 @@ async def generate(prompt: str, *, explore: bool = False) -> AsyncIterator[dict]
                     decision, event = event_for(gene, answers[gene.id], wave_id, wave_label,
                                                 len(decisions) + 1, validity_receipt if gene.id in gate_answers else source_receipt, wave_context)
                     event["receipt"] = receipt
-                    if gene.id == "body_plan" and branch_selection:
-                        decision.update(value=branch_selection["plan"], selection_method="candidate_comparison",
-                                        request_id=exploration["receipts"][-1]["request_id"])
-                        event.update(decision)
-                    elif wave_id == "morphology" and branch_trace and branch_trace[-1].get("selected"):
-                        decision["selection_method"] = "selected_candidate_continuation"
-                        event.update(decision)
                 decision["node_id"] = f"decision-{len(decisions) + 1}"
                 decision["renderer_rule_id"] = f"geometry:{gene.id}"
                 decision["parent_nodes"] = [d["node_id"] for d in decisions if d["gene"] in decision.get("depends_on", [])]
@@ -371,29 +348,44 @@ async def generate(prompt: str, *, explore: bool = False) -> AsyncIterator[dict]
                     event["receipt"] = None
                 elif event["receipt"] is not None:
                     attached_receipt = True
-                event["genome"] = dict(genome)
                 yield event
             yield {"type": "wave_complete", "wave": wave_id, "wave_label": wave_label,
-                   "updates": wave_updates, "genome": dict(genome),
-                   "phenotype": build_phenotype(genome, decisions) if "species_like" in genome else None}
+                   "updates": wave_updates, "genome": dict(genome)}
+
+        rivals = candidates(genome, decisions, constraints) if COMPARE_WHOLE_CREATURES else []
+        if rivals and len(receipts) < 5:                                                      # Jev was nearly undecided: compare whole creatures instead of guessing part by part
+            row = await engine.evaluate({"id": "whole-creature", "group": "forge-candidates", "state": {"description": prompt},
+                                         "questions": {"best": candidate_question([c["sheet"] for c in rivals])}}, MODEL)
+            if row.get("status") != "ok":
+                raise JevRequestError(row)
+            receipt = public_receipt(row); receipts.append(receipt)
+            answer = row["response"]["answers"]["best"]; picked = pick(answer)
+            branch_trace.append({"type": "candidates", "candidates": [{"change": c["change"], "description": c["sheet"]} for c in rivals], "picked": picked, "probabilities": answer["probabilities"]})
+            if picked:
+                before, genome = genome, rivals[picked]["genome"]
+                for d in decisions:
+                    if genome.get(d["gene"]) != before.get(d["gene"]):
+                        d["value"] = genome[d["gene"]]
+                        if d["gene"] in rivals[picked]["change"]: d.update(selection_method="whole_creature", request_id=receipt["request_id"])
+            yield {**branch_trace[-1], "genome": dict(genome), "phenotype": build_phenotype(genome, decisions), "receipt": receipt}
 
         resolved_anatomy = resolve_anatomy(genome)
         anatomy_issues = validate_anatomy(genome, resolved_anatomy)
         support = resolve_constraint_support(support, genome)
+        phenotype = build_phenotype(genome, decisions)
         summary = {"run_id": run_id, "prompt": prompt, "explicit_constraints": constraints,
                    "constraint_support": support,
-                   "genome": genome, "decisions": decisions,
+                   "genome": genome, "decisions": decisions, "sources": found,
                    "resolved_anatomy": resolved_anatomy,
-                   "phenotype": build_phenotype(genome, decisions), "alternatives": alternatives(genome, decisions),
+                   "phenotype": phenotype, "note": phenotype.get("approx"), "alternatives": alternatives(genome, decisions),
                    "branches": branch_trace, "warnings": warnings,
                    "structural_issues": state_issues(genome, decisions, constraints) + anatomy_issues,
                    "model": MODEL, "genome_schema_version": CURRENT_GENOME_VERSION,
                    "provenance": {"model": MODEL, "route": "typesafe-direct", "genome_schema_version": CURRENT_GENOME_VERSION},
                    "totals": totals(receipts, ledger, run_id),
                    "completed_at": utc_now()}
-        (output / "forge-summary.json").write_text(
-            json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         yield {"type": "done", **summary, "budget_after": ledger.counts(run_id)}
+        (output / "forge-summary.json").write_text(json.dumps(summary, ensure_ascii=False) + "\n", encoding="utf-8")      # evidence is written once the creature is on its way
     finally:
         await engine.close()
 
@@ -402,9 +394,9 @@ def mutation_question(gene: Gene, mode: str) -> dict:
     question = gene.question()
     framing = {
         "mutate": "For this field only, prefer a coherent alternative to `value_being_replaced` when another value fits. ",
-        "stranger": "For this field only, prefer a less ordinary value compatible with `stage_inputs`. ",
-        "closer": "For this field only, judge the value directly from `description` and `explicit_locks`. ",
-        "property": "For this field only, judge the value from `description` and `stage_inputs`. ",
+        "stranger": "For this field only, prefer a less ordinary value compatible with `already_decided`. ",
+        "closer": "For this field only, judge the value directly from `description`. ",
+        "property": "For this field only, judge the value from `description` and `already_decided`. ",
     }[mode]
     question["instructions"] = framing + question["instructions"]
     return question
@@ -432,7 +424,7 @@ async def mutate(prompt: str, genome: dict, history: list[dict], mode: str,
         semantic_requests = unresolved_requests(prompt, genome.get("scoped_properties") or [])
         planning_genome = {**genome, "_semantic_requests": semantic_requests}
         if mode != "property":
-            candidates = [gid for gid in MUTABLE_GENE_IDS if gid not in constraints and inactive_value(gid, planning_genome) is None]
+            candidates = [gid for gid in MUTABLE_GENE_IDS if gid not in constraints and changeable(gid, planning_genome)]
             selector = {
                 "property": {"type": "choice", "instructions": {
                     "mutate": "Choose the single genome property whose mutation would create the most interesting coherent variation.",
@@ -459,8 +451,8 @@ async def mutate(prompt: str, genome: dict, history: list[dict], mode: str,
             raise InvalidOperation("Choose a supported, mutable genome property.")
         if target in constraints:
             raise InvalidOperation(f"{GENES[target].label} is locked by the explicit prompt and cannot be mutated.")
-        if inactive_value(target, planning_genome) is not None:
-            raise InvalidOperation("This property is derived from the anatomical contract or an absent part; change anatomy mode or enable the part first.")
+        if not changeable(target, planning_genome):
+            raise InvalidOperation("This property follows from the kind of body, or its part is absent; change the body scheme or the owner of that part instead.")
 
         gene = GENES[target]
         state = semantic_state(prompt, genome, constraints, [gene])
@@ -509,6 +501,7 @@ async def mutate(prompt: str, genome: dict, history: list[dict], mode: str,
                 receipt = public_receipt(row)
                 receipts.append(receipt)
                 answers = row["response"]["answers"]
+            derived = settle(selected, before, constraints, answers, derived)
             for g in selected:
                 if g.id in derived:
                     d = {"index": len(decisions)+1, "gene": g.id, "label": g.label, "primitive": g.primitive,

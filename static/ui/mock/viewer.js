@@ -1,0 +1,11 @@
+// Stand-in for forge3d/viewer.js (?mock=1): a flat drawing with the same methods.
+export class Viewer {
+  constructor(canvas, { onPart }) { this.canvas = canvas; this.stats = { fps: 30, frame: 12 }; canvas.addEventListener('click', e => onPart(e.offsetX > canvas.clientWidth * .5 ? 'head' : e.offsetX > canvas.clientWidth * .3 ? 'body' : null)); new ResizeObserver(() => this.model && this.draw()).observe(canvas); }
+  show(model) { window.mockLog.push(`show ${model.key}`); this.model = model; this.draw(); }
+  leave() { window.mockLog.push('leave'); this.model = null; const c = this.canvas; c.getContext('2d').clearRect(0, 0, c.width, c.height); }
+  reset() {} dispose() {} picture() { return new Promise(ok => this.canvas.toBlob(ok)); }
+  draw() {
+    const c = this.canvas, w = c.width = c.clientWidth, h = c.height = c.clientHeight, g = c.getContext('2d'), s = Math.min(w, h * 1.3) / 420; g.fillStyle = '#2b2d22'; g.fillRect(0, 0, w, h); g.translate(w / 2 - 200 * s, h * .47 - 150 * s); g.scale(s, s); g.fillStyle = this.model.ph.color || '#8c8468';
+    for (const x of [120, 150, 215, 245]) g.fillRect(x, 170, 22, 88); g.beginPath(); g.ellipse(180, 160, 95, 42, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(300, 96, 46, 28, 0, 0, 7); g.fill(); g.lineWidth = 40; g.strokeStyle = g.fillStyle; g.beginPath(); g.moveTo(245, 150); g.lineTo(288, 104); g.stroke();
+  }
+}

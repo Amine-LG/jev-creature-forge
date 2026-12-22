@@ -221,6 +221,7 @@ def _legacy_constraints(prompt: str) -> dict[str, dict]:
                     locked.setdefault("surface", _constraint(value, word))
                     if value == "glass":
                         locked["translucent"] = _constraint(True, word)
+    if match := re.search(r"\b(?:stinger|stinging) tail\b|\btail (?:with a|that ends in a) sting(?:er)?\b", text): locked["tail_style"] = _constraint("scorpion", match.group())
     if re.search(r"\bfeathered tail\b", text): locked["tail_style"] = _constraint("feathered", "feathered tail")
     for region, scale in (("wing", "wing_scale"), ("horn", "horn_scale"), ("ear", "ear_scale"), ("arm", "arm_length"), ("leg", "leg_length"), ("tail", "tail_length"), ("neck", "neck_length"), ("mane", "neck_adornment_scale"), ("ruff", "neck_adornment_scale"), ("frill", "neck_adornment_scale")):
         m = re.search(rf"\b(enormous|huge|very long|tiny)\s+(?:\w+\s+)?{region}s?\b", text)
@@ -361,6 +362,11 @@ def extract_constraints(prompt: str, properties=None) -> dict[str, dict]:
         binding = field_address(key)
         if binding and binding["property"] in governed:
             del locked[key]
+    # A name that is only scenery ("would frighten a shark"), or one of several names in a cross, says nothing about the whole body.
+    from .crosses import one_whole_body
+    if not one_whole_body(prompt):
+        for key in ("archetype", "anatomy_family", "body_family", "limb_family", "appendage_family"):
+            if locked.get(key, {}).get("origin") == "explicit" and "scope" not in locked[key]: del locked[key]
     if locked.get("arm_count", {}).get("evidence") == "left and right arm" and locked.get("archetype", {}).get("value") in {"canine","feline","ungulate","lizard"}:
         del locked["arm_count"]  # Terms bind to forelimbs; they do not add another pair.
     for fact in scoped:

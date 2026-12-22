@@ -17,6 +17,7 @@ from .forge import generate, mutate
 from .looks import decode_image, look
 from .migrations import migrate_genome
 from .phenotype import alternatives, build, without_jev
+from .revise import valid as valid_edits
 from .runtime_settings import (
     api_key_status,
     clear_runtime_api_key,
@@ -35,7 +36,16 @@ app = FastAPI(
 )
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
-run_lock = asyncio.Lock()
+class Turns:
+    """One forge at a time for each open page. Two pages, or two people, never stop each other's work."""
+    def __init__(self): self.pages: dict[str, dict] = {}
+    def of(self, page: str) -> dict: return self.pages.setdefault(page, {"lock": asyncio.Lock(), "stop": None})
+    def locked(self) -> bool: return any(t["lock"].locked() for t in self.pages.values())
+    def tidy(self, page: str) -> None:
+        if len(self.pages) > 50 and not self.pages[page]["lock"].locked(): self.pages.pop(page)
+
+
+run_lock = Turns()
 STORAGE_ERROR = "Could not access local evidence. Check free disk space and write access to FORGE_DATA_DIR (artifacts by default)."
 
 
@@ -50,7 +60,7 @@ class PromptRequest(BaseModel):
 
 
 class GenerateRequest(PromptRequest):
-    explore: bool = False
+    pass
 
 
 class GenomeBody(BaseModel):
@@ -62,8 +72,10 @@ class GenomeBody(BaseModel):
     @field_validator("genome")
     @classmethod
     def genome_valid(cls, v):
-        if not v or set(v) - set(GENES) - {"scoped_properties", "likeness"}:
+        if not v or set(v) - set(GENES) - {"scoped_properties", "likeness", "sources", "human_build", "edits"}:
             raise ValueError("Unknown or empty genome")
+        if v.get("hands") == "hooves":                    # creatures forged before this was fixed must stay editable
+            v = {**v, "hands": "human"}
         for key, value in v.items():
             if key == "scoped_properties":
                 validate_properties(value)
@@ -71,6 +83,18 @@ class GenomeBody(BaseModel):
             if key == "likeness":
                 if not isinstance(value, dict) or set(value) - set(LIKENESS_GENE_IDS) or not all(isinstance(p, dict) and all(k in GENES["species_like"].options and isinstance(x, (int, float)) and 0 <= x <= 1 for k, x in p.items()) for p in value.values()):
                     raise ValueError("Invalid likeness")
+                continue
+            if key == "sources":
+                if not isinstance(value, list) or len(value) > 3 or any(x not in GENES["owner_head"].options or x in {"mix", "none"} for x in value):
+                    raise ValueError("Invalid sources")
+                continue
+            if key == "human_build":
+                if value not in {"human", "woman"}:
+                    raise ValueError("Invalid human build")
+                continue
+            if key == "edits":
+                if not valid_edits(value):
+                    raise ValueError("Invalid edits")
                 continue
             gene = GENES[key]
             if key in PRESENCE_GENE_IDS:
@@ -181,58 +205,80 @@ async def configure_api_key(request: Request):
     return JSONResponse(api_key_status(), headers={"Cache-Control": "no-store"})
 
 
-async def begin(iterator):
+def page_of(request: Request) -> str:
+    return request.headers.get("x-creature-page", "")[:40]
+
+
+async def begin(iterator, page: str = ""):
     try:
         key = get_api_key()
     except ValueError as error:
         raise HTTPException(503, str(error)) from None
     if not key:
         raise HTTPException(503, "Add a TypeSafe API key in Settings before forging")
-    if run_lock.locked():
-        raise HTTPException(409, "Another forge operation is running")
+    # A new submission replaces the one before it from the same page: the old run stops, its calls with it.
+    running = run_lock.of(page); lock = running["lock"]
+    if lock.locked() and running["stop"]:
+        running["stop"].set()
     # Acquire before returning the stream, not when the body iterator first executes.
-    await run_lock.acquire()
-    async def events():
+    try:
+        await asyncio.wait_for(lock.acquire(), 2 if lock.locked() and running["stop"] else .05)
+    except (asyncio.TimeoutError, TimeoutError):
+        raise HTTPException(409, "Another forge operation is running") from None
+    stop = running["stop"] = asyncio.Event()
+    line = lambda event: json.dumps(event, ensure_ascii=False, allow_nan=False) + "\n"
+
+    async def clean_up(step):
+        """Runs on its own, so a dropped connection cannot interrupt it half way."""
         try:
-            async for event in iterator:
-                yield json.dumps(event, ensure_ascii=False, allow_nan=False) + "\n"
-        except asyncio.CancelledError:
-            raise
-        except JevRequestError as error:
-            yield json.dumps({"type": "error", "code": error.code,
-                              "message": str(error)}) + "\n"
-        except BudgetExceeded:
-            yield json.dumps({"type": "error", "code": "budget",
-                              "message": "The local Jev call budget has been reached. Changing API keys will not reset it."}) + "\n"
-        except InvalidOperation as error:
-            yield json.dumps({"type": "error", "code": "invalid_operation", "message": str(error)}) + "\n"
-        except (OSError, sqlite3.Error):
-            yield json.dumps({"type": "error", "code": "storage",
-                              "message": STORAGE_ERROR}) + "\n"
-        except Exception as error:
-            yield json.dumps({"type": "error", "error_type": type(error).__name__,
-                              "message": "Run stopped. Inspect local run receipts for the error."}) + "\n"
+            if step and not step.done(): step.cancel()
+            if step: await asyncio.gather(step, return_exceptions=True)
+            await iterator.aclose()
         finally:
-            try:
-                await iterator.aclose()
-            finally:
-                run_lock.release()
+            if running["stop"] is stop: running["stop"] = None
+            lock.release(); run_lock.tidy(page)
+
+    async def events():
+        step, halt = None, asyncio.ensure_future(stop.wait())
+        try:
+            while True:
+                step = asyncio.ensure_future(anext(iterator))
+                await asyncio.wait({step, halt}, return_when=asyncio.FIRST_COMPLETED)
+                if stop.is_set():
+                    yield line({"type": "cancelled", "message": "Replaced by a newer request."}); return
+                try:
+                    event = step.result()
+                except StopAsyncIteration:
+                    return
+                yield line(event)
+        except JevRequestError as error:
+            yield line({"type": "error", "code": error.code, "message": str(error)})
+        except BudgetExceeded:
+            yield line({"type": "error", "code": "budget", "message": "The local Jev call budget has been reached. Changing API keys will not reset it."})
+        except InvalidOperation as error:
+            yield line({"type": "error", "code": "invalid_operation", "message": str(error)})
+        except (OSError, sqlite3.Error):
+            yield line({"type": "error", "code": "storage", "message": STORAGE_ERROR})
+        except Exception as error:
+            yield line({"type": "error", "error_type": type(error).__name__, "message": "Something went wrong while making the creature. Try again."})
+        finally:
+            halt.cancel(); await asyncio.shield(asyncio.ensure_future(clean_up(step)))
     return StreamingResponse(events(), media_type="application/x-ndjson", headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/generate")
-async def create(settings: GenerateRequest):
-    return await begin(generate(settings.prompt.strip(), explore=settings.explore))
+async def create(settings: GenerateRequest, request: Request):
+    return await begin(generate(settings.prompt.strip()), page_of(request))
 
 
 @app.post("/api/mutate")
-async def change(settings: MutateRequest):
-    return await begin(mutate(settings.prompt.strip(), settings.genome, settings.history, settings.mode, settings.property_id))
+async def change(settings: MutateRequest, request: Request):
+    return await begin(mutate(settings.prompt.strip(), settings.genome, settings.history, settings.mode, settings.property_id), page_of(request))
 
 
 @app.post("/api/edit")
-async def plain_edit(settings: EditRequest):
-    return await begin(edit(settings.prompt.strip(), settings.instruction.strip(), settings.genome, settings.history))
+async def plain_edit(settings: EditRequest, request: Request):
+    return await begin(edit(settings.prompt.strip(), settings.instruction.strip(), settings.genome, settings.history), page_of(request))
 
 
 @app.post("/api/phenotype")
@@ -255,13 +301,14 @@ async def runner_up(settings: SwitchRequest):
 
 
 @app.post("/api/look")
-async def look_at(settings: LookRequest):
+async def look_at(settings: LookRequest, request: Request):
     """Optional: ask Jev what the current picture shows. Reports only."""
     if not get_api_key():
         raise HTTPException(503, "Add a TypeSafe API key in Settings before forging")
-    if run_lock.locked():
+    lock = run_lock.of(page_of(request))["lock"]
+    if lock.locked():
         raise HTTPException(409, "Another forge operation is running")
-    async with run_lock:
+    async with lock:
         try:
             return await look(decode_image(settings.image), settings.genome)
         except InvalidOperation as error:

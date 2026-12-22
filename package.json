@@ -12,10 +12,10 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node tests/renderer.test.mjs && node --test tests/transport.test.mjs tests/genome.test.mjs tests/scopes.test.mjs tests/readme.test.mjs",
-    "test:browser": "node tests/browser-smoke.mjs",
-    "test:responsive": "node tests/responsive-browser.mjs",
-    "test:settings": "node tests/settings-browser.mjs"
+    "test": "node tests/renderer.test.mjs && node --test tests/transport.test.mjs tests/genome.test.mjs tests/scopes.test.mjs tests/readme.test.mjs tests/export.test.mjs",
+    "test:page": "node tests/page.test.mjs",
+    "test:settings": "node tests/settings-browser.mjs",
+    "test:download": "node tests/export-browser.mjs"
   },
   "devDependencies": {
     "@gltf-transform/cli": "4.5.1",

@@ -21,27 +21,30 @@ export class SkinCache {
     const bones = family.bones.length;
     this.skin = new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false,
-      uniforms: { bones: { value: Array.from({ length: bones }, () => new THREE.Matrix4()) }, eye: { value: Array.from({ length: MAX_EYES }, (_, i) => family.eyes[i]?.at.clone() || new THREE.Vector3()) }, blink: { value: 0 }, lidAxis: { value: Array.from({ length: MAX_EYES }, (_, i) => family.eyes[i]?.axis.clone() || new THREE.Vector3(1, 0, 0)) } },
+      uniforms: { bones: { value: Array.from({ length: bones }, () => new THREE.Matrix4()) }, eye: { value: Array.from({ length: MAX_EYES }, (_, i) => family.eyes[i]?.at.clone() || new THREE.Vector3()) }, egg: { value: 0 }, eggAt: { value: new THREE.Vector3(0, .3, 0) }, eggSize: { value: new THREE.Vector3(.2, .2, .3) }, eggOf: { value: new THREE.Vector3(0, .4, 0) }, eggSpan: { value: new THREE.Vector3(.2, .4, .6) }, blink: { value: 0 }, lidAxis: { value: Array.from({ length: MAX_EYES }, (_, i) => family.eyes[i]?.axis.clone() || new THREE.Vector3(1, 0, 0)) } },
       vertexShader: /* glsl */`precision highp float; precision highp int;
         in vec3 position, normal, hairDir; in vec4 ji, jw; in vec2 lid; in float id, ao, geo, mark; out float vO, vG, vK; uniform vec3 lidAxis[${MAX_EYES}];
-        uniform mat4 bones[${bones}]; uniform vec3 eye[${MAX_EYES}]; uniform float blink; out vec3 vP, vN, vD;
+        uniform mat4 bones[${bones}]; uniform vec3 eye[${MAX_EYES}]; uniform float blink, egg; uniform vec3 eggAt, eggSize, eggOf, eggSpan; out vec3 vP, vN, vD;
         mat3 rot(vec3 a, float r) { float c = cos(r), s = sin(r), o = 1. - c; return mat3(a.x*a.x*o+c, a.x*a.y*o+a.z*s, a.x*a.z*o-a.y*s, a.x*a.y*o-a.z*s, a.y*a.y*o+c, a.y*a.z*o+a.x*s, a.x*a.z*o+a.y*s, a.y*a.z*o-a.x*s, a.z*a.z*o+c); }
         void main() {
           vec3 p = position, n = normal;
           if (lid.y != 0.) { int k = int(lid.y + .5) - 1; vec3 e = eye[k]; mat3 r = rot(lidAxis[k], blink * lid.x * 1.02); p = e + r * (p - e); n = r * n; }
           mat4 m = bones[int(ji.x)] * jw.x + bones[int(ji.y)] * jw.y + bones[int(ji.z)] * jw.z + bones[int(ji.w)] * jw.w;
-          vP = (m * vec4(p, 1.)).xyz; vN = normalize(mat3(m) * n); vD = mat3(m) * hairDir; vD = normalize(vD - vN * dot(vD, vN) + 1e-6); vO = ao; vG = geo; vK = mark;
+          vP = (m * vec4(p, 1.)).xyz; vN = normalize(mat3(m) * n); vD = mat3(m) * hairDir; vO = ao;
+          // The simple form every body grows out of: all skin gathered onto one smooth egg, facing outward.
+          if (egg > 0.) { vec3 r = normalize((position - eggOf) / eggSpan + 1e-5); vP = mix(vP, eggAt + r * eggSize, egg); vN = normalize(mix(vN, normalize(r / eggSize), egg)); vO = mix(vO, .92, egg); }
+          vD = normalize(vD - vN * dot(vD, vN) + 1e-6); vG = geo; vK = mark;
           int i = int(id + .5); gl_Position = vec4((vec2(float(i % ${CW}), float(i / ${CW})) + .5) / vec2(${CW}., ${h}.) * 2. - 1., 0., 1.); gl_PointSize = 1.;
         }`,
       fragmentShader: `precision highp float; in vec3 vP, vN, vD; in float vO, vG, vK; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c; void main() { a = vec4(vP, vG); b = vec4(vN, vO); c = vec4(vD, vK); }`,
     });
     family.regions.forEach((r, k) => g.setAttribute(`r${k}`, new THREE.BufferAttribute(r, 4)));
     g.setAttribute('claw', new THREE.BufferAttribute(family.claw, 1));
-    this.table = new Float32Array(24 * 3 * 4);
+    this.table = new Float32Array(24 * 3 * 4); this.table2 = new Float32Array(24 * 3 * 4); this.mixed = new THREE.BufferAttribute(new Float32Array(n), 1); g.setAttribute('mixed', this.mixed);
     this.paint = new THREE.RawShaderMaterial({
-      glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: { coat: { value: this.table }, clawColor: { value: new THREE.Color(.045, .036, .028) } },
-      vertexShader: /* glsl */`precision highp float; precision highp int; in float id, claw; in vec4 r0, r1, r2, r3, r4, r5; uniform vec4 coat[72]; uniform vec3 clawColor; out vec4 vA, vB, vC;
-        void add(vec4 r, int k) { for (int i = 0; i < 4; i++) { int q = (k * 4 + i) * 3; vA += coat[q] * r[i]; vB += coat[q + 1] * r[i]; vC += coat[q + 2] * r[i]; } }
+      glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: { coat: { value: this.table }, coat2: { value: this.table2 }, clawColor: { value: new THREE.Color(.045, .036, .028) } },
+      vertexShader: /* glsl */`precision highp float; precision highp int; in float id, claw, mixed; in vec4 r0, r1, r2, r3, r4, r5; uniform vec4 coat[72], coat2[72]; uniform vec3 clawColor; out vec4 vA, vB, vC;
+        void add(vec4 r, int k) { for (int i = 0; i < 4; i++) { int q = (k * 4 + i) * 3; vA += mix(coat[q], coat2[q], mixed) * r[i]; vB += mix(coat[q + 1], coat2[q + 1], mixed) * r[i]; vC += mix(coat[q + 2], coat2[q + 2], mixed) * r[i]; } }
         void main() { vA = vB = vC = vec4(0.); add(r0, 0); add(r1, 1); add(r2, 2); add(r3, 3); add(r4, 4); add(r5, 5);
           float s = dot(r0, vec4(1.)) + dot(r1, vec4(1.)) + dot(r2, vec4(1.)) + dot(r3, vec4(1.)) + dot(r4, vec4(1.)) + dot(r5, vec4(1.)); vA /= s; vB /= s; vC /= s;
           if (claw > .5) { vA = vB = vec4(clawColor, 0.); vC = vec4(clawColor, .30); }
@@ -55,7 +58,7 @@ export class SkinCache {
   setShape(shape) { this.pos.array.set(shape.pos); this.nor.array.set(shape.normal); this.pos.needsUpdate = this.nor.needsUpdate = true; }
   setMarks(marks) { this.mark.array.set(marks); this.mark.needsUpdate = true; }
   draw(material, rt) { const r = this.renderer, old = r.getRenderTarget(); this.points.material = material; r.setRenderTarget(rt); r.render(this.scene, this.camera); r.setRenderTarget(old); }
-  updateCoat(table) { this.table.set(table); this.paint.uniforms.coat.value = this.table; this.paint.uniformsNeedUpdate = true; this.draw(this.paint, this.coat); }
+  updateCoat(table, second, mixed) { this.table.set(table); this.table2.set(second || table); if (mixed) { this.mixed.array.set(mixed); this.mixed.needsUpdate = true; } this.paint.uniforms.coat2.value = this.table2; this.paint.uniforms.coat.value = this.table; this.paint.uniformsNeedUpdate = true; this.draw(this.paint, this.coat); }
   update(matrices, blink) { const u = this.skin.uniforms; matrices.forEach((m, i) => u.bones.value[i].copy(m)); u.blink.value = blink; this.draw(this.skin, this.out); }
   dispose() { this.out.dispose(); this.coat.dispose(); this.geometry.dispose(); this.skin.dispose(); this.paint.dispose(); }
 }

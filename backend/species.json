@@ -7553,5 +7553,53 @@
    "diet": "carrion",
    "lifestyle": "endurance"
   }
+ },
+ "common_octopus": {
+  "name": "Common octopus",
+  "latin": "Octopus vulgaris",
+  "family": "cephalopod",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 25.0,
+   "tail_cm": null,
+   "mass_kg": 9.0
+  },
+  "sources": {
+   "page": "Common octopus",
+   "url": "https://en.wikipedia.org/wiki/Common_octopus?oldid=1390088139",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Octopus vulgaris grows to 25 cm (10 inches) in mantle length with arms up to 1 m (3.3 feet) long."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "It lives for 1–2 years and may weigh up to 9 kg (20 pounds)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "7a4a34",
+    "8c5a40",
+    "c8b4a0"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "b89a5a",
+   "pupil": "horizontal"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "swimming"
+  }
  }
 }

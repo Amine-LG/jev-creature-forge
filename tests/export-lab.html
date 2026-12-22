@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf8><title>Export lab</title><style>body{margin:0;overflow:hidden;background:#222}canvas{width:100vw;height:100vh;display:block}#download{position:fixed;right:20px;top:20px;z-index:2}</style><canvas id=c></canvas><button id=download>Download</button>
+<script type=importmap>{"imports":{"three":"/static/vendor/three/three.module.js","three/addons/":"/static/vendor/three/addons/"}}</script>
+<script type=module>
+// Draws one saved phenotype and hands its export functions to a test. No server code and no model call.
+import { Studio } from '/static/forge3d/studio.js'; import { show, framing, place } from '/static/forge3d/apply.js'; import * as out from '/static/forge3d/export/index.js';
+const q = new URLSearchParams(location.search);
+try {
+  const ph = await (await fetch(q.get('ph'))).json(), s = new Studio(document.querySelector('#c'), { tier: q.get('tier') || 'high', dpr: 1 }); s.resize(innerWidth, innerHeight); const c = await show(s, ph); c.rig.blinkAt = 1e9; c.rig.flickAt = [1e9, 1e9];
+  const view = { studio: s, get creature() { return s.creature; } }, title = q.get('title') || 'Test creature'; Object.assign(window, { studio: s, creature: c, ph, out });
+  window.preset = (n, o) => { place(s, { ...framing(c, n), ...o }); }; window.still = () => { for (let i = 0; i < 3; i++) s.frame(0); return { ...s.view, at: s.view.at.toArray(), height: c.family.height, scale: ph.height_m / c.family.height, env: { rotation: s.shared.envRotation.value, gain: s.shared.envGain.value.toArray(), sky: ph.scene.sky, ground: ph.scene.ground, tile: s.groundStyle.groundScale.value * .55 } }; };
+  const keep = blob => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.slice(f.result.indexOf(',') + 1)); f.readAsDataURL(blob); });
+  window.make = async kind => { const notes = [], b = await (kind === 'stl' ? out.exportSTL : out.exportGLB)(view, ph, { title, onProgress: t => notes.push(t) }); return { stats: b.stats, notes, data: await keep(b) }; };
+  window.zip = async kind => { const r = await out.pack(kind, view, ph, title); return { name: r.name, data: await keep(r.blob) }; };
+  document.querySelector('#download').addEventListener('click', e => out.openDownload(e.currentTarget, view, ph, title));
+  let last = 0; const tick = t => { requestAnimationFrame(tick); if (window.live) s.frame(Math.min(.1, (t - last) / 1000)); last = t; }; requestAnimationFrame(tick); window.ready = 1;
+} catch (e) { console.error(e.stack || e); window.failed = 1; }
+</script>

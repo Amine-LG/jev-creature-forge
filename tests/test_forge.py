@@ -19,13 +19,14 @@ def test_schema_is_large_and_uses_all_three_primitives():
 
 
 def test_recursive_state_contains_only_declared_stage_inputs():
-    state = semantic_state("red dragon", {"archetype": "dragon"},
-                           active_genes=[GENES["anatomy_family"]])
+    state = semantic_state("red dragon", {"cross_kind": "none", "medium": "land", "mouth": "tear", "eye_color": "gold"},
+                           active_genes=[GENES["body_scheme"]])
     assert state["description"] == "red dragon"
+    assert set(state["already_decided"]) == {GENES["medium"].label.lower()}      # a neutral answer and unrelated ones are left out
     assert "stage_inputs" not in state
     assert "semantic_genome_so_far" not in state
     assert "prior_jev_decisions_in_order" not in state
-    assert set(state) <= {"description", "explicit_locks", "stage_inputs", "regional_color_evidence", "anatomy_contract"}
+    assert set(state) <= {"description", "already_decided"}
 
 
 def test_decode_keeps_probability_semantics_separate_from_values():
@@ -38,7 +39,7 @@ def test_decode_keeps_probability_semantics_separate_from_values():
     assert noul_distribution["false"] == pytest.approx(.23)
     score, distribution = decode(GENES["size"], {"type": "score", "score": 3.4,
                                                 "probabilities": {"0": 0, "1": 0, "2": .1, "3": .4, "4": .5}})
-    assert score == 3.4
+    assert score == 4.0 and isinstance(score, float)          # the most probable designed level, not the expectation 3.4
     assert distribution["4"] == .5
 
 
@@ -192,12 +193,12 @@ def test_color_before_a_counted_limb_is_global_not_local():
 
 
 def test_dependency_graph_and_validity_gate_are_authored_semantics():
-    assert set(GENE_DEPENDENCIES["leg_count"]) == {"body_plan", "limb_family", "anatomy_mode"}
-    assert "primary_color" in GENE_DEPENDENCIES["eye_color"]
+    assert set(GENE_DEPENDENCIES["leg_count"]) == {"body_scheme", "owner_hind_limbs"}
+    assert "has_visible_eyes" in GENE_DEPENDENCIES["eye_color"]
     assert VALIDITY.primitive == "noul"
     schema = public_schema()
     eye = next(g for wave in schema["waves"] for g in wave["genes"] if g["id"] == "eye_color")
-    assert "primary_color" in eye["depends_on"]
+    assert "has_visible_eyes" in eye["depends_on"]
 
 
 def test_negative_appendages_and_tail_length():

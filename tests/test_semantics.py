@@ -6,7 +6,7 @@ import pytest
 from backend import forge
 from backend.constraints import extract_constraints
 from backend.schema import GENES, GENE_DEPENDENCIES, WAVES
-from backend.semantics import inactive_value, issues, shortlist
+from backend.semantics import inactive_value, issues
 
 
 def test_every_dependency_is_available_before_the_call():
@@ -85,11 +85,6 @@ def test_inactive_parts_have_no_fictitious_inference():
     assert issues({"wing_count": "four", "has_wings": False}, {})
 
 
-def test_shortlist_preserves_only_meaningful_alternatives():
-    assert len(shortlist({"choice": "a", "probabilities": {"a": .55, "b": .4, "c": .05}})) == 2
-    assert len(shortlist({"choice": "a", "probabilities": {"a": .96, "b": .04}})) == 1
-
-
 class Engine:
     calls = []
     validity = .99
@@ -109,14 +104,9 @@ class Engine:
                 answers[key] = {"noul": self.validity if key == "is_creature_request" else .1}
             elif q["type"] == "score":
                 answers[key] = {"score": 2.0, "probabilities": {"2": 1.0}}
-            elif key == "body_plan":
-                answers[key] = {"choice": "quadruped", "probabilities": {"quadruped": .52, "radial": .48}}
-            elif key == "candidate":
-                answers[key] = {"choice": "candidate_2", "probabilities": {"candidate_1": .2, "candidate_2": .8}}
-            elif key == "anatomy_mode":
-                answers[key] = {"choice": "modified", "probabilities": {"modified": 1.0}}
-            elif key == "concept_type":
-                answers[key] = {"choice": "invented", "probabilities": {"invented": 1.0}}
+            elif key == "body_scheme":
+                first = next(iter(q["criteria"]))
+                answers[key] = {"choice": first, "probabilities": {first: .52, "stacked_torso": .48}}
             else:
                 value = next(iter(q["criteria"]))
                 answers[key] = {"choice": value, "probabilities": {value: 1.0}}
@@ -151,23 +141,6 @@ def collect(iterator):
     return asyncio.run(run())
 
 
-def test_branch_continuation_wins_over_initial_argmax_and_keeps_locks(fake):
-    events = collect(forge.generate("white invented creature with blue eyes and three legs", explore=True))
-    done = events[-1]
-    assert done["type"] == "done"
-    assert done["genome"]["body_plan"] == "radial"
-    assert done["genome"]["leg_count"] == "three"
-    assert done["genome"]["eye_color"] == "cobalt"
-    assert all(done["genome"][k] == v["value"] for k, v in done["explicit_constraints"].items())
-    assert len([e for e in events if e["type"] == "branch"]) == 1
-    assert len([c for c in Engine.calls if c["group"] == "forge-branch"]) == 3
-    assert not any(c["id"].endswith("-morphology") for c in Engine.calls)
-    for decision in done["decisions"]:
-        if decision["origin"] == "derived":
-            assert decision["probabilities"] == {}
-    assert done["genome"]["wing_count"] == "none"
-
-
 def test_non_creature_stops_before_any_construction(fake):
     Engine.validity = .01
     events = collect(forge.generate("write a sorting algorithm"))
@@ -177,47 +150,40 @@ def test_non_creature_stops_before_any_construction(fake):
 
 
 def test_mutation_recompiles_downstream_without_altering_explicit_locks(fake):
-    original = collect(forge.generate("white invented creature with blue eyes and three legs", explore=True))[-1]
-    # Body-plan mutation chooses quadruped; its descendants must use the new plan.
-    events = collect(forge.mutate(original["prompt"], original["genome"], original["decisions"], "property", "body_plan"))
+    original = collect(forge.generate("white invented creature with blue eyes and three legs"))[-1]
+    original["genome"]["body_scheme"] = "stacked_torso"       # the edit goes back to a level trunk, and what follows must use the new body
+    events = collect(forge.mutate(original["prompt"], original["genome"], original["decisions"], "property", "body_scheme"))
     done = events[-1]
-    assert done["genome"]["body_plan"] == "quadruped"
+    assert done["genome"]["body_scheme"] == "standing_on_legs" and done["genome"]["body_plan"] == "quadruped"
     assert done["genome"]["leg_count"] == "three"
     assert done["genome"]["eye_color"] == "cobalt"
     assert len(done["changes"]) > 1
     assert any(c["id"].startswith("cascade-") for c in Engine.calls)
 
 
-def test_branch_search_is_opt_in(fake):
-    events = collect(forge.generate("invented creature"))
-    assert not any(e["type"] == "branch" for e in events)
-
-
 def test_fantasy_generation_batches_only_nonempty_dependency_stages(fake):
     done = collect(forge.generate("a thin nocturnal predator with pale gold eyes"))[-1]
     assert done["type"] == "done"
     assert [call["id"] for call in Engine.calls] == [
-        "creature-validity", "wave-2-routing", "wave-3-structure",
-        "wave-4-morphology", "wave-5-detail"
+        "creature-validity", "wave-3-structure"      # the body scheme needs only the words, so it is asked with the first batch
     ]
     assert all(call["questions"] for call in Engine.calls)
     assert all("eye_color" not in call["questions"] for call in Engine.calls)
     assert done["explicit_constraints"]["eye_color"]["value"] == "pale_gold"
 
 
-def test_appearance_gate_prunes_or_unlocks_only_phenotype_questions():
+def test_the_page_hears_of_each_stage_and_the_sculpted_person_follows_the_word(fake):
+    events = collect(forge.generate("a woman crossed with a horse"))
+    assert [e["stage"] for e in events if e["type"] == "stage"] == ["understanding", "choosing"] and events[0]["type"] == "stage"
+    assert events[-1]["genome"]["human_build"] == "woman" and collect(forge.generate("a person crossed with a horse"))[-1]["genome"]["human_build"] == "human"
+
+
+def test_colours_are_asked_only_when_no_animal_gives_them():
     from backend.planning import planned_default
-    neutral = {"concept_type": "ordinary", "needs_appearance": False}
-    distinctive = {"concept_type": "ordinary", "needs_appearance": True}
-    invented = {"concept_type": "invented", "needs_appearance": False}
-    assert planned_default("primary_color", neutral) == "gray"
-    assert planned_default("pattern", neutral) == "solid"
-    assert planned_default("neck_adornment", neutral) == "none"
-    assert planned_default("primary_color", distinctive) is None
-    assert planned_default("pattern", distinctive) is None
-    assert planned_default("neck_adornment", distinctive) is None
-    assert planned_default("primary_color", invented) is None
-    assert planned_default("adaptation", invented) is None
+    real, imagined = {"sources": ["grey_wolf"]}, {"sources": [], "body_scheme": "standing_on_legs"}
+    for key in ("primary_color", "pattern", "neck_adornment", "surface", "head_ratio"):
+        assert planned_default(key, real) is not None, key
+        assert planned_default(key, imagined) is None, key
 
 
 def test_absence_overrides_natural_family_defaults():
@@ -228,11 +194,11 @@ def test_absence_overrides_natural_family_defaults():
 
 def test_irrelevant_detail_questions_are_pruned_in_authored_order():
     from backend.forge import derived_values
-    detail = next(genes for wave, _, genes in WAVES if wave == "detail")
+    detail = [g for wave, _, genes in WAVES for g in genes if wave in {"morphology", "detail"}]
     state = {"anatomy_family": "canine", "anatomy_mode": "natural", "body_plan": "quadruped",
              "arm_count": "none", "leg_count": "four", "has_wings": False, "has_tail": True,
              "has_horns": False, "has_tusks": False, "has_ears": True, "has_visible_eyes": True,
-             "surface": "fur", "primary_color": "brown", "pattern": "solid"}
+             "surface": "fur", "primary_color": "brown", "pattern": "solid", "sources": ["grey_wolf"], "body_scheme": "standing_on_legs"}
     derived = derived_values(detail, state, {})
     assert derived["hair_style"] == "none" and derived["hair_color"] == "inherit"
     assert derived["clothing"] == "none" and derived["clothing_color"] == "inherit"
@@ -259,7 +225,7 @@ def test_readme_typed_genome_preserves_semantic_locked_and_derived_provenance(fa
     assert done["type"] == "done"
     decisions = {d["gene"]: d for d in done["decisions"]}
     for field, value, primitive, distribution in (
-        ("body_plan", "quadruped", "choice", {"quadruped": .52, "radial": .48}),
+        ("body_scheme", "standing_on_legs", "choice", {"standing_on_legs": .52, "stacked_torso": .48}),
         ("size", 2.0, "score", {"2": 1.0}),
     ):
         decision = decisions[field]
@@ -284,16 +250,16 @@ def test_readme_typed_genome_preserves_semantic_locked_and_derived_provenance(fa
 def test_readme_mutation_revisits_only_descendants_and_preserves_explicit_locks(fake):
     from backend.semantics import descendants
 
-    original = collect(forge.generate("white invented creature with blue eyes and three legs", explore=True))[-1]
+    original = collect(forge.generate("white invented creature with blue eyes and three legs"))[-1]
+    original["genome"]["body_scheme"] = "stacked_torso"
     before = copy.deepcopy(original["genome"])
-    done = collect(forge.mutate(original["prompt"], original["genome"], original["decisions"], "property", "body_plan"))[-1]
-    assert before["body_plan"] == "radial"
+    done = collect(forge.mutate(original["prompt"], original["genome"], original["decisions"], "property", "body_scheme"))[-1]
     assert done["genome"]["body_plan"] == "quadruped"
-    affected = descendants("body_plan") | {"body_plan"}
+    affected = descendants("body_scheme") | {"body_scheme"}
     locked = original["explicit_constraints"]
     asked = {key for call in Engine.calls for key in call["questions"]}
     assert asked <= affected - set(locked)
-    assert "archetype" not in asked  # Upstream identity is not regenerated.
+    assert "medium" not in asked  # Upstream identity is not regenerated.
     assert any(call["id"].startswith("cascade-") for call in Engine.calls)
     assert {change["gene"] for change in done["changes"]} <= affected - set(locked)
     for field, value in before.items():

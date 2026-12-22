@@ -1,0 +1,20 @@
+# Where the shapes come from
+
+Every sculpted part is listed in `static/assets3d/credits.json`, which the download reads. Same list for people:
+
+| Source | Author | Licence | Parts |
+|---|---|---|---|
+| [Fennec Fox](https://sketchfab.com/3d-models/fennec-fox-32bdd73dbf4949c28e56fe350d036033) | yanix | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | barrel_canine, fore_canine, head_canine, hind_canine, tail_canine, trunk_canine |
+| [Free strong lioness - 4k](https://sketchfab.com/3d-models/free-strong-lioness-4k-84d56e6cfcf247cb8fe468312f371677) | Pedro B. Goulart | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | barrel_feline, fore_feline, head_feline, hind_feline, tail_feline, trunk_feline |
+| [deer_full body](https://sketchfab.com/3d-models/deer-full-body-2205809f7e61444db62640b2d02c89f3) | zcxsad1 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | antler, barrel_ungulate, fore_ungulate, head_ungulate, hind_ungulate, tail_ungulate, trunk_ungulate |
+| [FREE Horse 3D model](https://sketchfab.com/3d-models/free-horse-3d-model-e4ebd72418bb4256b04d0adca6324cdd) | DinoReplicas | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | barrel_equine, fore_equine, head_equine, hind_equine, tail_equine, trunk_equine |
+| [Sculpting Shack - Bear](https://sketchfab.com/3d-models/sculpting-shack-bear-9501ebf9f3f54176a7d2863b6f912be7) | Pat Crandley | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | barrel_bear, fore_bear, head_bear, hind_bear, tail_bear, trunk_bear |
+| [MakeHuman base mesh](https://github.com/makehumancommunity/makehuman) | The MakeHuman community | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | bust_human, bust_woman, fore_human, fore_woman, head_human, head_woman, hind_human, hind_woman, trunk_human, trunk_woman |
+| [Barn owl](https://sketchfab.com/3d-models/barn-owl-0e65de5934db4f0eae02835ba7227dcc) | Virtual Museums of Małopolska | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | head_owl, trunk_owl |
+| [Octopus Tentacle](https://sketchfab.com/3d-models/octopus-tentacle-3227ddffbf3c4ade8825df70ccc17f2e) | Daniel Gryningstjerna | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | arm_octopus |
+
+All were modified: re-meshed, cut into parts, reshaped, re-posed, joined and re-coloured.
+
+Made by this project, no outside source: `tentacle`, `flipper`, `stalk`, `head_dinosaur` (`tools/assets/sculpt.py` sculpts the dinosaur head) and the wings, horns, antlers and sting (`static/forge3d/skin/extras.js`).
+
+`head_owl` is the barn owl scan with a new face, also from `tools/assets/sculpt.py`. The page loads the light copies in `static/assets3d/lite`, made by `node tools/assets/lite.mjs`.

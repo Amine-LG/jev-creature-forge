@@ -8,7 +8,7 @@ export class Body {
     this.name = key; this.count = a.count; this.base = a.pos; this.normal0 = a.normal; this.index = a.tri; this.joints = a.joints; this.weights = a.weights; this.dir = a.dir; this.claw = a.claw; this.ao = a.ao; this.along = a.along; this.unit = a.unit; this.height = a.height;
     this.regions = [0, 1, 2, 3, 4, 5].map(k => { const r = new Float32Array(a.count * 4); for (let i = 0; i < a.count; i++) for (let c = 0; c < 4; c++) r[i * 4 + c] = a.regions[i * 24 + k * 4 + c]; return r; }); this.regionNames = REGIONS;
     this.bones = a.bones.map(b => ({ ...b, head: V(b.head), tail: V(b.tail) })); this.boneIndex = Object.fromEntries(this.bones.map((b, i) => [b.name, i]).reverse());
-    this.legs = a.legs; this.arms = a.arms; this.chains = a.chains; this.heads = a.heads || [this.boneIndex.head].filter(i => i !== undefined); this.sockets = Object.fromEntries(Object.entries(a.sockets).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, V(v)]));
+    this.kin = a.kin; this.upper = a.upper; this.scheme = a.scheme; this.legs = a.legs; this.arms = a.arms; this.chains = a.chains; this.heads = a.heads || [this.boneIndex.head].filter(i => i !== undefined); this.sockets = Object.fromEntries(Object.entries(a.sockets).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, V(v)]));
     this.eyes = a.eyes.slice(0, MAX_EYES).map(e => ({ ...e, at: V(e.at), dir: V(e.dir).normalize() })); this.squint = a.sockets.squint ?? .05; this.stance = a.stance || 'digitigrade'; this.buildLids(); this.measure();
     this.shape0 = { pos: this.base, normal: this.normal0, heads: this.bones.map(b => b.head), tails: this.bones.map(b => b.tail), eye: this.eyes[0]?.at.clone() || this.sockets.nose?.clone() || this.bones[0].head.clone(), eyeScale: 1 };
   }

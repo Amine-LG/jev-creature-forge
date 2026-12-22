@@ -43,6 +43,11 @@ export function validateImport(payload, schema) {
       if(!value || typeof value!=='object' || Object.values(value).some(p=>!p || typeof p!=='object' || Object.entries(p).some(([k,x])=>!Object.hasOwn(animals,k) || typeof x!=='number' || !(x>=0 && x<=1)))) throw new Error('Invalid likeness');
       return;
     }
+    if(key === 'sources') {
+      const known=definitions.get('owner_head')?.options || {};
+      if(!Array.isArray(value) || value.length>3 || value.some(id=>!Object.hasOwn(known,id) || id==='mix' || id==='none')) throw new Error('Invalid sources');
+      return;
+    }
     const def = definitions.get(key);
     if (!def) throw new Error(`Unknown genome field: ${key}`);
     if (def.primitive === 'choice' && (typeof value !== 'string' || !Object.hasOwn(def.options || {}, value)))

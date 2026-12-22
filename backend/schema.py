@@ -16,11 +16,15 @@ class Gene:
     instructions: str
     options: dict[str, str] | None = None
     scale: tuple[str, ...] | None = None
+    asked: tuple[str, ...] | None = None          # options worth asking about; the others stay valid for older creatures
+    boundary: dict[str, str] | None = None        # what counts as yes and what counts as no, for a Noul
 
     def question(self) -> dict:
         question = {"type": self.primitive, "instructions": self.instructions}
         if self.primitive == "choice":
-            question["criteria"] = self.options
+            question["criteria"] = {k: v for k, v in self.options.items() if not self.asked or k in self.asked}
+        elif self.primitive == "noul" and self.boundary:
+            question["criteria"] = self.boundary
         elif self.primitive == "score":
             question["criteria"] = list(self.scale or ())
         return question
@@ -243,10 +247,11 @@ wave("character", "Character",
 GENE_DEPENDENCIES: dict[str, tuple[str, ...]] = {}
 
 
-VALIDITY = N(
+VALIDITY = replace(N(
     "is_creature_request", "Creature request",
-    "Is the requested subject in `description` a being?",
-)
+    "Is `description` a request for a creature, animal, person or other living being?"), boundary={
+    "true": "The thing described does something a living being does, such as guard, hunt, scare or comfort, or it is named as an animal, person, monster or spirit",
+    "false": "The words name only an object, a place, an idea or a task"})
 
 # Structural primitives are independent of species. A six-legged mammal does
 # not acquire insect joints merely because it has six legs.
@@ -389,93 +394,168 @@ GENES["quickness"] = S("quickness", "Quickness", "How fast does the body in `des
 LIFE_GENE_IDS = ("role", "medium", "light_level", "main_sense", "mouth", "defence", "contact", "bearing", "display", "menace", "comfort", "wear", "quickness")
 LIKENESS_GENE_IDS = ("species_like", "head_like", "coat_like", "limb_like", "appendage_like")
 ECOLOGY_GENE_IDS = ("habitat", "climate", "diet", "life_stage", "lifestyle", "condition")
+MOVE_GENE_IDS = ("move_walk", "move_swim", "move_crawl", "move_fly")
+WHOLE_GENE_IDS = ("feature", "wrongness", "believable")
 
-_concept = "concept_type needs_morphology needs_appearance " + " ".join(LIFE_GENE_IDS) + " archetype anatomy_family temperament size bulk strangeness"
-_routing = "anatomy_mode head_family body_family limb_family appendage_family species_like habitat climate diet life_stage lifestyle condition"
-_structure = "body_plan has_wings has_tail has_horns has_tusks has_ears has_fins has_visible_eyes surface primary_color secondary_color neck_adornment finish translucent head_like coat_like limb_like appendage_like"
-_morphology = "body_shape posture stance leg_count arm_count segmentation symmetry limb_layout muzzle_length brow torso_length torso_width shoulder_width hip_width head_ratio neck_length"
-_detail = "head_shape face_structure muzzle_width cranial_detail foreleg_style wing_pose horn_scale tusk_scale wing_count wing_style wing_scale tail_style tail_length horn_style ear_style ear_scale eye_count eye_scale hands feet hand_scale arm_length leg_length neck_adornment_scale hair_style clothing pattern face_surface leg_surface arm_surface wing_surface tail_surface leg_color left_leg_color right_leg_color front_leg_color rear_leg_color arm_color left_arm_color right_arm_color hand_color left_hand_color right_hand_color foot_color left_foot_color right_foot_color back_color belly_color face_color ear_color left_ear_color right_ear_color nose_color mouth_color eye_color left_eye_color right_eye_color horn_color left_horn_color right_horn_color tusk_color claw_color wing_color left_wing_color right_wing_color tail_color hair_color clothing_color marking_color horn_finish pattern_placement movement expression adaptation"
-GATE_GENE_IDS = tuple(_concept.split())
 
-# Re-author dependencies as semantic causality, not historical execution order.
-_concept_ids = set(_concept.split())
-_structure_ids = set(_structure.split())
-_morphology_ids = set(_morphology.split())
-for _key in _concept_ids:
-    GENE_DEPENDENCIES[_key] = ()
-for _key in _routing.split():
-    GENE_DEPENDENCIES[_key] = () if _key in ECOLOGY_GENE_IDS else ("concept_type", "anatomy_family", "needs_morphology")
-for _key in _structure_ids:
-    if _key == "body_plan":
-        GENE_DEPENDENCIES[_key] = ("anatomy_family", "body_family", "limb_family", "anatomy_mode")
-    elif _key.startswith("has_"):
-        GENE_DEPENDENCIES[_key] = ("appendage_family", "anatomy_mode")
-    elif _key in LIKENESS_GENE_IDS:
-        GENE_DEPENDENCIES[_key] = ("concept_type", "species_like", {"head_like": "head_family", "coat_like": "body_family", "limb_like": "limb_family", "appendage_like": "appendage_family"}[_key])
-    elif _key == "surface":
-        GENE_DEPENDENCIES[_key] = ("body_family", "anatomy_mode")
-    elif _key == "neck_adornment":
-        GENE_DEPENDENCIES[_key] = ("head_family", "needs_appearance")
-    elif _key in {"primary_color", "secondary_color"}:
-        GENE_DEPENDENCIES[_key] = ("archetype", "anatomy_mode", "needs_appearance")
-    else:
-        GENE_DEPENDENCIES[_key] = ("archetype", "anatomy_mode")
-for _key in _morphology_ids:
-    parents = {
-            "body_shape": ("body_plan", "body_family", "bulk"),
-            "posture": ("body_plan", "body_family"), "stance": ("body_plan", "limb_family"),
-            "leg_count": ("body_plan", "limb_family", "anatomy_mode"),
-            "arm_count": ("body_plan", "limb_family", "anatomy_mode"),
-            "segmentation": ("body_plan", "body_family"), "symmetry": ("body_plan", "anatomy_mode"),
-            "limb_layout": ("body_plan", "limb_family"),
-            "muzzle_length": ("head_family", "size"),
-            "brow": ("head_family",), "torso_length": ("body_plan", "body_family", "size"),
-            "torso_width": ("body_plan", "body_family", "bulk"),
-            "shoulder_width": ("body_plan", "limb_family", "bulk"),
-            "hip_width": ("body_plan", "limb_family", "bulk"),
-            "head_ratio": ("body_plan", "head_family", "size"),
-            "neck_length": ("body_plan", "body_family", "size"),
-        }.get(_key, ("anatomy_family", "anatomy_mode", "body_plan"))
-    GENE_DEPENDENCIES[_key] = tuple(parents)
+# --- v6: every question rewritten from what the builder needs ----------------
+def ask(id: str, instructions: str, **options: str) -> None:
+    """Reword a choice. Only the options given here are offered; older options stay valid in saved creatures."""
+    GENES[id] = replace(GENES[id], instructions=instructions, options={**GENES[id].options, **options}, asked=tuple(options))
+
+
+def grade(id: str, instructions: str, *scale: str) -> None:
+    GENES[id] = replace(GENES[id], instructions=instructions, scale=scale)
+
+
+# Named details: asked only when the user describes that part in words code cannot read.
+for _part, _name in (("eye", "eyes"), ("horn", "horns or antlers"), ("wing", "wings"), ("tail", "tail")):
+    GENES[f"{_part}_color"] = replace(GENES[f"{_part}_color"], instructions=f"Which colour does `description` give the {_name} of the creature?",
+                                      options={**GENES[f"{_part}_color"].options, "inherit": f"None: no colour is given for the {_name}"})
+grade("horn_scale", "How big are the horns or antlers of the creature in `description`?", "Tiny stubs", "Small", "Ordinary, or nothing is said about their size", "Large", "Enormous, bigger than the head")
+grade("tail_length", "How long is the tail of the creature in `description`?", "A tiny stub", "Short", "Ordinary, or nothing is said about its length", "Long", "Extremely long, longer than the body")
+grade("wing_scale", "How big are the wings of the creature in `description`?", "Tiny, useless for flight", "Small", "Ordinary, or nothing is said about their size", "Large", "Enormous, dwarfing the body")
+grade("ear_scale", "How big are the ears of the creature in `description`?", "Tiny", "Small", "Ordinary, or nothing is said about their size", "Large", "Enormous, bigger than the face")
+grade("eye_scale", "How big are the eyes of the creature in `description`?", "Tiny", "Small", "Ordinary, or nothing is said about their size", "Large", "Enormous, filling the face")
+
+ask("role", "What does the creature in `description` mainly do?",
+    ambusher="Hides, stalks or lies in wait and strikes at close range", chaser="Runs, swims or flies its prey down in the open",
+    guardian="Protects or watches over a place, a person or a thing", companion="Keeps people or others company, comforts or helps them",
+    grazer="Feeds quietly on plants or small food and hunts nothing large", wanderer="None of these is stated or implied")
+ask("medium", "Where does the creature in `description` spend most of its life?",
+    land="On the ground, in trees, on rock or in the air", shallow_water="In a swamp, river, shallows or on a wet shore", deep_water="Under water: in the sea, a deep lake or a flooded place", underground="In soil, tunnels or caves")
+ask("light_level", "How much light is there where the creature in `description` lives?",
+    bright="Daylight, including shade under trees", dusk="Gloom, twilight or murky water", night="Night with a moon or stars", lightless="No light at all")
+ask("main_sense", "What does the creature in `description` find its way and its food with?",
+    sight="Its eyes. Also when nothing suggests another sense", hearing="Its ears, including echoes of its own calls", smell="Its nose", touch="Touch, whiskers or vibrations, because it is dark, buried, in a web or in murky water")
+ask("mouth", "What is the mouth of the creature in `description` built to do?",
+    tear="Bite and tear flesh, with fangs", crush="Crush bone, shell or stone, with a short heavy jaw", hook="Grip and rip, with a hooked beak",
+    graze="Crop grass and leaves, with a long face", probe="Reach into narrow holes or flowers, with a long thin snout", swallow="Gulp food whole or sieve it from water, with a wide mouth")
+ask("defence", "Which of these does `description` give the creature, or clearly need?",
+    hiding="None of these", teeth_claws="Large teeth or claws", horns="Horns or antlers", armour="Armour plates or a shell", spines="Spines", size="Sheer size and weight")
+ask("contact", "What are the ends of the limbs of the creature in `description` made for?",
+    pads="Stepping quietly, or nothing special", claws="Hooking into prey, bark or earth", hooves="Running on hard open ground", webbed="Pushing against water or mud", suckers="Clinging with suckers, like an octopus or a tree frog")
+ask("bearing", "How does the creature in `description` carry its body?",
+    level="Level and relaxed. Also when the words suggest nothing else", low="Low and close to the ground, because it stalks, creeps or squeezes through", high="Head raised, because it is proud, watchful or on guard", reared="Front of the body lifted off the ground, because it threatens or towers over others")
+ask("display", "What do the colours of the creature in `description` do for it?",
+    hide="Help it disappear into its surroundings", warn="Make others notice it: to warn, threaten or impress", plain="Neither is suggested")
+grade("menace", "How would another animal react on meeting the creature in `description`?",
+      "It would come closer", "It would ignore it", "It would keep its distance", "It would run away", "It would freeze in terror")
+grade("comfort", "How would a small child react on meeting the creature in `description`?",
+      "Scream and run", "Hide behind a parent", "Stare from a distance", "Smile and come closer", "Hug it and feel safe")
+grade("wear", "How old and worn does the body of the creature in `description` look?",
+      "New and flawless, or freshly born", "Healthy, with nothing about age or wear stated", "Weathered: scuffed, faded or scratched", "Old and marked: cracked, scarred or eroded", "Ancient: crumbling or overgrown")
+grade("quickness", "How fast is the creature in `description` when it moves?",
+      "It hardly moves at all", "Slow, like a tortoise", "Ordinary, like a walking dog", "Fast, like a galloping horse", "A blur, like a diving falcon")
+grade("size", "How big is the creature in `description`?",
+      "Fits in a hand, like a mouse", "Like a cat or a fox", "Like a person, a lion or a horse", "Like an elephant", "Like a house or a whale")
+grade("bulk", "How heavily is the creature in `description` built for its size?",
+      "Spindly, like a heron or a stick insect", "Lean, like a greyhound or a deer", "Medium, like a wolf or a lion", "Heavy, like a bear or a bull", "Massive, like a hippopotamus")
+ask("habitat", "Which place does `description` put the creature in?", **{**{k: v for k, v in GENES["habitat"].options.items()}, "unspecified": "No place is stated or implied", "ruins": "Ruins, a sunken or abandoned building, a church, a temple or a graveyard"})
+ask("climate", "Which climate or season does `description` state or imply?", **{k: v for k, v in GENES["climate"].options.items() if k != "temperate"})
+ask("life_stage", "Which age does `description` give the creature itself?", unspecified="No age is stated, or it is an adult", young="Cub, pup, chick or juvenile", old="Old or ageing")
+ask("condition", "Which body condition does `description` give the creature itself?", **{k: v for k, v in GENES["condition"].options.items() if k != "pristine"} | {"unspecified": "None of these is stated or implied"})
+ask("surface", "What covers the body of the creature in `description`?",
+    fur="Fur or hair", feathers="Feathers", scales="Scales, like a snake or a fish", skin="Bare skin, like a dolphin, a frog or a person", chitin="A hard shell or armour, like a beetle or a crab",
+    stone="Stone", bark="Wood or bark", metal="Metal or machine parts", glass="Clear glass or ice", crystal="Cut crystal or gems", slime="Slime or jelly", smoke="Smoke, shadow or mist")
+_plain_colours = {"crimson": "Red", "ember": "Red-orange", "orange": "Orange", "gold": "Gold", "yellow": "Yellow", "emerald": "Green", "teal": "Blue-green", "cobalt": "Blue", "navy": "Very dark blue", "violet": "Purple", "pink": "Pink", "white": "White", "silver": "Silver", "gray": "Gray", "charcoal": "Dark gray", "black": "Black", "brown": "Brown", "tan": "Sand or pale brown"}
+ask("primary_color", "Which colour covers most of the body of the creature in `description`?", **_plain_colours)
+ask("secondary_color", "Which second colour marks the belly and edges of the creature in `description`?", **_plain_colours)
+ask("pattern", "Which markings does the coat or skin of the creature in `description` have?", solid="None, or not suggested", stripes="Stripes", spots="Spots")
+ask("neck_adornment", "What frames the neck of the creature in `description`?", none="Nothing, or not suggested", mane="A long mane, like a lion's", ruff="A short thick collar of fur or feathers")
+ask("leg_count", "How many legs does the creature in `description` stand on?", four="Four, or no other number is suggested", six="Six, like an insect", eight="Eight, like a spider")
+ask("tail_style", "Which tail, if any, fits the creature in `description`?",
+    none="No tail", short="A short stub", whip="Long and thin, like a lion's or a rat's", fluffy="A full brush, like a fox's", feathered="A fan of feathers", fish="A fish's upright fin", flukes="A whale's flat flukes", scorpion="A jointed tail ending in a sting", armored="A thick heavy tail, like a crocodile's")
+ask("wing_style", "Which wings would the creature in `description` have?", bat="Skin stretched over long fingers, like a bat's", feathered="Feathers, like a bird's", insect="Thin clear panes, like a dragonfly's")
+ask("horn_style", "Which horns would the creature in `description` have?", curved="A curved pair, like a bull's", straight="Long and straight, like an oryx's", branching="Branching antlers, like a stag's", spiral="Coiled, like a ram's", crown="A crown of many short horns")
+grade("neck_length", "How long is the neck of the creature in `description`?", "No neck: the head sits on the shoulders, like a frog", "Short, like a bear", "Ordinary, like a wolf", "Long, like a horse", "Very long, like a giraffe or a swan")
+grade("leg_length", "How long are the legs of the creature in `description`?", "Belly almost on the ground, like a crocodile", "Short, like a badger", "Ordinary, like a wolf", "Long, like a deer", "Stilts, like a giraffe or a crane")
+grade("torso_length", "How long is the body of the creature in `description`, without neck and tail?", "Almost round, like a toad", "Short and compact, like a cat sitting", "Ordinary, like a wolf", "Long, like a crocodile", "Very long, like a weasel or a dragon")
+grade("head_ratio", "How big is the head of the creature in `description` compared with its body?", "Tiny, like an ostrich", "Small, like a horse", "Ordinary, like a wolf", "Big, like a lion cub", "Huge, like an owl or a cartoon")
+
+# Four separate amounts instead of one forced way of moving.
+GENES["move_walk"] = S("move_walk", "Walking", "How much does the creature in `description` walk or run on legs?", "Never", "A few clumsy steps", "Sometimes, between other ways of moving", "Most of the time", "All the time: its body is built for it")
+GENES["move_swim"] = S("move_swim", "Swimming", "How much does the creature in `description` swim?", "Never", "Only to cross water", "Often, but it also lives out of water", "Most of the time", "All the time: it never leaves the water")
+GENES["move_crawl"] = S("move_crawl", "Crawling", "How much does the creature in `description` crawl, creep or slither with its body on a surface?", "Never", "Only to squeeze through or hide", "Sometimes, between other ways of moving", "Most of the time", "All the time: it has no other way to move")
+GENES["move_fly"] = S("move_fly", "Flying", "How much does the creature in `description` fly?", "Never: it has no wings", "It has wings but barely leaves the ground", "Short flights", "Most of the time", "All the time: it lives in the air")
+
+GENES["body_scheme"] = C("body_scheme", "Body scheme", "How is the whole body of the creature in `description` organised?",
+    standing_on_legs="A level trunk carried on four or more legs, like a horse, a lizard or a beetle. Not for bodies whose limbs are boneless arms, and not for two legs",
+    upright_two_legs="An upright trunk on two legs with two arms, like a person or an ape. Not for birds",
+    ring_of_arms="Soft arms spreading in a ring from one centre, like an octopus or a starfish, with a head above them. Not for jointed legs",
+    long_limbless="One long body without limbs, like a snake, an eel or a worm. Not for lizards or fish with fins",
+    swimmer="A smooth body with fins or flippers and a driving tail, like a fish, a seal or a whale. Not for animals that only sometimes swim",
+    stacked_torso="A second, upright trunk with arms rising from the front of a body that walks on four or more legs, like a centaur. Not for one trunk that merely rears up",
+    winged_two_legs="A short trunk on two legs whose front limbs are wings, like a bird or a bat. Not for four-legged bodies that also have wings")
+GENES["cross_kind"] = C("cross_kind", "Kind of cross", "How are the animals or people that make up the creature in `description` combined?",
+    none="They are not combined: its body is one single animal or being, and any others are only mentioned",
+    stacked="One half on top of another: the upper body of one rises from the lower body of another, like a centaur or a mermaid. Not for a single borrowed head, wing or tail",
+    swapped="One body with whole parts exchanged, such as the head, the wings, the limbs or the tail, like a griffin. Each part is recognisably one animal",
+    blended="Mixed all the way through, like a werewolf. No single part is recognisably one animal")
+from .crosses import HUMAN, MIX, OWNERS, animals as _animals
+_owner_text = {
+    "owner_head": ("Head", "Whose head does the creature in `description` have: skull, face, ears and eyes?"),
+    "owner_torso": ("Chest and trunk", "Whose chest and shoulders does the creature in `description` have, directly below the neck?"),
+    "owner_front_limbs": ("Front limbs", "Whose arms or front legs does the creature in `description` have?"),
+    "owner_hind_limbs": ("Hind limbs", "Whose limbs carry the back or lower body of the creature in `description`?"),
+    "owner_skin": ("Skin", "Whose skin, fur, feathers or scales cover most of the creature in `description`?"),
+    "owner_tail": ("Tail", "Whose tail does the creature in `description` have?"),
+    "owner_extras": ("Wings and horns", "Whose wings or horns does the creature in `description` have?"),
+    "owner_posture": ("Posture", "Whose way of standing does the creature in `description` have?"),
+    "owner_behaviour": ("Behaviour", "Whose way of moving and behaving does the creature in `description` have?"),
+}
+for _key, (_label, _text) in _owner_text.items():
+    GENES[_key] = Gene(_key, _label, "choice", _text, options={**_animals(), MIX: "Halfway between them, not recognisably one", "none": "None of them"})
+GENES["cross_seam"] = C("cross_seam", "Where the cross happens", "Where on the body does one of the animals or people in `built_from` turn into another on the creature in `description`?",
+    neck="At the neck: the head is one, everything below it another", shoulders="At the shoulders or chest: the front of the body is one, the back another",
+    waist="At the waist or belly: everything above is one, everything below another", hips="At the hips: only the hind legs or the tail are another",
+    scattered="In several separate places, or everywhere at once")
+GENES["cross_spread"] = S("cross_spread", "How far the cross spreads", "How far do the hair, skin or feathers of one of the animals in `built_from` reach into the other on the creature in `description`?",
+    "Only about a hand's width at the join", "As far as the next joint", "Half of the neighbouring part: half the neck or half the flank", "Most of the body, fading towards the far ends", "The whole body, from nose to tail")
+GENES["feature"] = C("feature", "What nobody forgets", "What would people remember first after seeing the creature in `description`?",
+    eyes="Its eyes", mouth="Its mouth, teeth or beak", limbs="Its legs, arms or tentacles: their number, length or shape", skin="What its body is covered with or made of", silhouette="Its whole outline or size, more than any single part",
+    crown="Its horns, antlers, ears or crest", tail="Its tail", wings="Its wings")
+GENES["wrongness"] = C("wrongness", "What feels wrong", "What about the body of the creature in `description` should feel wrong to someone who looks at it?",
+    nothing="Nothing: it should look like a natural, healthy animal", too_many="It has more of something than an animal should, such as legs, eyes or arms", too_still="It keeps too still, or stares",
+    wrong_place="A body part of one animal sits where another animal has something else", wrong_size="Some part is far too big, too long or too small", missing_part="Something every animal has is missing, such as eyes or a face", wrong_material="It is made of something that should not be alive, such as stone or glass")
+GENES["believable"] = C("believable", "What must stay believable", "What must look completely real for the creature in `description` to work?",
+    face="Its face and expression, so that one can feel with it or read it", weight_and_joints="Its weight and joints, so that it could really stand and move", skin="Its surface close up: hair, scales, stone or wet skin",
+    movement="The way it moves", proportions="Its proportions, so that it reads at once as the animal that was named")
+GENES["unusual_material"] = replace(N("unusual_material", "Unusual material", "Does `description` say that the body itself is made of something no animal is made of?"),
+    boundary={"true": "The body is said to be stone, glass, metal, wood, ice, fire, smoke, cloth, light or another material", "false": "No material is stated, or it is only fur, feathers, scales, skin, shell or bone, or the material belongs to a place or object"})
+
+# Which question belongs to which batch. A gene is asked only when code cannot settle it (see planning.py).
+_concept = "unusual_material cross_kind " + " ".join(LIFE_GENE_IDS) + " " + " ".join(MOVE_GENE_IDS) + " size bulk habitat climate life_stage condition " + " ".join(WHOLE_GENE_IDS) + " concept_type archetype needs_morphology needs_appearance temperament strangeness diet lifestyle"
+_routing = " ".join(OWNERS) + " body_scheme cross_seam cross_spread anatomy_mode anatomy_family"
+_structure = "head_family body_family limb_family appendage_family species_like head_like coat_like limb_like appendage_like has_wings has_horns leg_count arm_count limb_layout surface primary_color secondary_color pattern tail_style wing_style horn_style neck_adornment neck_length leg_length torso_length head_ratio finish translucent"
+_morphology = "has_tail has_tusks has_ears has_fins has_visible_eyes body_plan movement expression adaptation body_shape posture stance segmentation symmetry muzzle_length brow torso_width shoulder_width hip_width head_shape face_structure cranial_detail foreleg_style hands feet hair_style clothing"
+_detail = "muzzle_width wing_pose horn_scale tusk_scale wing_count wing_scale tail_length ear_style ear_scale eye_count eye_scale hand_scale arm_length neck_adornment_scale face_surface leg_surface arm_surface wing_surface tail_surface leg_color left_leg_color right_leg_color front_leg_color rear_leg_color arm_color left_arm_color right_arm_color hand_color left_hand_color right_hand_color foot_color left_foot_color right_foot_color back_color belly_color face_color ear_color left_ear_color right_ear_color nose_color mouth_color eye_color left_eye_color right_eye_color horn_color left_horn_color right_horn_color tusk_color claw_color wing_color left_wing_color right_wing_color tail_color hair_color clothing_color marking_color horn_finish pattern_placement"
+GATE_GENE_IDS = tuple("unusual_material cross_kind".split()) + LIFE_GENE_IDS + MOVE_GENE_IDS + ("size", "bulk", "habitat", "climate", "life_stage", "condition") + WHOLE_GENE_IDS
+
+# What each answer really depends on. Derived genes list the facts their rule reads; asked genes list the settled
+# decisions Jev is shown with the question, and nothing else.
+GENE_DEPENDENCIES.clear()
+_after = {key: () for key in _concept.split()}
+_after |= {key: ("cross_kind",) for key in _routing.split()} | {"body_scheme": ("cross_kind", "medium"), "anatomy_mode": (), "anatomy_family": ("archetype",)}
+_after |= {"head_family": ("owner_head", "anatomy_family"), "body_family": ("owner_torso", "anatomy_family"), "limb_family": ("owner_hind_limbs", "anatomy_family"), "appendage_family": ("owner_extras", "owner_tail", "anatomy_family"),
+           "species_like": ("owner_torso", "owner_hind_limbs", "cross_kind"), "head_like": ("owner_head",), "coat_like": ("owner_skin", "owner_torso"), "limb_like": ("owner_hind_limbs",), "appendage_like": ("owner_extras", "owner_tail"),
+           "has_wings": ("body_scheme", "owner_extras", "move_fly"), "has_horns": ("owner_extras", "defence"), "leg_count": ("body_scheme", "owner_hind_limbs"), "arm_count": ("body_scheme", "owner_front_limbs"), "limb_layout": ("body_scheme", "owner_hind_limbs"),
+           "surface": ("wrongness", "medium"), "primary_color": ("owner_skin", "display"), "secondary_color": ("owner_skin", "display"), "pattern": ("owner_skin", "display"), "tail_style": ("body_scheme", "owner_tail"), "wing_style": ("body_scheme", "move_fly", "owner_extras"), "horn_style": ("defence", "owner_extras"),
+           "neck_adornment": ("body_scheme",), "neck_length": ("body_scheme",), "leg_length": ("body_scheme",), "torso_length": ("body_scheme",), "head_ratio": ("body_scheme",), "finish": (), "translucent": ("unusual_material",)}
+_after |= {key: ("body_scheme",) for key in _morphology.split()} | {"has_tail": ("tail_style",), "has_tusks": ("owner_head",), "has_ears": ("owner_head", "surface", "main_sense"), "has_fins": ("body_scheme",), "has_visible_eyes": (), "body_plan": ("body_scheme", "leg_count"),
+           "movement": ("move_walk", "move_swim", "move_crawl", "move_fly", "body_scheme", "leg_count", "role", "bulk"), "expression": (), "adaptation": (), "head_shape": ("mouth", "owner_head"), "hands": ("arm_count", "contact"), "feet": ("leg_count", "contact"), "muzzle_length": ("mouth",)}
+_parent = {"wing": "has_wings", "horn": "has_horns", "tail": "has_tail", "tusk": "has_tusks", "ear": "has_ears", "eye": "has_visible_eyes", "arm": "arm_count", "hand": "arm_count", "leg": "leg_count", "foot": "leg_count"}
 for _key in _detail.split():
-    parents = {
-        "head_shape": ("head_family", "head_ratio"), "face_structure": ("head_family",),
-        "cranial_detail": ("head_family",), "foreleg_style": ("limb_family", "leg_count"),
-        "wing_pose": ("has_wings", "posture"), "horn_scale": ("has_horns", "head_ratio"),
-        "tusk_scale": ("has_tusks", "head_ratio"), "wing_count": ("has_wings",),
-        "wing_style": ("has_wings", "appendage_family", "surface"), "wing_scale": ("has_wings", "size"),
-        "tail_style": ("has_tail", "appendage_family"), "tail_length": ("has_tail", "body_plan"),
-        "horn_style": ("has_horns", "appendage_family"), "ear_style": ("has_ears", "head_family"),
-        "ear_scale": ("has_ears", "head_ratio"), "muzzle_width": ("head_family", "head_ratio"),
-        "eye_count": ("has_visible_eyes", "symmetry"), "eye_scale": ("has_visible_eyes", "head_ratio"), "hands": ("arm_count", "limb_family"),
-        "feet": ("leg_count", "limb_family"), "hand_scale": ("arm_count", "limb_family", "size"),
-        "arm_length": ("arm_count", "body_plan", "limb_family", "size"),
-        "leg_length": ("leg_count", "body_plan", "limb_family", "size"),
-        "movement": ("body_plan", "stance", "leg_count", "arm_count", "has_wings", "has_fins"),
-        "expression": ("temperament", "has_visible_eyes"), "adaptation": ("body_plan", "surface", "strangeness", "neck_adornment"),
-        "pattern": ("surface", "primary_color", "secondary_color", "needs_appearance"), "hair_style": ("head_family", "surface"),
-        "neck_adornment_scale": ("neck_adornment", "head_ratio"),
-        "clothing": ("body_plan", "archetype"), "pattern_placement": ("body_plan",),
-    }.get(_key)
-    if parents is None:
-        if _key.startswith("wing_"): parents = ("has_wings", "surface")
-        elif _key.startswith("tail_"): parents = ("has_tail", "surface")
-        elif _key.startswith("horn_"): parents = ("has_horns", "surface")
-        elif _key.startswith("tusk_"): parents = ("has_tusks", "surface")
-        elif _key.startswith(("leg_", "left_leg_", "right_leg_", "front_leg_", "rear_leg_", "foot_", "left_foot_", "right_foot_")): parents = ("leg_count", "primary_color", "surface")
-        elif _key.startswith(("arm_", "hand_", "left_arm_", "right_arm_", "left_hand_", "right_hand_")): parents = ("arm_count", "primary_color", "surface")
-        elif _key.startswith(("eye_", "ear_", "left_eye_", "right_eye_", "left_ear_", "right_ear_", "nose_", "mouth_", "face_")): parents = ("head_family", "primary_color", "surface")
-        elif _key.startswith(("left_wing_", "right_wing_")): parents = ("has_wings", "primary_color", "surface")
-        elif _key.startswith(("left_horn_", "right_horn_")): parents = ("has_horns", "primary_color", "surface")
-        else: parents = ("primary_color", "surface")
-    GENE_DEPENDENCIES[_key] = tuple(parents)
+    _words = [w for w in _key.split("_") if w not in {"left", "right", "front", "rear"}]
+    _after[_key] = (_parent[_words[0]],) if _words[0] in _parent else ("primary_color",) if _key.endswith("_color") else ("surface",) if _key.endswith("_surface") else ("neck_adornment",) if _key.startswith("neck_") else ("body_scheme",)
+GENE_DEPENDENCIES.update(_after)
 
 _schedule = [
-    ("concept", "Concept & construction grammar", _concept),
-    ("routing", "Relevant anatomical sources", _routing),
-    ("structure", "Structure, presence & material", _structure),
-    ("morphology", "Morphology & proportions", _morphology),
-    ("detail", "Anatomy, regions & behavior", _detail),
+    ("concept", "What it is and how it lives", _concept),
+    ("routing", "How the body is organised", _routing),
+    ("structure", "Parts and covering", _structure),
+    ("morphology", "Anatomy that follows", _morphology),
+    ("detail", "Named details", _detail),
 ]
 WAVES[:] = [(id, label, tuple(GENES[key] for key in keys.split())) for id, label, keys in _schedule]
 MUTABLE_GENE_IDS = tuple(GENES)
@@ -485,7 +565,7 @@ def public_schema() -> dict:
     return {
         "waves": [{"id": wid, "label": label,
                    "genes": [{"id": g.id, "label": g.label, "primitive": g.primitive,
-                              "options": g.options, "scale": g.scale,
+                              "options": g.options, "scale": g.scale, "asked": list(g.asked) if g.asked else None,
                               "depends_on": GENE_DEPENDENCIES.get(g.id, ())} for g in genes]}
                   for wid, label, genes in WAVES],
         "mutable": [{"id": gid, "label": GENES[gid].label} for gid in MUTABLE_GENE_IDS],

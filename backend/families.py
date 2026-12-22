@@ -191,21 +191,36 @@ def family_value(key, genome):
     return None
 
 
+_OWNED = {"owner_head": "{X}'s head", "owner_torso": "{X}'s chest and trunk", "owner_front_limbs": "{X}'s arms or front legs", "owner_hind_limbs": "{X}'s hind legs or lower body", "owner_skin": "{X}'s own covering: {skin}", "owner_tail": "{X}'s tail",
+          "owner_extras": "{X}'s {extra}", "owner_posture": "It stands as {x} does", "owner_behaviour": "It moves and behaves as {x} does"}
+_COVERING = {"skin": "bare skin", "shell": "shell", "chitin": "hard shell", "fur": "fur or hair", "feathers": "feathers", "scales": "scales"}
+
+
+_USUAL = {"size": ("How big does `description` say the creature is, compared with the usual size of such a being?", ["Tiny: many times smaller than usual", "Small for its kind", "Its usual size, or nothing is said about size", "Large for its kind", "Gigantic: many times larger than usual"]),
+          "bulk": ("How heavy does `description` say the creature's build is, compared with the usual build of such a being?", ["Skin and bones", "Thin or slender", "Its usual build. Also when nothing is said about build, or only size is mentioned", "Fat, heavy or muscular", "Enormously fat or massive"])}
+
+
 def specialize(gene, genome, question):
-    """Apply only bounded option routing; state carries the resolved contract."""
-    question = dict(question)
-    if gene.id == "anatomy_family":
-        keys = ROUTES.get(genome.get("archetype"), list(FAMILIES))
-        question["criteria"] = {k: question["criteria"][k] for k in keys}
-    slot = {"species_like": "anatomy_family", "head_like": "head_family", "coat_like": "body_family", "limb_like": "limb_family"}.get(gene.id)
-    if slot:
-        from .species import options, plan_of
-        plan = genome.get(slot) if genome.get("concept_type") != "hybrid" else None
-        if genome.get("concept_type") == "invented" and gene.id == "species_like":
-            question["instructions"] = "If one real animal clearly lent its body to the invented creature in `description`, which one? Otherwise choose none."
-            return question
-        if gene.id == "species_like" and genome.get("concept_type") == "hybrid":
-            question["instructions"] = "Which real animal supplies the main body in `description`, before parts borrowed from other animals are added?"
-        # An invented composite may resemble any animal; a real body plan narrows the list to its own kind.
-        question["criteria"] = options(plan if plan not in {None, "generalized", "dragon", "humanoid"} else None)
+    """Offer only what the settled sources can lend and what the builder can make of them."""
+    from .crosses import MIX, OWNERS, a, body, extras, name
+    question, sources, stacked = dict(question), genome.get("sources") or [], genome.get("cross_kind") == "stacked"
+    if gene.id in _USUAL and sources: question.update(instructions=_USUAL[gene.id][0], criteria=[x + (". Also when only one part or one half is called giant or tiny" if len(sources) > 1 and gene.id == "size" and i == 2 else "") for i, x in enumerate(_USUAL[gene.id][1])])          # a known animal already has a size
+    if gene.id == "cross_kind" and len(sources) > 1:
+        question["criteria"] = {k: v for k, v in question["criteria"].items() if k != "none"}       # Jev has already said that both are part of it
+    if gene.id == "cross_seam" and stacked:
+        question["criteria"] = {k: v for k, v in question["criteria"].items() if k != "scattered"}
+    if gene.id == "body_scheme" and len(sources) > 1 and not stacked:
+        question["criteria"] = {k: v for k, v in question["criteria"].items() if k != "stacked_torso"}
+    if gene.id == "surface" and (genome.get("unusual_material") or genome.get("wrongness") == "wrong_material"):      # settled: no ordinary hide
+        question["criteria"] = {k: v for k, v in question["criteria"].items() if k in {"stone", "bark", "metal", "glass", "crystal", "slime", "smoke"}}
+    if gene.id not in OWNERS or not sources: return question
+    lenders = [s for s in sources if not (gene.id == "owner_tail" and body(s)["tail"] == "none") and not (gene.id == "owner_extras" and not extras(s))]
+    options = {s: _OWNED[gene.id].format(X=a(name(s)).capitalize(), x=a(name(s)), skin=_COVERING.get(body(s)["surface"], "its hide"), extra=extras(s)) for s in lenders}
+    if gene.id in {"owner_tail", "owner_extras"}: options["none"] = "No tail" if gene.id == "owner_tail" else "No wings and no horns"
+    else:
+        options[MIX] = "Something halfway between them, not recognisably one"
+        if genome.get("_lent_only"): options["none"] = "Neither: the creature has a body of its own and only borrows single parts from them"
+    if stacked and gene.id == "owner_front_limbs": question["instructions"] = "Whose arms hang from the shoulders of the upper body of the creature in `description`?"
+    if stacked and gene.id == "owner_hind_limbs": question["instructions"] = "Whose body is the lower half of the creature in `description`: the half that carries it?"
+    question["criteria"] = options
     return question

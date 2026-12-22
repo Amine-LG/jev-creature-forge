@@ -1,0 +1,4029 @@
+{
+"change its head to a dinosaur": {
+"do_head": {
+"type": "choice",
+"choice": "replace",
+"confidence": 1.0,
+"probabilities": {
+"replace": 1.0
+}
+},
+"do_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_muzzle": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_neck": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_body": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_arms": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.88,
+"probabilities": {
+"nothing": 0.9,
+"replace": 0.1
+}
+},
+"do_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.9,
+"probabilities": {
+"nothing": 0.95,
+"replace": 0.05
+}
+},
+"do_whole": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"replace": 0.01
+}
+},
+"weight": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"age": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"mood": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.94,
+"probabilities": {
+"nothing": 0.96,
+"frightening": 0.04
+}
+},
+"paint_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_belly": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_back": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"cover": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"pattern": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"place": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"state": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"wing_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"horn_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"kind_0": {
+"type": "choice",
+"choice": "plain",
+"confidence": 1.0,
+"probabilities": {
+"plain": 1.0
+}
+},
+"how_much": {
+"type": "score",
+"score": 1.83,
+"confidence": 0.76,
+"legend": {
+"0": "A slight change",
+"1": "A clear change",
+"2": "An extreme change"
+},
+"probabilities": {
+"1": 0.16,
+"2": 0.84
+}
+}
+},
+"give it wings": {
+"do_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_muzzle": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_neck": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_body": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_arms": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"add": 0.01
+}
+},
+"do_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_wings": {
+"type": "choice",
+"choice": "add",
+"confidence": 1.0,
+"probabilities": {
+"add": 1.0
+}
+},
+"do_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_whole": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"replace": 0.01
+}
+},
+"weight": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"age": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"mood": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_belly": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_back": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"cover": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"pattern": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"place": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"state": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"wing_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"feathered": 0.01
+}
+},
+"horn_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"source": {
+"type": "choice",
+"choice": "none_of_these",
+"confidence": 0.95,
+"probabilities": {
+"none_of_these": 0.95,
+"golden_eagle": 0.01,
+"bald_eagle": 0.03,
+"monarch_butterfly": 0.01
+}
+},
+"how_much": {
+"type": "score",
+"score": 1.4,
+"confidence": 0.38,
+"legend": {
+"0": "A slight change",
+"1": "A clear change",
+"2": "An extreme change"
+},
+"probabilities": {
+"0": 0.01,
+"1": 0.59,
+"2": 0.4
+}
+}
+},
+"make it older and thinner": {
+"do_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.77,
+"probabilities": {
+"nothing": 0.83,
+"smaller": 0.17
+}
+},
+"do_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.98,
+"probabilities": {
+"nothing": 0.98,
+"smaller": 0.02
+}
+},
+"do_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"smaller": 0.01
+}
+},
+"do_muzzle": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.88,
+"probabilities": {
+"nothing": 0.92,
+"smaller": 0.08
+}
+},
+"do_neck": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.94,
+"probabilities": {
+"nothing": 0.96,
+"longer": 0.03,
+"shorter": 0.01
+}
+},
+"do_body": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.56,
+"probabilities": {
+"nothing": 0.67,
+"replace": 0.01,
+"longer": 0.03,
+"shorter": 0.29
+}
+},
+"do_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_arms": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.95,
+"probabilities": {
+"nothing": 0.96,
+"smaller": 0.04
+}
+},
+"do_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.98,
+"probabilities": {
+"nothing": 0.98,
+"smaller": 0.02
+}
+},
+"do_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_whole": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.6,
+"probabilities": {
+"nothing": 0.7,
+"smaller": 0.3
+}
+},
+"weight": {
+"type": "choice",
+"choice": "thinner",
+"confidence": 1.0,
+"probabilities": {
+"thinner": 1.0
+}
+},
+"age": {
+"type": "choice",
+"choice": "old",
+"confidence": 1.0,
+"probabilities": {
+"old": 1.0
+}
+},
+"mood": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.98,
+"probabilities": {
+"nothing": 0.99,
+"frightening": 0.01
+}
+},
+"paint_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_belly": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_back": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"cover": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"pattern": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"place": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"state": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"wing_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"insect": 0.01
+}
+},
+"horn_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"source": {
+"type": "choice",
+"choice": "none_of_these",
+"confidence": 1.0,
+"probabilities": {
+"none_of_these": 1.0
+}
+},
+"how_much": {
+"type": "score",
+"score": 1.01,
+"confidence": 0.86,
+"legend": {
+"0": "A slight change",
+"1": "A clear change",
+"2": "An extreme change"
+},
+"probabilities": {
+"0": 0.04,
+"1": 0.91,
+"2": 0.05
+}
+}
+},
+"remove the tail": {
+"do_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_muzzle": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_neck": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_body": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_arms": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_tail": {
+"type": "choice",
+"choice": "remove",
+"confidence": 1.0,
+"probabilities": {
+"remove": 1.0
+}
+},
+"do_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_whole": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"weight": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"age": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"mood": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_belly": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_back": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"cover": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"pattern": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"place": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"state": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"wing_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"horn_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"source": {
+"type": "choice",
+"choice": "none_of_these",
+"confidence": 0.99,
+"probabilities": {
+"none_of_these": 0.99,
+"red_tailed_hawk": 0.01
+}
+},
+"how_much": {
+"type": "score",
+"score": 0.82,
+"confidence": 0.61,
+"legend": {
+"0": "A slight change",
+"1": "A clear change",
+"2": "An extreme change"
+},
+"probabilities": {
+"0": 0.22,
+"1": 0.74,
+"2": 0.04
+}
+}
+},
+"make it red": {
+"do_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_muzzle": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_neck": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_body": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_arms": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_whole": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"weight": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"age": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"mood": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.96,
+"probabilities": {
+"nothing": 0.97,
+"frightening": 0.03
+}
+},
+"paint_coat": {
+"type": "choice",
+"choice": "crimson",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.01,
+"crimson": 0.99
+}
+},
+"paint_eyes": {
+"type": "choice",
+"choice": "crimson",
+"confidence": 0.77,
+"probabilities": {
+"nothing": 0.22,
+"crimson": 0.78
+}
+},
+"paint_head": {
+"type": "choice",
+"choice": "crimson",
+"confidence": 0.88,
+"probabilities": {
+"nothing": 0.12,
+"crimson": 0.88
+}
+},
+"paint_ears": {
+"type": "choice",
+"choice": "crimson",
+"confidence": 0.88,
+"probabilities": {
+"nothing": 0.12,
+"crimson": 0.88
+}
+},
+"paint_belly": {
+"type": "choice",
+"choice": "crimson",
+"confidence": 0.88,
+"probabilities": {
+"nothing": 0.12,
+"crimson": 0.88
+}
+},
+"paint_back": {
+"type": "choice",
+"choice": "crimson",
+"confidence": 0.96,
+"probabilities": {
+"nothing": 0.04,
+"crimson": 0.96
+}
+},
+"paint_legs": {
+"type": "choice",
+"choice": "crimson",
+"confidence": 0.77,
+"probabilities": {
+"nothing": 0.22,
+"crimson": 0.78
+}
+},
+"paint_tail": {
+"type": "choice",
+"choice": "crimson",
+"confidence": 0.91,
+"probabilities": {
+"nothing": 0.09,
+"crimson": 0.91
+}
+},
+"paint_wings": {
+"type": "choice",
+"choice": "crimson",
+"confidence": 0.97,
+"probabilities": {
+"nothing": 0.03,
+"crimson": 0.97
+}
+},
+"paint_horns": {
+"type": "choice",
+"choice": "crimson",
+"confidence": 0.82,
+"probabilities": {
+"nothing": 0.17,
+"crimson": 0.83
+}
+},
+"cover": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"pattern": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"none": 0.01
+}
+},
+"place": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"state": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"wing_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"horn_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"source": {
+"type": "choice",
+"choice": "none_of_these",
+"confidence": 1.0,
+"probabilities": {
+"none_of_these": 1.0
+}
+},
+"how_much": {
+"type": "score",
+"score": 0.7,
+"confidence": 0.49,
+"legend": {
+"0": "A slight change",
+"1": "A clear change",
+"2": "An extreme change"
+},
+"probabilities": {
+"0": 0.32,
+"1": 0.66,
+"2": 0.02
+}
+}
+},
+"eight legs": {
+"do_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_muzzle": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_neck": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_body": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_legs": {
+"type": "choice",
+"choice": "add",
+"confidence": 1.0,
+"probabilities": {
+"add": 1.0
+}
+},
+"do_arms": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.95,
+"probabilities": {
+"nothing": 0.96,
+"add": 0.04
+}
+},
+"do_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_whole": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.97,
+"probabilities": {
+"nothing": 0.98,
+"replace": 0.02
+}
+},
+"weight": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"age": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"mood": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.97,
+"probabilities": {
+"nothing": 0.98,
+"frightening": 0.02
+}
+},
+"paint_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_belly": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_back": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"cover": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"pattern": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"place": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"state": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"wing_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"insect": 0.01
+}
+},
+"horn_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"source": {
+"type": "choice",
+"choice": "goliath_birdeater",
+"confidence": 0.56,
+"probabilities": {
+"none_of_these": 0.23,
+"common_frog": 0.01,
+"goliath_birdeater": 0.56,
+"emperor_scorpion": 0.03,
+"red_king_crab": 0.05,
+"common_octopus": 0.12
+}
+},
+"how_much": {
+"type": "score",
+"score": 1.26,
+"confidence": 0.34,
+"legend": {
+"0": "A slight change",
+"1": "A clear change",
+"2": "An extreme change"
+},
+"probabilities": {
+"0": 0.09,
+"1": 0.56,
+"2": 0.35
+}
+}
+},
+"give it the head of a camel": {
+"do_head": {
+"type": "choice",
+"choice": "replace",
+"confidence": 1.0,
+"probabilities": {
+"replace": 1.0
+}
+},
+"do_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"add": 0.01
+}
+},
+"do_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_muzzle": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.98,
+"probabilities": {
+"nothing": 0.99,
+"bigger": 0.01
+}
+},
+"do_neck": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.98,
+"probabilities": {
+"nothing": 0.99,
+"longer": 0.01
+}
+},
+"do_body": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"replace": 0.01
+}
+},
+"do_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_arms": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.92,
+"probabilities": {
+"nothing": 0.93,
+"replace": 0.07
+}
+},
+"do_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.94,
+"probabilities": {
+"nothing": 0.97,
+"replace": 0.03
+}
+},
+"do_whole": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"replace": 0.01
+}
+},
+"weight": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"age": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"mood": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.98,
+"probabilities": {
+"nothing": 0.99,
+"gentle": 0.01
+}
+},
+"paint_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_belly": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_back": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"cover": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"pattern": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"place": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"desert": 0.01
+}
+},
+"state": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"wing_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"horn_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"source": {
+"type": "choice",
+"choice": "giraffe",
+"confidence": 0.71,
+"probabilities": {
+"none_of_these": 0.14,
+"horse": 0.06,
+"donkey": 0.06,
+"giraffe": 0.71,
+"domestic_goat": 0.01,
+"gemsbok": 0.02
+}
+},
+"how_much": {
+"type": "score",
+"score": 1.82,
+"confidence": 0.74,
+"legend": {
+"0": "A slight change",
+"1": "A clear change",
+"2": "An extreme change"
+},
+"probabilities": {
+"1": 0.17,
+"2": 0.83
+}
+}
+},
+"replace its legs with horse legs and give it blue eyes": {
+"do_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"add": 0.01
+}
+},
+"do_muzzle": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_neck": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_body": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_legs": {
+"type": "choice",
+"choice": "replace",
+"confidence": 1.0,
+"probabilities": {
+"replace": 1.0
+}
+},
+"do_arms": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.98,
+"probabilities": {
+"nothing": 0.99,
+"replace": 0.01
+}
+},
+"do_whole": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"replace": 0.01
+}
+},
+"weight": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"age": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"mood": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.98,
+"probabilities": {
+"nothing": 0.99,
+"gentle": 0.01
+}
+},
+"paint_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_eyes": {
+"type": "choice",
+"choice": "cobalt",
+"confidence": 1.0,
+"probabilities": {
+"cobalt": 1.0
+}
+},
+"paint_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.49,
+"probabilities": {
+"nothing": 0.51,
+"cobalt": 0.49
+}
+},
+"paint_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_belly": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_back": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"cover": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"pattern": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"place": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"state": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"wing_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"horn_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"how_much": {
+"type": "score",
+"score": 1.67,
+"confidence": 0.5,
+"legend": {
+"0": "A slight change",
+"1": "A clear change",
+"2": "An extreme change"
+},
+"probabilities": {
+"1": 0.33,
+"2": 0.67
+}
+}
+},
+"make it scarier and bigger": {
+"do_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.61,
+"probabilities": {
+"nothing": 0.71,
+"bigger": 0.29
+}
+},
+"do_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.76,
+"probabilities": {
+"nothing": 0.81,
+"bigger": 0.19
+}
+},
+"do_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.87,
+"probabilities": {
+"nothing": 0.9,
+"bigger": 0.1
+}
+},
+"do_muzzle": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.67,
+"probabilities": {
+"nothing": 0.78,
+"bigger": 0.22
+}
+},
+"do_neck": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.83,
+"probabilities": {
+"nothing": 0.89,
+"longer": 0.11
+}
+},
+"do_body": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.45,
+"probabilities": {
+"nothing": 0.59,
+"longer": 0.41
+}
+},
+"do_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_arms": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"longer": 0.01
+}
+},
+"do_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"longer": 0.01
+}
+},
+"do_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.7,
+"probabilities": {
+"nothing": 0.75,
+"bigger": 0.25
+}
+},
+"do_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.83,
+"probabilities": {
+"nothing": 0.86,
+"bigger": 0.14
+}
+},
+"do_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_whole": {
+"type": "choice",
+"choice": "bigger",
+"confidence": 1.0,
+"probabilities": {
+"bigger": 1.0
+}
+},
+"weight": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.64,
+"probabilities": {
+"nothing": 0.76,
+"heavier": 0.24
+}
+},
+"age": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"mood": {
+"type": "choice",
+"choice": "frightening",
+"confidence": 1.0,
+"probabilities": {
+"frightening": 1.0
+}
+},
+"paint_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_belly": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_back": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"cover": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"pattern": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"place": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"state": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"wing_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"horn_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"source": {
+"type": "choice",
+"choice": "none_of_these",
+"confidence": 1.0,
+"probabilities": {
+"none_of_these": 1.0
+}
+},
+"how_much": {
+"type": "score",
+"score": 1.17,
+"confidence": 0.72,
+"legend": {
+"0": "A slight change",
+"1": "A clear change",
+"2": "An extreme change"
+},
+"probabilities": {
+"0": 0.01,
+"1": 0.81,
+"2": 0.18
+}
+}
+},
+"a longer neck and no ears": {
+"do_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.75,
+"probabilities": {
+"nothing": 0.81,
+"replace": 0.04,
+"bigger": 0.02,
+"smaller": 0.13
+}
+},
+"do_ears": {
+"type": "choice",
+"choice": "remove",
+"confidence": 1.0,
+"probabilities": {
+"remove": 1.0
+}
+},
+"do_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_muzzle": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_neck": {
+"type": "choice",
+"choice": "longer",
+"confidence": 1.0,
+"probabilities": {
+"longer": 1.0
+}
+},
+"do_body": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"longer": 0.01
+}
+},
+"do_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_arms": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_whole": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"weight": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"age": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"mood": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.98,
+"probabilities": {
+"nothing": 0.99,
+"frightening": 0.01
+}
+},
+"paint_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_belly": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_back": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"cover": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"pattern": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"place": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"state": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"wing_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"horn_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"source": {
+"type": "choice",
+"choice": "none_of_these",
+"confidence": 0.77,
+"probabilities": {
+"none_of_these": 0.77,
+"giraffe": 0.17,
+"greater_flamingo": 0.02,
+"common_ostrich": 0.03,
+"mute_swan": 0.01
+}
+},
+"how_much": {
+"type": "score",
+"score": 1.15,
+"confidence": 0.76,
+"legend": {
+"0": "A slight change",
+"1": "A clear change",
+"2": "An extreme change"
+},
+"probabilities": {
+"0": 0.01,
+"1": 0.84,
+"2": 0.15
+}
+}
+},
+"turn it into a lion": {
+"do_head": {
+"type": "choice",
+"choice": "replace",
+"confidence": 0.71,
+"probabilities": {
+"nothing": 0.22,
+"replace": 0.78
+}
+},
+"do_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_muzzle": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_neck": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_body": {
+"type": "choice",
+"choice": "replace",
+"confidence": 0.97,
+"probabilities": {
+"nothing": 0.02,
+"replace": 0.98
+}
+},
+"do_legs": {
+"type": "choice",
+"choice": "replace",
+"confidence": 0.65,
+"probabilities": {
+"nothing": 0.29,
+"replace": 0.71
+}
+},
+"do_arms": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"remove": 0.01
+}
+},
+"do_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.82,
+"probabilities": {
+"nothing": 0.85,
+"replace": 0.15
+}
+},
+"do_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.81,
+"probabilities": {
+"nothing": 0.84,
+"replace": 0.12,
+"remove": 0.04
+}
+},
+"do_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.5,
+"probabilities": {
+"nothing": 0.58,
+"replace": 0.34,
+"remove": 0.08
+}
+},
+"do_coat": {
+"type": "choice",
+"choice": "replace",
+"confidence": 0.94,
+"probabilities": {
+"nothing": 0.03,
+"replace": 0.97
+}
+},
+"do_whole": {
+"type": "choice",
+"choice": "replace",
+"confidence": 1.0,
+"probabilities": {
+"replace": 1.0
+}
+},
+"weight": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"age": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"mood": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.85,
+"probabilities": {
+"nothing": 0.9,
+"frightening": 0.1
+}
+},
+"paint_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"gold": 0.01
+}
+},
+"paint_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"gold": 0.01
+}
+},
+"paint_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_belly": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_back": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"cover": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.5,
+"probabilities": {
+"nothing": 0.53,
+"fur": 0.47
+}
+},
+"pattern": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"place": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"savanna": 0.01
+}
+},
+"state": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"wing_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"horn_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"how_much": {
+"type": "score",
+"score": 1.86,
+"confidence": 0.79,
+"legend": {
+"0": "A slight change",
+"1": "A clear change",
+"2": "An extreme change"
+},
+"probabilities": {
+"1": 0.14,
+"2": 0.86
+}
+}
+},
+"make it look like stone, with a crocodile tail": {
+"do_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"replace": 0.01
+}
+},
+"do_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_muzzle": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_neck": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_body": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.75,
+"probabilities": {
+"nothing": 0.81,
+"replace": 0.19
+}
+},
+"do_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_arms": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_tail": {
+"type": "choice",
+"choice": "replace",
+"confidence": 0.88,
+"probabilities": {
+"replace": 0.9,
+"add": 0.1
+}
+},
+"do_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_coat": {
+"type": "choice",
+"choice": "replace",
+"confidence": 0.96,
+"probabilities": {
+"nothing": 0.02,
+"replace": 0.98
+}
+},
+"do_whole": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.79,
+"probabilities": {
+"nothing": 0.84,
+"replace": 0.16
+}
+},
+"weight": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"age": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"mood": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.7,
+"probabilities": {
+"nothing": 0.8,
+"frightening": 0.2
+}
+},
+"paint_coat": {
+"type": "choice",
+"choice": "gray",
+"confidence": 0.52,
+"probabilities": {
+"nothing": 0.46,
+"gray": 0.54
+}
+},
+"paint_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.81,
+"probabilities": {
+"nothing": 0.82,
+"gray": 0.18
+}
+},
+"paint_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.98,
+"probabilities": {
+"nothing": 0.98,
+"gray": 0.02
+}
+},
+"paint_belly": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.99,
+"probabilities": {
+"nothing": 0.99,
+"gray": 0.01
+}
+},
+"paint_back": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.75,
+"probabilities": {
+"nothing": 0.76,
+"gray": 0.24
+}
+},
+"paint_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.97,
+"probabilities": {
+"nothing": 0.97,
+"gray": 0.03
+}
+},
+"paint_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.95,
+"probabilities": {
+"nothing": 0.95,
+"gray": 0.05
+}
+},
+"paint_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.95,
+"probabilities": {
+"nothing": 0.95,
+"gray": 0.05
+}
+},
+"paint_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.98,
+"probabilities": {
+"nothing": 0.98,
+"gray": 0.02
+}
+},
+"cover": {
+"type": "choice",
+"choice": "stone",
+"confidence": 1.0,
+"probabilities": {
+"stone": 1.0
+}
+},
+"pattern": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.97,
+"probabilities": {
+"nothing": 0.98,
+"none": 0.02
+}
+},
+"place": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"state": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"wing_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"horn_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"how_much": {
+"type": "score",
+"score": 1.57,
+"confidence": 0.37,
+"legend": {
+"0": "A slight change",
+"1": "A clear change",
+"2": "An extreme change"
+},
+"probabilities": {
+"1": 0.42,
+"2": 0.58
+}
+}
+},
+"tell me a joke": {
+"do_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_muzzle": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_neck": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_body": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_arms": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_whole": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"weight": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"age": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"mood": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_belly": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_back": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"cover": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"pattern": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"place": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"state": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"wing_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"horn_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"source": {
+"type": "choice",
+"choice": "none_of_these",
+"confidence": 1.0,
+"probabilities": {
+"none_of_these": 1.0
+}
+},
+"how_much": {
+"type": "score",
+"score": 0.92,
+"confidence": 0.0,
+"legend": {
+"0": "A slight change",
+"1": "A clear change",
+"2": "An extreme change"
+},
+"probabilities": {
+"0": 0.37,
+"1": 0.34,
+"2": 0.29
+}
+}
+},
+"give it three heads": {
+"do_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.43,
+"probabilities": {
+"nothing": 0.57,
+"replace": 0.22,
+"bigger": 0.21
+}
+},
+"do_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.98,
+"probabilities": {
+"nothing": 0.98,
+"add": 0.02
+}
+},
+"do_muzzle": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_neck": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_body": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_arms": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"do_whole": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.97,
+"probabilities": {
+"nothing": 0.98,
+"bigger": 0.02
+}
+},
+"weight": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"age": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"mood": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 0.77,
+"probabilities": {
+"nothing": 0.85,
+"frightening": 0.15
+}
+},
+"paint_coat": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_eyes": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_head": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_ears": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_belly": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_back": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_legs": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_tail": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_wings": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"paint_horns": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"cover": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"pattern": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"place": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"state": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"wing_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"horn_kind": {
+"type": "choice",
+"choice": "nothing",
+"confidence": 1.0,
+"probabilities": {
+"nothing": 1.0
+}
+},
+"source": {
+"type": "choice",
+"choice": "none_of_these",
+"confidence": 0.9,
+"probabilities": {
+"none_of_these": 0.9,
+"domestic_goat": 0.01,
+"triceratops": 0.09
+}
+},
+"how_much": {
+"type": "score",
+"score": 1.77,
+"confidence": 0.67,
+"legend": {
+"0": "A slight change",
+"1": "A clear change",
+"2": "An extreme change"
+},
+"probabilities": {
+"1": 0.22,
+"2": 0.78
+}
+}
+}
+}

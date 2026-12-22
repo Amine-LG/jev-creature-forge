@@ -2,7 +2,9 @@
 import * as THREE from 'three';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 
-export async function loadEnvironment(name, options = {}) {
+const kept = new Map();
+export function loadEnvironment(name, options = {}) { const key = name + JSON.stringify(options); if (!kept.has(key)) { const job = read(name, options); kept.set(key, job); job.catch(() => kept.delete(key)); } return kept.get(key); }
+async function read(name, options) {
   const tex = await new HDRLoader().loadAsync(`/static/assets3d/env/${name}.hdr`);
   tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.ClampToEdgeWrapping; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
   const { width: w, height: h, data } = tex.image, half = data instanceof Uint16Array, px = k => half ? THREE.DataUtils.fromHalfFloat(data[k]) : data[k];

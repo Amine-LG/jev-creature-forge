@@ -65,8 +65,7 @@ def inactive_value(key: str, state: dict):
 def derivation_inputs(key: str, state: dict) -> dict:
     parent = PRESENCE.get(key)
     keys = [parent] if parent and state.get(parent) in (False, "none") else [
-        "anatomy_family", "anatomy_mode", "concept_type", "needs_morphology",
-        "needs_appearance", "neck_adornment",
+        *GENE_DEPENDENCIES.get(key, ()), "sources",
     ]
     keys = [name for name in keys if name != key]
     return {name: state[name] for name in keys if name in state}
@@ -90,28 +89,18 @@ def structural_question(gene, constraints: dict, state: dict, question: dict) ->
     if gene.primitive != "choice":
         return question
     options = dict(question["criteria"])
-    if gene.id == "body_plan" and constraints.get("leg_count", {}).get("value", "none") != "none":
-        options.pop("serpentine", None)
-        options.pop("tentacular", None)
-    if gene.id == "body_plan" and constraints.get("symmetry", {}).get("value") == "radial":
-        options = {key: value for key, value in options.items() if key in {"radial", "tentacular"}}
-    if gene.id == "leg_count" and state.get("body_plan") in {"serpentine", "tentacular"}:
-        options = {"none": options["none"]}
+    if gene.id == "body_scheme":                 # a stated number of legs rules out bodies that cannot carry them
+        legs = constraints.get("leg_count", {}).get("value")
+        impossible = {"none": {"standing_on_legs", "upright_two_legs", "stacked_torso", "winged_two_legs"}, "one": {"standing_on_legs"}, "two": {"standing_on_legs", "ring_of_arms", "long_limbless", "swimmer", "stacked_torso"}}.get(
+            legs, {"upright_two_legs", "winged_two_legs", "ring_of_arms", "long_limbless", "swimmer"} if legs else set())
+        if constraints.get("has_wings", {}).get("value") is False: impossible = impossible | {"winged_two_legs"}
+        options = {key: value for key, value in options.items() if key not in impossible}
     if gene.id in {"wing_count", "eye_count"} and state.get(PRESENCE[gene.id]):
         options.pop("none", None)
     if gene.id in PRESENCE and state.get(PRESENCE[gene.id]) not in (False, "none", None):
         options.pop("none", None)
     question = {**question, "criteria": options}
     return question
-
-
-def shortlist(answer: dict, limit: int = 2) -> list[tuple[str, float]]:
-    """Use the whole distribution, retaining meaningful near-best alternatives."""
-    ranked = sorted(answer["probabilities"].items(), key=lambda item: (-item[1], item[0]))
-    if not ranked:
-        return [(answer["choice"], 1.0)]
-    best = ranked[0][1]
-    return [(key, p) for key, p in ranked if p >= .25 and best - p <= .15 + 1e-12][:limit] or ranked[:1]
 
 
 def descendants(target: str) -> set[str]:

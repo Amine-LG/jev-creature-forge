@@ -2,123 +2,96 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Jev Creature Forge</title>
-  <meta name="description" content="Describe a creature. Jev judges what it means, code builds a living 3D animal, and every part can say why it looks the way it does.">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Creature Forge</title>
+  <meta name="description" content="Describe a creature in your own words and see it in 3D. Turn it, change it, keep it.">
   <meta name="theme-color" content="#14150f">
-  <link rel="stylesheet" href="/static/style.css?v=6">
-  <link rel="stylesheet" href="/static/studio.css?v=6">
-  <link rel="stylesheet" href="/static/wild.css?v=7">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/ui/page.css">
   <script type="importmap">{"imports":{"three":"/static/vendor/three/three.module.js","three/addons/":"/static/vendor/three/addons/"}}</script>
 </head>
-<body data-mode="empty">
-  <main class="shell">
-    <section class="playground" aria-label="Creature">
-      <div class="wild"><canvas id="wild" aria-label="Living creature. Drag to look around, scroll to move closer, click a part to see why it looks that way."></canvas></div>
-      <div id="creature-stage" class="creature-stage" aria-live="polite"></div>
-      <div class="empty-stage" id="empty-stage"><h3>Describe a creature.</h3><p>What it does, where it lives, what it is made of. Jev decides the rest.</p></div>
-      <div class="construction-bar" aria-hidden="true"><div id="construction-progress"></div></div>
-    </section>
+<body data-view="empty">
+  <h1 class="sr">Creature Forge</h1>
 
-    <header class="topbar">
-      <div class="title"><h1>Creature Forge</h1><h2 id="specimen-name"></h2><p id="specimen-kind"></p></div>
-      <div class="tools">
-        <span class="status" id="status"><b></b> Ready</span>
-        <button id="walk" type="button" class="only-3d" aria-pressed="false">Walk</button>
-        <button id="plain" type="button" class="only-3d" aria-pressed="false" title="The same request with neutral defaults in place of every answer from Jev. Your own words stay. No call.">Without Jev</button>
-        <button id="look" type="button" class="only-3d" title="Send this picture to Jev and ask what it shows. Costs one call and never changes the creature.">Ask Jev to look</button>
-        <button id="open-details" type="button" aria-expanded="false" aria-controls="details">Why it looks this way</button>
-        <button class="settings-button" id="open-settings" type="button" title="Settings" aria-label="Open settings" aria-haspopup="dialog" aria-controls="settings-dialog"><span aria-hidden="true">⚙</span></button>
-      </div>
-    </header>
+  <main class="stage" id="stage">
+    <canvas id="creature" tabindex="0" role="img" aria-label="Your creature. Drag to turn it, scroll or pinch to zoom, tap a part to see why it looks that way."></canvas>
+    <div class="hello"><h2>Describe a creature</h2><p>What it does, where it lives, what it is made of.</p></div>
 
-    <div class="part-inspector hidden" id="part-inspector" role="region" aria-label="Selected part">
-      <button id="close-inspector" aria-label="Close">×</button>
-      <h3 id="part-name">Body part</h3>
-      <ul id="part-why"></ul>
-      <div class="flat-why"><p><span id="part-gene">Genome field</span><b id="part-origin">Inferred</b></p><strong id="part-value">Value</strong><em id="part-evidence"></em></div>
-      <button id="part-trail" class="subtle" type="button">See the decisions behind it</button>
+    <svg class="forming" id="forming" viewBox="0 0 400 300" aria-hidden="true">
+      <g class="breath">
+        <g data-from="3" opacity=".75"><path d="M146 170 C146 200 140 214 142 232 C143 246 140 256 150 256 L164 256 C168 230 172 210 184 180Z"/><path d="M212 176 C216 206 212 226 214 244 C214 252 216 256 224 256 L236 256 C236 226 242 204 250 176Z"/></g>
+        <g data-from="3"><path d="M92 142 C62 142 52 168 34 176 C24 180 18 176 16 184 C30 200 62 186 96 168Z"/><path d="M286 82 C282 62 286 50 294 40 C304 52 308 66 304 82Z"/></g>
+        <g data-from="2"><path d="M88 156 C92 186 114 200 108 220 C104 236 110 250 108 256 C108 260 112 260 118 260 L132 260 C134 236 146 212 160 186Z"/><path d="M226 176 C238 204 238 224 238 244 C238 256 240 260 248 260 L262 260 C262 226 272 202 274 160Z"/></g>
+        <g data-from="1"><path d="M212 126 C246 118 258 98 272 82 C286 66 312 66 326 80 C342 86 356 92 356 102 C354 114 328 116 310 120 C302 146 292 170 268 186Z"/></g>
+        <g data-from="0"><path d="M82 156 C80 126 112 116 150 122 C186 128 216 124 240 122 C266 122 278 140 274 162 C268 190 236 192 204 186 C176 182 156 192 128 190 C102 188 84 180 82 156Z"/></g>
+      </g>
+    </svg>
+
+    <div class="bubble" id="bubble" role="status" hidden></div>
+
+    <div class="progress" id="progress" role="status" aria-live="polite">
+      <p id="progress-words"></p>
+      <button id="stop" type="button" hidden>Stop</button>
+      <button id="retry" type="button" hidden>Try again</button>
+      <div class="line" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </div>
-
-    <section class="composer" aria-label="Forge">
-      <div id="unsure" class="unsure" aria-live="polite"></div>
-      <div class="wave-chip hidden" id="wave-chip"><i></i><span>Reading your words</span></div>
-      <p id="flat-note" class="flat-note" role="status"></p>
-      <div class="ask">
-        <div class="ask-mode" id="ask-mode" role="group" aria-label="What your words do"><button type="button" data-ask="new" aria-pressed="true">New creature</button><button type="button" data-ask="edit" aria-pressed="false">Change this one</button></div>
-        <label class="sr" for="prompt">Describe a creature</label>
-        <textarea id="prompt" rows="1" maxlength="500" spellcheck="true" placeholder="Something that guards a drowned church"></textarea>
-        <label class="sr" for="change">Change this creature</label>
-        <textarea id="change" class="hidden" rows="1" maxlength="400" spellcheck="true" placeholder="Older, thinner, longer legs"></textarea>
-        <button class="primary" id="generate"><span>Forge creature</span><b aria-hidden="true">↗</b></button>
-        <button class="primary hidden" id="apply-change"><span>Change it</span></button>
-      </div>
-      <div class="understage">
-        <div class="view-controls" aria-label="View controls">
-          <button id="zoom-out" type="button" title="Move back" aria-label="Move back">−</button>
-          <button id="fit-view" type="button" title="Whole creature" aria-label="Whole creature">Whole creature</button>
-          <button id="zoom-in" type="button" title="Move closer" aria-label="Move closer">+</button>
-          <label class="only-3d quality">Quality <select id="quality" aria-label="Picture quality"><option value="auto">Auto</option><option value="lite">Lightest</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label><span id="fps" class="only-3d"></span>
-        </div>
-        <div class="controls hidden" id="controls">
-          <button id="picture" class="only-3d" title="Save a full-quality picture">Save picture</button>
-          <button id="replay" title="Watch it being built again. No Jev call.">Replay</button>
-          <button id="export" title="Save this creature with all its receipts">Export</button>
-        </div>
-        <button id="import" class="plain" title="Open a creature you exported, old or new">Open file</button>
-        <input id="import-file" class="hidden" type="file" accept="application/json,.json">
-        <button id="stop-replay" class="plain hidden">End replay</button>
-      </div>
-    </section>
-
-    <aside class="workbench" id="details" aria-label="Why it looks this way">
-      <header class="drawer-head"><h2>Why it looks this way</h2><button id="close-details" type="button" aria-label="Close">×</button></header>
-      <nav class="tabs" aria-label="Forge details">
-        <button class="active" data-tab="body">Body</button>
-        <button data-tab="genome">Genome <span id="gene-count">0</span></button>
-        <button data-tab="editor">Sculpt</button>
-        <button data-tab="timeline">Decisions <span id="decision-count">0</span></button>
-        <button data-tab="calls">Raw calls <span id="call-count">0</span></button>
-      </nav>
-      <section class="details-pane" id="body-pane" data-pane="body"><p class="editor-note">Forge a creature and every part will say where it came from.</p></section>
-      <section class="details-pane hidden" id="genome-pane" data-pane="genome"></section>
-      <section class="details-pane hidden" id="timeline-pane" data-pane="timeline"></section>
-      <section class="details-pane hidden" id="calls-pane" data-pane="calls"></section>
-      <section class="details-pane hidden" id="editor-pane" data-pane="editor">
-        <p class="editor-note">Move a gene by hand. No Jev call; the original answers stay on record.</p>
-        <label class="override"><input type="checkbox" id="override-locks"> Also allow genes you fixed in your own words</label>
-        <div id="editor-fields">Forge a creature to begin.</div>
-        <p id="edit-note" class="editor-note"></p><button class="subtle" id="reset-edits">Undo hand edits</button>
-      </section>
-      <footer class="receipt">
-        <span><small>Model</small><b id="model">Jev</b></span><span><small>Calls</small><b id="calls">0</b></span><span><small>Time</small><b id="latency">—</b></span><span><small>Est. cost</small><b id="cost">—</b></span>
-        <label>Replay speed <select id="speed" aria-label="Replay speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label><span id="step-label"></span>
-      </footer>
-    </aside>
   </main>
-  <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
-    <form id="api-key-form" method="dialog">
-      <header>
-        <div><p class="eyebrow">LOCAL CONNECTION</p><h2 id="settings-title">API settings</h2></div>
-        <button class="dialog-close" id="close-settings" type="button" aria-label="Close settings">×</button>
-      </header>
-      <div class="key-status" id="key-status"><i></i><span>Checking configuration…</span></div>
+
+  <header class="tools">
+    <button id="download" type="button" hidden>Download</button>
+    <button id="menu-button" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <div class="menu" id="menu" hidden>
+      <button id="undo" type="button">Undo last change</button>
+      <button id="why" type="button">Why it looks this way</button>
+      <button id="picture" type="button">Save picture</button>
+      <hr>
+      <button id="save" type="button">Save this creature</button>
+      <button id="open" type="button">Open a saved creature</button>
+      <input id="file" type="file" accept="application/json,.json" hidden>
+      <hr>
+      <button id="settings" type="button">Settings</button>
+      <button id="credits" type="button">Credits</button>
+    </div>
+  </header>
+
+  <form class="dock" id="ask" autocomplete="off">
+    <div class="choice" id="choice" role="radiogroup" aria-label="What your words do" hidden>
+      <label><input type="radio" name="mode" value="edit"><span>Change this one</span></label>
+      <label><input type="radio" name="mode" value="new"><span>New creature</span></label>
+    </div>
+    <div class="field">
+      <label class="sr" for="words" id="words-label">Describe a creature</label>
+      <textarea id="words" rows="1" spellcheck="true" enterkeyhint="go"></textarea>
+      <button class="primary" id="send" type="submit">Create</button>
+    </div>
+    <div class="examples" id="examples" role="group" aria-label="Examples"></div>
+  </form>
+
+  <dialog id="why-dialog" aria-labelledby="why-title">
+    <header><h2 id="why-title">Why it looks this way</h2><button type="button" data-close aria-label="Close">×</button></header>
+    <dl id="why-list"></dl>
+  </dialog>
+
+  <dialog id="credits-dialog" aria-labelledby="credits-title">
+    <header><h2 id="credits-title">Credits</h2><button type="button" data-close aria-label="Close">×</button></header>
+    <p>Jev reads your words and decides what they mean. Code builds the creature.</p>
+    <p>Some body parts began as these 3D models:</p>
+    <ul id="credits-list"></ul>
+  </dialog>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form id="key-form" method="dialog">
+      <header><h2 id="settings-title">Settings</h2><button type="button" data-close aria-label="Close">×</button></header>
+      <p id="key-status">Checking…</p>
       <label for="api-key">TypeSafe API key</label>
-      <div class="secret-field">
-        <input id="api-key" type="password" maxlength="4096" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste a TypeSafe key">
-        <button id="reveal-api-key" type="button" aria-label="Show API key" aria-pressed="false">Show</button>
-      </div>
-      <p class="settings-copy">Used by your local server to connect to Jev. Kept for this server session; forgotten when you stop it.</p>
-      <p class="settings-copy environment-note">Already using <code>TYPESAFE_API_KEY</code> in your terminal? No need to paste it again.</p>
-      <p class="settings-feedback" id="settings-feedback" role="status" aria-live="polite"></p>
-      <footer>
-        <button class="subtle danger hidden" id="clear-api-key" type="button">Forget session key</button>
-        <button class="subtle" id="cancel-settings" type="button">Cancel</button>
-        <button class="primary" id="save-api-key" type="submit">Save key</button>
-      </footer>
+      <div class="secret"><input id="api-key" type="password" maxlength="4096" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste your key"><button id="reveal" type="button" aria-label="Show the key" aria-pressed="false">Show</button></div>
+      <p class="quiet">Creatures need a key to reach Jev. It stays on this computer and is forgotten when the app stops.</p>
+      <p class="feedback" id="key-feedback" role="status"></p>
+      <footer><button id="forget-key" type="button" hidden>Forget this key</button><button class="primary" id="save-key" type="submit">Save key</button></footer>
     </form>
   </dialog>
-  <div class="toast" id="toast" role="status"></div>
-  <script type="module" src="/static/app.js?v=6"></script>
+
+  <aside class="dev" id="dev" hidden></aside>
+  <script type="module" src="/static/app.js"></script>
 </body>
 </html>

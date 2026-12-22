@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.edits import DIALS, PAINTS, SWITCHES, apply_answers, edit_questions, switch
+from backend.edits import switch
 from backend.errors import InvalidOperation
 from backend.looks import decode_image, verdict
 from backend.migrations import CURRENT_GENOME_VERSION, FAMILY_ANIMAL, migrate_genome
@@ -60,7 +60,7 @@ def test_no_finished_model_can_be_named_anywhere():
     """Every creature is a plan of parts. No file on disk, and no field in the answer, is a whole animal."""
     parts = {p.stem for p in (ROOT / "static/assets3d/parts").glob("*.glb")}
     assert not (ROOT / "static/assets3d/families").exists()
-    assert all(re.match(r"(head|trunk|fore|hind|tail)_|antler$", p) for p in parts), parts
+    assert all(re.match(r"(head|trunk|barrel|bust|fore|hind|arm|tail)_|antler$", p) for p in parts), parts
     for species in ("grey_wolf", "lion", "brown_bear", "red_deer", "horse"):
         body = build(creature(species)); text = json.dumps(body["plan"])
         assert "asset" not in body and species not in text and ".glb" not in text
@@ -68,7 +68,7 @@ def test_no_finished_model_can_be_named_anywhere():
 
 
 def test_every_plan_uses_known_parts():
-    parts = {p.stem for p in (ROOT / "static/assets3d/parts").glob("*.glb")} | {"tentacle", "flipper", "stalk"}
+    parts = {p.stem for p in (ROOT / "static/assets3d/parts").glob("*.glb")} | {"flipper", "stalk", "head_dinosaur"}
     for role in GENES["role"].options:
         for medium in GENES["medium"].options:
             for legs in ("none", "two", "four", "six", "eight"):
@@ -164,7 +164,7 @@ def test_age_and_condition_are_visible():
 
 def test_real_animals_the_kit_cannot_build_say_so():
     body = build(creature("red_king_crab"))
-    assert body["plan"] is None and "2D drawing" in body["fallback"]
+    assert body["plan"] and "crab" in body["approx"] and build(creature())["approx"] is None
     assert build({"species_like": NONE})["plan"]
 
 
@@ -203,35 +203,10 @@ def test_switching_refuses_unasked_answers_and_explicit_words():
         switch(creature("coyote", primary_color="black"), HISTORY, "primary_color", "gray")
 
 
-def answer(choice, p=.9):
-    return {"choice": choice, "probabilities": {choice: p, "unchanged": 1 - p}, "confidence": p}
-
-
-def test_plain_edit_moves_only_what_was_asked():
-    genome = creature(ear_scale=2.0, leg_length=2.0, bulk=2.0, life_stage="unspecified")
-    answers = {"how_much": {"score": 1.0}, "leg_length": answer("increase"), "bulk": answer("decrease"), "life_stage": answer("old"),
-               "ear_scale": answer("unchanged"), "tail_length": answer("increase", .4)}
-    updated, changes = apply_answers(genome, answers)
-    assert {c["gene"] for c in changes} == {"leg_length", "bulk", "life_stage"}
-    assert updated["leg_length"] > 2 > updated["bulk"] and updated["life_stage"] == "old"
-    assert {k: v for k, v in updated.items() if k not in {"leg_length", "bulk", "life_stage"}} == {k: v for k, v in genome.items() if k not in {"leg_length", "bulk", "life_stage"}}
-    before, after = build(genome), build(updated, changes)
-    legs = lambda b: [l["length"] for l in b["plan"]["limbs"]]
-    assert min(legs(after)) > max(legs(before)) and after["plan"]["trunk"]["width"] < before["plan"]["trunk"]["width"]
-    assert after["plan"]["heads"][0]["axes"]["ear_length"] == before["plan"]["heads"][0]["axes"]["ear_length"]
-
-
-def test_edit_questions_are_authored_genes():
-    questions = edit_questions()
-    assert set(questions) == {*DIALS, *SWITCHES, *PAINTS, "how_much"}
-    assert all("unchanged" in q["criteria"] for k, q in questions.items() if k != "how_much")
-    assert all(c in COLORS or c == "unchanged" for c in questions["primary_color"]["criteria"])
-
-
 def test_version_three_creatures_open_as_real_animals():
     old = {"anatomy_family": "canine", "head_family": "canine", "body_family": "canine", "limb_family": "canine", "appendage_family": "canine", "needs_appearance": True, "neck_adornment": "none", "neck_adornment_scale": 0.0, "primary_color": "black"}
     new, version = migrate_genome(old)
-    assert version == CURRENT_GENOME_VERSION == 5
+    assert version == CURRENT_GENOME_VERSION == 6
     assert {k: new[k] for k in old} == old                                       # nothing recorded was touched
     assert new["species_like"] == "grey_wolf" and new["climate"] == "unspecified"
     assert build(new, [{"gene": "primary_color", "origin": "explicit"}])["plan"]["trunk"]["part"] == "trunk_canine"

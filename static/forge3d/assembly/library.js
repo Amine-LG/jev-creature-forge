@@ -17,4 +17,4 @@ export async function readPart(buffer) {
   return { ...meta, ...extra, name: meta.part, count: n, pos: swap(pos), normal: swap(read(at.NORMAL, 3)), tri: Uint32Array.from(read(prim.indices)), dir: swap(dir), claw, ao, cap, regions, joints: read(at.JOINTS_0, 4), weights: read(at.WEIGHTS_0, 4), deltas, bones: meta.bones.map(b => ({ name: b.name, parent: b.parent, head: turn(b.head), tail: turn(b.tail) })) };
 }
 const store = new Map();
-export function loadPart(name, fetcher = async n => (await fetch(`/static/assets3d/parts/${n}.glb`)).arrayBuffer()) { if (!store.has(name)) { const job = fetcher(name).then(readPart); job.catch(() => store.delete(name)); store.set(name, job); } return store.get(name); }
+export function loadPart(name, fetcher = async n => (await fetch(`/static/assets3d/lite/${n}.glb`)).arrayBuffer()) { if (!store.has(name)) { const job = fetcher(name).then(readPart); job.catch(() => store.delete(name)); store.set(name, job); } return store.get(name); }

@@ -80,33 +80,29 @@ def protocol(monkeypatch,tmp_path):
     return ProtocolEngine
 
 
-@pytest.mark.parametrize('kind,prompt', [('ordinary','a dog'),('modified','a dog with blue ears'),('hybrid','a dog with a crocodile face')])
-def test_routing_prunes_irrelevant_questions_and_preserves_scope(protocol,kind,prompt):
-    protocol.overrides={'concept_type':kind,'anatomy_family':'canine','needs_morphology':.1,'needs_appearance':.1,
-                        'body_family':'canine','limb_family':'canine','appendage_family':'canine'}
+@pytest.mark.parametrize('prompt,sources', [('a dog',['grey_wolf']),('a dog with blue ears',['grey_wolf']),('a dog with a crocodile face',['grey_wolf','nile_crocodile'])])
+def test_routing_prunes_irrelevant_questions_and_preserves_scope(protocol,prompt,sources):
     done=collect(forge.generate(prompt))[-1]
-    assert done['type']=='done'
+    assert done['type']=='done' and done['genome']['sources']==sources
     questions={k for call in protocol.calls for k in call['questions']}
-    if kind!='hybrid':
-        assert done['genome']['primary_color']=='gray'
-        assert not {'head_family','body_family','limb_family','appendage_family','wing_style','horn_style','wing_scale'} & questions
-        assert len(protocol.calls)<=4
-    else:
-        assert 'primary_color' in questions
+    assert not {'head_family','body_family','limb_family','appendage_family','species_like','wing_style','horn_style','wing_scale','primary_color','leg_count','body_plan','movement'} & questions
+    if len(sources)==1:                                           # a named animal: its body is a fact, one call asks how it lives
+        assert len(protocol.calls)==1 and 'cross_kind' not in questions and 'body_scheme' not in questions
+        assert done['genome']['owner_head']=='grey_wolf'
+    else:                                                         # the head was given in words, so only the other owners are asked
+        assert len(protocol.calls)<=3 and 'owner_head' not in questions and 'owner_skin' in questions
+        assert done['genome']['owner_head']=='nile_crocodile'
     for key,entry in done['explicit_constraints'].items():assert done['genome'][key]==entry['value']
-    assert max(len(call['questions']) for call in protocol.calls) <= 32
-    print(f'OFFLINE planner: {kind}, {len(protocol.calls)} calls, {sum(len(c["questions"]) for c in protocol.calls)} questions')
 
 
-def test_functional_description_unlocks_ordered_morphology_not_random_sources(protocol):
-    protocol.overrides={'concept_type':'described','needs_morphology':.98,'archetype':'ungulate','anatomy_family':'ungulate','leg_count':'four'}
+def test_an_imagined_creature_is_asked_about_its_body_and_covering(protocol):
+    protocol.overrides={'body_scheme':'standing_on_legs','leg_count':'four'}
     done=collect(forge.generate('an animal adapted to browsing vegetation high above the ground'))[-1]
     qs={k:q for call in protocol.calls for k,q in call['questions'].items()}
-    assert qs['neck_length']['type']=='score'
-    assert qs['leg_length']['type']=='score'
+    assert qs['neck_length']['type']==qs['leg_length']['type']=='score'
     assert len(qs['neck_length']['criteria'])==5
-    assert not {'head_family','body_family','limb_family','appendage_family'} & qs.keys()
-    assert done['genome']['head_family']==done['genome']['body_family']=='ungulate'
+    assert not any(k.startswith('owner_') for k in qs) and 'cross_kind' not in qs
+    assert done['genome']['sources']==[] and done['genome']['head_family']=='generalized'
     # This verifies routing, not the correctness of Jev's ecological inference.
 
 
@@ -114,7 +110,7 @@ def test_stored_regional_facts_survive_dependency_mutation(protocol):
     protocol.overrides={'concept_type':'invented'}
     done=collect(forge.generate('an invented creature with red eyes'))[-1]
     facts=copy.deepcopy(done['genome']['scoped_properties'])
-    mutated=collect(forge.mutate(done['prompt'],done['genome'],done['decisions'],'property','body_plan'))[-1]
+    mutated=collect(forge.mutate(done['prompt'],done['genome'],done['decisions'],'property','body_scheme'))[-1]
     assert mutated['genome']['scoped_properties']==facts
     assert mutated['genome']['eye_color']=='crimson'
 
@@ -136,10 +132,11 @@ def test_semantic_requests_preserve_side_specificity():
     assert {(r['target'],r['side']) for r in requests}=={('leg','left'),('leg','right')}
     from backend.planning import force_semantic_question
     state={'_semantic_requests':requests}
-    assert force_semantic_question('left_leg_color',state)
-    assert force_semantic_question('right_leg_color',state)
+    assert not force_semantic_question('left_leg_color',state)      # the 3D body has no separate left and right colour, so asking would change nothing
     assert not force_semantic_question('leg_color',state)
     assert not force_semantic_question('leg_count',state)
+    whole='a dog with a turquoise tail'
+    assert force_semantic_question('tail_color',{'_semantic_requests':unresolved_requests(whole,extract_properties(whole))})
 
 
 def test_local_semantic_evidence_does_not_cross_bilateral_sides():
@@ -164,11 +161,12 @@ def test_long_regional_prompt_never_creates_a_body_color_lock():
     assert locked['leg_length']['value']==4.
 
 
-def test_variable_family_presence_is_not_silently_forced_absent():
+def test_parts_of_a_named_animal_are_facts():
     from backend.planning import planned_default
-    assert planned_default('has_tail',{'concept_type':'ordinary','anatomy_family':'arachnid'}) is None
-    assert planned_default('has_wings',{'concept_type':'ordinary','anatomy_family':'insect'}) is None
-    assert planned_default('has_wings',{'concept_type':'ordinary','anatomy_family':'canine'}) is False
+    known=lambda key,animal: planned_default(key,{'sources':[animal]})
+    assert known('has_wings','golden_eagle') is True and known('has_wings','grey_wolf') is False
+    assert known('leg_count','goliath_birdeater')=='eight' and known('leg_count','boa_constrictor')=='none'
+    assert known('body_scheme','common_octopus')=='ring_of_arms' and known('body_scheme','human')=='upright_two_legs'
 
 
 def test_local_animal_sources_are_scoped_and_do_not_replace_base_creature():

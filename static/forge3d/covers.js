@@ -1,11 +1,11 @@
 // Body coverings other than fur, evaluated in the animal's rest space so they never swim or need seams hidden.
-export const COVERS = { fur: 0, wool: 0, skin: 1, wet: 2, scales: 3, stone: 4, chitin: 5, shell: 5, plates: 5, metal: 6, bark: 7, feathers: 8 };
+export const COVERS = { fur: 0, wool: 0, skin: 1, wet: 2, scales: 3, stone: 4, chitin: 5, shell: 5, plates: 5, metal: 6, bark: 7, feathers: 8, clay: 9 };
 export const COVER = /* glsl */`
-uniform int cover; uniform float moss, scaleSize;
+uniform int cover, cover2; uniform float moss, scaleSize;
 vec3 bump(vec3 N, vec3 P, float h) { vec3 dx = dFdx(P), dy = dFdy(P); float hx = dFdx(h), hy = dFdy(h); vec3 a = cross(dy, N), b = cross(N, dx); float det = dot(dx, a); vec3 g = sign(det) * (hx * a + hy * b); float gl = length(g); g *= min(1., 1.1 * abs(det) / max(gl, 1e-20)); vec3 n = abs(det) * N - g; float l = length(n); return l > 1e-12 ? n / l : N; }
 float fbm(vec3 p) { return pn(p) * .5 + pn(p * 2.03 + 7.1) * .27 + pn(p * 4.1 + 3.7) * .15 + pn(p * 8.3 + 9.) * .08; }
 // Returns colour; bends the normal, sets roughness and cavity shade.
-vec3 covering(vec3 col, vec3 tip, vec3 rest, vec3 P, vec3 T, float face, inout vec3 N, inout float rough, inout float ao, float wetness) {
+vec3 covering(int cover, vec3 col, vec3 tip, vec3 rest, vec3 P, vec3 T, float face, inout vec3 N, inout float rough, inout float ao, float wetness) {
   vec3 q = rest / unit; float h = 0.; vec3 N0 = N;
   if (cover == 4) {                                   // stone: strata, pits, cracks, lichen and moss where rain settles
     float big = fbm(q * 9.), fine = fbm(q * 46. + big * 3.), grain = pn(q * 300.); vec3 c = cells(q * 7. + big * 1.7); float crack = (1. - smoothstep(.0, .035, c.y)) * smoothstep(.45, .62, pn(q * 5.3 + 2.)), strata = pn(vec3(q.x * 3., q.y * 38. + big * 7., q.z * 3.));

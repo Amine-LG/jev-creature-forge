@@ -147,6 +147,8 @@ BODY_MATERIALS = {"stone":"stone","granite":"stone","marble":"stone","basalt":"s
 
 
 def extract_properties(prompt: str) -> list[dict]:
+    # In "red deer" the colour is part of the name, not an order to paint. Same length, so every quoted span still fits.
+    prompt = re.sub(r"\bred(?= (?:deer|fox(?:es)?|squirrels?|wolf|wolves|kangaroos?|kites?)\b)", "   ", prompt, flags=re.I)
     text = prompt.lower()
     facts = []
     # "made of wet stone" states the material of the whole body; "a stone bridge" does not.

@@ -20,7 +20,8 @@ export function framing(creature, name = 'three') {
   return { yaw: .75, pitch: .05, fov: 11, at: c, span: [long * .86, size.y * 1.22] };
 }
 export function place(studio, f) { const t = Math.tan(f.fov * Math.PI / 360) * 2, a = studio.camera.aspect; Object.assign(studio.view, { yaw: f.yaw, pitch: f.pitch, fov: f.fov, dist: Math.max(f.span[1] / t, f.span[0] / t / a) }); studio.view.at.copy(f.at); }
-export const setting = (studio, s) => studio.setEnvironment(s.sky, { ground: `/static/assets3d/ground/${s.ground}.jpg`, exposure: s.exposure, azimuth: .55, detail: .45, mood: s.murk ? s : null });
+export const setting = async (studio, s) => (await readSetting(studio, s))();
+export const readSetting = (studio, s) => studio.readEnvironment(s.sky, { ground: `/static/assets3d/ground/${s.ground}.jpg`, exposure: s.exposure, azimuth: .55, detail: .45, mood: s.murk ? s : null });
 export async function show(studio, ph) {
   const s = ph.scene, [family] = await Promise.all([loadBody(ph.plan), setting(studio, s)]);
   const c = studio.setCreature(family); c.setShape(); await dress(c, ph); studio.groundStyle.groundScale.value = Math.min(4, Math.max(.4, ph.height_m / family.height)); return c;
