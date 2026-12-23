@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 
 from .hair import WORDS as HAIR_WORDS, styles as hair_styles
-from .clothes import NOTHING, PLACES, STUFFS, TINTED, choices, shelf_of_things, what_it_is
+from .clothes import NOTHING, PLACES, STUFFS, TINTED, choices, shelf_of_things, things as everything_worn
 from . import library as L
 from .rules import policy
 
@@ -477,7 +477,7 @@ def worn(level: int, judged: dict) -> dict:
         out["on_it"] = yes_no(level, "Does `description` itself say that an object is on the creature: that it wears it, holds it, carries it, plays or uses it, rides on it, or has it in place of a part of its body?",
                               "Yes: the object is on the creature, as in a robe, a lamp in its hand, or keys for teeth", "No: `description` names no object, or only one that it wants, waits for, makes, takes, guards, sees, uses at its work, or is")
         out["closest"] = q(level, "If `description` gives the creature an object that is not in this list, which thing of the list is most like that object and used for the same, so that people would still see what is meant?",
-                           {NOTHING: "Nothing in this list is like it", **{k: what_it_is(k, L.load()["worn"]).capitalize() for k in L.load()["worn"]}})
+                           {NOTHING: "Nothing in this list is like it", **{k: name.capitalize() for k, name in everything_worn().items()}})
         if parts := [p for p in L.load()["parts"] if won(judged, f"speaks_{p}") in {YES, NO}]:
             out["in_place"] = q(level, "Is there an object in `description` that takes the place of a part of the creature's body? Of which part?", {NOTHING: "No: no object stands in place of a part", **{p: f"In place of its {L.load()['parts'][p]['looks']}" for p in parts}})
     for place, what in TINTED.items():

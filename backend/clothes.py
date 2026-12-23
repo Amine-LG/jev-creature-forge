@@ -153,10 +153,13 @@ NOTHING = "nothing"
 TINTED = {"head": "hat", "neck": "thing at the neck", "hand": "thing in the hand"}      # the places whose colour is asked
 
 
-def shelf_of_things() -> str:
-    """Everything it could wear or hold, in one line."""
+def things() -> dict[str, str]:
+    """Everything it could wear or hold, by its name."""
     from .library import load
-    return ", ".join(what_it_is(k, load()["worn"]) for k in load()["worn"])
+    return {k: what_it_is(k, load()["worn"]) for k in load()["worn"]}
+
+
+def shelf_of_things() -> str: return ", ".join(things().values())
 
 
 def choices(place: str) -> dict[str, str]:
