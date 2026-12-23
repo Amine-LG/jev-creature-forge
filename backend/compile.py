@@ -24,7 +24,7 @@ from .crosses import HUMAN
 from .errors import InvalidOperation
 from .revise import COUNTS, PARTS, SCALES, WHOSE, a as an, called, donor, facts, hard, really, revise, there, valid
 from .questions import ANIMALS, BY_NAME, REAL, ROLE, SHAPES, chosen, clash, design_of, kind_of, near, the, weighed, whole
-from .rules import LEAD, RULES, acts, policy
+from .rules import HALF, LEAD, RULES, acts, policy
 from .species import library as animals
 
 log = logging.getLogger("creature")
@@ -277,7 +277,7 @@ def surface(j: Judged, site: Site) -> None:
     for id in ("skin", "colour", "second_colour", "pattern", "growth", "size", "weight", "age"):
         first, second, share = j.pair(id); rows = j.lib.get(LISTS[id]) or {}
         if first in QUIET or first not in rows: continue
-        if id == "growth" and first != "clean" and not j.policy(id).get("tapped") and (j.all.get(id) or {}).get(first, 0) <= .5: j.did[id] = ["Fewer than half were for it, and what grows all over a body needs more than half. So it was left clean."]; continue
+        if id == "growth" and first != "clean" and not j.policy(id).get("tapped") and (j.all.get(id) or {}).get(first, 0) <= HALF: j.rule[id] = ("over_half", first, "clean"); j.did[id] = ["Nothing was put on it."]; continue
         orders, did = deepcopy(rows[first].get("build") or []), DID.get(id)
         if id in {"pattern", "growth"} and not any(o.get("value") != "none" for o in orders): did = "So it was left plain."
         if second in rows and (both := blend(orders, rows[second].get("build") or [], share)) and both != orders: orders, did = both, f"Two answers were nearly equal, so it is between them. {did}"

@@ -55,7 +55,7 @@ export async function load(id, version) {
 export function back() { const b = here?.before; if (!b) return null; here = b; store.stand(b.id, b.version).then(tell); return { id: b.id, version: b.version }; }
 let ready = null;
 export function catalogue() { return ready ??= fetch('/static/gallery/index.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(l => l.map(c => ({ ...c, ready: true }))).catch(() => { ready = null; return []; }); }
-export async function loadReady(c) { const r = await fetch(`/static/gallery/${c.file}`); if (!r.ok) throw new Error('This creature could not be loaded.'); const d = await r.json(); return { ...d, id: c.id, version: null, name: d.name || c.name, prompt: d.prompt || c.prompt, words: d.prompt || c.prompt, decisions: d.decisions || [], landed: d.landed || [], tree: d.tree || [], picture: c.picture, thumb: '', ready: true }; }
+export async function loadReady(c) { const r = await fetch(`/static/gallery/${c.file}`).catch(() => { throw new Error('The app cannot reach its server right now.'); }); if (!r.ok) throw new Error('This creature could not be loaded.'); const d = await r.json(); return { ...d, id: c.id, version: null, name: d.name || c.name, prompt: d.prompt || c.prompt, words: d.prompt || c.prompt, decisions: d.decisions || [], landed: d.landed || [], tree: d.tree || [], picture: c.picture, thumb: '', ready: true }; }
 
 export function save(name, blob) { const url = URL.createObjectURL(blob), a = Object.assign(document.createElement('a'), { href: url, download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(url), 20000); }
 const file = t => String(t || 'creature').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'creature';

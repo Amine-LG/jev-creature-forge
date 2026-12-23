@@ -8,7 +8,9 @@ const PLACES = [['place', /home|habitat|climate|light_level|medium|place|weather
 export const branch = item => item.part && PLACES.some(([p]) => p === item.part) ? item.part : PLACES.find(([, r]) => r.test(String(item.id).toLowerCase()))?.[0] || 'body';
 // The long options of the first question, said short.
 export const KIND = { idea: 'an idea', being: 'an invented being', mixture: 'a mixture', real: 'a real animal or person', role: 'a character with a story' };
-const cut = (t, most) => t.length <= most ? t : t.slice(0, most - 1).replace(/[\s,;:]+\S*$/, '') + '…', clean = t => String(t ?? '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+const cut = (t, most) => t.length <= most ? t : t.slice(0, most - 1).replace(/[\s,;:]+\S*$/, '') + '…', clean = t => unquoted(String(t ?? '')).replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+// Jev is asked about `description`, `edit_request` and so on; on the page those are your words.
+export const unquoted = t => t.replace(/`(?:description|edit_request|request)` does\b/gi, 'your words do').replace(/`(?:description|edit_request|request)`/gi, 'your words').replace(/`/g, '');
 // "Two arms: like a person's" is called "Two arms" here; the long form is for Jev.
 export const short = (t, most = 34) => { t = clean(t).replace(/^something halfway between them$/i, 'Halfway between them'); if (t.length <= most) return upper(t); const first = t.split(/[:;(]|,\s|\.\s/)[0].trim(); return cut(upper(first.length > 1 ? first : t), most); };
 const ITS = /\bthe ([\w ]+?) of (?:this creature|`creature`)/gi;

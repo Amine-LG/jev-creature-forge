@@ -19,7 +19,7 @@ def anchors(page: Path) -> set[str]:
 
 
 def test_every_link_in_every_document_leads_somewhere():
-    pages = [*ROOT.glob("*.md"), *(p for folder in ("docs", "examples", "static", "tests", "tools", "library", "scripts", "backend") for p in (ROOT / folder).rglob("*.md"))]
+    pages = [*ROOT.glob("*.md"), *(p for folder in ("docs", "static", "tests", "tools", "library", "scripts", "backend") for p in (ROOT / folder).rglob("*.md"))]
     dead = []
     for page in pages:
         if "vendor" in page.parts: continue

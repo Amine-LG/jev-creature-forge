@@ -5,9 +5,6 @@ from types import SimpleNamespace
 
 import pytest
 from jev_lab.core import BudgetExceeded, BudgetLedger, SemanticEngine
-from backend.schema import GENES
-
-FAMILIES = json.loads((Path(__file__).parents[1] / "static/anatomy-contract.json").read_text())["families"]
 
 
 @pytest.mark.parametrize("kind", ["TypeSafeAPIConnectionError", "TypeSafeAPITimeoutError"])
@@ -19,18 +16,6 @@ def test_sdk_connection_error_is_actionable(kind):
 def test_secret_redaction_covers_keys_and_nested_values():
     from jev_lab.core import redact
     assert redact({"test-secret": ["test-secret"]}, "test-secret") == {"[REDACTED]": ["[REDACTED]"]}
-
-
-def test_every_anatomical_constant_has_a_valid_typed_value():
-    for family in FAMILIES.values():
-        for key, value in family['natural'].items():
-            gene = GENES[key]
-            if key.startswith("has_"):
-                assert isinstance(value, bool)
-            elif gene.options:
-                assert value in gene.options
-            elif gene.primitive == 'noul':
-                assert isinstance(value, bool)
 
 
 def test_caps_persist_across_instances_and_import_is_idempotent(tmp_path, monkeypatch):

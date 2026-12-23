@@ -329,4 +329,4 @@ def test_what_grows_all_over_a_body_needs_more_than_half():
     """Moss won one idea in four or five with a third of the answers behind it."""
     most = lambda ph: (ph.get("growth"), json.dumps(ph.get("over")), json.dumps(ph.get("state")), json.dumps(ph.get("looks")))
     bare, sure, split = (made(body="grey_mountain", growth=g) for g in ("clean", {"moss": .7, "clean": .3}, {"moss": .45, "clean": .3, "scars": .25}))
-    assert most(split[1]) == most(bare[1]) != most(sure[1]); assert "left clean" in json.dumps(split[2]["growth"])
+    assert most(split[1]) == most(bare[1]) != most(sure[1]); assert "stays clean" in split[2]["growth"]["did"] and "This grows" not in split[2]["growth"]["did"]

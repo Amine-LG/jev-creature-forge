@@ -1,6 +1,6 @@
 # The questions Jev is asked
 
-Written by `tools/docs/questions.py` from the code that asks them (`backend/questions.py`, `backend/edits.py`); `tests/test_docs.py` fails when this file and that code differ. Do not edit it by hand: `python tools/docs/questions.py > docs/questions.md`. Who decides what: [ARCHITECTURE.md](../ARCHITECTURE.md). Real answers: [trees](trees/).
+Written by `tools/docs/questions.py` from the code that asks them (`backend/questions.py`, `backend/edits.py`); `tests/test_docs.py` fails when this file and that code differ. Do not edit it by hand: `python tools/docs/questions.py > docs/questions.md`. Who decides what: [ARCHITECTURE.md](../ARCHITECTURE.md).
 
 - All questions of one round go out in one call. A round that has nothing to ask makes no call.
 - Which questions of a round are asked depends on the answers before it, so no creature gets all of them.

@@ -48,15 +48,6 @@ These make files to judge with your own eyes and ears. They need no key unless y
 | `node tools/test/listen.mjs PORT OUT` | Every sound as a file, with its loudness, peak and brightness |
 | `node tools/test/whole.mjs creature.json ...` | Counts open edges and loose pieces of a body |
 
-## Optional paid checks — not release defaults
-
-
-`python scripts/semantic_eval.py --live` runs 12 varied named, implied, ecological, bilateral, hybrid, invented, negated, and modified prompts and records their typed genomes. The 20 September 2026 release run used 46 requests. It is an inspection harness, not an accuracy benchmark.
-
-`python -m scripts.frozen_eval --help` describes the optional authored prompt suite. It also requires `FORGE_LIVE=1` and a TypeSafe key in the runner's environment; a key saved in a separate server process is not available to a CLI process. The historical `regression`/`holdout` names are retained for compatibility, **not a claim that these prompts remain unseen**. No historical results absent from the checkout should be inferred from the fixture manifest.
-
-The final publication pass ran `semantic_eval.py` once after question/stage changes. Mock transport tests remain responsible for transport edge cases; that live sample does not establish future provider availability, calibration, price, or quota.
-
 ## The README's pictures
 
 Where each comes from: [readme-evidence.md](readme-evidence.md). Generated test screenshots stay in `artifacts/`; do not add whole timestamped galleries to public documentation.

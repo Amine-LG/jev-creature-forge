@@ -11,6 +11,7 @@ from pathlib import Path
 QUIET = ("unsaid", "none")           # "the words do not say": one option against all the others together
 NEAR = .6                            # the second option is close when it has at least this share of the first
 FLAT = .15                           # with three or more options: the winner stands less than this above pure chance
+HALF = .5                            # what grows all over a body needs more than this
 LEAD = .15                           # so far ahead of the present shape another one must be at the second look
 
 RULES = {
@@ -29,6 +30,7 @@ RULES = {
     "count": "The body can only carry so many.",
     "size": "A part can only grow or shrink so far before it stops working.",
     "smaller_part": "One colour was meant for one place: the smaller part takes it, not everything around it.",
+    "over_half": "What grows all over a body needs more than half of the judgment, so its body stays clean.",
     "covered": "What covers it was much surer than its colour, so the covering is what you see.",
     "seen_first": "Its smaller part was named more surely, so the whole around it stays as it is.",
     "with_body": "What nobody spoke of comes with the body.",

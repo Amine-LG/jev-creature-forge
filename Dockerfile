@@ -6,7 +6,6 @@ RUN pip install --no-cache-dir --no-compile -r requirements.txt && adduser -D -u
 COPY backend backend
 COPY jev_lab jev_lab
 COPY library library
-COPY examples examples
 COPY static static
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 FORGE_DATA_DIR=/data FORGE_BIND=0.0.0.0 FORGE_PORT=8050
 USER forge

@@ -68,6 +68,7 @@ def test_an_app_that_stops_answering_is_started_again(tmp_path):
 @pytest.mark.skipif(os.name == "nt", reason="signals of Linux and macOS")
 @pytest.mark.parametrize("number", ["SIGINT", "SIGHUP"])
 def test_signals_reach_a_real_keeper(tmp_path, number):
+    if signal.getsignal(getattr(signal, number)) == signal.SIG_IGN: pytest.skip("this signal is ignored here, as under nohup, and the keeper keeps it that way")
     code = "import sys; from backend import keep; sys.argv=['keep']; keep.Keeper.answers=lambda self: True\n" \
            "import subprocess; real=subprocess.Popen; subprocess.Popen=lambda c, **k: real([sys.executable,'-c','import time; time.sleep(30)'], **k); sys.exit(keep.main())"
     process = subprocess.Popen([sys.executable, "-c", code], cwd=ROOT, env={**os.environ, "FORGE_DATA_DIR": str(tmp_path)}, stdout=subprocess.DEVNULL)

@@ -4,6 +4,7 @@ Tests must also never see a real credential, so the key file is pointed at a
 path that does not exist before any test imports the backend.
 """
 import os
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -17,3 +18,10 @@ def pytest_configure(config):
         folder = Path(__file__).resolve().parents[1] / "artifacts"
         folder.mkdir(exist_ok=True)
         config.option.basetemp = tempfile.mkdtemp(prefix="pytest-", dir=folder)
+        config.forge_made = config.option.basetemp
+
+
+def pytest_unconfigure(config):
+    """What the tests wrote goes when they are done: only the folder made above, never one that was given."""
+    if made := getattr(config, "forge_made", None):
+        shutil.rmtree(made, ignore_errors=True)

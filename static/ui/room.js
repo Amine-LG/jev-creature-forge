@@ -2,6 +2,8 @@
 // Everything that moves is a transform or a fade of a finished layer, because the processor is busy drawing the creature.
 import { character, css, roomOf, theme, toScreen } from './accent.js';
 import { NATURAL } from '../forge3d/skin/matter.js';
+// The card and the dock lie under the scene on an upright phone only; page.css says the same.
+export const stacked = () => matchMedia('(max-width: 899px) and (not ((max-height: 520px) and (min-aspect-ratio: 7/5)))').matches;
 const $ = id => document.getElementById(id), root = document.documentElement, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const again = (e, name) => { e.classList.remove(name); void e.offsetWidth; e.classList.add(name); };
 
@@ -12,7 +14,7 @@ export class Room {
   constructor() { this.colours = kept(); for (const k in this.colours) root.style.setProperty(k, this.colours[k]); this.viewer = null; const o = new ResizeObserver(() => this.measure()); for (const id of ['ask', 'tag', 'timeline', 'progress', 'progress-words', 'menu', 'shelf']) o.observe($(id)); addEventListener('resize', () => this.measure()); this.measure(); }
   // The scene covers the page; controls float over it. The viewer hears how much of each edge they cover and keeps the whole creature in what is left.
   measure() {
-    const W = innerWidth, H = innerHeight, small = W < 900, view = document.body.dataset.view, side_ = this.side || { right: 0, bottom: 0 }, box = id => { const e = $(id), r = e.getBoundingClientRect(); return r.width && r.height && r.bottom > 0 && getComputedStyle(e).visibility !== 'hidden' ? r : null; }, dock = box('ask'), top = box('top'), line = box('timeline'), who = box('tag'), told = view === 'busy' && box('progress'), key = !small && box('nokey'); if (!dock) return;
+    const W = innerWidth, H = innerHeight, small = stacked(), view = document.body.dataset.view, side_ = this.side || { right: 0, bottom: 0 }, box = id => { const e = $(id), r = e.getBoundingClientRect(); return r.width && r.height && r.bottom > 0 && getComputedStyle(e).visibility !== 'hidden' ? r : null; }, dock = box('ask') || { top: H - 6 }, top = box('top'), line = box('timeline'), who = box('tag'), told = view === 'busy' && box('progress'), key = !small && box('nokey');
     // What really stands in front of the creature. The card with only the name is a small corner: the creature stays in the middle under it.
     const head = Math.max(small && top ? top.bottom : 0, line ? line.bottom : 0), open = !!who && $('tag').hasAttribute('data-open'), menu = !small && box('menu') ? $('menu').offsetWidth : 0, drawer = !small && document.querySelector('dialog.lib[open]')?.offsetWidth || 0;
     const left = small ? 0 : Math.max(open ? Math.round(who.right) : 12, drawer), right = small ? 0 : Math.max(12 + side_.right, menu), top_ = Math.round(Math.max(head + (small ? 4 : line ? 6 : 0), !small && who && !open ? who.bottom : 0));

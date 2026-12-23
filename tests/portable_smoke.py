@@ -21,7 +21,7 @@ from backend.app import app
 
 with TestClient(app) as client:
     root_response = client.get('/')
-    asset_response = client.get('/static/anatomy-contract.json')
+    asset_response = client.get('/static/scope-contract.json')
     assert root_response.status_code == asset_response.status_code == 200
     assert root_response.headers['cache-control'] == asset_response.headers['cache-control'] == 'no-cache'
     assert '/static/app.js' in root_response.text and './ui/progress.js' in client.get('/static/app.js').text

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "jev-creature-forge"
 version = "1.2.0"
-description = "A semantic-first Jev creature compiler with deterministic SVG anatomy"
+description = "Turns a sentence into a living 3D creature: Jev decides what your words mean, code builds the body"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}

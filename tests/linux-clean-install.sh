@@ -14,7 +14,7 @@ if [ -z "$forge_python" ]; then
   printf 'Creature Forge requires Python 3.11 or newer. Set FORGE_PYTHON to a supported interpreter.\n' >&2
   exit 2
 fi
-cp -r "$forge_source/backend" "$forge_source/jev_lab" "$forge_source/static" "$forge_source/tests" "$forge_source/examples" "$forge_source/requirements.txt" "$forge_source/requirements-dev.txt" "$forge_source/pyproject.toml" "$forge_source/README.md" "$forge_source/LICENSE" "$forge_test/"
+cp -r "$forge_source/backend" "$forge_source/jev_lab" "$forge_source/static" "$forge_source/tests" "$forge_source/library" "$forge_source/docs" "$forge_source/scripts" "$forge_source/tools" "$forge_source/requirements.txt" "$forge_source/requirements-dev.txt" "$forge_source/pyproject.toml" "$forge_source/README.md" "$forge_source/LICENSE" "$forge_test/"
 cd "$forge_test"
 "$forge_python" -m venv .venv
 .venv/bin/python -m pip install -q -e '.[dev]'

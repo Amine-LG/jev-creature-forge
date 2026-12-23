@@ -49,3 +49,9 @@ test('the story of a creature survives export and import: rows, what an edit did
   const c = creature({ prompt: 'x y', versions: [{ genome: { a: 1 }, tree: made.tree, change: { ...made.edit, junk: 1 }, facts: { ...facts, junk: 2 } }] }), b = c.bodies[0]; assert.deepEqual(flat(b.tree), flat(made.tree)); assert.deepEqual(flat(b.change.rows), flat(made.edit.rows)); assert.deepEqual(b.change.stayed, made.edit.stayed); assert.equal(b.change.words, 'much bigger eyes'); assert(!('junk' in b.change)); assert.deepEqual(b.facts, facts); assert.equal(creature({ prompt: 'x', versions: [{ genome: { a: 1 } }] }).bodies[0].change, null);
   // An older creature: the key of an option is the raw value, so an exchanged answer can be sent back.
   for (const r of flat(fromDecisions(bear.decisions))) { const d = bear.decisions.find(d => d.gene === r.id); assert.equal(r.win.key, String(d.value)); if (r.second) assert(r.second.key in d.probabilities, r.id); } });
+
+test('a field name of a question never reaches the page', async () => {
+  const item = { id: 'whose_tail', ask: 'Whose tail?', options: [{ id: 'a', text: '`description` does not say', p: .1 }, { id: 'b', text: 'That of `creature`', p: .9 }], winner: 'b', source: 'jev' };
+  const { node } = await import('../static/ui/tree/read.js'), { row } = await import('../static/ui/how/rows.js'), shown = JSON.stringify([node(item), row(item)]);
+  assert.ok(!shown.includes('`') && !/description does/.test(shown)); assert.match(shown, /your words do not say/i);
+});

@@ -38,7 +38,7 @@ Loaded only when somebody chooses High, one sky and one ground at a time. All fr
 | ground/sand.jpg | sandy_gravel_02 |
 | ground/rock.jpg | rocks_ground_02 |
 
-[three.js](https://threejs.org) r188 (static/vendor/three, MIT licence) draws High.
+[three.js](https://threejs.org) r188 (`static/vendor/three`, MIT licence) draws High. Its parts are unpacked by [meshoptimizer](https://github.com/zeux/meshoptimizer), Copyright 2016-2026 Arseny Kapoulkine, MIT licence, whose text stands beside the file.
 
 ## Letters
 
@@ -46,4 +46,14 @@ Loaded only when somebody chooses High, one sky and one ground at a time. All fr
 
 ## May all of this be published?
 
-Yes. CC0 asks for nothing. CC BY 4.0 asks for the author, the source, the licence and a note that it was changed: all four are above, in `static/assets3d/credits.json`, in the page's credits and inside every downloaded creature. MIT and the Open Font License ask that their text stays with the files, and it does. The measurements in `backend/species.json` come from Wikipedia pages (CC BY-SA 4.0); each one names its page and revision.
+Yes. The licences of the seven models were checked again at their source on 23 December 2026.
+
+- **The code** and the shapes made by this project: [MIT](LICENSE).
+- **CC0** (MakeHuman, the barn owl, Poly Haven) asks for nothing.
+- **CC BY 4.0** (the other scans) asks for the author, the source, the licence and a note that it was changed. All four are above, in `static/assets3d/credits.json`, in the page's credits and inside every downloaded creature. The MIT licence of this project does not replace it: whoever passes these parts on keeps the credits.
+- **MIT and the Open Font License** ask that their text stays with the files, and it does.
+- **Facts from Wikipedia**: the measurements in `backend/species.json` and the sentences quoted in `tools/species` come from Wikipedia pages and stay under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Each one names its page and revision.
+- **Pictures** in `static/parts`, `static/gallery` and `docs` are drawn by this app from the parts above, so the same credits hold for them.
+- **Sounds and music** are computed in the browser (`static/sound`). There are no sound files.
+
+Jev is a product of TypeSafe. This project uses it and is not made by them.

@@ -19,8 +19,8 @@ The body and the coat are made in a background worker (`static/forge3d/maker.wor
 ## Who decides what
 
 - **You.** Your words go to Jev, which says what they state. What they state about a part counts more than what would suit it. What you tap counts, whatever was judged before.
-- **Jev.** Short questions with fixed answers. All questions of one round go in one call. Jev writes no text and makes no shapes. Every question: [questions.md](questions.md). Three real creatures, question by question: [trees](trees/).
-- **Code.** Measures of real animals (`backend/species.json`), anatomy, joints, geometry, light, sound and movement, and the fixed rules of `backend/rules.py`. Where code still makes a judgment: [JEV-AUDIT.md](../JEV-AUDIT.md).
+- **Jev.** Short questions with fixed answers. All questions of one round go in one call. Jev writes no text and makes no shapes. Every question: [questions.md](questions.md).
+- **Code.** Measures of real animals (`backend/species.json`), anatomy, joints, geometry, light, sound and movement, and the fixed rules of `backend/rules.py`.
 
 If Jev does not answer, the app says so. It never puts default answers in Jev's place.
 
@@ -58,7 +58,3 @@ An edit goes the same way in small: Jev judges what the words touch and how it s
 ## Where things are kept
 
 Jev's key stays in the server's memory. The number of Jev calls is limited and counted in a small local file. Your creatures are kept in the browser. See [SECURITY.md](../SECURITY.md).
-
-## Older agreements between modules
-
-[light-contracts.md](light-contracts.md), [play-contracts.md](play-contracts.md) and [chamber-contracts.md](chamber-contracts.md) record what modules agreed to hand each other while they were written. They are history; where they differ from the code, the code is right.

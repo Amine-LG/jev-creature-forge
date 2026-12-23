@@ -12,12 +12,14 @@
 //   onSpace({ right, bottom })      how many pixels of the page the panel covers, for viewer.free(). Zeros when it closes.
 //   why                             optional: { text, origin, second: { label, take() }, more: { label, take() } }: the reason, Jev's second choice, and the way to all decisions about this part.
 import { withBack, withOrder, withShape, withSize, withoutPart } from './orders.js';
+import { stacked } from '../room.js';
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null && k !== false)); return e; }, HERE = new URL('../../parts/', import.meta.url).href;
 const cap = s => s && s[0].toUpperCase() + s.slice(1), TABS = [['shape', 'Shape'], ['size', 'Size'], ['colour', 'Colour'], ['material', 'Material'], ['worn', 'Worn']], FIRST = 12;
 const ICON = { close: 'M6 6l12 12M18 6L6 18', undo: 'M9 5L4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3', reset: 'M4 12a8 8 0 1 0 3-6.200M4 4v5h5', remove: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', words: 'M4 6h16v11H9l-5 4z', search: 'M11 4a7 7 0 1 1 0 14a7 7 0 0 1 0-14M16.500 16.500L21 21' };
 const icon = k => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = `<path d="${ICON[k]}"/>`; return s; };
 async function possible(part, { genome, decisions }, signal) {
-  const r = await fetch('/api/choices', { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-creature-forge': '1' }, body: JSON.stringify({ part, genome, history: decisions || [] }) });
+  const r = await fetch('/api/choices', { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-creature-forge': '1' }, body: JSON.stringify({ part, genome, history: decisions || [] }) })
+    .catch(e => { if (e.name === 'AbortError') throw e; throw new Error('The app cannot reach its server right now. Close this and tap again.'); });
   if (!r.ok) throw new Error('The choices for this part could not be loaded. Close it and tap again.'); return r.json();
 }
 
@@ -110,7 +112,7 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
     try { const d = await possible(part, creature, signal); if (signal.aborted) return; data = d; if (d.reset) d.reset = [...d.reset]; which.replaceChildren(el('optgroup', { label: 'It has' }, ...d.parts.filter(p => p.there).map(p => new Option(cap(p.name), p.part))), el('optgroup', { label: 'It could have' }, ...d.parts.filter(p => !p.there).map(p => new Option(cap(p.name), p.part)))); which.value = part; draw(); }
     catch (e) { if (e.name !== 'AbortError') body.replaceChildren(nothing(e.message)); }
   }
-  const space = () => { const r = box.hidden ? null : box.getBoundingClientRect(), wide = innerWidth >= 900; onSpace?.(!r ? { right: 0, bottom: 0 } : wide ? { right: Math.round(innerWidth - r.left), bottom: 0 } : { right: 0, bottom: Math.round(innerHeight - r.top) }); };
+  const space = () => { const r = box.hidden ? null : box.getBoundingClientRect(), wide = !stacked(); onSpace?.(!r ? { right: 0, bottom: 0 } : wide ? { right: Math.round(innerWidth - r.left), bottom: 0 } : { right: 0, bottom: Math.round(innerHeight - r.top) }); };
   function reasons() {
     const act = (text, take, name) => { const b = el('button', { type: 'button', textContent: text, className: name }); b.addEventListener('click', () => take()); return b; }; reason.hidden = !why?.text && !why?.more;
     reason.replaceChildren(...[why?.text && el('p', { textContent: why.text }), why?.text && why.origin && el('small', { textContent: why.origin }), why?.second && act(`Or: ${why.second.label}`, why.second.take, 'pp-second'), why?.more && act(why.more.label, why.more.take, 'pp-decided')].filter(Boolean));
