@@ -243,7 +243,7 @@ async def info(request: Request, response: Response):
 
 @app.get("/api/schema")
 async def schema():
-    """The five levels and everything Jev can choose from, for people who want to read it. The page does not need it."""
+    """The six rounds and everything Jev can choose from, for people who want to read it. The page does not need it."""
     from .library import load; from .questions import TITLES
     return {"levels": TITLES, "library": {name: [{k: row.get(k) for k in ("id", "looks", "good_for", "suggests") if row.get(k)} for row in rows.values()] for name, rows in load().items() if isinstance(rows, dict)}}
 

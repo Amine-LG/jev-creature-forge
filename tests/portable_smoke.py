@@ -27,7 +27,7 @@ with TestClient(app) as client:
     assert '/static/app.js' in root_response.text and './ui/progress.js' in client.get('/static/app.js').text
     info = client.get('/api/info').json()
     assert info['model'] == 'jev-1.16.0'
-    assert len(client.get('/api/schema').json()['levels']) == 5
+    assert len(client.get('/api/schema').json()['levels']) == 6
     assert info['budget']['phase_reserved'] == 0
 print('Standalone startup, API and static assets passed; no Jev calls.')
 
