@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Adds creatures to the ready-made catalogue that ships with the app.
 #   ./scripts/add-to-catalogue FILE...            a file from the menu entry "Save for the catalogue"
+#   ./scripts/add-to-catalogue --shelf Myths FILE...   the same, onto one of the four shelves
 #   ./scripts/add-to-catalogue --list             what is in it now
 #   ./scripts/add-to-catalogue --remove NAME      takes one out
 cd "$(dirname "$0")/.." || exit 1; here=$OLDPWD; py=.venv/bin/python; [ -x "$py" ] || py=python3

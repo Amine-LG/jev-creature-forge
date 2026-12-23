@@ -1,7 +1,7 @@
 // Versions, "my creatures" and files from outside, without a browser: here nothing can be kept, so all of it runs in memory.
 import assert from 'node:assert/strict'; import test from 'node:test'; import { readFileSync } from 'node:fs';
 import { CATALOGUE, LIBRARY, LIMITS, RECIPE, creature, plain, read } from '../static/ui/library/clean.js'; import { FULL, NONE, Store } from '../static/ui/library/store.js'; import { did, tip, way, words } from '../static/ui/library/tree.js';
-const bear = JSON.parse(readFileSync(new URL('../static/gallery/mossbear.json', import.meta.url))), PIC = 'data:image/webp;base64,UklGRg==';
+const bear = JSON.parse(readFileSync(new URL('fixtures/older/ready/mossbear.json', import.meta.url))), PIC = 'data:image/webp;base64,UklGRg==';
 const v = (id, parent, at, more = {}) => ({ id, parent, at, words: id, kind: 'edit', note: '', changes: [], thumb: '', ...more }), store = (storage = { getItem: () => null }) => new Store({ idb: { open() { throw new Error('forbidden'); } }, storage });
 const one = (id, prompt = 'a bear') => creature({ id, prompt, name: 'Bear', versions: [{ id: id + '-1', words: prompt, kind: 'new', genome: { size: 1 }, decisions: [{ gene: 'size', value: 1 }], at: 10 }] });
 

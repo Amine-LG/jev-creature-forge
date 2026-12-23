@@ -22,7 +22,7 @@ SHARK = {"do": "head", "from": "great_white_shark", **MINE}
 
 
 def gallery(name):
-    saved = json.loads((ROOT / f"static/gallery/{name}.json").read_text()); return saved["genome"], saved["decisions"]
+    saved = json.loads(next(p for p in (ROOT / f"static/gallery/{name}.json", ROOT / f"tests/fixtures/older/ready/{name}.json") if p.exists()).read_text()); return saved["genome"], saved["decisions"]
 
 
 def answered(name):

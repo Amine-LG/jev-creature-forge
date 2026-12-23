@@ -11,7 +11,7 @@
 //   mountTimeline(el, { onOpen, onWhy, onDraw })  the strip of versions; hidden while there is only one.
 //   mountLibrary(el, { onOpen, onClose, onShow }) → { show('mine' | 'ready'), close() }      the drawer.
 //        onOpen(c): c = { id, version, prompt, words, name, genome, decisions, landed, tree, change, facts, phenotype, thumb, ready }. Put c.prompt into the input, build it, then at(c).
-//   catalogue()                                → the ready-made creatures: [{ id, file, prompt, name, picture }]
+//   catalogue()                                → the ready-made creatures: [{ id, file, shelf, prompt, edits, name, picture }]; loadReady(c) fetches one of them, frozen, when it is opened
 //   forCatalogue({ prompt, name, genome, decisions, landed, tree, facts, picture })      downloads one file for scripts/add-to-catalogue.
 import { CATALOGUE, LIBRARY, LIMITS, fresh, picture as safe, plain, read, tree as safeTree, change as safeChange, facts as safeFacts } from './clean.js';
 import { Store } from './store.js';
@@ -53,7 +53,11 @@ export async function load(id, version) {
   return { id: c.id, version: v.id, prompt: c.prompt, name: c.name, words: v.words, kind: v.kind, note: v.note, changes: v.changes, thumb: v.thumb, genome: b.genome, decisions: b.decisions, landed: b.landed || [], tree: b.tree || [], change: b.change || null, facts: b.facts || null, phenotype: b.phenotype || null, ready: false };
 }
 // All versions of the creature that stands here, the oldest first, without opening any of them.
-export async function versions() { const c = here?.id && !here.ready ? await store.head(here.id) : null; return (c?.versions || []).map(v => ({ id: v.id, from: c.id, parent: v.parent, words: v.words, kind: v.kind, now: v.id === here.version })); }
+// A ready-made one that was edited before it was frozen has two: as it was first, and as it stands here. `from` is empty then, because the page has all of it.
+export async function versions() {
+  if (here?.ready && here.base.change?.rows?.length) return [{ id: 'first', from: null, parent: null, words: here.base.prompt, kind: 'new', now: false }, { id: 'last', from: null, parent: 'first', words: here.base.change.words, kind: 'edit', now: true }];
+  const c = here?.id && !here.ready ? await store.head(here.id) : null; return (c?.versions || []).map(v => ({ id: v.id, from: c.id, parent: v.parent, words: v.words, kind: v.kind, now: v.id === here.version }));
+}
 export function back() { const b = here?.before; if (!b) return null; here = b; store.stand(b.id, b.version).then(tell); return { id: b.id, version: b.version }; }
 let ready = null;
 export function catalogue() { return ready ??= fetch('/static/gallery/index.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(l => l.map(c => ({ ...c, ready: true }))).catch(() => { ready = null; return []; }); }

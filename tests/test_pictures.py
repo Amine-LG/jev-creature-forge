@@ -11,7 +11,7 @@ ROOT = Path(__file__).parents[1]
 
 
 def gallery(name):
-    saved = json.loads((ROOT / f"static/gallery/{name}.json").read_text()); return saved["genome"], saved["decisions"]
+    saved = json.loads((ROOT / f"tests/fixtures/older/ready/{name}.json").read_text()); return saved["genome"], saved["decisions"]
 
 
 def answered(name):

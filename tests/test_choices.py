@@ -10,7 +10,7 @@ from backend import choices as C, library as L, revise as R
 from backend.app import app
 from backend.phenotype import COLORS, build
 
-GALLERY = Path(__file__).parents[1] / "static/gallery"
+GALLERY = Path(__file__).parents[1] / "tests/fixtures/older/ready"
 def saved(name): d = json.loads((GALLERY / f"{name}.json").read_text()); return d["genome"], d["decisions"]
 def given(name, part): g, d = saved(name); return g, d, C.choices(part, g, d)
 def bare(ph): return {k: v for k, v in ph.items() if k != "why"}

@@ -28,7 +28,7 @@ def call(method, path, *, app=None, **rest):
 
 
 def saved() -> dict:
-    return json.loads(next((ROOT / "static/gallery").glob("glassdeer.json")).read_text())
+    return json.loads(next((ROOT / "tests/fixtures/older/ready").glob("glassdeer.json")).read_text())
 
 
 def test_one_version_everywhere():

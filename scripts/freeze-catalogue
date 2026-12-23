@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Freezes the ready-made creatures again, after the code that builds or draws them has changed. Asks Jev nothing.
+#   ./scripts/freeze-catalogue              the designs, the reference pictures of the test and the pictures of the page
+#   ./scripts/freeze-catalogue --only NAME  the pictures of one creature; --plain or --page: only that kind of picture
+# Words, edits, Jev's answers, names and costs are never touched. Look at the new pictures before you commit them.
+cd "$(dirname "$0")/.." || exit 1; py=.venv/bin/python; [ -x "$py" ] || py=python3
+"$py" scripts/add_to_catalogue.py --freeze && exec node scripts/freeze-pictures.mjs "$@"
