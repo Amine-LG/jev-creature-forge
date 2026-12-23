@@ -4,12 +4,11 @@ import { session } from './money.js';
 const headers = { 'content-type': 'application/json', 'x-creature-forge': '1', 'x-creature-page': Math.random().toString(36).slice(2) + Date.now().toString(36) }, wait = (ms, signal) => new Promise((ok, no) => { const t = setTimeout(ok, ms); signal?.addEventListener('abort', () => { clearTimeout(t); no(new DOMException('Stopped', 'AbortError')); }, { once: true }); });
 
 
-// On a public site your own key stays in this browser. It goes out only with a question to Jev, and it is kept for the next visit only if you say so.
-const OWN = 'creature-forge-key', ASKS = (path, body) => /^\/api\/(generate|mutate|edit|look)$/.test(path) || path === '/api/whatif' && body.again === true;
+// On a public site your own key is kept by the open page alone: never written to the browser's storage, gone with a reload. It goes out only with a question to Jev.
+const ASKS = (path, body) => /^\/api\/(generate|mutate|edit|look)$/.test(path) || path === '/api/whatif' && body.again === true;
 export const visitor = {
-  key: '', kept: false,
-  load() { try { this.key = localStorage.getItem(OWN) || ''; this.kept = !!this.key; } catch { /* asked again next time */ } return this.key; },
-  set(key, keep) { this.key = key.trim(); this.kept = !!(this.key && keep); try { if (this.kept) localStorage.setItem(OWN, this.key); else localStorage.removeItem(OWN); } catch { this.kept = false; } },
+  key: '',
+  set(key) { this.key = key.trim(); },
 };
 
 async function post(path, body, signal) {

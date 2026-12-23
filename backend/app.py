@@ -244,7 +244,7 @@ async def schema():
 async def configure_api_key(request: Request):
     """Set or clear a process-local key without ever echoing the submitted value."""
     if visitors.PUBLIC:
-        raise HTTPException(403, "On this site your key stays in your browser.")
+        raise HTTPException(403, "On this site your key stays in the page you have open.")
     if run_lock.locked():
         raise HTTPException(409, "A creature is still being made. Change the key when it is done.")
     try:

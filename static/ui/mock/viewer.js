@@ -2,7 +2,7 @@
 import { score, seedOf } from '../../forge3d/score.js';
 const note = text => (window.mockLog ??= []).push(text);
 export class Viewer {
-  constructor(canvas, { onPart }) { this.canvas = canvas; this.stats = { fps: 30, frame: 12 }; this.playing = 'rest'; canvas.addEventListener('click', e => onPart(e.offsetX > canvas.clientWidth * .5 ? 'head' : e.offsetX > canvas.clientWidth * .3 ? 'body' : null, { x: e.clientX, y: e.clientY })); new ResizeObserver(() => this.model && this.draw()).observe(canvas); }
+  constructor(canvas, { onPart }) { this.canvas = canvas; this.onPart = onPart; this.stats = { fps: 30, frame: 12 }; this.playing = 'rest'; canvas.addEventListener('click', e => onPart(e.offsetX > canvas.clientWidth * .5 ? 'head' : e.offsetX > canvas.clientWidth * .3 ? 'body' : null, { x: e.clientX, y: e.clientY })); new ResizeObserver(() => this.model && this.draw()).observe(canvas); }
   show(model) { note(`show ${model.key}`); this.model = model; this.draw(); }
   update(model, { parts } = {}) { note(`update ${model.key} ${(parts || []).length > 5 ? 'all' : parts || ''}`.trim()); this.model = model; this.draw(); }
   glow(parts) { this.lit = parts; note(`glow ${!parts ? 'off' : parts.length > 5 ? 'all' : parts}`); }

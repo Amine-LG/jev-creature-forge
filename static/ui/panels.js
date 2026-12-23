@@ -34,15 +34,15 @@ export class Settings {
   hide(yes) { this.key.type = yes ? 'password' : 'text'; $('reveal').textContent = yes ? 'Show' : 'Hide'; $('reveal').setAttribute('aria-pressed', String(!yes)); $('reveal').setAttribute('aria-label', yes ? 'Show the key' : 'Hide the key'); }
   // A public site: the key never goes to the settings of the server. Without one, a few creatures a day may be free.
   guest(left) {
-    if (!this.guests) { this.guests = true; visitor.load(); $('key-keep').hidden = false; $('key-remember').checked = visitor.kept; $('key-where').textContent = 'Your key stays in this browser and is only passed on to TypeSafe with your request.'; } const own = !!visitor.key; this.known?.(own || left > 0, own ? null : left); $('nokey-why').textContent = 'Making your own creature needs a Jev key:';
-    $('key-status').textContent = own ? visitor.kept ? 'Your key is set up on this device.' : 'Your key is set up until you close this page.' : left > 0 ? `You can make ${left} more today without a key.` : 'No key yet.'; $('forget-key').hidden = !own;
+    if (!this.guests) { this.guests = true; $('key-where').textContent = 'Your key stays in this open page, is only passed on to TypeSafe with your request, and is gone when you reload or close it.'; } const own = !!visitor.key; this.known?.(own || left > 0, own ? null : left); $('nokey-why').textContent = 'Making your own creature needs a Jev key:';
+    $('key-status').textContent = own ? 'Your key is set up until you reload or close this page.' : left > 0 ? `You can make ${left} more today without a key.` : 'No key yet.'; $('forget-key').hidden = !own;
   }
   status({ key_configured, key_source, public: open, shared_left = 0 }) { if (open) { this.guest(shared_left); return; } this.known?.(!!key_configured); $('key-status').textContent = key_source === 'session' ? 'A key is saved until the app stops.' : key_configured ? 'A key is already set up. You are ready.' : 'No key yet.'; $('forget-key').hidden = key_source !== 'session'; }
   async check() { try { this.status(await info()); } catch { /* the first request will say so */ } }
   async open(message = '') { if (!this.dialog.open) this.dialog.showModal(); this.said.textContent = message; this.key.focus(); try { this.status(await info()); } catch { this.said.textContent = 'The app cannot reach its server. Is it still running?'; } }
   async send(value, done) {
     const b = $('save-key'); b.disabled = true; this.said.textContent = '';
-    try { if (this.guests) { visitor.set(value, $('key-remember').checked); this.status(await info()); } else this.status(await setKey(value)); this.said.textContent = done; return true; }
+    try { if (this.guests) { visitor.set(value); this.status(await info()); } else this.status(await setKey(value)); this.said.textContent = done; return true; }
     catch (e) { this.said.textContent = e instanceof TypeError ? 'The app cannot reach its server. Is it still running?' : e.message; return false; }
     finally { this.key.value = ''; this.hide(true); b.disabled = false; }
   }

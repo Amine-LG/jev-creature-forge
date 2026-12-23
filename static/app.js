@@ -58,8 +58,10 @@ const why = mountVersus({ onTry: text => { behind.close(); ask.write(text, 'new'
 async function exchange({ id, option, text, again }) { const { prompt, genome, decisions } = state, part = flat(rows()).find(r => r.id === id)?.part; await run(async signal => ({ prompt, same: 'That answer changes nothing you can see here.', changes: [{ part, text }], ...await whatif({ genome, history: decisions, id, option, again }, signal) }), { first: 1, parts: [part].filter(Boolean), words: text, kind: 'whatif' }); if (state.genome === genome) throw new Error(state.error || state.note); behind.refresh(story()); }
 // Why a part is as it is: the shape that was chosen for it, by whom, and what came second. Creatures from before bring their own reasons.
 function because(part, own) {
-  const old = reason(state, part); if (old) return { text: sentence(old.text), origin: origin(old), second: old.runner && old.gene ? { label: old.runner.label, take: () => swap(old, part) } : null };
-  const r = own.find(r => /^(shape|whose)_/.test(r.id)) || own[0]; return r ? { text: sentence(r.win.text), origin: `${sureness(r)}.`, second: r.source === 'jev' && r.second ? { label: r.second.text, take: () => { panel.close(); exchange({ id: r.id, option: r.second.key, text: r.second.text }).catch(() => {}); } } : null } : {};
+  const old = reason(state, part), shape = own.find(r => /^(shape|whose)_/.test(r.id)), r = shape || own[0];
+  const other = r => r?.source === 'jev' && r.second?.text ? { label: r.second.text, take: () => { panel.close(); exchange({ id: r.id, option: r.second.key, text: r.second.text }).catch(() => {}); } } : null;
+  if (old) return { text: sentence(old.text), origin: origin(old), second: old.runner && old.gene ? { label: old.runner.label, take: () => swap(old, part) } : other(shape) };
+  return r ? { text: sentence(r.win.text), origin: `${sureness(r)}.`, second: other(r) } : {};
 }
 function beside(side) { room.side = side; document.body.toggleAttribute('data-panel', !!(side.right || side.bottom)); document.body.style.setProperty('--panel', `${side.right}px`); room.measure(); }
 const rows = () => state.tree?.length ? state.tree : fromDecisions(state.decisions), story = () => ({ tree: rows(), words: state.prompt, versus: !!state.genome?.judged, change: state.change, raw: state.raw?.length ? state.raw : null, ...state.facts });
@@ -224,7 +226,7 @@ $('card').addEventListener('click', () => keepFile($('card'), async () => {
   const { card } = await import('./ui/card.js'), go = viewer.hold(), blob = await viewer.picture({ width: 1200, height: 883, raw: true }).then(picture => card({ picture, name: title(), prompt: state.prompt, manner: manner(), ratings: state.phenotype.ratings, said: said() })).finally(go), img = $('card-picture'); if (img.src) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(blob); img.alt = `Card of ${title()}: ${state.prompt}`;
   made = new File([blob], fileName(title()) + '-card.png', { type: 'image/png' }); $('card-share').hidden = !navigator.canShare?.({ files: [made] }); $('card-dialog').showModal(); $('card-save').focus();
 }));
-$('card-save').addEventListener('click', () => save(made.name, made)); $('card-share').addEventListener('click', () => navigator.share({ files: [made], title: title() }).catch(() => {}));
+$('card-save').addEventListener('click', () => save(made.name, made)); $('card-share').addEventListener('click', () => navigator.share({ files: [made], title: title() }).catch(e => { if (e.name !== 'AbortError') save(made.name, made); }));
 $('catalogue-save').addEventListener('click', () => keepFile($('catalogue-save'), () => library.forCatalogue({ prompt: state.prompt, name: title(), genome: state.genome, decisions: state.decisions, landed: state.landed, picture: small })));
 
 // Developer only (?dev=1): real timings, and the creature drawn with a neutral default in place of each of Jev's answers.
