@@ -7,9 +7,11 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), rad = Math.PI / 180;
 // A part may bring its own: slope for a leg, turn and rise for an arm, fan for the direction its plane points to.
 const SLOPE = [12, 0, -14, -56, -72, -48], TURN = [70, 58, 22, -12, -14], RISE = [8, 26, 4, -6, -4], SHELLED = /^(arachnid|insect|crustacean|crab|lobster)$/;
 
+// Arms of a crab or a mantis on any other body are as long as that body can carry in front of it.
 export function hard(l, i, p, B, { U, bones, details, count, h }) {
-  const size = B.spec.size ?? 1, k = U / p.height * size, r = p.bones.map(b => b.head).concat([p.bones.at(-1).tail]), n = p.bones.length, L = r.slice(1).map((q, j) => len(sub(q, r[j])) * k * (l.length ?? 1)), thick = k * (l.thick ?? 1), out = [];
-  const f = B.local(3, B.part.sockets.fore), q = B.local(0, B.part.sockets.hind), at = l.at ?? 1, arm = l.role === 'arm', native = B.part.donor === p.donor || SHELLED.test(B.part.donor), slope = l.slope || p.slope || SLOPE, give = l.slope || p.slope ? 0 : .25;
+  const size = B.spec.size ?? 1, own = B.part.donor === p.donor || SHELLED.test(B.part.donor), whole = U / p.height * size, reach = p.bones.reduce((s, b) => s + len(sub(b.tail, b.head)), 0) * whole,
+    k = l.role === 'arm' && !own ? whole * Math.min(1, .72 * U * size / reach) : whole, r = p.bones.map(b => b.head).concat([p.bones.at(-1).tail]), n = p.bones.length, L = r.slice(1).map((q, j) => len(sub(q, r[j])) * k * (l.length ?? 1)), thick = k * (l.thick ?? 1), out = [];
+  const f = B.local(3, B.part.sockets.fore), q = B.local(0, B.part.sockets.hind), at = l.at ?? 1, arm = l.role === 'arm', native = own, slope = l.slope || p.slope || SLOPE, give = l.slope || p.slope ? 0 : .25;
   let root = arm && native && !p.turn ? add(f, [-.02 * U, 0, .05 * U]) : mix(q, f, at); root[0] *= l.one ? 0 : l.spread ?? 1; if (!native && !l.one) { const c = [0, root[1], root[2]], w = outward([B.bare || B.mesh], c, [1, 0, 0]); root[0] = Math.max(root[0], w * .72); }
   const fan = (arm ? 22 : l.fan ?? p.fan ?? (count > 1 ? 148 - 114 * at : 90)) * rad, J = [root], bend = l.bend ?? 0; let up = [];
   if (arm) { const turn = p.turn || TURN, rise = p.rise || RISE; for (let j = 0; j < n; j++) { const a = turn[j] * rad, e = (rise[j] + 30 * (l.swing ?? 0)) * rad; J.push(add(J[j], [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)], L[j])); } }

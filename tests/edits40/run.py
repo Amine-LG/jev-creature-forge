@@ -16,7 +16,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[1]; sys.path.insert(0, str(ROOT)); SAVED, SHUFFLED = HERE / "answers.json", HERE / "shuffled.json"
 from backend.asked import have
-from backend.edits import EDIT_CALL_CAP, GENES, apply_answers, first_questions, last_questions, later_questions, state_of
+from backend.edits import EDIT_CALL_CAP, GENES, apply_answers, first_questions, last_questions, later_questions, show_questions, state_of
 from backend.phenotype import build
 from backend.revise import measure, person, there
 
@@ -128,10 +128,11 @@ async def ask(names: list[str], order: random.Random | None = None) -> dict:
         who, words, part, _ = EDITS[name]; c = creature(who); ph = build(c["genome"], c["decisions"]); answers = {}
         engine = SemanticEngine(ledger=BudgetLedger(LEDGER, pass_id=PASS_ID, pass_cap=PASS_SOFT_CAP), run_id="edits40-" + uuid.uuid4().hex[:8], cap=EDIT_CALL_CAP, output=Path(tempfile.mkdtemp()), api_key=get_api_key(), concurrency=1)
         try:
-            for questions in (first_questions, lambda: later_questions(answers, ph), lambda: last_questions(answers)):
-                q = {k: mixed(v) for k, v in questions().items()}
+            asked = []
+            for questions in (first_questions, lambda: later_questions(answers, ph), lambda: last_questions(answers), lambda: show_questions(c["genome"], answers, asked[:], c["decisions"], words, part)):
+                asked.append(questions()); q = {k: mixed(v) for k, v in asked[-1].items()}
                 if not q: continue
-                row = await engine.evaluate({"id": "edits40", "group": "test", "state": state_of(words, ph, c["genome"], part, answers), "questions": q}, MODEL)
+                row = await engine.evaluate({"id": "edits40", "group": "test", "state": state_of(words, ph, c["genome"], part, None if "show" in q else answers), "questions": q}, MODEL)
                 if row.get("status") != "ok": raise SystemExit(f"{name}: {row.get('status')} {row.get('error_type')}")
                 answers.update(row["response"]["answers"])
         finally: await engine.close()

@@ -139,7 +139,8 @@ def recolour(row: dict, target, amount: float, reference: float) -> None:
     """Repaint a region while keeping its own light and dark structure."""
     for key in ("main", "tip", "root"):
         level = min(max((luma(row[key]) + .02) / (reference + .02), .25), 1.8)
-        row[key] = toward(row[key], [min(1, x * level) for x in target], amount)
+        own = [luma(row[key])] * 3 if amount >= .9 else row[key]              # nothing of the old hue shows through a full coat
+        row[key] = toward(own, [min(1, x * level) for x in target], amount)
 
 
 def scene_for(genome: dict, own: dict) -> dict:

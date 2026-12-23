@@ -128,15 +128,21 @@ function broadWing(m, put, W) {
 // Wings carry the animal, so they are measured against it: from tip to tip at least 1.6 times as wide as the body is long, and a
 // butterfly's nearly as high as the body is tall. An upright body keeps the size of its shoulders.
 const REACH = { insect: .60, bat: .56, feathered: .61 }, bodyLength = F => 2.35 * Math.hypot(...sub(F.chest.head, F.pelvis.head));
+// Wings that reach lower than the ground sweep back instead, as far as they would have hung down.
+function offGround(m, body) {
+  if (body.swims || !m.count) return; const P = m.p, root = P[1]; let low = 9; for (let i = 1; i < P.length; i += 3) low = Math.min(low, P[i]); const floor = .02 * body.unit; if (low >= floor || root <= floor) return;
+  const f = (root - floor) / (root - low); for (let i = 1; i < P.length; i += 3) if (P[i] < root) { const d = root - P[i]; P[i] = root - d * f; P[i + 1] -= d * (1 - f) * .8; }
+}
 function wings(body, F, W, plan) {
   const look = W.kind === 'insect' && W.shape !== 'broad' && (CLEAR[W.shape] || CLEAR.clear); if (look) {
     const U = body.unit, m = new Mesh(), up = F.upright > .5, k = clamp(W.scale || 1, .35, 2.2) * clamp(.8 * bodyLength(F) / .6, .92 * U, 1.40 * U), pairs = clamp(W.pairs || 1, 1, 3), from = up ? unit([.62, .06, -.78]) : F.back;
     for (let n = 0; n < pairs; n++) for (const [i, w] of look.set.entries()) { const turned = v => up ? unit([v[0], -v[2] * .55 + v[1], v[2] * .55 - .3]) : unit(v), at = add([up ? .012 * U : Math.max(F.scapula[0] * .72, .028 * U), F.scapula[1], F.scapula[2]], F.spine, -(w[2] * k + .15 * n * U)), A = turned(add(look.out, [0, -.12 * n, (look.sweep || 0) * i])), c0 = turned(look.across), C = unit(add(c0, A, -dot(c0, A))), H = unit(cross(C, A)), o = add(surface(body, at, from, .022 * U), from, -.018 * k); clearWing(m, (s, c, h) => add(add(add(o, A, s * k), C, c * k), H, (h - .10 * s * s) * k), W, look, w); }
-    const e = m.mirror().done('wings', F.chest.i, look.solid ? .45 : 0, true); return look.solid ? e : { ...e, mat: KIND.glass };          // you see through the film between the veins
+    offGround(m, body); const e = m.mirror().done('wings', F.chest.i, look.solid ? .45 : 0, true); return look.solid ? e : { ...e, mat: KIND.glass };          // you see through the film between the veins
   }
   const U = body.unit, m = new Mesh(), pairs = clamp(W.pairs || 1, 1, 3), up = F.upright > .5, broad = W.kind === 'insect' && W.shape === 'broad', need = up ? 0 : .8 * bodyLength(F) / (REACH[W.kind] || .6), k0 = clamp(W.scale || 1, .35, 2.2) * Math.max(U * .74 * (broad ? 1.1 : 1), need), H0 = plan?.heads?.[0], ears = H0 && H0.ears !== 0 && (H0.part === 'head_elephant' || H0.ears?.kind === 'elephant'), behind = ears && !up ? .42 * Math.hypot(...sub(F.chest.head, F.pelvis.head)) : 0, from = up ? unit([.62, .06, -.78]) : F.back;      // a four-legged back is open above; an upright one at the side of the shoulder blade
   for (let n = 0; n < pairs; n++) { const k = k0 * (1 - .20 * n), at = add([up ? .012 * U : Math.max(F.scapula[0] * .72, .028 * U), F.scapula[1], F.scapula[2]], F.spine, (-.02 - .15 * n) * U - behind), o = add(surface(body, at, from, .022 * U), from, -.080 * Math.min(k, .74 * U)), W0 = wingSpace(F, k, n, up ? 0 : 1), stub = Math.min(1, .5 * U / k), put = (s, c, h) => W0(o, s < 0 ? s * stub : s, c, h);      // the root stays inside the shoulder, however large the wing
     if (broad) broadWing(m, put, W); else if (W.kind === 'insect') insectWing(m, put, W); else if (W.kind === 'bat') batWing(m, put, W); else featherWing(m, put, W, 11 + n * 7, pairs > 1); }
+  offGround(m, body);
   return m.mirror().done('wings', F.chest.i, { insect: .6, bat: .35 }[W.kind] ?? .18, W.kind === 'insect' || W.kind === 'bat');
 }
 
@@ -183,7 +189,10 @@ function horns(body, F, H) {
   const U = body.unit, h = F.B.head, k = (H.scale || 1) * U / 1.6 * Math.min(1, (body.sockets?.skull || U) / (.072 * U)) ** .8, m = new Mesh(); let s = body.sockets?.horn, skull = 0; if (!s) { s = h ? add(mix(h.head, h.tail, .35), [.03 * U, 0, 0]) : [.03 * U, body.height, 0]; skull = 1; }
   const one = H.count === 1; if (one) { s = [0, s[1], s[2]]; if (H.kind === 'curved') H = { ...H, kind: 'single' }; }          // a single horn stands in the middle of the forehead
   const at = surface(body, s, unit(one ? [0, 1, .2] : [.25, 1, 0]), .012 * U), o = add(skull || Math.hypot(...sub(at, s)) < .06 * U ? at : s, [0, -.010 * U, 0]), put = p => add(o, one ? [p[0] * .15, p[1], p[2]] : p, k);
-  if (H.kind === 'antlers') antler(m, H, put, k); else if (H.kind === 'crown') for (const [x, z, l] of [[0, 0, 1], [.03, -.05, .9], [.045, -.11, .75], [.05, -.17, .6]]) m.sweep([-.25, 0, .25, .5, .75, 1].map(t => put([x + .03 * t, .16 * l * t, z - .07 * t * t * l])), t => [(.017 * (1 - t) + .001) * k, (.017 * (1 - t) + .001) * k], hornPaint(H), { sides: 8 }); else horn(m, H.kind, H, put, k);
+  if (H.kind === 'antlers') antler(m, H, put, k); else if (H.kind === 'crown') for (let [x, z, l] of [[0, 0, 1], [.03, -.05, .9], [.045, -.11, .75], [.05, -.17, .6]]) {
+    // Every spike has its own root: on a sloping skull it starts lower, on a high one it is not swallowed, and on a short one the ring is closer.
+    const up = unit([.25, 1, 0]), over = () => { const foot = put([x, 0, z]); return dot(sub(surface(body, foot, up, .012 * U), foot), up); }; let h = over(); for (let i = 0; i < 6 && h < -.05 * U; i++) { x *= .9; z *= .72; h = over(); } h = clamp(h, -.08 * U, .05 * U); const tall = .16 * l * k, lift = Math.max(0, h - .2 * tall), root = Math.min(-.25, h / tall - .15);
+    m.sweep([root, 0, .25, .5, .75, 1].map(t => add(put([x + .03 * t, .16 * l * t, z - .07 * t * t * l]), up, lift)), t => [(.017 * (1 - t) + .001) * k, (.017 * (1 - t) + .001) * k], hornPaint(H), { sides: 8 }); } else horn(m, H.kind, H, put, k);
   return (one ? m : m.mirror()).done('horns', h?.i ?? 0, H.gloss ?? .3);
 }
 

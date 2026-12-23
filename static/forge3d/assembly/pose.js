@@ -8,6 +8,12 @@ export function boneMatrix(h0, t0, h1, t1, girth, stretch = null) {
   const a0 = sub(t0, h0), a1 = sub(t1, h1), l0 = len(a0) || 1, k = stretch ?? len(a1) / l0, d0 = unit(a0), d1 = unit(a1), side = v => unit(sub([1, 0, 0], mul(v, v[0])));
   const x0 = side(d0), x1 = side(d1), y0 = cross(d0, x0), y1 = cross(d1, x1), m = new Float64Array(12); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) m[r * 3 + c] = x1[r] * girth[0] * x0[c] + y1[r] * girth[1] * y0[c] + d1[r] * k * d0[c]; for (let r = 0; r < 3; r++) m[9 + r] = h1[r] - (m[r * 3] * h0[0] + m[r * 3 + 1] * h0[1] + m[r * 3 + 2] * h0[2]); return m;
 }
+// How far the skin of each bone lies from its line, as sculpted.
+export function thickness(part, first = 0) { const out = part.bones.slice(first).map(() => 0); for (let i = 0; i < part.count; i++) { const b = part.joints[i * 4] - first; if (b < 0 || part.weights[i * 4] < .6) continue; const o = part.bones[b + first], d = unit(sub(o.tail, o.head)), q = sub([part.pos[i * 3], part.pos[i * 3 + 1], part.pos[i * 3 + 2]], o.head); out[b] = Math.max(out[b], len(sub(q, mul(d, dot(q, d))))); } return out; }
+// A tail or a trunk that would go through the ground lies down on it instead, towards `way`, as long as it was. low: the least height of each joint.
+export function lying(J, low, way) {
+  const K = [J[0]]; for (let n = 1; n < J.length; n++) { const v = sub(J[n], J[n - 1]), L = len(v), a = K[n - 1], q = add(a, v); if (q[1] >= low[n]) { K.push(q); continue; } const dy = Math.min(L, Math.max(-L, low[n] - a[1])), f = [v[0], 0, v[2]], on = len(f) > .2 * L && dot(f, way) > 0 ? unit(f) : way; K.push(add(add(a, on, Math.sqrt(Math.max(0, L * L - dy * dy))), [0, dy, 0])); } return K;
+}
 // Skin folded under the jaw missed the shape targets when they were sculpted: it follows the moving skin around it.
 function lining(part, E) {
   const P = part.pos, F = [], h = part.height, reach = (.05 * h) ** 2, size = i => Math.hypot(E[i * 3], E[i * 3 + 1], E[i * 3 + 2]), old = E.slice(); for (let i = 0; i < part.count; i++) { let w = 0; for (const r of [2, 4, 5, 6, 7]) w += part.regions[i * 24 + r]; if (w > .3) F.push([i, size(i)]); }

@@ -12,7 +12,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from backend.phenotype import build, linear, COLORS
-from backend.revise import beside, PARTS, there, valid
+from backend.revise import beside, head_of, PARTS, there, valid, WHOLE_HEADS
 from backend.special import WORDS
 
 HERE = Path(__file__).parent / "fixtures"
@@ -92,7 +92,8 @@ GROWN = {"trunk": {"beak", "muzzle"}, "feet": {"legs", "limbs", "fin"}, "legs": 
 def allowed(case: dict, before: dict) -> set[str]:
     """The parts that may change along: a head brings its muzzle, eyes and ears; the arms of an octopus are its legs."""
     ring = {"legs", "feet", "limbs"} if before["plan"].get("ring") and case["part"] in {"arms", "legs", "feet"} else set()
-    return INSIDE.get(case["part"], {case["part"]}) | WIDER.get((case["part"], case["action"]), set()) | ring
+    jaw = {"head"} if case["part"] == "muzzle" and head_of(before).get("part") in {*WHOLE_HEADS, "head_arachnid"} else set()          # a face sculpted in one piece grows as a whole
+    return INSIDE.get(case["part"], {case["part"]}) | WIDER.get((case["part"], case["action"]), set()) | ring | jaw
 
 
 @pytest.mark.parametrize("case", cases(), ids=lambda c: c["id"])

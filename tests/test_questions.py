@@ -4,7 +4,7 @@ import json
 import pytest
 
 from backend import library as L, questions as Q
-from backend.compile import compile, rows
+from backend.compile import compile, rows, sound
 
 
 def answer(asked, says):
@@ -14,12 +14,12 @@ def answer(asked, says):
         if isinstance(says.get(k), dict): out[k] = {"probabilities": says[k]}; continue
         options = list(row["options"]); want = says.get(k); quiet = [o for o in (Q.UNSAID, Q.NONE) if o in options]
         if set(options) == {Q.YES, Q.NO}: out[k] = {"noul": .9 if (want or Q.YES) == Q.YES else .1}; continue
-        pick = want if want in options else quiet[0] if quiet else options[0]; rest = .1 / max(1, len(options) - 1)
-        out[k] = {"choice": pick, "probabilities": {o: .9 if o == pick else rest for o in options}}
+        pick = want if want in options else quiet[0] if quiet else options[0]; others = [o for o in options if o != pick]
+        out[k] = {"choice": pick, "probabilities": {pick: .9, **{o: (.06 if i == 0 and len(others) > 1 else .1 if len(others) == 1 else .04 / (len(others) - 1)) for i, o in enumerate(others)}}}
     return out
 
 
-def told(description, lib=None, upto=5, **says):
+def told(description, lib=None, upto=6, **says):
     judged = Q.begin(description); rounds = {}
     for level in range(1, upto + 1):
         state, asked = Q.ask(level, judged, lib)
@@ -41,17 +41,19 @@ def test_an_idea_takes_five_rounds_and_a_wolf_two():
 def test_each_round_sees_what_was_decided_before():
     _, rounds = told(CHURCH, **IDEA); essence = {"it_is_there_to", "people_should_feel", "nobody_should_forget", "people_must_believe"}
     assert set(rounds[1][0]) == {"description"} and set(rounds[2][0]["creature"]) == essence
-    assert {"how_it_stands", "how_it_moves", "how_it_notices_the_world"} <= set(rounds[3][0]["creature"]) and "its_body" in rounds[4][0]["creature"] and rounds[5][0]["creature"]["its_skin"]
+    assert {"how_it_stands", "how_it_moves", "how_it_notices_the_world"} <= set(rounds[3][0]["creature"]) and "its_body" in rounds[4][0]["creature"] and rounds[5][0]["creature"]["its_temper"] and {"design_one", "design_two"} <= set(rounds[5][0])
 
 
-def test_only_bodies_that_stand_the_chosen_way_are_offered():
-    way = list(L.ways("stands"))[-1]; judged, rounds = told(CHURCH, **IDEA, stands=way); offered = rounds[3][1]["body"]["options"]
-    assert offered == L.bodies({way}) and 1 < len(offered) < len(L.bodies())
+def test_bodies_that_stand_the_chosen_way_come_first_and_there_is_always_a_choice():
+    for way in L.ways("stands"):
+        judged, rounds = told(CHURCH, **IDEA, stands=way, upto=3); offered = rounds[3][1]["body"]["options"]
+        assert set(L.bodies({way})) <= set(offered) and Q.OFFER <= len(offered) < len(L.bodies()) and (len(L.bodies({way})) < Q.OFFER or offered == L.bodies({way}))
 
 
 def test_the_shape_is_asked_with_the_job_that_was_chosen():
+    """What does the job is on offer, and shapes that do the next best jobs until there is a choice."""
     job = next(iter(L.jobs("back"))); _, rounds = told(CHURCH, **IDEA, job_back=job); row = rounds[4][1]["shape_back"]
-    assert job in row["ask"] and all(k in {L.OWN} or job in L.load()["backs"][k]["good_for"] for k in row["options"])
+    assert job in row["ask"] and not any(job in w for w in row["ways"]) and {k for k, e in L.load()["backs"].items() if job in e["good_for"]} & set(row["options"]) and len(row["options"]) >= Q.OFFER
 
 
 def test_a_part_without_a_job_is_not_asked_about_again():
@@ -104,12 +106,40 @@ def test_each_animal_gives_the_part_it_is_known_by():
     said = dict(speaks_head="yes", whose_head="first"); judged = told("a heron with the head of a man", kind="mixture", group_1="people", group_2="birds", animal_2="grey_heron", known_2="head", **said)[0]; assert compile(judged)["genome"]["owner_head"] == "human"
 
 
-def test_the_second_look_offers_the_present_shape_among_others_without_saying_which():
-    """Also shapes that were not on offer before, because they do another job. All of them come from the library."""
-    judged, rounds = told(CHURCH, **IDEA); state, asked = rounds[5]; lib = L.load(); again = {k[6:]: q for k, q in asked.items() if k.startswith("again_")}; assert again and set(again) <= {r for r, row in lib["regions"].items() if row.get("main")}
-    for r, q in again.items():
-        now = Q.won(judged, f"shape_{r}"); assert now in q["options"] and 2 <= len(q["options"]) <= 6 and set(q["options"]) - {now} and q["options"][now] not in json.dumps(state) and q["options"][now] not in q["ask"]
-    assert any(set(q["options"]) - set(judged["asked"][f"shape_{r}"]["options"]) for r, q in again.items())
+def test_an_important_question_is_asked_in_several_wordings_and_averaged():
+    """Every single answer stays with the question; the options stand in another order each time."""
+    _, asked = Q.ask(1, Q.begin(CHURCH)); sent = Q.wire(asked); three = [sent[k] for k in ("kind", "kind_way2", "kind_way3")]; orders = [list(x["criteria"]) for x in three]
+    assert len({x["instructions"] for x in three}) == 3 and len({tuple(o) for o in orders}) == 3 and len({frozenset(o) for o in orders}) == 1 and "speaks_head_way2" not in sent
+    got = {"kind": {"probabilities": {"being": .6, "idea": .4}}, "kind_way2": {"probabilities": {"idea": .9, "being": .1}}, "kind_way3": {"probabilities": {"idea": .8, "real": .2}}}
+    judged = Q.add(Q.begin(CHURCH), {"kind": asked["kind"]}, got); assert judged["answers"]["kind"] == {"being": .2333, "idea": .7, "real": .0667} and [max(w["p"], key=w["p"].get) for w in judged["asked"]["kind"]["ways"]] == ["being", "idea", "idea"]
+    row = rows(judged)[0]; assert row["winner"] == "idea" and [w["options"][0]["key"] for w in row["ways"]] == ["being", "idea", "idea"] and sound(judged)
+
+
+def test_three_designs_are_complete_and_different():
+    judged, rounds = told(CHURCH, **IDEA); made = Q.designs(judged, L.load()); body = Q.ranked(judged, "body"); assert list(made) == ["one", "two", "three"] == list(rounds[5][1]["design"]["options"])
+    assert [d["body"] for d in made.values()] == [body[0], body[1], body[0]] and made["one"] != made["three"] and all(made["one"][k] != made["three"][k] for k in made["one"] if k.startswith("shape_"))
+    parts = {r for r in L.regions() if f"shape_{r}" in judged["answers"]}; assert {k[6:] for k in made["three"] if k.startswith("shape_")} == parts and all(k in judged["answers"] for d in made.values() for k in d)
+    assert all(rounds[5][0][f"design_{k}"] == text for k, text in Q.wire(rounds[5][1])["design"]["criteria"].items())
+    for k, text in rounds[5][1]["design"]["options"].items(): assert L.load()["bodies"][made[k]["body"]]["looks"].rstrip(".") in text and "_" not in text
+
+
+def test_the_design_that_fits_surprises_and_holds_together_is_built():
+    from backend.revise import facts; from backend.phenotype import build
+    for k in Q.DESIGNS:
+        judged, _ = told(CHURCH, **IDEA, design=k, surprise=k); made = compile(judged); want = Q.designs(judged, L.load())[k]; row = {r["id"]: r for r in made["rows"]}
+        assert Q.design_of(judged) == k and row["design"]["winner"] == k and build(made["genome"], made["decisions"])["plan"]
+        body = L.load()["bodies"][want["body"]]["build"][0]; assert body["do"] != "whole" or facts(body["from"])["sources"] == made["genome"]["sources"]
+    assert row["shape_head"]["rule"]["name"] == "design" and row["shape_head"]["winner"] == Q.designs(judged, L.load())["three"]["shape_head"] and "not chosen" in row["other_head"]["did"]
+    near = dict(design={"one": .5, "two": .1, "three": .4}); assert Q.design_of(told(CHURCH, **IDEA, **near, surprise="one")[0]) == "one"
+    judged, _ = told(CHURCH, **IDEA, **near, surprise="three"); row = {r["id"]: r for r in compile(judged)["rows"]}["design"]; assert Q.design_of(judged) == "three" and row["rule"]["was"] == "one" and row["source"] == "code"
+    tapped = {**judged, "instead": {"design": "two"}}; assert Q.design_of(tapped) == "two" and compile(tapped)["genome"]["sources"] != compile(judged)["genome"]["sources"] or compile(tapped)["genome"]["body_scheme"] != compile(judged)["genome"]["body_scheme"]
+
+
+def test_a_part_that_goes_against_the_rest_is_chosen_once_more():
+    calm = dict(IDEA, design="one", surprise="one"); judged, rounds = told(CHURCH, **calm, against_one="none"); assert 6 not in rounds and Q.clash(judged) is None
+    judged, rounds = told(CHURCH, **calm, against_one="shape_head"); state, asked = rounds[6]; now = judged["asked"]["shape_head"]["options"][Q.won(judged, "shape_head")]; assert list(asked) == ["again_shape_head"] and now not in json.dumps(state)
+    other = [o for o in asked["again_shape_head"]["options"] if o != Q.won(judged, "shape_head")][3]; judged, _ = told(CHURCH, **calm, against_one="shape_head", again_shape_head=other); row = {r["id"]: r for r in compile(judged)["rows"]}
+    assert row["shape_head"]["rule"]["name"] == "clash" and row["shape_head"]["winner"] == other and "took its place" in row["again_shape_head"]["did"] and sound(judged)
 
 
 def test_an_invented_being_takes_nothing_from_an_animal_that_is_not_meant():
@@ -162,3 +192,30 @@ def test_who_would_not_be_seen_chooses_first():
 def test_an_eye_the_words_name_does_not_replace_the_head():
     bat = dict(kind="real", group_1="bats", animal_1="large_flying_fox", speaks_eyes="yes", kind_eyes="one_great_eye"); built = lambda says: {o["do"]: o["id"] for o in compile(told("a purple bat with one huge eye", **bat, speaks_head=says, kind_head="hooded_eye")[0])["genome"]["built"]}
     assert "head" not in built({"yes": .72, Q.UNSAID: .28}) and built("yes")["head"] == "kind_head"
+
+
+def test_a_character_is_built_from_the_library_and_a_person_or_an_animal_stays_one():
+    """The last bouncer at the end of the universe was an ordinary man in a black shirt."""
+    role = dict(kind="role", meant="yes", group_1="people"); judged, rounds = told("the last bouncer at the end of the universe", **role)
+    assert Q.kind_of(judged) == Q.ROLE and "design" in rounds[5][1] and set(rounds[4][1]["dressed"]["options"]) == {Q.YES, Q.NO} and "garment" in rounds[4][1]
+    assert Q.kind_of(told("a man", kind="real", meant="yes", group_1="people", upto=1)[0]) == Q.REAL
+    bee = told("a retired bee", kind="role", meant="yes", group_1="insects")[0]; row = rows(bee)[0]; assert Q.kind_of(bee) == Q.REAL and row["rule"]["name"] == "still_animal" and row["source"] == "code"
+    unsure = Q.add(Q.begin("a landlord from the bottom of the ocean"), Q.ask(1, Q.begin("a landlord from the bottom of the ocean"))[1], {"kind": {"probabilities": {"role": 1}}, "group_1": {"probabilities": {"soft_sea": 1}}, "meant": {"noul": .52}}); assert Q.kind_of(unsure) == Q.ROLE
+
+
+def test_a_colour_in_the_name_of_an_animal_counts_when_the_one_that_is_built_has_not_got_it():
+    """The red wolf stayed grey: Jev knows its name, and the wolf that is built is the grey one. Which words a colour is called by stands in library/colours.json."""
+    say = lambda animal, group, colour: compile(told("words", kind="real", meant="yes", group_1=group, animal_1=animal, speaks_coat="yes", colour_coat=Q.BY_NAME, named_colour=colour)[0]); paint = lambda made: [o["value"] for o in made["genome"]["built"] if o["do"] == "paint"]
+    wolf = say("grey_wolf", "dogs", "crimson"); row = {r["id"]: r for r in wolf["rows"]}["colour_coat"]; assert paint(wolf) == ["crimson"] and row["rule"]["name"] == "other_animal" and row["source"] == "code"
+    assert not paint(say("red_fox", "dogs", "crimson")) and not paint(say("grey_wolf", "dogs", "gray")) and not paint(say("brown_bear", "bears", "brown")) and not paint(say("red_panda", "bears", "crimson"))
+
+
+def test_a_pattern_the_words_name_is_put_on_an_animal_known_by_its_colour():
+    fox = dict(kind="real", meant="yes", group_1="dogs", animal_1="red_fox", speaks_coat="yes", colour_coat=Q.BY_NAME, named_colour="crimson"); drawn = lambda **says: [o for o in compile(told("a red fox", **fox, **says)[0])["genome"]["built"] if o["do"] == "pattern"]
+    assert drawn(pattern_coat="spots", pattern_colour="emerald")[0]["color"] == "emerald" and not drawn()
+
+
+def test_front_legs_become_arms_when_an_animal_stands_up():
+    from backend.phenotype import build
+    tiger = dict(kind="real", meant="yes", group_1="cats", animal_1="tiger", stance="Upright on two legs"); made = compile(told("a tiger standing upright", **tiger)[0]); plan = build(made["genome"], made["decisions"])["plan"]
+    assert plan["trunk"]["part"].startswith("bust_") and [l["role"] for l in plan["limbs"]].count("leg") == 1 and plan["trunk"].get("arms")

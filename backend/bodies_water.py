@@ -48,6 +48,7 @@ def shape(plan: dict, a, state: dict) -> None:
     own = first["part"] in {f"head_{F['head']}", f"head_{form(whose('torso'), 1)}"}; girth = F.get("girth", 1.0)
     plan["trunk"] = {"part": f"trunk_{F['trunk']}", "length": round(a.factor("torso_length") * F.get("short", 1), 3), "width": round(bulk * F.get("wide", 1), 3), "depth": round(bulk ** .8 * F.get("deep", 1), 3), "chest": 1.0, "hips": 1.0, "arch": 0.0, "pitch": F.get("pitch", 0.0), "neck": {"length": round(max(1.0, a.factor("neck_length")), 3), "girth": girth, "pitch": 0.0, "own": True}, **({"owner": trunk["owner"]} if trunk.get("owner") else {})}
     if own: first["size"] = round(a.factor("head_ratio"), 3); first.update({"pitch": F["nod"]} if F.get("nod") else {})
+    if F["head"] == "jelly" and not own: plan["bell"] = {"part": "head_jelly", "size": 1.0}; hang(plan["bell"])          # the bell is what a jellyfish has for a head and a body: another head grows on it, not instead of it
     plan["back"] = [dict(b) for b in F.get("back", [])] + [b for b in plan["back"] if b["kind"] in {"shell", "snail", "hump", "quills", "plates"}]
     for part, text in (("body", F["text"]), ("neck", "No neck: the back runs straight into the head")): a.why[part] = []; a.because(part, text, gene)
     a.why["tail"] = []

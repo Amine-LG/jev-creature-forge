@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import re
 from functools import lru_cache
+from hashlib import sha1
+from pathlib import Path
 
 from . import bodies_land, library as L, revise as R
 from .crosses import HUMAN
@@ -23,6 +25,24 @@ STEPS = ((.3, "tiny"), (.55, "much smaller"), (.8, "smaller"), (1.0, "as it was 
 LONG = {"neck", "legs", "arms", "tail", "mane", "coat", "trunk", "body"}
 SIZES = {"body": (("body", "Length"), ("belly", "Belly"), ("weight", "Weight"), ("size", "Whole creature")), "feet": (("feet", "Size"),)}
 SKIP = {"main", "tip", "gloss", "color", "owner", "yaw", "material", "over"}
+
+
+# Pictures: static/parts/<part>/<id>.webp, one for each part and id, drawn by tools/parts-pictures.mjs from the real part.
+SHOTS = Path(__file__).resolve().parents[1] / "static/parts"
+# The back is one place for everything that stands on it: its own shapes and those of the shell, the wings and the fins.
+BACKWARDS = {"back": "Spines, sail and growth", "shell": "Shell, hump and plates", "wings": "Wings", "fin": "Fins"}
+
+
+@lru_cache(maxsize=20000)
+def _hash(path: Path, stamp: tuple) -> str: return sha1(path.read_bytes()).hexdigest()[:8]
+
+
+def pic(part: str, key: str) -> str | None:
+    """Where the picture of this part and id is, from static/parts, with a hash of the picture so that an old one is never shown."""
+    path = SHOTS / part / f"{key}.webp"
+    try: st = path.stat()
+    except FileNotFoundError: return None
+    return f"{part}/{key}.webp?v={_hash(path, (st.st_mtime_ns, st.st_size))}"
 
 
 def marked(order: dict) -> dict:
@@ -137,7 +157,7 @@ def short(source: str) -> str: return "man" if source == HUMAN else R.called(sou
 
 def orders_of(genome: dict, part: str) -> list[int]:
     """Places in the list of edits that made this part what it is now. Without them it is as it was born."""
-    grown = {o["do"] for _, e in described(part).values() for o in e.get("build") or []}
+    grown = {*BACKWARDS} if part == "back" else {o["do"] for _, e in described(part).values() for o in e.get("build") or []}
     return [i for i, o in enumerate(genome.get("edits") or []) if (o.get("part") or "") == part or o["do"] in grown and "part" not in o or R.belongs(o) == part and not (part == "body" and o.get("part") == "clothes")]
 
 
@@ -164,14 +184,36 @@ def described(part: str, body: dict | None = None, lib: dict | None = None) -> d
     return out
 
 
+def present(ph: dict, orders: list[dict]) -> bool:
+    """Whether the creature already has all of this."""
+    return all(already(attempt(ph, o)[1]) for o in orders)
+
+
+def removal(order: dict) -> dict:
+    """The order that takes away what this order put on the back."""
+    if order["do"] == "over": return marked({"do": "over", "part": order.get("part"), "value": "none"})
+    return marked({"do": "fin" if order.get("kind") == "sail" else order["do"], "on": False})
+
+
+def shelf(part: str, lib: dict, body: dict | None) -> list[tuple[str, str, str, dict]]:
+    """(id, question, part it belongs to, entry) of every described shape of this panel."""
+    if part != "back": return [(k, ask, part, e) for k, (ask, e) in described(part, body, lib).items()]
+    rows = [(k, ask, p, e) for p in BACKWARDS for k, (ask, e) in described(p, body, lib).items()]
+    return [*rows, ("plain_fin", "", "fin", {"looks": "A fin along its back", "name": "fin", "build": [{"do": "fin"}]})]
+
+
 def entries(part: str, genome: dict, ph: dict, lib: dict | None = None) -> list[dict]:
     """The shapes the library describes for this part, with what they look like. An entry belongs to the parts its building orders change."""
-    lib = lib or L.load(); told = answers(genome); body = (lib.get("bodies") or {}).get(str((genome.get("judged") or {}).get("body") or "")); done = [{k: v for k, v in o.items() if k != "who"} for o in genome.get("edits") or []]; rows = []
-    for key, (ask, e) in described(part, body, lib).items():
-        if not e.get("build") or not R.valid(e["build"]): continue
+    lib = lib or L.load(); told = answers(genome); body = (lib.get("bodies") or {}).get(str((genome.get("judged") or {}).get("body") or "")); done = [{k: v for k, v in o.items() if k != "who"} for o in genome.get("edits") or []]; rows = []; seen = set()
+    for key, ask, of, e in shelf(part, lib, body):
+        if key in seen or not e.get("build") or not R.valid(e["build"]): continue
         after, note = together(ph, e["build"]); p = told.get(ask, {}).get(key, 0)
         if after is None: continue
-        rows.append({"id": key, "name": e.get("name") or key.replace("_", " "), "looks": e["looks"], "for": e.get("good_for") or [], "words": e.get("suggests") or [], "group": "library", "orders": [marked(o) for o in e["build"]], "now": all(o in done for o in e["build"]), "_": shape(after, part) if any(R.belongs(o) == part for o in e["build"]) else key, **({"sure": round(p, 2)} if p >= .05 else {})})
+        seen.add(key); row = {"id": key, "name": e.get("name") or key.replace("_", " "), "looks": e["looks"], "for": e.get("good_for") or [], "words": e.get("suggests") or [], "group": "library", "orders": [marked(o) for o in e["build"]], "now": all(o in done for o in e["build"]), "pic": pic(part, key), "_": shape(after, of) if any(R.belongs(o) == of for o in e["build"]) else key, **({"sure": round(p, 2)} if p >= .05 else {})}
+        if part == "back":                                            # several things stand on a back at once, and each can be taken off again
+            row["kind"] = BACKWARDS[of]; row["now"] = row["now"] or present(ph, row["orders"])
+            if row["now"]: row["off"] = [removal(o) for o in row["orders"] if o["do"] in {*BACKWARDS, "over"}]
+        rows.append(row)
     return sorted(rows, key=lambda r: -r.get("sure", 0))
 
 
@@ -183,9 +225,8 @@ def shapes(part: str, genome: dict, decisions: list[dict], ph: dict, lib: dict |
     for s in everybody():
         order = {"do": part, "from": s}; after, said = attempt(ph, order)
         if not after and not already(said) or not lends(s, part, said.get("note") or ""): continue
-        row = {"id": s, "name": short(s), "group": group_of(s), "now": last.get("from") == s or not last and R.there(ph, part) and (s in sources or s in likely) and shape(after or ph, part) == born, "_": shape(after or ph, part), "own": group_of(s) in own}
-        if part == "eyes": row.update(iris=screen((after or ph)["eye"]["iris"]), pupil=(after or ph)["eye"].get("pupil"))
-        if part == "coat": now = after or ph; row.update(fur=[screen(now["coat"][r][:3]) for r in ("saddle", "flank", "belly")], ink=screen(now["ink"]) if now.get("ink") and now["pattern"] != "none" else None, pattern=now["pattern"], cover=now["cover"])
+        row = {"id": s, "name": short(s), "group": group_of(s), "now": last.get("from") == s or not last and R.there(ph, part) and (s in sources or s in likely) and shape(after or ph, part) == born, "pic": pic(part, s), "_": shape(after or ph, part), "own": group_of(s) in own}
+        if R.lent(part, s): row["lent"] = True                        # not its own shape: found by name, and said to be only the nearest one
         if full(s).lower() != row["name"]: row["full"] = full(s)
         if after and said.get("note"): row["note"] = said["note"]
         if s in likely: row["sure"] = round(likely[s], 2)
@@ -194,11 +235,12 @@ def shapes(part: str, genome: dict, decisions: list[dict], ph: dict, lib: dict |
     if len(rows) > 20 and len({r["_"] for r in rows}) == 1: rows = []           # whose it is makes no difference here
     place = {s: i for i, s in enumerate(dict.fromkeys([*likely, *sources]))}
     rows.sort(key=lambda r: (0, place[r["id"]]) if "sure" in r else (1, 0) if r.get("own") else (2, order_of.get(r["group"], 99)))
-    for r in [r for r in [*made, *rows] if r["now"]][1:]: r["now"] = False
-    seen: dict = {r["_"]: r["id"] for r in reversed(made)}
-    for r in sorted(rows, key=lambda r: "note" in r): seen.setdefault(r["_"], r["id"])            # the one that is shown is one that needs no excuse
-    for r in rows:                                                    # animals whose part has the same shape: one of them is shown, the others are found by name
-        if seen[r["_"]] != r["id"] and "sure" not in r and not r["now"]: r["like"] = seen[r["_"]]
+    if part != "back":
+        for r in [r for r in [*made, *rows] if r["now"]][1:]: r["now"] = False
+    look = lambda r: (r["pic"] or r["id"]).rsplit("=", 1)[-1]; seen: dict = {look(r): r["id"] for r in reversed(made)}
+    for r in sorted(rows, key=lambda r: ("lent" in r, "note" in r)): seen.setdefault(look(r), r["id"])            # the one that is shown is one that needs no excuse
+    for r in rows:                                                    # two animals whose pictures are the very same: one of them is shown, the other is found by name
+        if seen[look(r)] != r["id"] and "sure" not in r and not r["now"]: r["like"] = seen[look(r)]
     for r in [*made, *rows]:
         for k in ("_", "own", *(() if r["now"] else ("now",))): r.pop(k, None)
     return sorted(made + rows, key=lambda r: "sure" not in r)
@@ -218,10 +260,10 @@ def stuffs(part: str, genome: dict, decisions: list[dict], ph: dict) -> tuple[li
         likely = odds(part, genome, decisions, set(values)); last = next((o["value"] for o in reversed(genome.get("edits") or []) if o["do"] == kind and (o.get("part") or "coat") in {part, "all" if part == "coat" else part}), None); out = []
         for v in sorted(values, key=lambda v: rank(likely, v)):
             order = {"do": kind, "part": ("all" if part == "coat" else part) if kind == "over" else part, "value": v}; after, said = attempt(ph, order)
-            if after or already(said): out.append({"id": v, "name": name(v), "hex": screen(linear(R.MATERIAL_TONE[v][0]) if v in R.MATERIAL_TONE else ph["coat"]["flank"]), "order": marked(order), **({"sure": round(likely[v], 2)} if v in likely else {}), **({"now": True} if v == last or already(said) or not last and kind == "cover" and v == (ph["cover"] if ph["material"] in {None, "none", "natural", ph["cover"]} else ph["material"]) else {})})
+            if after or already(said): out.append({"id": v, "name": name(v), "pic": pic("ball", v), "hex": screen(linear(R.MATERIAL_TONE[v][0]) if v in R.MATERIAL_TONE else ph["coat"]["flank"]), "order": marked(order), **({"sure": round(likely[v], 2)} if v in likely else {}), **({"now": True} if v == last or already(said) or not last and kind == "cover" and v == (ph["cover"] if ph["material"] in {None, "none", "natural", ph["cover"]} else ph["material"]) else {})})
         return out
     made = rows("cover", R.MATERIALS, word); grows = rows("over", R.OVERS, word)
-    if attempt(ph, {"do": "over", "part": "all" if part == "coat" else part, "value": "none"})[0]: grows.insert(0, {"id": "none", "name": "Nothing on it", "order": marked({"do": "over", "part": "all" if part == "coat" else part, "value": "none"})})
+    if attempt(ph, {"do": "over", "part": "all" if part == "coat" else part, "value": "none"})[0]: grows.insert(0, {"id": "none", "name": "Nothing on it", "pic": pic("ball", "none"), "order": marked({"do": "over", "part": "all" if part == "coat" else part, "value": "none"})})
     return made, grows
 
 
@@ -268,58 +310,55 @@ def sizes(part: str, genome: dict, decisions: list[dict]) -> list[dict]:
     return out
 
 
+def bare_back(ph: dict) -> list[dict]:
+    """What has to go for the back to be bare."""
+    return [marked(o) for o in ({"do": p, "on": False} for p in BACKWARDS) if attempt(ph, o)[0]]
+
+
 def choices(part: str, genome: dict, decisions: list[dict] | None, phenotype: dict | None = None, lib: dict | None = None) -> dict:
     """All a visitor can do to this part without asking anybody. `reset` names the edits to leave out."""
     decisions = decisions or []; ph = phenotype or build(genome, decisions); gone = {"do": part, "on": False}; made, grows = stuffs(part, genome, decisions, ph)
     mark = {k: v for k, v in marked({"do": "tail"}).items() if k != "do"}
-    return {"part": part, "name": title(ph, part), "mark": mark, "there": R.there(ph, part), "parts": [{"part": p, "name": title(ph, p), "there": R.there(ph, p)} for p in R.PARTS],
+    here = lambda p: p == "back" or R.there(ph, p)                     # every body has a back
+    off = bare_back(ph) if part == "back" else [marked(gone)] if R.there(ph, part) and part in R.DO and attempt(ph, gone)[0] else []
+    return {"part": part, "name": title(ph, part), "mark": mark, "there": here(part), "parts": [{"part": p, "name": title(ph, p), "there": here(p)} for p in R.PARTS],
             "shapes": shapes(part, genome, decisions, ph, lib), "sizes": sizes(part, genome, decisions) if R.there(ph, part) else [], "colours": colours(part, genome, decisions, ph), "materials": made, "coverings": grows, "count": counts(part, ph),
-            "remove": marked(gone) if R.there(ph, part) and part in R.DO and attempt(ph, gone)[0] else None, "reset": orders_of(genome, part)}
+            "remove": off or None, "reset": orders_of(genome, part)}
 
 
 # --- what tools/parts-pictures.mjs has to draw -----------------------------------------------------------------------
 
-PICTURED = {"head": "head", "muzzle": "head", "beak": "head", "ears": "ears", "eyes": "eyes", "legs": "legs", "feet": "legs", "arms": "arms", "tail": "tail", "wings": "wings", "horns": "horns", "body": "body", "neck": "body", "belly": "body", "back": "body",
-            "trunk": "trunk", "tusks": "tusks", "shell": "shell", "fin": "fin", "mane": "mane", "coat": "coat"}
+# Plain creatures to try an order on when the animal itself cannot take it.
+PLAIN = ("red_fox", HUMAN, "great_white_shark", "golden_eagle", "lion")
 
 
-def pictures() -> dict:
-    """What to draw, the most useful animals first, and which picture stands for which animal: the best one, then the one to use until it is drawn."""
-    bodies, groups = {}, {}
-    for part in [p for p in dict.fromkeys(PICTURED.values()) if p not in {"eyes", "coat"}]:                  # those two are drawn by the page, from their colours
+def jobs():
+    """(panel part, id, plan of a creature that has exactly this): one picture for every part and every id that a panel can offer.
+    An animal's part is drawn on that animal, after the very order the panel sends."""
+    plain = [R.donor(s) for s in PLAIN]
+    for part in R.PARTS:
         for s in everybody():
-            ph = R.donor(s)
-            if part in {"wings", "fin"}: ph = attempt(ph, {"do": part, "from": s})[0] or ph
-            if s == "woman": ph["plan"]["heads"][0]["part"] = "head_woman"
-            if not R.there(ph, part) or part == "wings" and not lends(s, part, attempt(R.donor(s), {"do": part, "from": s})[1].get("note") or ""): continue
-            bodies[part, s] = ph; kind = tone(ph, ("ruff",), 2) if part == "mane" else shape(ph, part); groups.setdefault((part, 0, kind), []).append(s)
-            if part == "head": groups.setdefault((part, 1, (kind, tone(ph, ("bridge", "cheek"), 3), ph["pattern"])), []).append(s)
-    jobs: dict = {}; shared: dict = {}; first = R.donor(next(iter(library())))
-    def stand(part: str, subject: str, ph: dict, group: list[str]) -> None:
-        """This drawing of a part stands for everybody in the group, before the ones named earlier."""
-        jobs.setdefault(subject, {}).setdefault(part, ph)
-        for s in group: shared.setdefault(part, {})[s] = [subject, *(x for x in shared.get(part, {}).get(s, []) if x != subject)]
-    for panel in R.PARTS:                                             # a described shape is drawn on the animal it comes from, and one of no animal on a plain one
-        for key, (_, e) in described(panel).items():
-            made = e.get("build") or []; own = any(R.belongs(o) == panel for o in made if isinstance(o, dict)); part = PICTURED.get(panel if own else "head"); source = made[0].get("from") if len(made) == 1 else None
-            if not R.valid(made) or part in {"eyes", "coat"} or key in shared.get(part, {}): continue
-            if (part, source) in bodies: stand(part, source, bodies[part, source], [*groups.pop((part, 0, shape(bodies[part, source], part)), []), key]); continue
-            other = next((o["from"] for o in made if o.get("from")), None); ph, _ = together(R.donor(other) if other else first, made)
-            if ph: stand(part, key, ph, [key])
-    firsts = list(jobs)
-    for tier in (0, 1):                                               # then every other shape, then the heads that differ in colour only
-        need = {k: g for k, g in groups.items() if k[1] == tier}
-        for k, g in list(need.items()):
-            if drawn := next((s for s in g if k[0] in jobs.get(s, {})), None): stand(k[0], drawn, jobs[drawn][k[0]], g); del need[k]
-        while need:
-            best = max(everybody(), key=lambda s: sum(s in g for g in need.values()))
-            for k, g in list(need.items()):
-                if best in g: stand(k[0], best, bodies[k[0], best], g); del need[k]
-    plain = next(ph for s in library() if (ph := R.donor(s))["cover"] == "skin"); balls = {v: attempt(plain, {"do": "cover", "part": "coat", "value": v})[0] or plain for v in R.MATERIALS} | {v: attempt(plain, {"do": "over", "part": "all", "value": v})[0] or plain for v in R.OVERS}
-    return {"jobs": jobs, "shared": shared, "balls": balls, "described": firsts}
+            own = R.donor(s); order = {"do": part, "from": s}
+            for base in (own, *plain):
+                after, said = attempt(base, order)
+                if (after or already(said)) and lends(s, part, said.get("note") or ""):
+                    # An animal that has the part is its own best picture, and one creature then serves all its parts: far fewer to build.
+                    mine = s != "woman" and part not in {"wings", "fin"} and (part in {"coat", "eyes"} or R.there(own, part))
+                    yield part, s, own if mine else after or base; break
+        done = set(everybody())
+        for key, _, _, e in shelf(part, L.load(), None):
+            made = e.get("build") or []
+            if key in done or not made or not R.valid(made): continue
+            done.add(key); first = [R.donor(o["from"]) for o in made if o.get("from")]
+            for base in (*first, *plain):
+                after, _ = together(base, made)
+                if after: yield part, key, after; break
+    skin = next(ph for s in library() if (ph := R.donor(s))["cover"] == "skin")
+    for kind, values in (("cover", R.MATERIALS), ("over", [*R.OVERS, "none"])):
+        for v in values: yield "ball", v, attempt(skin, {"do": kind, "part": "coat" if kind == "cover" else "all", "value": v})[0] or skin
 
 
 if __name__ == "__main__":
     import json
     import sys
-    json.dump(pictures(), sys.stdout)
+    for part, key, ph in jobs(): sys.stdout.write(json.dumps({"part": part, "id": key, "ph": {**ph, "why": {}, "explain": {}}}) + "\n")

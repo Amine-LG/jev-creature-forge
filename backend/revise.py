@@ -79,6 +79,8 @@ def valid(orders) -> bool:
         if do == "over" and part in {"all", *PARTS} and o.get("value") in {*OVERS, "none"} and isinstance(o.get("by", 1), (int, float)) and 0 <= o.get("by", 1) <= 1: continue
         if do == "pattern" and o.get("value") in {"stripes", "spots", "none"}: continue
         if do == "place" and o.get("value") in {*HABITATS, *CLIMATES, *SETTINGS}: continue
+        if do == "shape" and isinstance(o.get("to"), dict) and all(k in SHAPES and isinstance(v, (int, float)) and -2 <= v <= 12 for k, v in o["to"].items()) and isinstance(o.get("value", ""), str): continue
+        if do == "face" and o.get("value") in FACES: continue
         return False
     return True
 
@@ -114,6 +116,30 @@ def shared(part: str) -> bool:
     return part.split("_", 1)[-1] in KIT
 
 
+def lent(part: str, source: str) -> bool:
+    """Whether what this animal gives for this part is not its own shape: the kit only has one that many animals share, or it has none and a
+    plain one is made. Read from the plans and families, so the sentence that is told and the part panel say the same."""
+    if source in {HUMAN, "woman"} or source in ALIENS or part not in {"head", "muzzle", "body", "legs", "feet", "arms", "tail", "ears"}: return False
+    kind = family(source); borrowed = lambda p: shared(p) and p.split("_", 1)[1] != kind
+    if part == "head":
+        p = rows_from(source, "head")[0]["part"]
+        return p == "head_dinosaur" and kind != "dinosaur" or kind in {"avian", "ratite", "penguin"} and source not in OWLS and shared(p) or borrowed(p) and p.split("_", 1)[1] not in {HUMAN, "woman"} and kind != "dinosaur"
+    if part == "muzzle":                                          # a face sculpted in one piece has no mouth of its own to give away
+        from .special import NOSES
+        head = donor(source)["plan"]["heads"][0]; return source not in NOSES and not head.get("beak") and head["part"] in {*WHOLE_HEADS, "head_arachnid"}
+    if part == "body": return source not in OWLS and borrowed(donor(source)["plan"]["trunk"]["part"])
+    if part == "ears": return kind not in EARS
+    if part == "tail":
+        rows = rows_from(source, "tail")
+        if not rows or anatomy(source)["tail"] == "none" and shared(rows[0]["part"]): return True
+        return borrowed(rows[0]["part"]) and not (donor(source)["parts"].get("tail") or rows[0].get("fin") or anatomy(source)["tail"] in {"fish", "flukes"} or kind in {"avian", "ratite"})
+    if kind == "cephalopod": return False
+    rows = rows_from(source, "legs") if part != "arms" else rows_from(source, "arms") or rows_from(source, "legs")[:1]
+    if not rows: return True
+    if part != "arms" and anatomy(source)["legs"] == "none" and shared(rows[0]["part"]): return True
+    return borrowed(rows[0]["part"]) and not (kind in {"insect", "arachnid", "crustacean"} and "arthropod" in rows[0]["part"])
+
+
 @lru_cache(maxsize=1024)
 def _rows(source: str, what: str) -> tuple:
     own, plain = (d["plan"] for d in (_born(source, None, ()), _donor(source)))
@@ -147,7 +173,8 @@ def _facts(source: str, other: str | None, owners: tuple) -> dict:
     scheme = facts(torso)["scheme"] if torso not in people or legs in people or facts(legs)["legs"] in {"two", "none"} and facts(legs)["scheme"] == "winged_two_legs" else "ring_of_arms" if family(legs) == "cephalopod" else "stacked_torso"
     if torso in people and facts(legs)["scheme"] in {"swimmer", "long_limbless"}: scheme = facts(legs)["scheme"]
     arms = "two" if torso in people else facts(torso)["arms"]; tail = facts(of["tail"])["tail"] if of["tail"] not in people else "none"; skin = of["skin"]; like = lambda s: "none_of_these" if s in people else s
-    genome = {"concept_type": "hybrid" if mixed or torso in people else "ordinary", "sources": list(dict.fromkeys(plain(s) for s in of.values()))[:3], "body_scheme": scheme, "leg_count": facts(legs)["legs"], "arm_count": arms, "tail_style": "whip" if tail == "none" else tail, "has_tail": tail != "none", "surface": facts(skin)["surface"], "species_like": like(torso), "head_like": like(of["head"]), "coat_like": like(skin), "limb_like": like(legs), "appendage_like": like(of["extras"]),
+    hands = torso not in people and facts(torso)["legs"] == facts(torso)["arms"] == "two"; stood = "two" if hands and facts(legs)["legs"] == "four" else facts(legs)["legs"]          # the front pair of an ape or a kangaroo are its arms: lent hooves carry it as two legs, never as four beside them
+    genome = {"concept_type": "hybrid" if mixed or torso in people else "ordinary", "sources": list(dict.fromkeys(plain(s) for s in of.values()))[:3], "body_scheme": scheme, "leg_count": stood, "arm_count": arms, "tail_style": "whip" if tail == "none" else tail, "has_tail": tail != "none", "surface": facts(skin)["surface"], "species_like": like(torso), "head_like": like(of["head"]), "coat_like": like(skin), "limb_like": like(legs), "appendage_like": like(of["extras"]),
               "has_ears": family(plain(of["head"])) in EARS, "human_build": "woman" if "woman" in of.values() else "human", **{f"owner_{k}": plain(v) for k, v in of.items()}}
     if of["extras"] in library(): genome |= {"has_wings": family(of["extras"]) in FLIERS or of["extras"] in LEATHER, "wing_style": "bat" if of["extras"] in LEATHER else "insect" if family(of["extras"]) == "insect" else "feathered", "has_horns": bool(library()[of["extras"]]["axes"].get("horns"))}
     return genome
@@ -327,13 +354,14 @@ def tint(row: list, colour: list, amount: float, reference: float) -> None:
     from .phenotype import luma, toward
     for i in (0, 4, 8):
         level = min(max((luma(row[i:i + 3]) + .02) / (reference + .02), .25), 1.8)
-        row[i:i + 3] = [round(x, 5) for x in toward(row[i:i + 3], [min(1, c * level) for c in colour], amount)]
+        own = [luma(row[i:i + 3])] * 3 if amount >= .9 else row[i:i + 3]      # a full coat keeps the light and dark of what was there, not its hue: black over green is black
+        row[i:i + 3] = [round(x, 5) for x in toward(own, [min(1, c * level) for c in colour], amount)]
 
 
 # --- whole parts from another animal -------------------------------------------------------------------------------
 
 HEADLESS = False                     # True as soon as the assembler closes the neck of a plan with `heads: []`
-ON_HEAD = {"head", "muzzle", "eyes", "ears", "horns", "beak", "trunk", "tusks"}
+ON_HEAD = {"head", "face", "muzzle", "eyes", "ears", "horns", "beak", "trunk", "tusks"}
 
 
 def head_of(ph: dict) -> dict: return (ph["plan"].get("heads") or [{}])[0]
@@ -342,6 +370,45 @@ def head_of(ph: dict) -> dict: return (ph["plan"].get("heads") or [{}])[0]
 def with_head(ph: dict) -> None:
     """Gives a headless creature the head it had."""
     lost = ph["state"].pop("lost_head"); ph["plan"]["heads"], ph["plan"]["eyes"] = [lost.pop("head")], lost.pop("eyes"); ph["parts"].update(lost)
+
+
+# How a whole figure is proportioned: what a body from the library needs to have a silhouette of its own. Only the library writes it.
+SHAPES = ("chest", "hips", "width", "depth", "length", "pitch", "neck", "arms", "arm_thick", "legs", "leg_thick", "head")
+
+
+def shape(ph: dict, o: dict) -> tuple[str, str | None]:
+    """Multipliers on the figure (a pitch is added, in radians). The head and the legs keep theirs when another kind is put on later."""
+    plan, to = ph["plan"], o["to"]; T = plan["trunk"]
+    for key in ("chest", "hips", "width", "depth", "length"):
+        if key in to: T[key] = round(T.get(key, 1.0) * to[key], 4)
+    if "pitch" in to: T["pitch"] = round(T.get("pitch", 0.0) + to["pitch"], 4)
+    if "neck" in to: n = T.setdefault("neck", {}); n["length"] = round(n.get("length", 1.0) * to["neck"], 4)
+    for key, field in (("arms", "length"), ("arm_thick", "thick")):
+        if key not in to: continue
+        for row in ([T["arms"]] if isinstance(T.get("arms"), dict) else []) + [l for l in plan["limbs"] if l["role"] == "arm"]: row[field] = round(row.get(field, 1.0) * to[key], 4)
+    plan["shape"] = {k: to[k] for k in ("legs", "leg_thick", "head") if k in to}
+    shaped(plan, plan["limbs"], plan["heads"][:1])
+    return o.get("value") or "A figure of its own", None
+
+
+def shaped(plan: dict, limbs: list, heads: list) -> None:
+    own = plan.get("shape") or {}
+    for l in limbs:
+        if l["role"] != "leg": continue
+        for key, field in (("legs", "length"), ("leg_thick", "thick")):
+            if key in own: l[field] = round(l.get(field, 1.0) * own[key], 4)
+    for h in heads: h["size"] = round(h.get("size", 1.0) * own.get("head", 1.0), 4)
+
+
+# An expression is made by the lids and the brow: how far the eyes are open, which way they slant (up at the outer corners), how heavy the brow is
+# and how far it is pulled down towards the nose. Only the library writes it.
+FACES = {"glowering": {"open": .55, "slant": .12, "brow": 1.3, "frown": .55}, "stern": {"open": .65, "brow": 1.0, "frown": .2}, "tired": {"open": .2, "slant": -.14, "low": .75, "pop": 1.3},
+         "smug": {"open": .3, "slant": .32, "low": .5, "pop": 1.3}, "mournful": {"open": .7, "slant": -.45, "brow": .6, "frown": -.6, "pop": 1.15}, "startled": {"open": 1.45, "low": 1.45, "pop": 1.45}}
+
+
+def face(ph: dict, o: dict) -> tuple[str, str | None]:
+    need(ph, "eyes", "change"); ph["plan"]["eyes"].update(FACES[o["value"]])
+    return f"A {o['value']} look", None
 
 
 def head(ph: dict, o: dict) -> tuple[str, str | None]:
@@ -364,7 +431,9 @@ def head(ph: dict, o: dict) -> tuple[str, str | None]:
     else: new["size"] = round(new["size"] * (figure.get("size", 1.0) * .68 if figure else room ** .75), 3)
     new["owner"] = 0 if source in ALIENS else 1 if ph["second"] is None else old.get("owner", 0)          # the head of a being nobody has seen has no colours of its own: it wears those of the body
     eyes, mine = plan["eyes"], d["plan"]["eyes"]; many = eyes["count"] if eyes["count"] not in {0, 2} else 2
-    plan["eyes"] = {**mine, "count": many}; plan["heads"] = [new, *plan["heads"][1:]]
+    shaped(plan, [], [new]); plan["eyes"] = {**mine, "count": many}; plan["heads"] = [new, *plan["heads"][1:]]
+    if new["part"] == "head_jelly": plan.pop("bell", None)
+    elif old.get("part") == "head_jelly": plan["bell"] = {k: old[k] for k in ("part", "size", "feelers") if k in old}                  # its bell is its body: the new head grows on it
     ph["eye"] = {k: v for k, v in d["eye"].items()}
     if kind == HUMAN: from_human(ph)
     ph["parts"].pop("whiskers", None)
@@ -389,9 +458,7 @@ def head(ph: dict, o: dict) -> tuple[str, str | None]:
     if not d["parts"].get("beak"): ph["parts"].pop("beak", None)
     for part in ("ears", "muzzle"): ph["why"].pop(part, None)
     say(ph, "eyes", f"Eyes of {a(called(source))}"); name = called(source); note = None
-    if new["part"] == "head_dinosaur" and kind != "dinosaur": note = f"I have no sculpted {name} head yet, so I used the dinosaur head."
-    elif kind in {"avian", "ratite", "penguin"} and source not in OWLS and shared(new["part"]): note = f"I have no sculpted {name} head yet, so I set a beak into the closest one."
-    elif shared(new["part"]) and new["part"].split("_", 1)[1] not in {kind, "human", "woman"} and kind != "dinosaur": note = f"I have no sculpted {name} head yet, so I used the closest one in the colours of {a(name)}."
+    if lent("head", source): note = f"I have no sculpted {name} head yet, so I " + ("used the dinosaur head." if new["part"] == "head_dinosaur" else "set a beak into the closest one." if kind in {"avian", "ratite", "penguin"} else f"used the closest one in the colours of {a(name)}.")
     return f"The head of {a(name)}", note
 
 
@@ -412,7 +479,7 @@ def trunk(ph: dict, o: dict) -> tuple[str, str | None]:
     ph["parts"].pop("shell", None); ph["why"].pop("shell", None)
     if d["parts"].get("shell"): ph["parts"]["shell"] = dress(ph, d["parts"]["shell"]); ph["why"]["shell"] = list(d["why"].get("shell", []))
     plan["trunk"] = new; lend(ph, ph["second"]["coat"] if old.get("owner") and ph["second"] else ph["coat"], d["coat"], TRUNK); kind = family(source); name = called(source); fresh(ph, "body", "belly", "back", "neck", "mane")
-    return f"The body of {a(name)}", None if not shared(new["part"]) or new["part"].split("_", 1)[1] == kind else f"I have no sculpted {name} body yet, so I used the closest one."
+    return f"The body of {a(name)}", f"I have no sculpted {name} body yet, so I used the closest one." if lent("body", source) else None
 
 
 def figure(ph: dict, source: str) -> tuple[str, str | None]:
@@ -464,8 +531,9 @@ def legs(ph: dict, o: dict) -> tuple[str, str | None]:
     if plan["trunk"] is person(plan) and not models[0]["part"].endswith(("_human", "_woman")):              # under a person's hips the thighs of an animal start slim, as when such a creature is made
         for l in plan["limbs"]:
             if l["role"] == "leg": l.update(under=True, thick=.62, root=.35)
+    shaped(plan, plan["limbs"], [])
     if there(ph, "legs"): lent_skin(ph, "legs", d)
-    return f"The legs of {a(name)}", None if kind == HUMAN or not shared(models[0]["part"]) or models[0]["part"].split("_", 1)[1] == kind or kind in {"insect", "arachnid", "crustacean"} and "arthropod" in models[0]["part"] else f"I have no sculpted {name} legs yet, so I used the closest ones."
+    return f"The legs of {a(name)}", f"I have no sculpted {name} legs yet, so I used the closest ones." if kind != HUMAN and lent("legs", source) else None
 
 
 def tail(ph: dict, o: dict) -> tuple[str, str | None]:
@@ -485,8 +553,8 @@ def tail(ph: dict, o: dict) -> tuple[str, str | None]:
     if fin in {"fish", "flukes"} and not its: plan["tail"].update(fin=fin, thick=2.6, length=1.0, lift=.45)
     if family(source) in {"avian", "ratite"} and not its and not d["parts"].get("tail"): plan["tail"].update(part="tail_canine", length=round(min(max(.8, .62 * library()[source]["axes"].get("tail_length", 1)), 2.2), 3), thick=1.5, lift=.5)      # a fan or a train of feathers
     if d["parts"].get("tail"): ph["parts"]["tail"] = dress(ph, d["parts"]["tail"])
-    lend(ph, ph["coat"], d["coat"], TAIL); lent_skin(ph, "tail", d); kind, name = family(source), called(source); near = plan["tail"]["part"].split("_", 1)[-1]
-    return f"The tail of {a(name)}", None if its or near == kind or ph["parts"].get("tail") or plan["tail"].get("fin") or kind in {"avian", "ratite"} else f"I have no sculpted {name} tail yet, so I used the closest one."
+    lend(ph, ph["coat"], d["coat"], TAIL); lent_skin(ph, "tail", d); name = called(source)
+    return f"The tail of {a(name)}", f"I have no sculpted {name} tail yet, so I used the closest one." if lent("tail", source) else None
 
 
 def coat(ph: dict, o: dict) -> tuple[str, str | None]:
@@ -693,7 +761,11 @@ def fin(ph: dict, o: dict) -> tuple[str, str | None]:
 
 def back(ph: dict, o: dict) -> tuple[str, str | None]:
     plan = ph["plan"]; rough = [b for b in plan.get("back") or [] if b["kind"] != "sail"]
-    if o.get("from"): return borrow("back")(ph, o)
+    if o.get("from"):                                                 # its colours, and whatever stands on its back: quills, a hump, plates
+        text, note = borrow("back")(ph, o); d = donor(o["from"]); theirs = d["plan"].get("back") or []; shell = d["parts"].get("shell")
+        if theirs: plan["back"] = [*[b for b in sails(ph) if not any(t["kind"] == "sail" for t in theirs)], *deepcopy(theirs)]
+        if shell: ph["parts"]["shell"] = dress(ph, deepcopy(shell)); ph["why"]["shell"] = []
+        return text, note
     if o.get("on") is False:
         if not rough: raise Cannot("Its back is already smooth.")
         plan["back"] = sails(ph); return "A smooth back", None
@@ -992,10 +1064,11 @@ def paint(ph: dict, o: dict) -> tuple[str, str | None]:
         for r in PAINTED.get(part) or [r for r in rows if r not in BARE]: repaint(rows[r], .72 if part == "coat" and r in PALE and value not in {"black", "white"} else .94, reference if part == "coat" else luma(rows[r][:3]))
     if part == "coat":
         ph["glass"] = change(ph["glass"])
-        for key in ("wings", "tail", "fin"):
-            if "main" in (ph["parts"].get(key) or {}): dye(ph["parts"][key], dark.get(key, .5))
-        for r, row in ((ph.get("looks") or {}).get("arms") or {}).get("coat", {}).items():
-            if r not in BARE: repaint(row, .94, luma(row[:3]))
+        for key, own in ph["parts"].items():                              # whatever grows on it takes the colour too; horn, tusk and whisker are not coat
+            if key not in {"horns", "tusks", "whiskers"} and "main" in (own or {}): dye(own, dark.get(key, .5))
+        for look_ in (ph.get("looks") or {}).values():
+            for r, row in (look_.get("coat") or {}).items():
+                if r not in BARE: repaint(row, .94, luma(row[:3]))
         ph["why"]["coat"] = [r for r in ph["why"].get("coat", []) if "olour" not in r["text"]]
     return f"{'All over' if part == 'coat' else part.capitalize()}: {name}", None
 
@@ -1132,8 +1205,8 @@ def mark(part: str):
     return do
 
 
-DO = {**{part: mark(part) for part in MARKS}, "whole": whole, "dress": dress_up, "muzzle": borrow("muzzle"), "neck": borrow("neck"), "belly": borrow("belly"), "back": back, "feet": feet, "eyes": eyes, "beak": beak, "fin": fin, "mane": mane, "over": over, "wear": wear, "head": head, "body": trunk, "legs": legs, "tail": tail, "coat": coat, "wings": wings, "horns": horns, "ears": ears, "arms": arms, "count": count, "scale": scale, "paint": paint, "cover": cover, "pattern": pattern, "place": place, "scars": scars, "wet": wet}
-BELONGS = {**dict.fromkeys(MARKS, "head"), "whole": "body", "dress": "body", "pattern": "coat", "place": "place", "scars": "coat", "wet": "coat"}
+DO = {**{part: mark(part) for part in MARKS}, "whole": whole, "dress": dress_up, "muzzle": borrow("muzzle"), "neck": borrow("neck"), "belly": borrow("belly"), "back": back, "feet": feet, "eyes": eyes, "beak": beak, "fin": fin, "mane": mane, "over": over, "wear": wear, "head": head, "body": trunk, "shape": shape, "face": face, "legs": legs, "tail": tail, "coat": coat, "wings": wings, "horns": horns, "ears": ears, "arms": arms, "count": count, "scale": scale, "paint": paint, "cover": cover, "pattern": pattern, "place": place, "scars": scars, "wet": wet}
+BELONGS = {**dict.fromkeys(MARKS, "head"), "face": "head", "whole": "body", "dress": "body", "pattern": "coat", "place": "place", "scars": "coat", "wet": "coat"}
 
 
 def really(part: str, source: str) -> str:

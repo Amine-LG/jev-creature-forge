@@ -13,6 +13,9 @@ export function withOrder(edits, order) {
 }
 // A size counts from how the creature was born, so an earlier size of this part goes. No order: back to that size.
 export const withSize = (edits, part, order) => [...edits.filter(o => !(o.do === 'scale' && o.part === part)), ...(order ? [order] : [])];
+// Several things stand on a back at once (wings, a shell, spines, a sail): each replaces only its own kind.
+const slot = o => o.do !== 'back' ? `${o.do} ${o.part || ''}` : o.kind === 'sail' ? 'sail' : o.from ? 'from' : 'rough';
+export const withBack = (edits, orders) => orders.reduce((out, o) => [...out.filter(x => slot(x) !== slot(o) && !(o.do === 'wings' && x.part === 'wings' && (x.do === 'count' || x.do === 'scale'))), o], edits);
 export const withoutPart = (edits, places) => edits.filter((_, i) => !places.includes(i));
 // A shape of the library can take several orders. Those of the described shape that was there before it go first.
 export function withShape(edits, orders, before = []) {

@@ -1,4 +1,4 @@
-"""One sentence becomes a creature. Jev answers the five rounds of questions.py; compile.py turns the answers into a body, always the same one."""
+"""One sentence becomes a creature. Jev answers the rounds of questions.py; compile.py turns the answers into a body, always the same one."""
 from __future__ import annotations
 
 import json

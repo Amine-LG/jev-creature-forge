@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from jev_stub import parts as modelled_parts
-from backend.edits import ELSEWHERE, ESSENCE, NOT, apply_answers, edit, end_questions, exchanged, later_questions, state_of
+from backend.edits import ELSEWHERE, ESSENCE, NO_SIGN, NOT, apply_answers, edit, end_questions, exchanged, later_questions, state_of
 from backend.errors import InvalidOperation
 from backend.phenotype import COLORS, REGIONS, build
 from backend.revise import add, measure, there, valid
@@ -245,7 +245,7 @@ def test_forty_real_edits(name): r, _, wrong = carried_out(name, FORTY[name]); a
 
 def test_every_question_can_be_left_open():
     """`not mentioned` is always one of the answers, and nothing said means nothing done."""
-    q = end_questions(); assert all(row["type"] == "noul" or {NOT, "nobody", "other"} & set(row["criteria"]) or k in ESSENCE for k, row in q.items()); assert set(q["colour_coat"]["criteria"]) - {NOT, "natural", "darker", "lighter"} <= set(COLORS)
+    q = end_questions(); assert all(row["type"] == "noul" or {NOT, "nobody", "other", "none"} & set(row["criteria"]) or k in ESSENCE for k, row in q.items()); assert set(q["colour_coat"]["criteria"]) - {NOT, "natural", "darker", "lighter"} <= set(COLORS)
     ph = change("wolf", end())[0]; assert "tail" in str(state_of("make it blue", ph, CREATURES["wolf"]["genome"], "tail")) and not change("wolf", end())[2]["changes"]
 
 
@@ -298,3 +298,13 @@ def test_the_page_can_ask_what_if_about_an_edit():
     assert page.post("/api/phenotype", json={"genome": new["genome"], "history": new["decisions"]}).json()["phenotype"]["parts"] == new["phenotype"]["parts"]
     assert page.post("/api/whatif", json={**send, "id": "edit9.kind_back", "option": "clear_wings"}).status_code == 409 == page.post("/api/whatif", json={**send, "id": "edit1.kind_back", "option": "dome"}).status_code
     for wrong in ({"spy": 1}, {"was": {"spy": 1}}, {"judged": {"answers": {"x": 7}}}, {"rows": -1}): assert page.post("/api/phenotype", json={"genome": {**r["genome"], "changes": [{**r["genome"]["changes"][0], **wrong}]}}).status_code == 422, wrong
+
+
+def test_a_wish_that_would_show_nothing_asks_what_people_would_see():
+    c = CREATURES["wolf"]; wish = end(open=1.0, fresh=.9, about="look"); asked = later_questions(wish, build(c["genome"], c["decisions"]))
+    own = {k: {"probabilities": {"own": 1.0}} for k, q in asked.items() if "own" in q["criteria"]}
+    own["shape_crown"] = {"probabilities": {"own": .9, next(k for k in asked["shape_crown"]["criteria"] if k != "own"): .1}}
+    quiet = change("wolf", {**wish, **own})[2]; assert not quiet["changes"] and quiet["note"] == NO_SIGN and quiet["fresh"] == .9
+    pick = "shape_crown__" + next(k for k in asked["shape_crown"]["criteria"] if k != "own")
+    r = apply_answers(c["genome"], {**wish, **own, "show": {"probabilities": {pick: .8, "nothing": .2}}, "show_again": {"probabilities": {pick: .6, "nothing": .4}}}, history=c["decisions"], instruction="it just got promoted")
+    assert [x["id"] for x in r["changes"]] == ["edit1.show"] and r["phenotype"] != build(c["genome"], c["decisions"]) and any(t["id"] == "edit1.show" for t in r["rows"])

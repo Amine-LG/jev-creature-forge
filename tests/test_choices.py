@@ -19,7 +19,7 @@ def bare(ph): return {k: v for k, v in ph.items() if k != "why"}
 @pytest.mark.parametrize("name,part", [(["redpanda", "owlpus", "spiderwoman"][i % 3], p) for i, p in enumerate(R.PARTS)] + [("spiderwoman", "head"), ("owlpus", "legs"), ("redpanda", "wings")])
 def test_every_choice_is_an_order_that_works(name, part):
     genome, history, out = given(name, part); born = build(genome, history)
-    rows = [r for k in ("colours", "materials", "coverings") for r in out[k]] + [r for r in out["shapes"] if "like" not in r][:8] + [f for f in (out["count"] or {"fits": []})["fits"]] + [s for z in out["sizes"] for s in z["steps"] if s["order"]] + ([{"order": out["remove"]}] if out["remove"] else [])
+    rows = [r for k in ("colours", "materials", "coverings") for r in out[k]] + [r for r in out["shapes"] if "like" not in r][:8] + [f for f in (out["count"] or {"fits": []})["fits"]] + [s for z in out["sizes"] for s in z["steps"] if s["order"]] + ([{"orders": out["remove"]}] if out["remove"] else [])
     for r in rows:
         orders = r.get("orders") or [r.get("order") or {"do": part, "from": r["id"], **out["mark"]}]; report = []; assert R.valid(orders), orders
         R.revise(born, orders, report); assert all(x["done"] or C.already(x) for x in report) or out["count"] and r.get("n") == out["count"]["now"], (part, orders, report)

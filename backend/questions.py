@@ -4,6 +4,9 @@
   wire(asked)             the same questions as the API wants them
   heard(asked, answers)   the answers as they are kept: {id: {option: probability}}
 
+An important question is asked in several wordings, each with its options in another order, all in one request. Its answer is their average,
+and every single one is kept with the question ("ways"). A design is the body with all its parts: designs() makes three, chosen() says which one is built.
+
 `judged` grows round by round and is saved with the creature. What a round asks depends only on it and on the library, so the same
 answers always lead to the same questions. No entry of the library is named here: a new one is offered as soon as it is in the data.
 """
@@ -17,8 +20,9 @@ from .rules import policy
 UNSAID, NONE, YES, NO = "unsaid", "none", "yes", "no"
 ANIMALS = ("first", "second", "third")
 BY_NAME = "by_name"          # a red panda is red by name, not by wish
-REAL, MIXTURE, BEING, IDEA, NOTHING = "real", "mixture", "being", "idea", "nothing"
-KIND = {REAL: "One real animal or person, perhaps with something changed: its colour, its size, what it is made of, or an extra part",
+REAL, ROLE, MIXTURE, BEING, IDEA, NOTHING = "real", "role", "mixture", "being", "idea", "nothing"
+KIND = {REAL: "One real animal, or an ordinary person about whom nothing strange is said: only their kind, age, sex, clothes or everyday trade. Perhaps with something changed: its colour, its size, what it is made of, or an extra part",
+        ROLE: "A role or a character with a story: somebody in a place where nobody works or lives, with a task, a fear, a grudge or a fate that makes people smile or wonder. Its whole body should show who it is",
         MIXTURE: "A mixture of two or more animals or people in one body, also one known from legends",
         BEING: "A being that does not exist and is not made from animals people know",
         IDEA: "Something that is no living being at all: a feeling, a thought, a thing, a place, a time or a job, to be shown as a creature",
@@ -26,6 +30,22 @@ KIND = {REAL: "One real animal or person, perhaps with something changed: its co
 NUMBERS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())} | {"single": 1, "both": 2, "double": 2, "pair": 2, "triple": 3}
 COUNTS = {"one": "One", "more": "More than twelve, or simply many"}
 SIZES = {"long": {"small": "Short", "large": "Long", "very_large": "Very long"}, "big": {"small": "Small", "large": "Big", "very_large": "Very big"}}
+
+# The other wordings of the questions that carry most of the creature. {called} and {thing} are filled in.
+WAYS = {"kind": ("Somebody draws exactly what `description` names. What is on the paper?", "To which of these do the words of `description` belong?"),
+        "purpose": ("If the creature in `description` were alive, what would it do all day long?", "Which task fits the words of `description` best?"),
+        "feeling": ("Somebody turns a corner and stands before the creature in `description`. What do they feel?", "Which feeling lies in the words of `description`?"),
+        "feature": ("What would people tell others first after they have met the creature in `description`?", "What would a drawing of the creature in `description` have to show above all?"),
+        "believable": ("What would people have to think of the creature in `description`, or else it would be the wrong one?", "Which of these is most true of what `description` speaks of?"),
+        "stands": ("Think of what `description` is about, as a living body. How does it stand there?", "In which of these ways would `creature` make people feel what they should feel?"),
+        "body": ("An artist turns `description` into one living body. In which of these would people recognise what it is about?", "Which of these bodies makes people feel and think what `description` is about?"),
+        "shape": ("An artist turns `description` into a living body. Which {called} would tell people most about it?", "Which {called} would people remember, because it says what `description` is about?"),
+        "design": ("A stranger sees only one of these creatures. For which would they come closest to saying `description`?", "Which of these creatures would an artist be proud to call `description`?"),
+        "surprise": ("Which of these creatures would nobody have expected, although it says very well what `description` is about?",)}
+WAY = "_way"                # kind_way2 is the second wording of kind
+OFFER, MANY = 8, 24         # at least so many bodies, or shapes for one part, are on offer where the library has them, and more for a main part: a choice among two is no choice
+DESIGNS = ("one", "two", "three")
+SURPRISE, AGAINST = .5, .5  # what being surprising and yet right adds to a design, and what a part that goes against the rest takes from it
 
 # One question each about the whole creature: id, file of the library, the question.
 REAL_LOOKS = (("colour", "colours", "Which colour covers most of the body of the animal in `description` in real life?"), ("second_colour", "colours", "Which other colour is the animal in `description` known for in real life: that of its spots, its stripes or its belly?"),
@@ -36,6 +56,8 @@ SURFACE = (("skin", "skins", "What should the body of `creature` be covered with
            ("pattern", "patterns", "Which pattern suits the body of `creature` best?"),
            ("growth", "growths", "What, if anything, grows on `creature` or lies on its body?"),
            ("size", "sizes", "How big is `creature`?"), ("weight", "weights", "How heavily is `creature` built?"))
+# How big and how heavy an imagined creature is follows from what it is, so both are asked before its body is chosen, and the choice of the body knows them.
+MASS = tuple(row for row in SURFACE if row[0] in {"size", "weight"})
 CHARACTER = (("age", "ages", "How old does `creature` look?"), ("temper", "tempers", "Which temper does `creature` have?"), ("voice", "voices", "Which voice does `creature` have?"),
              ("movement", "movements", "How does `creature` carry itself when it moves?"), ("dance", "dances", "If `creature` had to dance, which dance would be most like it?"), ("habitat", "habitats", "Where is `creature` at home?"))
 ESSENCE = (("purpose", "purposes", "What is the creature in `description` there to do?"), ("feeling", "feelings", "How should people feel when they meet the creature in `description`?"),
@@ -75,6 +97,7 @@ def kind_of(judged: dict) -> str:
     """Nothing is refused: what is no creature is shown as an idea. A real animal or a mixture needs animals."""
     p = {own: 1.0} if (own := (judged.get("instead") or {}).get("kind")) else dict(judged["answers"].get("kind") or {}); p[IDEA] = p.get(IDEA, 0) + p.pop(NOTHING, 0); kind = max(p, key=p.get); n = len(named(judged, "group"))
     if not own and kind in {REAL, MIXTURE} and "meant" in judged["answers"] and (won(judged, "meant") == NO or not sure(judged, "meant") or p.get(REAL, 0) + p.get(MIXTURE, 0) <= p.get(BEING, 0) + p[IDEA]): return BEING if p.get(BEING, 0) > p[IDEA] else IDEA
+    if kind == ROLE and n and sure(judged, "group_1") and not people(judged, L.load()) and won(judged, "meant") == YES and sure(judged, "meant"): return REAL                 # a bee with a job is still a bee
     return BEING if kind in {REAL, MIXTURE} and not n else REAL if kind == MIXTURE and n < 2 and not animals(judged) else kind
 
 
@@ -113,7 +136,7 @@ def body(judged: dict, lib: dict) -> dict | None: return lib["bodies"].get(won(j
 
 def creature(judged: dict, lib: dict) -> dict:
     """What is decided so far, in words, for the questions that build on it."""
-    said = {"it_is_there_to": "purpose", "people_should_feel": "feeling", "nobody_should_forget": "feature", "people_must_believe": "believable", "how_it_stands": "stands", "how_it_moves": "moves", "how_it_notices_the_world": "senses", "its_body": "body"}
+    said = {"it_is_there_to": "purpose", "people_should_feel": "feeling", "nobody_should_forget": "feature", "people_must_believe": "believable", "how_it_stands": "stands", "how_it_moves": "moves", "how_it_notices_the_world": "senses", "how_big_it_is": "size", "how_heavily_it_is_built": "weight", "its_body": "body"}
     out = {name: text(judged, key) for name, key in said.items()}; who = [label(k) for k in animals(judged)]
     if who and kind_of(judged) in {REAL, MIXTURE}: out["it_is_made_from"] = who
     return {k: v for k, v in out.items() if v}
@@ -130,13 +153,20 @@ def the(animal: str) -> str:
 
 # --- making questions ----------------------------------------------------------------------------------------------
 
-def q(level: int, ask: str, options: dict[str, str], region: str | None = None) -> dict: return {"level": level, "region": region, "ask": ask, "options": options}
+def q(level: int, ask: str, options: dict[str, str], region: str | None = None, ways=(), about: dict[str, str] | None = None) -> dict:
+    """One question. `ways` are further wordings of it, `about` is what Jev reads about an option besides its text."""
+    return {"level": level, "region": region, "ask": ask, "options": options, **({"ways": list(ways)} if ways else {}), **({"about": about} if about else {})}
+
+
+def reminds(rows: dict, options) -> dict[str, str]:
+    """What the entries on offer make people think of, in the words of the library."""
+    return {k: "It makes people think of " + ", ".join(rows[k]["suggests"]) for k in options if (rows.get(k) or {}).get("suggests")}
 
 
 def yes_no(level: int, ask: str, yes: str, no: str, region: str | None = None) -> dict: return q(level, ask, {YES: yes, NO: no}, region)
 
 
-def listed(level: int, rows, lib: dict) -> dict: return {key: q(level, ask, L.texts(file, lib=lib)) for key, file, ask in rows if file in lib}
+def listed(level: int, rows, lib: dict) -> dict: return {key: q(level, ask, L.texts(file, lib=lib), ways=WAYS.get(key, ())) for key, file, ask in rows if file in lib}
 
 
 def numbers(description: str) -> list[tuple[str, int]]:
@@ -147,7 +177,7 @@ def numbers(description: str) -> list[tuple[str, int]]:
 
 def first(judged: dict, lib: dict) -> tuple[dict, dict]:
     """Round 1: what is asked for, what it is about, and which parts the words speak of."""
-    ask = {"kind": q(1, "What does `description` ask for?", KIND), "meant": yes_no(1, "Does `description` say itself that the creature is, or is partly, a real animal, a person or a being known from legends?", "Yes: it names or clearly means one", "No: it only says what the creature does, how it is or what it stands for")}; groups = L.texts("groups", lib=lib)
+    ask = {"kind": q(1, "What does `description` ask for?", KIND, ways=WAYS["kind"]), "meant": yes_no(1, "Does `description` say itself that the creature is, or is partly, a real animal, a person or a being known from legends?", "Yes: it names or clearly means one", "No: it only says what the creature does, how it is or what it stands for")}; groups = L.texts("groups", lib=lib)
     nobody = "None: no such animal or person is part of its body. Also when one is only met, hunted, eaten, feared or guarded by it"
     for i, nth in enumerate(ANIMALS, 1):
         ask[f"group_{i}"] = q(1, "Which kind of animal or person is the creature in `description`, or the first of those its body is made from?" if i == 1 else f"Which kind is the {nth} animal or person that gives the creature in `description` a part of its body, even if it is of the same kind as another one?", {NONE: nobody if i == 1 else f"There is no {nth} one. Also when only a part is mentioned, such as wings or horns, and not whose it is", **groups})
@@ -163,6 +193,10 @@ def details(part: str, lib: dict, level: int = 2, word: str = "description", sai
     """What the words say about one part. The first option always means that they do not say it."""
     row = lib["parts"][part]; name = row["looks"]; region = row["region"]; quiet = lambda what: {UNSAID: f"`{word}` does not say {what}"}
     ask = {f"colour_{part}": q(level, f"Which colour does `{word}` give to the creature's {name}?", {**quiet("which colour"), **({BY_NAME: row["by_name"]} if animal and row.get("by_name") else {}), **L.texts("colours", lib=lib)}, part)}
+    if BY_NAME in ask[f"colour_{part}"]["options"]:
+        ask["named_colour"] = q(level, f"Which colour is named in `{word}` for the creature, even if only inside the name of its kind?", {UNSAID: "No colour is named", **L.texts("colours", lib=lib)}, part)
+        ask[f"pattern_{part}"] = q(level, f"Which pattern does `{word}` itself give to the creature's coat?", {**quiet("which pattern, or it is the one its kind has by nature"), **L.texts("patterns", lib=lib)}, part)
+        ask["pattern_colour"] = q(level, f"Which colour does `{word}` give to the creature's spots or stripes?", {UNSAID: f"`{word}` names no colour for spots or stripes", **L.texts("colours", lib=lib)}, part)
     if not row.get("measure"): return ask
     ask[f"made_{part}"] = q(level, f"What does `{word}` say the creature's {name} is made of, covered with or overgrown with?", {**quiet("what it is made of"), **L.texts("skins", lib=lib), **{k: t for k, t in L.texts("growths", lib=lib).items() if lib["growths"][k]["build"]}}, part)
     ask[f"size_{part}"] = q(level, f"How {row['measure']} does `{word}` say the creature's {name} is?", {**quiet("how " + row["measure"]), **SIZES[row["measure"]]}, part)
@@ -182,7 +216,7 @@ def second(judged: dict, lib: dict) -> tuple[dict, dict]:
     for p in touched(judged, lib): ask |= details(p, lib, said_number=counted, lenders=len(groups) if len(groups) > 1 else 0, animal=bool(groups))
     if kind == REAL: return {"creature": creature(judged, lib)}, {**ask, "stance": q(2, "Do the words of `description` themselves say how the creature holds itself up, other than its kind does by nature?", {UNSAID: "No: they do not say it, or it is the natural way of its kind", **L.ways("stands", lib=lib)}), **listed(2, CHARACTER, lib), **plain_size(2, lib), **garment(2, people(judged, lib), judged, lib), **card(judged)}
     if kind == MIXTURE: return {}, {**ask, "rest": rest(len(groups)), "stands": q(2, "How does the creature in `description` hold itself up?", L.ways("stands", lib=lib))}
-    return {"creature": creature(judged, lib)}, {**ask, "stands": q(2, "How should `creature` hold itself up, to do what it is there for?", L.ways("stands", lib=lib)), "moves": q(2, "How should `creature` get from place to place?", L.ways("moves", lib=lib)), "senses": q(2, "How should `creature` notice what happens around it?", L.ways("senses", lib=lib))}
+    return {"creature": creature(judged, lib)}, {**ask, "stands": q(2, "How should `creature` hold itself up, to do what it is there for?", L.ways("stands", lib=lib), ways=WAYS["stands"]), "moves": q(2, "How should `creature` get from place to place?", L.ways("moves", lib=lib)), **listed(2, MASS, lib), "senses": q(2, "How should `creature` notice what happens around it?", L.ways("senses", lib=lib))}
 
 
 def rest(n: int) -> dict:
@@ -227,7 +261,7 @@ def third(judged: dict, lib: dict) -> tuple[dict, dict]:
             if not row.get("mixed") or p in done or won(judged, f"speaks_{p}") == NO or not lend or len(lend) == 1 and not can_miss: continue
             ask[f"whose_{p}"] = q(3, f"Whose {row['looks']} should the creature in `description` have?", {**{a: f"That of {the(a)}" for a in lend}, **({L.WITHOUT: "Nobody's: it has none"} if can_miss else {})}, p)
         return state, {**ask, **lacking(judged, lib), **listed(3, CHARACTER, lib), **plain_size(3, lib), **garment(3, people(judged, lib), judged, lib), **card(judged)}
-    ways = set(near(judged, "stands")); could = L.bodies(ways, lib) or L.bodies(lib=lib); ask = {"body": q(3, "Which of these bodies suits `creature` best?", could)}
+    could = standing(judged, lib); ask = {"body": q(3, "Which of these bodies suits `creature` best?", could, ways=WAYS["body"], about=reminds(lib["bodies"], could))}
     for r, row in L.regions(lib=lib).items():
         jobs = {j: t for b in could if r in lib["bodies"][b]["has"] for j, t in L.jobs(r, lib["bodies"][b], lib).items()}
         if r in settled(judged, lib) or not jobs: continue
@@ -235,44 +269,136 @@ def third(judged: dict, lib: dict) -> tuple[dict, dict]:
     return state, ask
 
 
+def ranked(judged: dict, key: str) -> list[str]:
+    """Every answer, the likeliest first. One that was tapped comes before all of them."""
+    row = judged["answers"].get(key) or {}; own = (judged.get("instead") or {}).get(key); return sorted(row, key=lambda k: (k != own, -row[k], k))
+
+
+def standing(judged: dict, lib: dict) -> dict[str, str]:
+    """The bodies on offer: those that stand the chosen way, then those of the next ways, until there is something to choose from."""
+    ways = set(near(judged, "stands"))
+    for way in dict.fromkeys([*ranked(judged, "stands"), *judged["asked"]["stands"]["options"]]):
+        if len(L.bodies(ways, lib)) >= OFFER: break
+        ways.add(way)
+    return L.bodies(ways, lib)
+
+
+def doing(region: str, own: dict, judged: dict, lib: dict) -> dict[str, str]:
+    """The shapes on offer for a part: those that do its job, then those that do the next best jobs, until there is something to choose from."""
+    fit = L.shapes(region, own, lib); grows = L.attachable(region, own, lib); wanted = set(near(judged, f"job_{region}")); does = lambda: {k: t for k, t in fit.items() if k == L.OWN or wanted & set((grows.get(k) or {}).get("good_for", ()))}
+    for job in dict.fromkeys([*ranked(judged, f"job_{region}"), *judged["asked"][f"job_{region}"]["options"]]):
+        if len(does()) >= (MANY if lib["regions"][region].get("main") else OFFER): break
+        wanted.add(job)
+    return does() if len(does()) > 1 else {k: t for k, t in fit.items() if k != L.WITHOUT}
+
+
 def fourth(judged: dict, lib: dict) -> tuple[dict, dict]:
-    """Round 4: the shape that does each job best, what covers the body, and what the creature is like."""
+    """Round 4: the shapes for the best body and for the second best, what covers the body, and what the creature is like."""
     if kind_of(judged) in {REAL, MIXTURE}: return {}, {}
-    ask, own = {}, body(judged, lib)
-    for r in L.regions(own, lib):
-        job = won(judged, f"job_{r}")
-        if r in settled(judged, lib) or job in {None, L.WITHOUT}: continue
-        fit = L.shapes(r, own, lib); wanted = set(near(judged, f"job_{r}")); doing = {k: t for k, t in fit.items() if k == L.OWN or wanted & set((L.attachable(r, own, lib).get(k) or {}).get("good_for", ()))}
-        if len(doing) < 2: doing = {k: t for k, t in fit.items() if k != L.WITHOUT}                      # nothing here does this job: then everything that can grow there is offered
-        if len(doing) > 1: ask[f"shape_{r}"] = q(4, f"The {lib['regions'][r]['called']} of `creature` should above all {job}. Which of these does that best and suits `creature`?", doing, r)
+    ask, bodies = {}, [b for b in ranked(judged, "body") if b in lib["bodies"]][:2]
+    for name, key in zip(SHAPES, bodies):
+        own = lib["bodies"][key]; if_so = "" if name == SHAPES[0] else f"Suppose `creature` had this body: \"{own['looks']}\". "
+        for r, row in L.regions(own, lib).items():
+            job = won(judged, f"job_{r}")
+            if r in settled(judged, lib) or job in {None, L.WITHOUT}: continue
+            offer = doing(r, own, judged, lib)
+            if len(offer) > 1: ask[f"{name}_{r}"] = q(4, f"{if_so}The {row['called']} of `creature` should above all {job}. Which of these does that best and suits `creature`?", offer, r, [if_so + w.format(called=row["called"]) for w in WAYS["shape"][:2 if name == SHAPES[0] else 1]] if row.get("main") else (), reminds(lib[row["file"]], offer))
     said = {"colour": won(judged, "colour_coat"), "skin": won(judged, "made_coat")}
-    ask |= {k: v for k, v in listed(4, (*SURFACE, *CHARACTER), lib).items() if said.get(k) in {None, UNSAID, BY_NAME}}
-    return {"creature": creature(judged, lib)}, {**ask, **garment(4, bool((own or {}).get("wears")), judged, lib), **card(judged)}
+    ask |= {k: v for k, v in listed(4, (*SURFACE, *CHARACTER), lib).items() if said.get(k) in {None, UNSAID, BY_NAME} and k not in judged["answers"]}
+    if won(judged, "pattern_coat") not in {None, UNSAID}: ask.pop("pattern", None)
+    if kind_of(judged) == ROLE and won(judged, "speaks_clothes") in {None, UNSAID}: ask["dressed"] = yes_no(4, "Would `creature` wear clothes, because they show who it is?", "Yes: without them something would be missing", "No: its body alone tells more")
+    return {"creature": creature(judged, lib)}, {**ask, **garment(4, kind_of(judged) == ROLE or any(lib["bodies"][b].get("wears") for b in bodies), judged, lib), **card(judged)}
 
 
-def second_look(region: str, judged: dict, lib: dict) -> dict[str, str]:
-    """What stands there now, what came next, and up to two shapes that do Jev's next best job and were not on offer for that reason. In the order of the library, so nothing shows which one it has.
-    The plain part a body has by nature does no job of its own: it was weighed against the job in round 4 and is only here when it won."""
-    own, key = body(judged, lib), f"shape_{region}"; could = L.shapes(region, own, lib); grows = L.attachable(region, own, lib); now = won(judged, key)
-    keep = [now, *sorted((k for k in judged["answers"][key] if k in could and k not in {now, L.OWN}), key=lambda k: (-judged["answers"][key][k], k))[:3]]
-    jobs = judged["answers"].get(f"job_{region}") or {}; new = [k for job in sorted(jobs, key=lambda x: (-jobs[x], x)) for k, e in grows.items() if job in e["good_for"] and k not in judged["asked"][key]["options"]]
-    keep += list(dict.fromkeys(new))[:2]; return {k: t for k, t in could.items() if k in keep}
+# --- three designs -------------------------------------------------------------------------------------------------
+
+SHAPES = ("shape", "other")                             # shape_head: for the best body; other_head: for the second best
+OUTSIDE = {"skin": "What covers it", "colour": "Its main colour", "pattern": "Its pattern"}
+
+
+def designs(judged: dict, lib: dict) -> dict[str, dict[str, str]]:
+    """Up to three complete creatures from Jev's own probabilities: {design: {id of a question: option}}.
+    one: the best of everything. two: the second best body with the parts that were best on it. three: the best body with the strongest runners-up that go together."""
+    asked = judged["asked"]; bodies = [b for b in ranked(judged, "body") if b in lib["bodies"]][:2]; outside = {k: won(judged, k) for k in OUTSIDE if k in judged["answers"]}
+    if not bodies: return {}
+    parts = lambda name: {k: won(judged, k) for r in lib["regions"] if (k := f"{name}_{r}") in judged["answers"]}
+    out = {"one": {"body": bodies[0], **parts(SHAPES[0]), **outside}}
+    if len(bodies) > 1 and any(row["level"] == 4 and k.startswith(SHAPES[1] + "_") for k, row in asked.items()): out["two"] = {"body": bodies[1], **parts(SHAPES[1]), **outside}
+    entry = lambda k, o: (lib[lib["regions"][asked[k]["region"]]["file"]] if asked[k]["region"] else lib[k + "s"]).get(o) or {}
+    taken, idea = {}, set(); rest = {k: [o for o in ranked(judged, k)[1:4] if judged["answers"][k][o] >= .02] for k in out["one"] if k != "body"}
+    for k in sorted((k for k in rest if rest[k]), key=lambda k: (-judged["answers"][k][rest[k][0]], k)):
+        taken[k] = max(rest[k], key=lambda o: (judged["answers"][k][o] * (1 + len(idea & set(entry(k, o).get("suggests") or ()))), o)); idea |= set(entry(k, taken[k]).get("suggests") or ())
+    if any(k.startswith(SHAPES[0]) for k in taken): out["three"] = {**out["one"], **taken}
+    return out
+
+
+def told(design: dict, judged: dict, lib: dict, but: str | None = None, short: bool | None = None) -> str:
+    """A design in plain words, all of them from the library. short: only its body and its first part, which is what the tree shows; False: only the rest."""
+    said = [f"Its body: {lib['bodies'][design['body']]['looks']}"]
+    for k, o in design.items():
+        if k == "body" or k == but or not (words := judged["asked"][k]["options"].get(o)): continue
+        said.append(f"{OUTSIDE[k] if k in OUTSIDE else 'Its ' + lib['regions'][judged['asked'][k]['region']]['called']}: {words[0].lower() + words[1:]}")
+    return ". ".join(t.rstrip(".") for t in (said if short is None else said[:2] if short else said[2:])) + "."
+
+
+def weighed(judged: dict) -> dict[str, float]:
+    """How good each design is: it fits the words, it is surprising and still right, and nothing in it goes against the rest."""
+    a = judged["answers"]; return {k: round(p + SURPRISE * (a.get("surprise") or {}).get(k, 0) - AGAINST * (1 - (a.get(f"against_{k}") or {}).get(NONE, 1 if f"against_{k}" not in a else 0)), 4) for k, p in (a.get("design") or {}).items()}
+
+
+def design_of(judged: dict) -> str | None:
+    """The design that is built. One that was tapped counts, whatever was judged."""
+    if own := (judged.get("instead") or {}).get("design"): return own
+    marks = weighed(judged); return max(sorted(marks), key=lambda k: (marks[k], k == won(judged, "design"))) if marks else None
+
+
+def clash(judged: dict) -> str | None:
+    """The one part of the chosen design that goes against the rest, if Jev said there is one."""
+    k = design_of(judged); part = won(judged, f"against_{k}") if k else None; return None if part in {None, NONE} else part
+
+
+def chosen(judged: dict, lib: dict) -> dict[str, str]:
+    """{id of a question: option} for the design that is built, with the part that was chosen once more. Empty for creatures from before there were designs."""
+    k = design_of(judged); picks = dict(designs(judged, lib).get(k) or {}) if k else {}; tapped = judged.get("instead") or {}
+    if "body" in tapped and picks.get("body") != tapped["body"]: picks = designs(judged, lib)["one"]
+    if (part := clash(judged)) in picks and (new := won(judged, f"again_{part}")): picks[part] = new
+    for k, o in tapped.items():                         # a shape tapped for the other body sits on this one now
+        name, _, part = k.partition("_")
+        if name in SHAPES and picks: picks = {**{x: v for x, v in picks.items() if x not in {f"{n}_{part}" for n in SHAPES}}, k: o}
+        elif k in picks: picks[k] = o
+    return picks
 
 
 def fifth(judged: dict, lib: dict) -> tuple[dict, dict]:
-    """Round 5: a second look at every main part, now that the whole creature is known. Its shape is offered again among others."""
+    """Round 5: three complete designs side by side. Which one is it, which one surprises, and does a part of one of them go against the rest?"""
     if kind_of(judged) in {REAL, MIXTURE}: return {}, {}
-    ask, seen = {}, {"its_skin": "skin", "its_main_colour": "colour", "its_size": "size", "its_age": "age", "its_temper": "temper", "where_it_lives": "habitat"}
-    for r, row in L.regions(lib=lib).items():
-        if row.get("main") and won(judged, f"shape_{r}") and len(options := second_look(r, judged, lib)) > 1:
-            ask[f"again_{r}"] = q(5, f"`creature` is now known as a whole. Which {row['called']} suit{'' if row.get('many') else 's'} it best, so that it does what it is there for and people feel what they should?", options, r)
+    made = designs(judged, lib); words = {k: told(d, judged, lib) for k, d in made.items()}; ask = {}
+    brief, rest_ = ({k: told(d, judged, lib, short=x) for k, d in made.items()} for x in (True, False))
+    if made: ask["design"] = q(5, "Which of these creatures comes closest to `description`, does what it is there for and makes people feel what they should?", brief, ways=WAYS["design"], about=rest_)
+    if len(made) > 1:
+        ask["surprise"] = q(5, "Which of these creatures is the most surprising one and still right for `description`?", brief, ways=WAYS["surprise"], about=rest_)
+        for k, d in made.items():
+            ask[f"against_{k}"] = q(5, f"Look at `design_{k}`. Does one part of it go against what `description` is about, what it is there for or what people should feel?", {NONE: "No: everything goes together", **{p: f"Yes, {(OUTSIDE[p] if p in OUTSIDE else 'its ' + lib['regions'][judged['asked'][p]['region']]['called']).lower()}: {judged['asked'][p]['options'][o]}" for p, o in d.items() if p != "body"}})
     if place := text(judged, "habitat"): ask["habitat_fits"] = yes_no(5, f"Does `creature` really belong in this place: \"{place}\"?", "Yes", "No, it belongs somewhere else")
-    more = [t for r, row in L.regions(lib=lib).items() if not row.get("main") and (t := text(judged, f"shape_{r}"))]
-    return {"creature": {**creature(judged, lib), **{name: t for name, key in seen.items() if (t := text(judged, key))}, **({"it_also_has": more} if more else {})}}, ask
+    return {"creature": finished(judged, lib), **{f"design_{k}": t for k, t in words.items()}}, ask
 
 
-TITLES = {1: "What is asked for", 2: "How it lives", 3: "Its body, and what each part is for", 4: "Shapes, surface and character", 5: "Does it hold together?"}
-ROUNDS = {1: first, 2: second, 3: third, 4: fourth, 5: fifth}
+def finished(judged: dict, lib: dict) -> dict:
+    """What the creature is like, without its body and its parts."""
+    seen = {"its_size": "size", "its_age": "age", "its_temper": "temper", "where_it_lives": "habitat"}
+    return {**{k: v for k, v in creature(judged, lib).items() if k != "its_body"}, **{name: t for name, key in seen.items() if (t := text(judged, key))}}
+
+
+def sixth(judged: dict, lib: dict) -> tuple[dict, dict]:
+    """Round 6: only when a part of the chosen design goes against the rest. It is chosen once more, now that everything else is known."""
+    if not (part := clash(judged)) or kind_of(judged) in {REAL, MIXTURE}: return {}, {}
+    design = designs(judged, lib)[design_of(judged)]; row = judged["asked"][part]; name = OUTSIDE.get(part) or f"Its {lib['regions'][row['region']]['called']}"; rows = lib[lib["regions"][row["region"]]["file"]] if row["region"] else {}
+    ask = f"One thing about `creature` did not go with the rest: {name[0].lower() + name[1:]}. Which of these goes best with everything else about it?"
+    return {"creature": {**finished(judged, lib), "what_it_looks_like": told(design, judged, lib, part)}}, {f"again_{part}": q(6, ask, row["options"], row["region"], about=reminds(rows, row["options"]))}
+
+
+TITLES = {1: "What is asked for", 2: "How it lives", 3: "Its body, and what each part is for", 4: "Shapes, surface and character", 5: "Three complete designs", 6: "Does it hold together?"}
+ROUNDS = {1: first, 2: second, 3: third, 4: fourth, 5: fifth, 6: sixth}
 
 
 def has(animal: str, part: str) -> bool:
@@ -306,7 +432,7 @@ def ask(level: int, judged: dict, lib: dict | None = None) -> tuple[dict, dict]:
 
 def settle(level: int, judged: dict, lib: dict | None = None) -> dict:
     """The questions of a round that have only one possible answer. Nobody is asked: the answer is written down, marked as a rule of the code."""
-    only = {k: {**row, "only": True} for k, row in ROUNDS[level](judged, lib or L.load())[1].items() if len(row["options"]) == 1}
+    only = {k: {**bare(row), "only": True} for k, row in ROUNDS[level](judged, lib or L.load())[1].items() if len(row["options"]) == 1}
     return {**judged, "answers": {**judged["answers"], **{k: {o: 1.0 for o in row["options"]} for k, row in only.items()}}, "asked": {**judged["asked"], **only}} if only else judged
 
 
@@ -319,23 +445,49 @@ def back_to(judged: dict, key: str, option: str) -> tuple[dict, int]:
 
 # --- to and from the API ----------------------------------------------------------------------------------------------
 
+def turned(options: list[str], way: int) -> list[str]:
+    """The options in another order for every wording: as they are, backwards, and from the middle on."""
+    return options[::-1] if way == 2 else options[len(options) // 2:] + options[:len(options) // 2] if way == 3 else options
+
+
 def wire(asked: dict) -> dict:
-    return {k: {"type": "noul", "instructions": row["ask"], "criteria": {"true": row["options"][YES], "false": row["options"][NO]}} if set(row["options"]) == {YES, NO} else {"type": "choice", "instructions": row["ask"], "criteria": row["options"]} for k, row in asked.items()}
+    out = {}
+    for k, row in asked.items():
+        options, about = row["options"], row.get("about") or {}
+        if set(options) == {YES, NO}: out[k] = {"type": "noul", "instructions": row["ask"], "criteria": {"true": options[YES], "false": options[NO]}}; continue
+        for way, words in enumerate([row["ask"], *row.get("ways", ())], 1): out[k if way == 1 else f"{k}{WAY}{way}"] = {"type": "choice", "instructions": words, "criteria": {o: f"{options[o].rstrip('.')}. {about[o]}" if o in about else options[o] for o in turned(list(options), way)}}
+    return out
 
 
 def heard(asked: dict, answers: dict) -> dict:
+    """The answer to every question. Where it was asked in several wordings, their average."""
     out = {}
     for k in asked:
         got = answers.get(k) or {}
         if "noul" in got: p = round(float(got["noul"]), 4); out[k] = {YES: p, NO: round(1 - p, 4)}
-        elif got.get("probabilities"): out[k] = {o: round(float(p), 4) for o, p in got["probabilities"].items() if p >= .001}
+        elif each := [p for _, p in ways_of(k, asked[k], answers)]: mean = {o: sum(p.get(o, 0) for p in each) / len(each) for o in asked[k]["options"]}; out[k] = {o: round(p, 4) for o, p in mean.items() if p >= .001}
     return out
+
+
+def ways_of(key: str, row: dict, answers: dict) -> list[tuple[str, dict]]:
+    """[(wording, {option: probability})]: every single answer to one question."""
+    all_ = [(words, (answers.get(key if way == 1 else f"{key}{WAY}{way}") or {}).get("probabilities")) for way, words in enumerate([row["ask"], *row.get("ways", ())], 1)]
+    return [(words, {o: float(p) for o, p in got.items()}) for words, got in all_ if got]
 
 
 def begin(description: str) -> dict:
     return {"library": L.version(), "description": description, "answers": {}, "asked": {}, "numbers": {f"number_{i}": n for i, (_, n) in enumerate(numbers(description), 1)}, "reworked": None}
 
 
+def bare(row: dict) -> dict:
+    """A question as it is kept: without what only the request needed."""
+    return {k: v for k, v in row.items() if k not in {"ways", "about"}}
+
+
 def add(judged: dict, asked: dict, answers: dict) -> dict:
-    """The judged object with one more round in it. The old one is left as it was."""
-    got = heard(asked, answers); return {**judged, "answers": {**judged["answers"], **got}, "asked": {**judged["asked"], **{k: asked[k] for k in got}}}
+    """The judged object with one more round in it. The old one is left as it was. Of a question in several wordings each answer is kept, the six likeliest options of it."""
+    got = heard(asked, answers); kept = {}
+    for k in got:
+        kept[k] = bare(asked[k])
+        if asked[k].get("ways"): kept[k]["ways"] = [{"ask": words, "p": {o: round(p, 4) for o, p in sorted(one.items(), key=lambda kv: (-kv[1], kv[0]))[:6]}} for words, one in ways_of(k, asked[k], answers)]
+    return {**judged, "answers": {**judged["answers"], **got}, "asked": {**judged["asked"], **kept}}

@@ -1,0 +1,13 @@
+# Only what the app needs to run goes in; everything else, and above all any key, stays out.
+*
+!requirements.txt
+!backend
+!jev_lab
+!library
+!examples
+!static
+**/__pycache__
+**/.env*
+**/*.key
+**/*.pem
+**/*.sqlite3*

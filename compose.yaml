@@ -1,0 +1,20 @@
+# docker compose up      then open http://127.0.0.1:8050
+services:
+  forge:
+    build: .
+    image: creature-forge
+    init: true
+    ports:
+      - "127.0.0.1:${FORGE_PORT:-8050}:8050"      # only this computer can reach it
+    environment:
+      TYPESAFE_API_KEY: "${TYPESAFE_API_KEY:-}"   # from your shell, or from a file named .env beside this one; without it the ready-made creatures work
+    volumes:
+      - creatures:/data                           # what was made stays when the container is replaced
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  creatures:

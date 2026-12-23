@@ -33,7 +33,8 @@ from .schema import GENES
 from .species import library
 
 log = logging.getLogger("creature")
-EDIT_CALL_CAP = 4                    # one request about everything, one for what stays open, and a retry for each
+EDIT_CALL_CAP = 6                    # everything, what stays open, what would show it, and retries
+SHOW, FRESH = "show", .6             # the row of the last question; above this the words read as another creature altogether
 # Part: how the questions name it, how its size is asked for ("long" or "big"), and the most a body can carry.
 PARTS = {
     "head": ("head or face", "big", 3), "muzzle": ("snout, mouth or nose", "big", 0), "beak": ("beak", "big", 0),
@@ -96,10 +97,11 @@ def end_questions() -> dict:
     ask["wears"] = choice("What should the creature wear after `request`?", **{NOT: "`request` does not speak of clothes"}, clothes="Clothes, such as a shirt, a jacket, a dress, a robe or a cape", nothing="No clothes: `request` takes them off")
     ask["wears_colour"] = choice("Which colour should the creature's clothes have after `request`?", **{NOT: "`request` names no colour for clothes"}, **shades)
     ask["thing"] = choice("Does `request` ask for a thing that is neither a part of a body nor clothes, or for something inside its mouth? Which of these comes closest to it?", **{NOT: "No: `request` asks for no such thing"}, **shelf.texts("stand_ins"), none="Another thing, such as a sword, glasses, wheels or a bag: nothing here comes close")
-    ask["open"] = {"type": "noul", "instructions": "Does `request` say how the creature should feel, look or come across as a whole or in one part, such as scarier, cuter, more royal, more beautiful or better, without saying what exactly should change?", "criteria": {"true": "Yes: it names a feeling, a character or a judgment, and leaves open what should change", "false": "No: everything it asks for is a part, a number, a size, a colour, a material, an animal, an age, clothes or a place"}}
+    ask["open"] = {"type": "noul", "instructions": "Does `request` leave open what should change? It does when it names a feeling, a character or a judgment (such as scarier, cuter, more royal or better), or only tells what has happened to the creature, where it goes, or what it has learned or found out, without saying what exactly should look different.", "criteria": {"true": "Yes: a feeling, a character, a judgment or an event, and what should change is left open", "false": "No: everything it asks for is a part, a number, a size, a colour, a material, an animal, an age, clothes or a place"}}
     ask |= {id: choice(ESSENCE[id], **shelf.texts(file)) for id, file, _ in questions.ESSENCE}
     ask["feeling_too"] = choice("Does `request` want two feelings at once, such as dangerous but still sweet? Which feeling should people have besides the strongest one?", **{NOT: "No: `request` wants one feeling only"}, **shelf.texts("feelings"))
     ask["reach"] = choice("How much of the creature in `creature_now` has to be swapped for another shape before people see what `request` asks for?", none="Nothing: its eyes, expression, colours, skin, size, temper or the place around it can show it", one="One part, such as its head, its horns, its legs or its tail", several="Several parts: it has to become clearly another shape")
+    ask["fresh"] = {"type": "noul", "instructions": "Is `request` a change to the creature in `creature_now`, or does it describe another creature altogether?", "criteria": {"true": "Another creature altogether: `request` reads as the whole description of a new one, with what it is and often what it does or where it lives, and does not speak of \"it\"", "false": "A change to this creature: a part, a look, a feeling, something that happened to it, or what it should turn into"}}
     ask["about"] = choice("What is `request` about?", look="How the creature looks, feels, what it is, what it wears or where it is", act="Only what the creature does: how it moves, stands, sounds or behaves", other="Not about a creature at all")
     return ask
 
@@ -156,10 +158,17 @@ def swapped(region: str, key: str, ph: dict, lib: dict) -> bool:
     row = lib["regions"][region]; return region != "eyes" and (bool(row.get("main")) or any(there(ph, belongs(o)) for o in (lib[row["file"]].get(key) or {"build": [{"do": p} for p in places(region, ph, lib)]})["build"]))
 
 
+def cloth_shows(ph: dict) -> bool:
+    """Whether its clothes are drawn at all (static/forge3d/skin/coat.js): on the trunk of a person, under no other material, scales or feathers."""
+    plan = ph.get("plan") or {}; people = [t for t in (plan.get("rise"), plan.get("trunk")) if t and (t.get("part") or "").endswith(("_human", "_woman"))]
+    cover = ((ph.get("second") or {}).get("cover") if any(t.get("owner") for t in people) else None) or ph.get("cover")
+    return bool(people) and not ph.get("material") and cover in {"fur", "wool", "skin", "wet"} and not any(((ph.get("looks") or {}).get(p) or {}).get("material") for p in ("all", "body", "back", "belly"))
+
+
 def later_questions(answers: dict, ph: dict) -> dict:
     """Details of the parts the words touch. For an open wish also: which entries of the library express it."""
     lib, body = shelf.load(), carrier(ph); ask = {k: q for k, q in end_questions().items() if k not in answers and level_of(k, answers) == 2}; spoken = {p for p in PARTS if speaks(answers, p)}
-    express = lambda what: f"The creature should become what `request` asks for, as in `what_it_should_become`, and still be recognised as the same one. Does {what} have to change for that, and to which of these?"
+    express = lambda what: f"The creature should become what `request` asks for, or show what has happened to it, as in `what_it_should_become`. Does {what} have to change so that people see that, and to which of these?"
     for region, row in shelf.regions(body, lib).items():
         offered = {k: e["looks"] for k, e in shelf.attachable(region, body, lib).items()}
         if offered and not felt(answers) and spoken & {belongs(o) for k in offered for o in lib[row["file"]][k]["build"]}: ask[f"kind_{region}"] = choice(f"Which of these does `request` describe as the creature's {row['looks']}?", **{NOT: "`request` does not say what it looks like, or it is none of these"}, **offered)
@@ -169,8 +178,8 @@ def later_questions(answers: dict, ph: dict) -> dict:
             ask[f"shape_{region}"] = choice(express(f"its {row['looks']}"), own=KEEP, **offered, **({shelf.WITHOUT: row["without"]} if row.get("without") and not (keeps and swapped(region, shelf.WITHOUT, ph, lib)) else {}))
     if felt(answers):
         ask |= {id: choice(express(what), own=KEEP, **shelf.texts(file)) for id, file, what in SURFACE if id not in answers} | {f"usual_{k}": choice(express(f"its {k}"), own=KEEP, **v) for k, v in PLAIN.items()}
-        if leading(answers, "wears") == "clothes": ask["cloth"] = choice("Which colour would make the creature's clothes what `request` asks for?", **shelf.texts("colours"))
-        elif ph.get("clothes"): ask["cloth"] = choice(express("the colour of its clothes"), own=KEEP, **shelf.texts("colours"))
+        if leading(answers, "wears") == "clothes" and (cloth_shows(ph) or not ph.get("clothes")): ask["cloth"] = choice("Which colour would make the creature's clothes what `request` asks for?", **shelf.texts("colours"))
+        elif ph.get("clothes") and cloth_shows(ph): ask["cloth"] = choice(express("the colour of its clothes"), own=KEEP, **shelf.texts("colours"))
     return ask
 
 
@@ -201,9 +210,9 @@ def felt(answers: dict) -> bool: return float((answers.get("open") or {}).get("n
 
 IDS = {"first": "animal_1", "second": "animal_2", "first_fits": "animal_1_same", "second_fits": "animal_2_same", "wears": "speaks_clothes", "wears_colour": "colour_clothes", "scale": "grow", "weight": "build"}
 KEYS = {NOT: "unsaid", "nobody": "none", "another": "third"}; OWN_KEYS = {"wears": {"clothes": "yes", "nothing": "no"}, "thing": {"none": "nothing_like_it"}, "reach": {"none": "look"}}
-FREE = {"reach", "feeling_too", "skin", "colour", "growth", "temper", "habitat", "cloth", *ESSENCE}                      # what Jev chose; everything else is what it read in the words
+FREE = {SHOW, "reach", "feeling_too", "skin", "colour", "growth", "temper", "habitat", "cloth", *ESSENCE}                      # what Jev chose; everything else is what it read in the words
 SHORT = {"whole": "Should all of it become somebody else?", "first": "Which animal is meant?", "second": "And which second animal?", "first_fits": "Do I know this animal?", "second_fits": "And the second one?", "scale": "How big should it be?", "weight": "How heavy should it be?", "age": "How old should it be?", "pattern": "Which pattern?", "pattern_colour": "In which colour?", "place": "Where should it stand?", "skin_state": "In which condition is its skin?", "wears": "Should it wear clothes?", "wears_colour": "In which colour?", "thing": "What comes closest to the thing you asked for?",
-         "open": "Do your words leave open what should change?", "purpose": "What should it be there to do?", "feeling": "How should people feel when they meet it?", "feature": "What should nobody forget about it?", "believable": "What must people believe?", "feeling_too": "And should they feel something else as well?", "reach": "How much of its shape has to change for that?", "skin": "Should another skin show it?", "colour": "Should another colour show it?", "growth": "Should something grow on it?", "temper": "Should its temper change?", "habitat": "Should it stand somewhere else?", "cloth": "Should its clothes have another colour?", "usual_size": "Should its size show it?", "usual_weight": "Should its build show it?"}
+         "open": "Do your words leave open what should change?", "purpose": "What should it be there to do?", "feeling": "How should people feel when they meet it?", "feature": "What should nobody forget about it?", "believable": "What must people believe?", "feeling_too": "And should they feel something else as well?", "reach": "How much of its shape has to change for that?", "show": "Which change would show it at once?", "skin": "Should another skin show it?", "colour": "Should another colour show it?", "growth": "Should something grow on it?", "temper": "Should its temper change?", "habitat": "Should it stand somewhere else?", "cloth": "Should its clothes have another colour?", "usual_size": "Should its size show it?", "usual_weight": "Should its build show it?"}
 SAY = {"muzzle": "mouth or nose", "mane": "mane or hair", "shell": "shell or hump", "fin": "fins"}           # what the page calls a part
 PLURALS = {"eyes", "ears", "legs", "feet", "arms", "wings", "horns", "tusks", "fin"}
 
@@ -231,7 +240,7 @@ def heard(answers: dict, asked: list[dict], instruction: str) -> dict:
     for level, ask in enumerate(asked, 1):
         for key, question in ask.items():
             row = answers.get(key); p = (row or {}).get("probabilities") or {}
-            if not row or key == "about" or level_of(key, answers) == 0 or p.get(NOT, p.get("nobody", 0)) >= .97 or key in {"open", "reach", "feeling_too", *ESSENCE} and not felt(answers) or key.endswith("_fits") and not leading(answers, key.removesuffix("_fits"), "nobody"): continue
+            if not row or key in {"about", "fresh"} or level_of(key, answers) == 0 or p.get(NOT, p.get("nobody", 0)) >= .97 or key in {"open", "reach", "feeling_too", *ESSENCE} and not felt(answers) or key.endswith("_fits") and not leading(answers, key.removesuffix("_fits"), "nobody"): continue
             id = IDS.get(key) or ("animal_3" if key.startswith("lender_") else f"speaks_{key[4:]}" if key.startswith("has_") else key); swap = {**KEYS, **OWN_KEYS.get(key, {})}; part = key.partition("_")[2]
             if "noul" in row: out[id] = {"yes": round(row["noul"], 4), "no": round(1 - row["noul"], 4)}; options = {"yes": "Yes", "no": "No, but it is like one I know" if key.endswith("_fits") else "No"}
             else: out[id] = {swap.get(k, k): round(v, 4) for k, v in p.items() if v >= .001}; options = {swap.get(k, k): "Not mentioned" if k in {NOT, "nobody"} else answered(t) for k, t in question["criteria"].items() if p.get(k, 0) >= .001}
@@ -365,15 +374,107 @@ def all_over(j: Judged, site: Edited) -> None:
     if (entry := lib["patterns"].get(j.pick("pattern"))) and j.asked["pattern"]["words"]: ink = j.pick("pattern_colour"); site.do("pattern", [{**o, **({"color": ink} if ink and o["do"] == "pattern" and o["value"] != "none" else {})} for o in entry["build"]], "words")
     if state := j.pick("skin_state"): site.do("skin_state", [{"do": "scars"} if state == "scars" else {"do": "wet", "on": state == "wet"}], "words")
     if place := lib["habitats"].get(j.pick("place")): site.do("place", [{"do": "place", "value": place["build"]["habitat"]}], "words")
-    for id, gene in (("age", "life_stage"), ("temper", "temperament")):                          # what is no order of the builder: how old it is, and how it carries itself
-        if not (entry := lib[f"{id}s"].get(j.pick(id))): continue
-        now_, sets = site.genome.get(gene), dict(entry["sets"])
-        if id == "age": sets.setdefault(gene, "old" if sets["wear"] > 2 else "adult")
-        if (now_ if now_ not in {None, "unspecified"} else "adult" if id == "age" else None) == sets[gene]: text = f"It is already {'an adult' if sets[gene] == 'adult' else sets[gene]}."; j.did[id] = [text]; site.already.append(("body", text)); continue
-        if "wear" in sets and sets[gene] == "old": sets = {**sets, "wear": max(sets["wear"], site.genome.get("wear") or 0)}                   # what has already seen a lot is not made new by getting older
-        for name, value in sets.items(): site.decisions.append(gene_row(site.decisions, name, site.genome.get(name), value, j.judged["description"], j.all[id])); site.genome[name] = value
-        if entry.get("mood"): site.genome["carriage"] = {k: v for k, v in entry["mood"].items()}
-        site.ph = build(site.genome, site.decisions); text = {"old": "Older", "young": "Younger", "adult": "Grown up"}.get(sets[gene]) or f"{entry['looks'].split(':')[0].split(' and ')[0]}"; j.did[id] = [text]; site.changed(id, "body", text, gene=gene, value=sets[gene])
+    for id in ("age", "temper"): become(j, site, id, id, j.pick(id))
+
+
+def become(j: Judged, site: Edited, id: str, kind: str, key: str | None) -> None:
+    """How old it is, or how it carries itself: what is no order of the builder."""
+    gene = {"age": "life_stage", "temper": "temperament"}[kind]
+    if not (entry := j.lib[f"{kind}s"].get(key)): return
+    now_, sets = site.genome.get(gene), dict(entry["sets"])
+    if kind == "age": sets.setdefault(gene, "old" if sets["wear"] > 2 else "adult")
+    if (now_ if now_ not in {None, "unspecified"} else "adult" if kind == "age" else None) == sets[gene]: text = f"It is already {'an adult' if sets[gene] == 'adult' else sets[gene]}."; j.did[id] = [text]; site.already += [("body", text)] if j.asked[id]["words"] else []; return
+    if "wear" in sets and sets[gene] == "old": sets = {**sets, "wear": max(sets["wear"], site.genome.get("wear") or 0)}                   # what has already seen a lot is not made new by getting older
+    for name, value in sets.items(): site.decisions.append(gene_row(site.decisions, name, site.genome.get(name), value, j.judged["description"], j.all[id])); site.genome[name] = value
+    if entry.get("mood"): site.genome["carriage"] = {k: v for k, v in entry["mood"].items()}
+    site.ph = build(site.genome, site.decisions); text = {"old": "Older", "young": "Younger", "adult": "Grown up"}.get(sets[gene]) or f"{entry['looks'].split(':')[0].split(' and ')[0]}"; j.did[id] = [text]; site.changed(id, "body", text, gene=gene, value=sets[gene])
+
+
+def orders_for(id: str, key: str, ph: dict, lib: dict) -> tuple[list[dict], str | None]:
+    """What the builder is told for one answer of one row, and how that answer reads. Any other row reads the library file of its name."""
+    kind, _, region = id.partition("_")
+    if kind == "shape":
+        row = lib["regions"][region]
+        if key == shelf.WITHOUT: return [{"do": p, "on": False} for p in places(region, ph, lib) if there(ph, p)], row["without"]
+        entry = lib[row["file"]].get(key)
+    elif id in {"usual_size", "usual_weight"}:
+        by = {"usual_size": {"small": .6, "large": 1.6, "very_large": 2.6}, "usual_weight": {"small": .74, "large": 1.32}}[id].get(key); what = kind and region
+        return [{"do": "scale", "part": what, "by": by}] if by else [], PLAIN[what].get(key)
+    elif id == "cloth": entry = lib["colours"].get(key); return [{**o, "part": "clothes"} for o in (entry or {}).get("build", [])], (entry or {}).get("looks")
+    else:
+        file = next((f for i, f, _ in SURFACE if i == id), None) or next((f for f in (id, f"{id}s", kind) if f in lib), None); entry = lib.get(file, {}).get(key)
+        if entry and id == "habitat": return [{"do": "place", "value": entry["build"]["habitat"]}], entry["looks"]
+    return list((entry or {}).get("build") or []) if id != "temper" else [], (entry or {}).get("looks")
+
+
+# --- 4. nothing would be seen: which of the changes on offer would show it --------------------------------------------
+
+UNSEEN = {"temper", "habitat", "place"}                        # these alone are hardly seen on the creature itself
+OFFERS, NOTHING = 12, "nothing"
+LEAD = {"skin": "Its whole skin or covering becomes", "colour": "Its body turns", "growth": "Growing on it", "temper": "How it holds itself and looks at people", "habitat": "The place around it becomes", "cloth": "Its clothes turn"}
+WORDINGS = ("Which one or two of these changes would show people at once that `request`?",
+            "Somebody meets the creature in `creature_now` and is not told anything. Which of these changes would make them think of `request` at first sight?")
+
+
+def offer(id: str, key: str, ph: dict, lib: dict) -> str | None:
+    """One change on offer as a short sentence."""
+    text = orders_for(id, key, ph, lib)[1]
+    if not text: return None
+    text = " ".join(text.split()); kind, _, region = id.partition("_")
+    if kind == "shape": return f"Its {lib['regions'][region].get('called', region)}: {text}"
+    if kind == "usual": return f"All of it: {text.lower()}"
+    return f"{LEAD.get(id, 'It gets')}: {text}"
+
+
+def candidates(answers: dict, asked: dict, ph: dict, lib: dict) -> dict[str, str]:
+    """The strongest change of every row that could leave the creature as it is, and then the next strongest ones: {row__answer: sentence}."""
+    ranked = []
+    for id, q in asked.items():
+        if "own" not in (q.get("criteria") or {}) or id in UNSEEN: continue
+        rows = sorted(((p, k) for k, p in odds(answers, id).items() if k not in {"own", NOT} and offer(id, k, ph, lib)), reverse=True)
+        ranked += [(i, -p, id, k) for i, (p, k) in enumerate(rows[:2])]
+    return {f"{id}__{k}": offer(id, k, ph, lib) for _, _, id, k in sorted(ranked)[:OFFERS]}
+
+
+def seen(result: dict) -> bool:
+    return any(c["id"].partition(".")[2] not in UNSEEN for c in result["changes"])
+
+
+def show_questions(genome: dict, answers: dict, asked: list[dict], history: list[dict], instruction: str, part: str | None = None) -> dict:
+    """Asked when the words are about the creature as a whole and the answers so far would leave it looking as it did."""
+    if not felt(answers): return {}
+    result = carried(genome, heard(answers, asked, instruction), history, about=leading(answers, "about", ""), part=part)
+    if seen(result): return {}
+    lib, ph = shelf.load(), build(genome, [d for d in history if d.get("gene") in GENES]); taken = {c["id"].partition(".")[2] for c in result["changes"]}; offers = candidates(answers, {k: q for k, q in asked[1].items() if k not in taken}, ph, lib)
+    if not offers: return {}
+    return {id: choice(text, **dict(rows), **{NOTHING: "Nothing visible fits"}) for id, text, rows in ((SHOW, WORDINGS[0], list(offers.items())), (f"{SHOW}_again", WORDINGS[1], list(offers.items())[::-1]))}
+
+
+def averaged(answers: dict) -> dict:
+    """The two wordings of the last question as one answer."""
+    if SHOW not in answers: return answers
+    both = [odds(answers, k) for k in (SHOW, f"{SHOW}_again") if k in answers]
+    return {**{k: v for k, v in answers.items() if k != f"{SHOW}_again"}, SHOW: {"probabilities": {k: sum(p.get(k, 0) for p in both) / len(both) for k in {k for p in both for k in p}}}}
+
+
+def shown(j: Judged, site: Edited) -> None:
+    """The change Jev finds would show it best, and a second one on another part when Jev finds it nearly as good."""
+    best = j.pick(SHOW)
+    if not best: return
+    if best == NOTHING: j.did[SHOW] = ["Nothing I can build would show it."]; return
+    p = j.all[SHOW]; first = None
+    for key in [best, *sorted((k for k in p if k not in {best, NOTHING}), key=p.get, reverse=True)]:
+        id, _, value = key.partition("__")
+        if any(c["id"] == site.prefix + id for c in site.changes): continue
+        if first and (p[key] < .6 * p[first[0]] or p[key] <= p.get(NOTHING, 0)): break
+        orders, text = orders_for(id, value, site.ph, j.lib); where = "body" if id == "temper" else belongs(orders[0]) if orders else None
+        if where is None or first and where == first[1]: continue
+        done = len(site.changes); name = f"{SHOW}_too" if first else SHOW
+        if id == "temper": j.all[name] = j.all[SHOW]; become(j, site, name, "temper", value)
+        else: site.do(name, orders, "jev", text)
+        if len(site.changes) == done: continue
+        if first: j.did[SHOW] = [*j.did.get(SHOW, []), *j.did.pop(name, [])]; return
+        first = (key, where)
 
 
 SAME_AGAIN = "It already looks like that."
@@ -390,18 +491,17 @@ def expressed(j: Judged, site: Edited) -> None:
         id = f"shape_{region}"; key = j.pick(id)
         if key == "own": j.did[id] = ["It stays as it is."]
         elif region in wanted and region not in new: j.did[id] = ["It keeps its own: " + ("its look is enough to show it." if reach == "look" else "another part shows it better.")]
-        elif key == shelf.WITHOUT: show(id, [{"do": p, "on": False} for p in places(region, site.ph, lib) if there(site.ph, p)], row["without"])
-        elif entry := lib[row["file"]].get(key): show(id, entry["build"], entry["looks"])
+        elif key: show(id, *orders_for(id, key, site.ph, lib))
     for id, file, _ in SURFACE:
         if j.pick(id) == "own": j.did[id] = ["It stays as it is."]
-        if id == "temper" or not (entry := lib[file].get(j.pick(id))) or j.asked[id]["words"]: continue
-        show(id, [{"do": "place", "value": entry["build"]["habitat"]}] if id == "habitat" else entry["build"], entry["looks"])
-    if entry := lib["colours"].get(j.pick("cloth")): show("cloth", [{**o, "part": "clothes"} for o in entry["build"]])
-    for id, part, by in (("usual_size", "size", {"small": .6, "large": 1.6, "very_large": 2.6}), ("usual_weight", "weight", {"small": .74, "large": 1.32})):
+        if id != "temper" and j.pick(id) not in {None, "own"} and not j.asked[id]["words"]: show(id, *orders_for(id, j.pick(id), site.ph, lib))
+    if j.pick("cloth"): show("cloth", *orders_for("cloth", j.pick("cloth"), site.ph, lib))
+    for id in ("usual_size", "usual_weight"):
         if j.pick(id) == "own": j.did[id] = ["It stays as it is."]
-        if x := by.get(j.pick(id)): show(id, [{"do": "scale", "part": part, "by": x}])
+        elif j.pick(id): show(id, *orders_for(id, j.pick(id), site.ph, lib))
 
 
+NO_SIGN = "I understood that, but nothing I can build would show it on this creature yet. Try saying what should change."
 UNCLEAR = "I did not find a change in those words. Try a part, a colour, an animal or a feeling, such as “give it a longer tail” or “make it more royal”."
 ACTS = "I change how it looks. How it moves is yours to choose, with Walk and Dance."
 ELSEWHERE = "That is not about a creature, so it stays as it is."
@@ -413,7 +513,7 @@ def carried(genome: dict, judged: dict, history: list[dict], *, about: str | Non
     history = [d for d in history or [] if d.get("gene") in GENES]; n = len(genome.get("changes") or []) + 1; prefix = f"edit{n}."; j = Wishes(judged, shelf.load()); site = Edited(j, genome, history, prefix); before = site.before
     if about != "other" or j.pick("open") == "yes":
         if whole := bodies(j): site.do("whole", whole, "words"); site.whole = "mixture" if whole[0].get("with") else whole[0]["from"]
-        stand_in(j, site); spoken_words(j, site); all_over(j, site); expressed(j, site)
+        stand_in(j, site); spoken_words(j, site); all_over(j, site); expressed(j, site); shown(j, site)
         for id, text in [("open", "So I asked which of its parts should show it.")] + [(id, "So I asked how it should be.") for id in j.all if id.startswith("speaks_")]:
             if j.pick(id) == "yes" and not j.did.get(id) and id not in j.rule: j.did[id] = [text]
     for i, key in ((1, "first"), (2, "second"), (3, "third")):
@@ -425,7 +525,7 @@ def carried(genome: dict, judged: dict, history: list[dict], *, about: str | Non
     if not updated.get("edits"): updated.pop("edits", None)
     notes += [text for place, text in dict.fromkeys(site.already) if (place not in done or "already" not in text) and text not in notes and not (changes and (j.pick("open") == "yes" or text == SAME_AGAIN))]
     if changes and not notes and drawn(site.ph) == drawn(before): notes.append(SAME_AGAIN)
-    if not changes and not notes: notes.append(ACTS if about == "act" else ELSEWHERE if about == "other" else UNCLEAR)
+    if not changes and not notes: notes.append(ACTS if about == "act" else ELSEWHERE if about == "other" else NO_SIGN if j.pick("open") == "yes" else UNCLEAR)
     rows = [{**r, "id": prefix + r["id"], "did": r["did"] or ("Its measured body lends what you asked for." if r["id"].startswith("animal_") else "Nothing had to change for this.")} for r in worth_telling(told_rows(judged, None, j.lib, j))]
     if part in PARTS: rows.insert(0, {"id": f"{prefix}tapped", "level": 1, "region": part, "ask": "Which part did you touch?", "options": [{"key": part, "text": SAY.get(part, part), "p": 1.0}], "winner": part, "second": None, "state": "clear", "source": "tap", "did": "", "part": part})
     if changes:
@@ -452,7 +552,7 @@ def understood(j: Judged, site: Edited) -> list[str]:
         id = c["id"].removeprefix(site.prefix); kind, _, part = id.partition("_"); what = text(id)
         if id in {"place", "habitat"}: name, what = "Its place", c["text"].removeprefix("Now in ").removeprefix("Now ")
         elif id == "whole": name, what = c["text"], ""
-        elif id == "thing" or kind == "speaks": name, what = c["text"], ""
+        elif id == "thing" or kind in {"speaks", SHOW}: name, what = c["text"], ""
         elif id == "cloth": name = "Its clothes"
         elif id in SHORT: name = {"grow": "Its size", "build": "Its build", "usual_size": "Its size", "usual_weight": "Its build", "age": "Its age", "colour": "Its colour"}.get(id, f"Its {id.replace('_', ' ')}")
         elif id in {"grow", "build"}: name = {"grow": "Its size", "build": "Its build"}[id]
@@ -463,8 +563,11 @@ def understood(j: Judged, site: Edited) -> list[str]:
 
 def apply_answers(genome: dict, answers: dict, *, history: list[dict] | None = None, instruction: str = "", part: str | None = None, asked: list[dict] | None = None) -> dict:
     """The edited creature. Everything the request does not mention comes out exactly as it went in."""
-    if asked is None: ph = build(genome, [d for d in history or [] if d.get("gene") in GENES]); asked = [first_questions(), later_questions({k: v for k, v in answers.items() if k in first_questions()}, ph), last_questions(answers)]
-    return carried(genome, heard(answers, asked, instruction), history or [], about=leading(answers, "about", ""), part=part)
+    if asked is None:
+        ph = build(genome, [d for d in history or [] if d.get("gene") in GENES]); asked = [first_questions(), later_questions({k: v for k, v in answers.items() if k in first_questions()}, ph), last_questions(answers)]
+        if SHOW in answers: asked.append(show_questions(genome, answers, asked, history or [], instruction, part))
+    result = carried(genome, heard(averaged(answers), asked, instruction), history or [], about=leading(answers, "about", ""), part=part)
+    return {**result, "fresh": round(float((answers.get("fresh") or {}).get("noul") or 0), 3)}
 
 
 def exchanged(genome: dict, history: list[dict], id: str, option: str) -> dict:
@@ -488,7 +591,7 @@ def exchanged(genome: dict, history: list[dict], id: str, option: str) -> dict:
     return {"genome": now_, "decisions": rows, "phenotype": build(now_, rows), "rows": out["rows"], "note": out["note"], "changes": out["changes"], "understood": out["understood"], "stayed": out["stayed"]}
 
 
-STAGES = {"wish": "What your words touch", "express": "How it should be", "lender": "Who lends it"}
+STAGES = {"wish": "What your words touch", "express": "How it should be", "lender": "Who lends it", "show": "What people would see"}
 
 
 async def edit(prompt: str, instruction: str, genome: dict, history: list[dict], part: str | None = None):
@@ -501,12 +604,13 @@ async def edit(prompt: str, instruction: str, genome: dict, history: list[dict],
     try:
         now_ = await asyncio.to_thread(build, genome, [d for d in history if d.get("gene") in GENES]); answers, receipts, asked = {}, [], []; prefix = f"edit{len(genome.get('changes') or []) + 1}."
         sent: set[str] = set()
-        for level, (stage, asking) in enumerate((("wish", first_questions), ("express", lambda: later_questions(answers, now_)), ("lender", lambda: last_questions(answers))), 1):
+        for level, (stage, asking) in enumerate((("wish", first_questions), ("express", lambda: later_questions(answers, now_)), ("lender", lambda: last_questions(answers)),
+                                                 (SHOW, lambda: show_questions(genome, answers, asked[:], history, instruction, part))), 1):
             ask = asking(); asked.append(ask)
             if not ask: continue
-            row = await engine.evaluate({"id": stage, "group": "forge-edit", "state": state_of(instruction, now_, genome, part, answers), "questions": ask}, MODEL)
+            row = await engine.evaluate({"id": stage, "group": "forge-edit", "state": state_of(instruction, now_, genome, part, None if stage == SHOW else answers), "questions": ask}, MODEL)
             if row.get("status") != "ok": raise JevRequestError(row)
-            answers.update(row["response"]["answers"]); receipts.append(public_receipt(row)); items = [{**r, "id": prefix + r["id"]} for r in worth_telling(told_rows(heard(answers, asked, instruction))) if r["id"] not in sent]; sent |= {r["id"].removeprefix(prefix) for r in items}
+            answers.update(row["response"]["answers"]); receipts.append(public_receipt(row)); items = [{**r, "id": prefix + r["id"]} for r in worth_telling(told_rows(heard(averaged(answers), asked, instruction))) if r["id"] not in sent]; sent |= {r["id"].removeprefix(prefix) for r in items}
             yield {"type": "decisions", "level": level, "stage": stage, "title": STAGES[stage], "items": items, "spent": spent(receipts[-1])}
         yield {"type": "stage", "stage": "choosing"}
         result = await asyncio.to_thread(apply_answers, genome, answers, history=history, instruction=instruction, part=part, asked=asked); tree = result.pop("rows")

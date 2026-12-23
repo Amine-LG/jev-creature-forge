@@ -27,7 +27,7 @@ def judged(description: str, reply=neutral) -> dict:
     j = Q.begin(description)
     for level in Q.ROUNDS:
         _, asked = Q.ask(level, j); j = Q.settle(level, j)
-        if asked: j = {**j, "answers": {**j["answers"], **{k: reply(k, row) for k, row in asked.items()}}, "asked": {**j["asked"], **asked}}
+        if asked: j = {**j, "answers": {**j["answers"], **{k: reply(k, row) for k, row in asked.items()}}, "asked": {**j["asked"], **{k: Q.bare(row) for k, row in asked.items()}}}
     return j
 
 

@@ -11,19 +11,18 @@
 //   onClose(part)                   the panel is gone.
 //   onSpace({ right, bottom })      how many pixels of the page the panel covers, for viewer.free(). Zeros when it closes.
 //   why                             optional: { text, origin, second: { label, take() }, more: { label, take() } }: the reason, Jev's second choice, and the way to all decisions about this part.
-import { withOrder, withShape, withSize, withoutPart } from './orders.js';
+import { withBack, withOrder, withShape, withSize, withoutPart } from './orders.js';
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null && k !== false)); return e; }, HERE = new URL('../../parts/', import.meta.url).href;
-const cap = s => s && s[0].toUpperCase() + s.slice(1), TABS = [['shape', 'Shape'], ['size', 'Size'], ['colour', 'Colour'], ['material', 'Material']], FIRST = 12, PICTURE = { muzzle: 'head', beak: 'head', feet: 'legs', neck: 'body', belly: 'body', back: 'body' };
+const cap = s => s && s[0].toUpperCase() + s.slice(1), TABS = [['shape', 'Shape'], ['size', 'Size'], ['colour', 'Colour'], ['material', 'Material']], FIRST = 12;
 const ICON = { close: 'M6 6l12 12M18 6L6 18', undo: 'M9 5L4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3', reset: 'M4 12a8 8 0 1 0 3-6.200M4 4v5h5', remove: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', words: 'M4 6h16v11H9l-5 4z', search: 'M11 4a7 7 0 1 1 0 14a7 7 0 0 1 0-14M16.500 16.500L21 21' };
 const icon = k => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = `<path d="${ICON[k]}"/>`; return s; };
-let pictures = null; const loadPictures = () => pictures ??= fetch(HERE + 'pictures.json').then(r => r.ok ? r.json() : null).catch(() => null);
 async function possible(part, { genome, decisions }, signal) {
   const r = await fetch('/api/choices', { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-creature-forge': '1' }, body: JSON.stringify({ part, genome, history: decisions || [] }) });
   if (!r.ok) throw new Error('The choices for this part could not be loaded. Close it and tap again.'); return r.json();
 }
 
 export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace } = {}) {
-  let part = null, creature = null, data = null, sheets = null, why = null, tab = 'shape', all = false, busy = false, before = [], stop = null, from = null, last = '';
+  let part = null, creature = null, data = null, why = null, tab = 'shape', all = false, busy = false, before = [], stop = null, from = null, last = '';
   const css = new URL('./panel.css', import.meta.url).href; if (![...document.styleSheets].some(s => s.href === css) && !document.querySelector(`link[href="${css}"]`)) document.head.append(el('link', { rel: 'stylesheet', href: css }));
   box.classList.add('part-panel'); box.hidden = true; box.setAttribute('role', 'dialog');
   const which = el('select', { className: 'pp-which' }), shut = el('button', { type: 'button', className: 'pp-bare', title: 'Close' }, icon('close')), reason = el('div', { className: 'pp-why' }), find = el('input', { type: 'search', placeholder: matchMedia('(max-width: 899px)').matches ? 'Search' : 'Search: owl, gold, long', autocomplete: 'off', spellcheck: false, enterKeyHint: 'search' }), tabs = el('div', { className: 'pp-tabs' }), body = el('div', { className: 'pp-body' }), said = el('p', { className: 'pp-said' }), foot = el('div', { className: 'pp-foot' });
@@ -31,13 +30,9 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
   box.replaceChildren(el('header', {}, el('span', { className: 'pp-name' }, which), shut), reason, el('label', { className: 'pp-find' }, icon('search'), find), tabs, body, said, foot);
 
   // ---- pictures ----
-  const cell = (sheet, i) => { const s = sheets?.sheets?.[sheet]; if (!s || i == null) return null; const p = el('span', { className: 'pp-pic' }); p.style.cssText = `background-image:url(${HERE}${sheet}.webp);background-size:${s.cols * 100}% ${s.rows * 100}%;background-position:${s.cols > 1 ? i % s.cols / (s.cols - 1) * 100 : 0}% ${s.rows > 1 ? Math.floor(i / s.cols) / (s.rows - 1) * 100 : 0}%`; return p; };
-  function look(row) {
-    if (row.iris) { const [w, h] = row.pupil || [.36, .36], p = el('span', { className: 'pp-eye' }); p.style.cssText = `--iris:${row.iris};--w:${Math.min(w, .7) * 100}%;--h:${Math.min(h, .7) * 100}%`; return p; }
-    if (row.fur) { const p = el('span', { className: `pp-fur ${row.pattern || ''} ${row.cover || ''}` }); p.style.cssText = `--a:${row.fur[0]};--b:${row.fur[1]};--c:${row.fur[2]};--ink:${row.ink || 'transparent'}`; return p; }
-    const ids = [row.id, row.like, ...data.shapes.filter(r => r.like === row.id).map(r => r.id)], at = s => sheets?.sheets?.[s]?.at || {}, sheet = [PICTURE[part] || part, 'head'].find(s => ids.some(k => k in at(s))), id = ids.find(k => k in at(sheet)); return cell(sheet, at(sheet)[id]) || el('span', { className: 'pp-pic none', textContent: cap(row.name)[0] });
-  }
-  const close = row => /closest|only kind|flat as I can/.test(row.note || '') ? 'nearest shape' : '', share = row => row.sure ? `Jev: ${Math.round(row.sure * 100)}%` : '';
+  // Each row names its own picture, of its own part and id, with a hash in the address: static/parts/<part>/<id>.webp?v=…
+  const look = row => row.pic ? el('img', { className: 'pp-pic', src: HERE + row.pic, alt: '', loading: 'lazy', decoding: 'async', width: 96, height: 96 }) : el('span', { className: 'pp-pic none', textContent: cap(row.name)[0] });
+  const nearest = row => row.lent ? 'nearest shape' : '', share = row => row.sure ? `Jev: ${Math.round(row.sure * 100)}%` : '';
 
   // ---- doing it ----
   async function apply(edits, text, { back = false, note = '' } = {}) {
@@ -53,11 +48,11 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
 
   // ---- the pieces ----
   // A shape the library describes: its picture and what it looks like.
-  const line = row => { const b = el('button', { type: 'button' }, look(row), el('span', {}, row.looks, share(row) && el('small', { textContent: share(row) }))); b.dataset.id = row.id; b.setAttribute('aria-pressed', String(!!row.now)); b.addEventListener('click', () => { from = row.id; apply(withShape(edits(), row.orders, data.shapes.find(r => r.now && r.orders)?.orders), row.looks); }); return b; };
+  const line = row => { const b = el('button', { type: 'button' }, look(row), el('span', {}, row.looks, share(row) && el('small', { textContent: share(row) }))); b.dataset.id = row.id; b.setAttribute('aria-pressed', String(!!row.now)); b.addEventListener('click', () => { from = row.id; if (part !== 'back') apply(withShape(edits(), row.orders, data.shapes.find(r => r.now && r.orders)?.orders), row.looks); else apply(withBack(edits(), row.off || row.orders), row.off ? `Taken off: ${row.name}` : row.looks); }); return b; };
   const press = (row, text, order, ...kids) => { const b = el('button', { type: 'button' }, ...kids); b.dataset.id = row.id; b.setAttribute('aria-pressed', String(!!row.now)); b.addEventListener('click', () => { from = row.id; choose(order, text, row.note); }); return b; };
-  const tile = row => press(row, nameOf(row), orderOf(row), look(row), el('span', { textContent: cap(row.name) }), (share(row) || find.value && close(row)) && el('small', { textContent: share(row) || close(row) }));
+  const tile = row => press(row, nameOf(row), orderOf(row), look(row), el('span', { textContent: cap(row.name) }), (share(row) || nearest(row)) && el('small', { textContent: [share(row), nearest(row)].filter(Boolean).join(', ') }));
   const dot = row => { const s = el('span', { className: `pp-dot ${row.hex ? '' : row.id}` }); if (row.hex) s.style.setProperty('--dot', row.hex); return press(row, `${cap(data.name)}: ${row.name.toLowerCase()}`, row.order, s, el('span', { textContent: row.name }), row.sure ? el('small', { textContent: share(row) }) : null); };
-  const round = row => { const b = el('span', { className: 'pp-ball' }, cell('balls', sheets?.sheets?.balls?.at?.[row.id])); if (row.hex) b.style.backgroundColor = row.hex; if (!b.firstChild) b.classList.add(row.id); return b; };
+  const round = row => { const b = el('span', { className: 'pp-ball' }, row.pic && look(row)); if (row.hex) b.style.backgroundColor = row.hex; if (!b.firstChild) b.classList.add(row.id); return b; };
   const ball = row => press(row, `${cap(data.name)}: ${row.name.toLowerCase()}`, row.order, round(row), el('span', { textContent: row.name }), row.sure ? el('small', { textContent: share(row) }) : null);
   const group = (title, kind, rows, make) => rows.length ? el('section', {}, title && el('h3', { textContent: title }), el('div', { className: `pp-${kind}` }, ...rows.map(make))) : null;
   function slider(s) {
@@ -73,13 +68,23 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
 
   const kinds = (title, list) => { const told = list.filter(r => r.looks), rest = list.filter(r => !r.looks); return [group(title, 'lines', told, line), group(told.length ? '' : title, 'tiles', rest, tile)]; };
   function shapes() {
-    const best = data.shapes.filter(r => 'sure' in r), told = data.shapes.filter(r => !('sure' in r) && r.looks), rest = data.shapes.filter(r => !('sure' in r) && !r.like && !r.looks), open = [...rest.filter(r => r.now), ...rest.filter(r => !r.now)], out = kinds(best.some(r => r.sure) ? "Jev's best matches" : 'From this creature', best);
+    if (part === 'back') return onBack();
+    const best = data.shapes.filter(r => 'sure' in r), told = data.shapes.filter(r => !('sure' in r) && r.looks), rest = data.shapes.filter(r => !('sure' in r) && !r.like && !r.looks && (!r.lent || r.now)), open = [...rest.filter(r => r.now), ...rest.filter(r => !r.now)], out = kinds(best.some(r => r.sure) ? "Jev's best matches" : 'From this creature', best);
     if (!data.shapes.length) out.push(nothing(data.there ? `There is no other shape for this ${data.name} yet. Size, colour and material can change.` : `This body cannot carry a ${data.name} yet.`));
     out.push(group(best.length ? 'Other shapes' : '', 'lines', told, line)); const title = told.length || best.length ? 'From an animal' : '';
-    if (!all) { out.push(group(title, 'tiles', open.slice(0, FIRST), tile)); if (open.length > FIRST) { const b = el('button', { type: 'button', className: 'pp-more', textContent: `Show all ${open.length}` }); b.addEventListener('click', () => { all = true; draw(); body.querySelector(`[data-id="${CSS.escape(open[FIRST].id)}"]`)?.focus({ preventScroll: true }); }); out.push(b); } }
+    if (!all) { out.push(group(title, 'tiles', open.slice(0, FIRST), tile)); if (open.length > FIRST) out.push(more(open)); }
     else for (const g of new Set(open.map(r => r.group))) out.push(group(g, 'tiles', open.filter(r => r.group === g), tile));
     return out;
   }
+  // The back: everything that can stand on it at once, then the backs of animals. What is pressed is there; press it again to take it off.
+  function onBack() {
+    const told = data.shapes.filter(r => r.orders), out = [...new Set(told.map(r => r.kind))].map(k => group(k, 'lines', told.filter(r => r.kind === k), line));
+    const animals = data.shapes.filter(r => !r.orders && !r.like), open = [...animals.filter(r => 'sure' in r || r.now), ...animals.filter(r => !('sure' in r || r.now))];
+    if (all) for (const g of new Set(open.map(r => r.group))) out.push(group(g, 'tiles', open.filter(r => r.group === g), tile));
+    else { out.push(group('From an animal', 'tiles', open.slice(0, FIRST), tile)); if (open.length > FIRST) out.push(more(open)); }
+    return out;
+  }
+  function more(open) { const b = el('button', { type: 'button', className: 'pp-more', textContent: `Show all ${open.length}` }); b.addEventListener('click', () => { all = true; draw(); body.querySelector(`[data-id="${CSS.escape(open[FIRST].id)}"]`)?.focus({ preventScroll: true }); }); return b; }
   function found(q) {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean), hit = (...t) => words.every(w => t.some(x => x && x.toLowerCase().split(/[\s-]+/).some(y => y.startsWith(w)))), out = [...kinds('Shape', data.shapes.filter(r => hit(r.name, r.full, r.looks || r.group, ...(r.words || []), ...(r.for || []))).slice(0, 60)), group('Colour', 'dots', data.colours.filter(r => hit(r.name, r.id)), dot), group('Made of', 'balls', data.materials.filter(r => hit(r.name, r.id)), ball), group('Growing on it', 'balls', data.coverings.filter(r => hit(r.name, r.id)), ball)];
     const steps = data.sizes.flatMap(s => s.steps.map((x, i) => ({ s, x, i }))).filter(({ s, x, i }) => i !== s.now && x.by !== 1 && (hit(x.words, s.title) || words.some(w => (x.by > 1 ? ['long', 'big', 'large', 'tall', 'heavy', 'fat', 'thick'] : ['short', 'small', 'little', 'thin']).some(k => k.startsWith(w) && w.length > 2))));
@@ -93,11 +98,11 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
     body.replaceChildren(...parts.filter(Boolean)); body.scrollTop = at; if (from) { const b = body.querySelector(`[data-id="${CSS.escape(from)}"]`); (b?.disabled ? b.parentElement.querySelector('button:not(:disabled)') : b)?.focus({ preventScroll: true }); b?.scrollIntoView({ block: 'nearest' }); from = null; }
     const act = (k, label, on, run) => { const b = el('button', { type: 'button', disabled: !on, title: label }, icon(k), el('span', { textContent: label })); b.addEventListener('click', run); return b; };
     const ask = el('button', { type: 'button', className: 'pp-ask' }, icon('words'), el('span', {}, el('b', { textContent: 'Or say it ' }), 'in your own words')); ask.addEventListener('click', () => { const p = part; shutIt(); onAsk?.(p); });
-    foot.replaceChildren(el('div', { className: 'pp-acts' }, act('undo', 'Undo', before.length > 0, () => apply(before.at(-1), last, { back: true })), act('reset', 'As it was born', data.reset.length > 0, () => apply(withoutPart(edits(), data.reset), `${cap(data.name)} as it was born`)), act('remove', 'Remove', !!data.remove, () => choose(data.remove, `No ${data.name}`))), ask);
+    foot.replaceChildren(el('div', { className: 'pp-acts' }, act('undo', 'Undo', before.length > 0, () => apply(before.at(-1), last, { back: true })), act('reset', 'As it was born', data.reset.length > 0, () => apply(withoutPart(edits(), data.reset), `${cap(data.name)} as it was born`)), act('remove', 'Remove', !!data.remove, () => part === 'back' ? apply(withBack(edits(), data.remove), 'A bare back') : choose(data.remove[0], `No ${data.name}`))), ask);
   }
   async function load(quiet = false) {
     stop?.abort(); stop = new AbortController(); const { signal } = stop; if (!quiet) { data = null; body.replaceChildren(el('div', { className: 'pp-wait' }, ...Array.from({ length: 9 }, () => el('i')))); foot.replaceChildren(); tabs.replaceChildren(); }
-    try { const [d, s] = await Promise.all([possible(part, creature, signal), loadPictures()]); if (signal.aborted) return; data = d; sheets = s; if (d.reset) d.reset = [...d.reset]; which.replaceChildren(el('optgroup', { label: 'It has' }, ...d.parts.filter(p => p.there).map(p => new Option(cap(p.name), p.part))), el('optgroup', { label: 'It could have' }, ...d.parts.filter(p => !p.there).map(p => new Option(cap(p.name), p.part)))); which.value = part; draw(); }
+    try { const d = await possible(part, creature, signal); if (signal.aborted) return; data = d; if (d.reset) d.reset = [...d.reset]; which.replaceChildren(el('optgroup', { label: 'It has' }, ...d.parts.filter(p => p.there).map(p => new Option(cap(p.name), p.part))), el('optgroup', { label: 'It could have' }, ...d.parts.filter(p => !p.there).map(p => new Option(cap(p.name), p.part)))); which.value = part; draw(); }
     catch (e) { if (e.name !== 'AbortError') body.replaceChildren(nothing(e.message)); }
   }
   const space = () => { const r = box.hidden ? null : box.getBoundingClientRect(), wide = innerWidth >= 900; onSpace?.(!r ? { right: 0, bottom: 0 } : wide ? { right: Math.round(innerWidth - r.left), bottom: 0 } : { right: 0, bottom: Math.round(innerHeight - r.top) }); };

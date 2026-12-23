@@ -78,6 +78,7 @@ class GenomeBody(BaseModel):
     @field_validator("genome")
     @classmethod
     def genome_valid(cls, v):
+        v = {("carriage" if k == "mood" else k): x for k, x in v.items() if k != "growth_on" and not (k == "mood" and "carriage" in v)}      # names an earlier version saved under: such a creature must stay open
         if not v or set(v) - set(GENES) - {"scoped_properties", "likeness", "sources", "human_build", "edits", "card", "said", "built", "judged", "metres", "carriage", "changes"}:
             raise ValueError("Unknown or empty genome")
         if v.get("hands") == "hooves":                    # creatures forged before this was fixed must stay editable

@@ -2,6 +2,7 @@
 import asyncio
 import copy
 import json
+import re
 import subprocess
 from functools import cache
 from pathlib import Path
@@ -22,7 +23,7 @@ class Jev:
     async def evaluate(self, spec, model):
         self.calls.append(copy.deepcopy(spec)); answers = {}
         for key, q in spec["questions"].items():
-            said = self.says.get(key)
+            said = self.says.get(re.sub(r"_way\d$", "", key))              # every wording of one question gets the same answer
             if q["type"] == "noul": answers[key] = {"noul": (.9 if key.endswith(("_same", "_fits")) else .05) if said is None else float(said)}
             elif q["type"] == "score": level = 2 if said is None else said; answers[key] = {"score": float(level), "probabilities": {str(level): 1.0}}
             else:
