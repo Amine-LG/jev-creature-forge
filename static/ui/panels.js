@@ -1,4 +1,5 @@
 // The menu and its dialogs: credits, the key.
+import { about } from '../about.js';
 import { info, setKey, visitor } from './server.js';
 import { PLACES } from './words.js';
 const $ = id => document.getElementById(id), el = (tag, text = '', props = {}) => Object.assign(document.createElement(tag), { textContent: text, ...props });
@@ -16,7 +17,7 @@ export class Menu {
 }
 
 export async function showCredits() {
-  $('credits-dialog').showModal(); if ($('credits-list').childElementCount) return;
+  $('version').textContent = `version ${about.version}, `; $('credits-dialog').showModal(); if ($('credits-list').childElementCount) return;
   try {
     const { sources } = await (await fetch('/static/assets3d/credits.json')).json();
     $('credits-list').replaceChildren(...Object.values(sources).map(s => { const li = el('li'); li.append(el('a', s.title, { href: s.url, target: '_blank', rel: 'noopener' }), ` by ${s.author}, `, el('a', s.licence, { href: s.licence_url, target: '_blank', rel: 'noopener' }), `. ${s.changes || ''}`); return li; }));

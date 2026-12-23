@@ -1,6 +1,7 @@
 // The download: a creature as one .glb, written from the finished Model alone. Skeleton, skin with its picture,
 // hair cards, wings and horns, eyes, three movements, and the names of the people whose sculptures it is made of.
 import { Glb, png, zip } from './export/files.js';
+import { about } from '../about.js';
 import { loops } from './motion.js';
 import { creditsFor, creditsText, loadCredits, oneLine } from './export/credits.js';
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), srgb = v => 255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -28,11 +29,11 @@ function iris(eye) {
 function eyeMeshes(eyes, scale) { const g = globe(), out = { position: [], normal: [], uv: [], index: [], joints: [], weights: [] }; for (const e of eyes) { const l = Math.hypot(...e.dir) || 1, z = e.dir.map(v => v / l), up = Math.abs(z[1]) > .95 ? [0, 0, -1] : [0, 1, 0], x0 = [up[1] * z[2] - up[2] * z[1], up[2] * z[0] - up[0] * z[2], up[0] * z[1] - up[1] * z[0]], m = Math.hypot(...x0), x = x0.map(v => v / m), y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]], from = out.position.length / 3; for (let i = 0; i < g.position.length; i += 3) for (const [list, k] of [[out.position, e.r], [out.normal, 0]]) { const p = [0, 1, 2].map(c => x[c] * g.position[i] + y[c] * g.position[i + 1] + z[c] * g.position[i + 2]); list.push(...(k ? p.map((v, c) => (e.at[c] + v * k) * scale) : p)); } out.uv.push(...g.uv); out.index.push(...g.index.map(i => i + from)); for (let i = 0; i < g.position.length / 3; i++) { out.joints.push(e.bone, 0, 0, 0); out.weights.push(1, 0, 0, 0); } } return out; }
 
 // Everything a caller may want to show or save next to the file.
-export async function creditsOf(ph, title, book) { const grown = ph?.parts?.horns ? { ...ph, parts: { ...ph.parts, horns: { ...ph.parts.horns, kind: 'grown' } } } : ph, credits = creditsFor(grown, book || await loadCredits()); return { ...credits, line: credits.sources.length ? `Contains modified work: ${oneLine(credits)}` : 'Made with Jev Creature Forge', text: creditsText(credits, { title }) }; }
+export async function creditsOf(ph, title, book, used) { const credits = creditsFor(ph, book || await loadCredits(), used); return { ...credits, line: credits.sources.length ? `Contains modified work: ${oneLine(credits)}` : `Made with ${about.name} by ${about.author}`, text: creditsText(credits, { title }) }; }
 
 export async function toGLB(model, ph, { title = 'Creature', book } = {}) {
-  const box = model.box, tall = model.height || box.max[1] - box.min[1] || 1, scale = (ph?.height_m || 1) / tall, credits = await creditsOf(ph, title, book), n = model.bones.length;
-  const glb = new Glb({ generator: 'Jev Creature Forge', copyright: credits.line, extras: { title, credits: credits.sources, credits_text: credits.text } }), J = glb.json, rough = ROUGH[ph?.cover] ?? .7, clear = !!model.skin?.clear;
+  const box = model.box, tall = model.height || box.max[1] - box.min[1] || 1, scale = (ph?.height_m || 1) / tall, credits = await creditsOf(ph, title, book, model.used), n = model.bones.length;
+  const glb = new Glb({ generator: `${about.name} ${about.version} (${about.repo})`, copyright: credits.line, extras: { title, made_with: `${about.name} by ${about.author}`, source: about.repo, credits: credits.sources, credits_text: credits.text } }), J = glb.json, rough = ROUGH[ph?.cover] ?? .7, clear = !!model.skin?.clear;
   J.scenes[0].name = title; J.scenes[0].extras = { height_m: ph?.height_m };
   // skeleton: one node per bone, standing at its joint, under one root
   const top = glb.add('nodes', { name: 'Skeleton', children: [] }), nodes = model.bones.map(b => glb.add('nodes', { name: b.name })), inverse = new Float32Array(n * 16);
@@ -58,6 +59,6 @@ const save = (blob, name) => { const a = document.createElement('a'), url = URL.
 export const fileName = title => (title || 'creature').normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-').toLowerCase().slice(0, 60) || 'creature';
 // One click, one file. The credits travel inside the .glb; `boxed` saves a .zip that also holds them as CREDITS.txt.
 export async function download(model, ph, title = 'Creature', { boxed = false } = {}) {
-  const blob = await toGLB(model, ph, { title }), name = fileName(title), credits = await creditsOf(ph, title); if (!boxed) { save(blob, `${name}.glb`); return { blob, name: `${name}.glb`, credits: credits.text }; }
+  const blob = await toGLB(model, ph, { title }), name = fileName(title), credits = await creditsOf(ph, title, undefined, model.used); if (!boxed) { save(blob, `${name}.glb`); return { blob, name: `${name}.glb`, credits: credits.text }; }
   const packed = new Blob([await zip([{ name: `${name}.glb`, data: new Uint8Array(await blob.arrayBuffer()) }, { name: 'CREDITS.txt', data: credits.text }])], { type: 'application/zip' }); save(packed, `${name}.zip`); return { blob: packed, name: `${name}.zip`, credits: credits.text };
 }

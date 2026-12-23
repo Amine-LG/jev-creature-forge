@@ -17,6 +17,8 @@ All were modified: re-meshed, cut into parts, reshaped, re-posed, joined and re-
 
 Made by this project, no outside source (animals that live in water): `tools/assets/waters.py` sculpts from cross-sections `head_angler`, `head_crab`, `head_dolphin`, `head_eel`, `head_fish`, `head_hammerhead`, `head_jelly`, `head_lobster`, `head_manta`, `head_orca`, `head_puffer`, `head_ray`, `head_seahorse`, `head_seal`, `head_shark`, `head_squid`, `head_whale`, `tail_lobster`, `trunk_angler`, `trunk_crab`, `trunk_dolphin`, `trunk_eel`, `trunk_fish`, `trunk_goldfish`, `trunk_jelly`, `trunk_lobster`, `trunk_puffer`, `trunk_ray`, `trunk_seahorse`, `trunk_shark`, `trunk_squid`, `trunk_whale`, and `arm_pincer`; `tools/assets/kin.py` sculpts `head_ape`, `head_bovine` and `head_pig` the same way; `tools/assets/beasts.py bare` makes `head_elephant_bare`, the face of an elephant without its trunk. Fins, feelers, lures, arms of a squid and threads of a jellyfish are grown while the body is built (`static/forge3d/assembly/fins.js`, `feelers.js`).
 
+Made by this project, no outside source: the insects, frogs, chameleons, axolotls, snails and octopus bodies, the heads and feet of birds and bats, and the bodies nobody has seen (stilt, lantern, prism, maw, coral). Code models them while the creature is built: `static/forge3d/assembly/registry.js` lists them.
+
 Made by this project, no outside source: `tentacle`, `flipper`, `stalk`, `head_dinosaur` (`tools/assets/sculpt.py` sculpts the dinosaur head), `trunk_arachnid`, `barrel_arachnid`, `head_arachnid`, `fore_arthropod` and `arm_pincer` (`tools/assets/arthropods.py` sculpts the hard-bodied animals), `head_serpent`, `head_crocodile`, `head_turtle`, `head_elephant`, `trunk_serpent`, `trunk_turtle`, `trunk_penguin`, `arm_trunk`, `arm_snout`, `arm_ear` and `trunk_shell` (`tools/assets/beasts.py`) and the wings, horns, antlers and sting (`static/forge3d/skin/extras.js`).
 
 `head_owl` is the barn owl scan with a new face, also from `tools/assets/sculpt.py`. The page loads the light copies in `static/assets3d/lite`, made by `node tools/assets/lite.mjs`.
@@ -56,4 +58,6 @@ Yes. The licences of the seven models were checked again at their source on 23 D
 - **Pictures** in `static/parts`, `static/gallery` and `docs` are drawn by this app from the parts above, so the same credits hold for them.
 - **Sounds and music** are computed in the browser (`static/sound`). There are no sound files.
 
-Jev is a product of TypeSafe. This project uses it and is not made by them.
+- **Icons, the tab icon and the link preview** were drawn for this project. On 23 December 2026 all their lines were compared with nine well-known icon sets (Lucide, Feather, Tabler, Heroicons, Iconoir, Phosphor, Bootstrap, Remix and Ionicons): none is the same.
+
+Jev is a product of TypeSafe. This is an independent project, not affiliated with TypeSafe.

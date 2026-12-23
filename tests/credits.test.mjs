@@ -1,0 +1,19 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFile, readdir } from 'node:fs/promises';
+import { creditsOf, toGLB } from '../static/forge3d/glb.js'; import { assemble } from '../static/forge3d/assembly/assemble.js'; import { loadPart, noting } from '../static/forge3d/assembly/library.js'; import { authors, creditsFor, usedParts } from '../static/forge3d/export/credits.js'; import { parse, tiny } from './tiny-model.mjs';
+const book = JSON.parse(await readFile(new URL('../static/assets3d/credits.json', import.meta.url)));
+
+// Whoever sculpted a part must be named wherever the creature goes (CC BY 4.0). The bodies here are really assembled; what the builder loaded is
+// the truth, also where the plan never names it: an octopus has arms although no plan says "arm_octopus".
+const lite = n => loadPart(n, async n => readFile(new URL(`../static/assets3d/lite/${n}.glb`, import.meta.url))), json = async p => JSON.parse(await readFile(new URL(p, import.meta.url)));
+test('every CC BY part used in a creature is credited in its 3D file, its card and its pictures', async () => {
+  const { model } = tiny(), some = [], met = new Set(), implied = new Set(), whole = new Set(), gallery = new URL('../static/gallery/', import.meta.url); for (const f of (await readdir(gallery)).filter(f => f.endsWith('.json'))) { const c = await json(new URL(f, gallery)); if (c.phenotype?.plan) some.push([f, c.phenotype]); }
+  for (const [k, plan] of Object.entries(await json('./fixtures/people.json'))) if (/octopus|lobster|snail|mermaid|bird/.test(k)) some.push([k, { plan }]); const need = { length: 1, width: 1, depth: 1, chest: 1, hips: 1, arch: 0, pitch: 0, neck: { length: 1, girth: 1, pitch: 0 } };
+  for (const kind of ['bear', 'canine', 'equine', 'feline', 'ungulate']) for (const trunk of ['trunk', 'barrel']) some.push([`${trunk} of a ${kind}`, { plan: { unit: .75, trunk: { part: `${trunk}_${kind}`, ...need }, limbs: ['hind', 'fore'].map((p, at) => ({ part: `${p}_${kind}`, at, role: 'leg', length: 1, thick: 1, foot: 1, splay: 0, spread: 1 })), heads: [{ part: `head_${kind}`, size: 1 }], eyes: { count: 2, size: 1 }, back: [], tail: { part: `tail_${kind}`, length: 1, thick: 1, lift: 0 } } }]);
+  assert.ok(some.length > 25); for (const [name, ph] of some) {
+    const parts = noting(lite); await assemble(ph.plan, parts.load, .08); const said = await creditsOf(ph, name, book, parts.used), told = authors(creditsFor(ph, book, parts.used)), alone = usedParts(ph);
+    for (const p of parts.used) { if (book.grown.includes(p)) continue; const s = book.sources[book.parts[p]]; assert.ok(s, `${name}: nobody is recorded for ${p}`); if (!/^CC BY/.test(s.licence)) continue; met.add(p); if (!alone.includes(p)) implied.add(p); for (const v of [s.author, s.url, s.licence]) assert.ok(said.line.includes(v) && said.text.includes(v), `${name}: ${p} by ${s.author} is not credited in the 3D file`); assert.ok(told.includes(s.author), `${name}: ${s.author} is missing on the card`); }
+    if (!whole.has(said.line)) { whole.add(said.line); if (whole.size < 9 || parts.used.includes('arm_octopus')) { const doc = parse(await (await toGLB({ ...model, used: parts.used }, { ...tiny().ph, plan: ph.plan, parts: {} }, { title: name, book })).arrayBuffer()); assert.equal(doc.asset.copyright, said.line); assert.equal(doc.asset.extras.credits_text, said.text); } }
+  }
+  const all = Object.keys(book.parts).filter(p => p !== 'antler' && /^CC BY/.test(book.sources[book.parts[p]].licence)); assert.deepEqual(all.filter(p => !met.has(p)), [], 'every CC BY part was met'); assert.ok(implied.has('arm_octopus'), 'the arms of an octopus are found although no plan names them');
+  assert.deepEqual(creditsFor({ plan: {}, parts: { horns: { kind: 'antlers' } } }, book), { sources: [], missing: [] }, 'antlers are drawn by our own code');
+});

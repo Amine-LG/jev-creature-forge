@@ -321,7 +321,7 @@ class Edited(Site):
                 one = self.again(id, one)
                 if one is None: done = True; continue
             one = {**one, "who": by, "id": self.prefix + id}
-            if not valid([one]): log.error("The library asks for something that cannot be built: %s", one); told.append("I cannot build that yet, so I left it out."); continue
+            if not valid([one]): log.error("The library asks for something that cannot be built, for %s", id); told.append("I cannot build that yet, so I left it out."); continue
             old = list(self.genome.get("edits") or []); trial = {**self.genome, "edits": add(old, [one])}; report: list[dict] = []; ph = build(trial, self.decisions, report); mine = next((r for r in reversed(report) if r["order"] is one), {"done": False, "note": None, "part": belongs(one)})
             if not mine["done"] and len(trial["edits"]) <= len(old):                                   # it undoes an earlier edit: taking that one back is all there is to do
                 undone = {**self.genome, "edits": trial["edits"][:-1]}; back = build(undone, self.decisions)

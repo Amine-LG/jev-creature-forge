@@ -136,7 +136,9 @@ export class Viewer {
   reset() { this.view.yaw -= Math.round((this.view.yaw - HOME.yaw) / 6.283185) * 6.283185; this.goal = { ...HOME, shift: [0, 0], slow: true }; if (this.calm) this.arrive(1); this.still(); }
   // A picture to keep, drawn beside the screen: as it is seen now, or framed for another size. Without a background it is see-through.
   // raw: the drawing itself instead of a file.
-  async picture({ width, height, raw = false } = {}) { const go = this.hold(); try { const own = this.pictured(width, height); return raw ? own : await png(own); } finally { go(); } }
+  // The creature as it is now: a change that is still growing is finished, and in High the new body is waited for.
+  async present() { this.settle(); const end = performance.now() + 20000; while (this.high?.on && this.worn !== this.newest() && this.choice && performance.now() < end) await Promise.race([this.choice.done.catch(() => {}), nap(1000)]); this.settle(); }
+  async picture({ width, height, raw = false } = {}) { await this.present(); const go = this.hold(); try { const own = this.pictured(width, height); return raw ? own : await png(own); } finally { go(); } }
   // Browsers turn a drawing into a file only while the page does nothing else. A creature that goes on moving kept them waiting for seconds.
   hold() { this.holds = (this.holds || 0) + 1; this.stop(); let once = false; return () => { if (once) return; once = true; if (!--this.holds && this.model) this.wake(); }; }
   pictured(width, height) {

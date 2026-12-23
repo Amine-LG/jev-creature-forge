@@ -9,6 +9,7 @@ Run from the repository root, with the repo venv's Python. Normal checks do not 
 | JS contracts and framing | `npm test` | The builder, movement, the download, saved files, stream and error parsing, and the drawing of the first release |
 | Settings and the real server | `npm run test:settings` | Own isolated server; fake keys saved, never shown again and forgotten; missing key; a saved creature opened through the server; no generation |
 | The page | `npm run test:page` | Own server and stand-ins for Jev, the body and the 3D view, no graphics card: the text stays, one request for a double click, decisions landing, notes and errors, undo, save, quality, background and sound choices remembered, keyboard, four screen sizes. On a slow computer run it in halves: `node tests/page.test.mjs visits` and `... journey` |
+| What people take away | `npm run test:share` | Own servers and the real builder: author, address and credits on the card, under the picture and in the 3D file; a saved creature shows its picture, name and cost before it is opened; right after a change the picture shows the new body |
 | Every frame of every dance | `npm run test:dance` | Eleven kinds of body in five styles: nothing jumps, slides, or goes through the floor. `npm test` runs a short version |
 
 Install `requirements-dev.txt` for Python tests. Browser tests additionally need `npm ci` and `npx playwright install chromium`. `FORGE_PYTHON` overrides the interpreter used by the settings test. `FORGE_CHROME` names another browser. `FORGE_SCREENSHOTS=/some/folder` makes the page test save its pictures. Open the app with `?mock=1` to use the page with stand-ins for everything, `?mock=view` to keep the real server and replace only the 3D part, and `?dev=1` for real timings and the creature without Jev's answers.
@@ -51,3 +52,7 @@ These make files to judge with your own eyes and ears. They need no key unless y
 ## The README's pictures
 
 Where each comes from: [readme-evidence.md](readme-evidence.md). Generated test screenshots stay in `artifacts/`; do not add whole timestamped galleries to public documentation.
+
+## What a public server says
+
+`tests/test_release.py` starts the app in public mode, sends it damaged creatures, and fails when a word of a visitor reaches the output. Everything that server wrote is kept in `artifacts/public-output`: `output.txt` is its own log, and `errors-in-full.txt` has every error with all its words, which the log leaves out. `FORGE_TEST_ERRORS=/some/file` does the same for a server you start yourself. It is for tests: never set it where strangers are served.

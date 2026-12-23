@@ -19,6 +19,7 @@ from .crosses import EARS, FLIERS, HUMAN, LEATHER, body as anatomy, family
 from . import library as shelf
 from .bodies_land import ALIENS
 from .clothes import STUFFS, an, don, outfit_name
+from .quiet import places
 from .species import everyday, families, having, library, measures
 
 log = logging.getLogger("creature")
@@ -1374,8 +1375,8 @@ def revise(ph: dict, orders: list[dict] | None, report: list | None = None) -> d
         except Cannot as no:
             if report is not None: report.append({"order": o, "done": False, "note": str(no)})
             continue
-        except (KeyError, IndexError, TypeError, AttributeError, ValueError, ZeroDivisionError):                # the order needs something this body does not have (any more): said, and the creature stays whole. The log keeps the place.
-            log.exception("An order could not be carried out: %s", {k: v for k, v in o.items() if k != "id"})
+        except (KeyError, IndexError, TypeError, AttributeError, ValueError, ZeroDivisionError) as broken:                # the order needs something this body does not have (any more): said, and the creature stays whole. The log keeps the place.
+            log.error("An order of the kind %s could not be carried out: %s", o["do"] if o["do"] in DO else "?", places(broken))
             if report is not None: report.append({"order": o, "done": False, "note": "That does not fit this body any more, so I left it as it was.", "broken": True})
             continue
         part = belongs(o); kind = (trial["parts"].get(part) or {}).get("kind") if part in {"trunk", "shell"} else None

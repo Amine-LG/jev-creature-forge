@@ -8,7 +8,7 @@ from typing import AsyncIterator
 
 from jev_lab.core import BudgetLedger, JevRequestError, SemanticEngine, utc_now
 
-from . import compile, price, questions as Q
+from . import compile, price, questions as Q, visitors
 from .config import MODEL
 from .migrations import CURRENT_GENOME_VERSION
 from .phenotype import build as build_phenotype
@@ -74,7 +74,8 @@ async def generate(prompt: str, judged: dict | None = None, after: int = 0) -> A
             if row.get("status") != "ok": raise JevRequestError(row)
             receipts.append(public_receipt(row)); judged = Q.add(judged, asked, row["response"]["answers"])
             raw.append({"name": f"Round {level}", "ms": round((time.monotonic() - began) * 1000), **{k: receipts[-1].get(k) for k in ("input_tokens", "output_tokens")}, "cost_usd": receipts[-1]["reported_cost_usd"] or receipts[-1]["estimated_cost_usd"], "request": request, "response": row["response"]["answers"]})
-            items = compile.rows(judged, level); note_flat(folder(run_id).parent, items); tree_rows.append({"level": level, "title": Q.TITLES[level], "items": items}); yield {"type": "decisions", **tree_rows[-1], "spent": spent(receipts[-1])}
+            items = compile.rows(judged, level);  tree_rows.append({"level": level, "title": Q.TITLES[level], "items": items}); yield {"type": "decisions", **tree_rows[-1], "spent": spent(receipts[-1])}
+            if not visitors.PUBLIC: note_flat(folder(run_id).parent, items)          # these questions can quote the words, so a public site keeps none
             if level == 1: yield {"type": "stage", "stage": "choosing"}
         made = compile.compile(judged); genome = made["genome"]; genome["card"] = card_of(judged); rows, decisions = made["rows"], made["decisions"]; phenotype = build_phenotype(genome, decisions)
         tree_rows = [{"level": level, "title": Q.TITLES[level], "items": [r for r in rows if r["level"] == level]} for level in Q.ROUNDS if any(r["level"] == level for r in rows)]

@@ -1,0 +1,32 @@
+Creature Forge
+Copyright (c) 2026 Amine-LG and contributors
+https://github.com/Amine-LG/jev-creature-forge
+
+The MIT licence in LICENSE covers the code of this project and the parts it made itself.
+Work by other people keeps its own licence. ASSETS.md lists every item with its source.
+
+3D models, changed: cut into parts, reshaped, joined and coloured anew
+  CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+    Fennec Fox, by yanix
+    Free strong lioness - 4k, by Pedro B. Goulart
+    deer_full body, by zcxsad1
+    FREE Horse 3D model, by DinoReplicas
+    Sculpting Shack - Bear, by Pat Crandley
+    Octopus Tentacle, by Daniel Gryningstjerna
+  CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+    MakeHuman base mesh, by the MakeHuman community
+    Barn owl, by Virtual Museums of Małopolska
+    Skies and grounds, from Poly Haven
+
+Pictures, cards, videos and 3D files made with these models need the CC BY credits too.
+The app writes them into every card, picture and 3D file it saves.
+
+Measurements and quoted sentences from Wikipedia (backend/species.json, tools/species)
+  CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+
+Software and fonts, each with its licence beside it
+  three.js, MIT (static/vendor/three/LICENSE)
+  meshoptimizer, MIT (static/vendor/three/addons/libs/LICENSE.meshoptimizer)
+  Bricolage Grotesque, SIL Open Font License 1.1 (static/ui/fonts/OFL.txt)
+
+Jev is a model by TypeSafe. This is an independent project, not affiliated with TypeSafe.

@@ -19,7 +19,8 @@ import { Room, fit } from './ui/room.js';
 import { prefs } from './ui/prefs.js';
 import { creatures } from './ui/creature.js';
 import { sound } from './sound/index.js';
-import { paid, paidLine, session, sessionLine } from './ui/money.js';
+import { money, paid, paidLine, session, sessionLine } from './ui/money.js';
+import { thumb } from './ui/library/thumb.js';
 import { mountVersus } from './ui/versus.js';
 import { mountLayers } from './ui/layers.js';
 
@@ -219,11 +220,15 @@ $('surprise').addEventListener('click', e => { if (e.detail > 1) return; const w
 // Saving things. A failure is told in the same place as every other one.
 async function keepFile(button, work) { const label = button.querySelector('span') || button, words = label.textContent; button.disabled = true; if (button.id === 'download') label.textContent = 'Saving…'; try { await painted(); await work(); if (button.id !== 'card') sound.play('save'); } catch (e) { if (dev || mock) console.info(e); progress.error('That could not be saved.', () => { progress.clear(); keepFile(button, work); }); } finally { label.textContent = words; sync(); } }
 $('download').addEventListener('click', () => keepFile($('download'), async () => (await import(from + 'glb.js')).download(state.model, state.phenotype, title())));
-$('picture').addEventListener('click', () => keepFile($('picture'), async () => save(fileName(title()) + '.png', await viewer.picture())));
-$('save').addEventListener('click', () => keepFile($('save'), async () => save(fileName(title()) + '.recipe.json', pack(state))));
+$('picture').addEventListener('click', () => keepFile($('picture'), async () => { const [{ signed }, authors, picture] = await Promise.all([import('./ui/card.js'), makers(), viewer.picture({ raw: true })]); save(fileName(title()) + '.png', await signed(picture, { authors })); }));
+$('save').addEventListener('click', () => keepFile($('save'), async () => save(fileName(title()) + '.recipe.json', pack({ ...state, name: title(), picture: await thumb(small).catch(() => '') }))));
+// Whose sculptures are in this creature: its licence asks for their names on every card and picture. Without the list nothing is saved.
+const makers = async () => { const { authors, creditsFor, loadCredits } = await import('./forge3d/export/credits.js'); return authors(creditsFor(state.phenotype || {}, await loadCredits(), state.model?.used)); };
+// The last change in words: what was typed, or what was tapped.
+const last = () => state.change?.words || (state.change?.changes || []).map(c => c.text).filter(Boolean).slice(0, 3).join(' ');
 let made = null;
 $('card').addEventListener('click', () => keepFile($('card'), async () => {
-  const { card } = await import('./ui/card.js'), go = viewer.hold(), blob = await viewer.picture({ width: 1200, height: 883, raw: true }).then(picture => card({ picture, name: title(), prompt: state.prompt, manner: manner(), ratings: state.phenotype.ratings, said: said() })).finally(go), img = $('card-picture'); if (img.src) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(blob); img.alt = `Card of ${title()}: ${state.prompt}`;
+  const [{ card }, authors] = await Promise.all([import('./ui/card.js'), makers(), viewer.present?.()]), go = viewer.hold(), blob = await card({ draw: (width, height) => viewer.picture({ width, height, raw: true }), name: title(), prompt: state.prompt, edit: last(), manner: manner(), ratings: state.phenotype.ratings, said: said(), cost: state.facts?.cost > 0 ? `Jev cost ${money(state.facts.cost)}` : '', authors }).finally(go), img = $('card-picture'); if (img.src) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(blob); img.alt = `Card of ${title()}: ${state.prompt}`;
   made = new File([blob], fileName(title()) + '-card.png', { type: 'image/png' }); $('card-share').hidden = !navigator.canShare?.({ files: [made] }); $('card-dialog').showModal(); $('card-save').focus();
 }));
 $('card-save').addEventListener('click', () => save(made.name, made)); $('card-share').addEventListener('click', () => navigator.share({ files: [made], title: title() }).catch(e => { if (e.name !== 'AbortError') save(made.name, made); }));

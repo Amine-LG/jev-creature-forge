@@ -110,7 +110,7 @@ class Site:
         done = False
         for o in orders:
             o = {**o, "who": "you" if id in self.j.instead else who, "id": id}
-            if not valid([o]): log.error("The library asks for something that cannot be built: %s", o); self.j.did.setdefault(id, []).append("I cannot build that yet, so I left it out."); continue
+            if not valid([o]): log.error("The library asks for something that cannot be built, for %s", id); self.j.did.setdefault(id, []).append("I cannot build that yet, so I left it out."); continue
             report: list[dict] = []; ph = revise(self.ph, [o], report); r = report[-1]; told = self.j.did.setdefault(id, [])
             if r["done"]: self.ph = ph; self.orders.append(o); self.j.part.setdefault(id, r["part"]); done = True
             if who == "words": told += [t for t in (r.get("text"), r["note"]) if t]; self.j.notes += [r["note"]] if r["done"] and r["note"] else []

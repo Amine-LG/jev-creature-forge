@@ -7,12 +7,12 @@ import sqlite3
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import visitors
-from .assets import Assets
+from . import about, quiet, visitors
+from .assets import Assets, Smaller
 from .config import ROOT, MODEL, LEDGER, PASS_ID, PASS_SOFT_CAP
 from .card import valid as valid_card
 from .choices import choices
@@ -33,10 +33,12 @@ from .scopes import validate_properties
 from jev_lab.core import BudgetExceeded, BudgetLedger, JevRequestError
 
 app = FastAPI(
-    title="Jev Creature Forge",
-    description="Local semantic creature compiler powered by Jev and deterministic 3D anatomy.",
-    version="2.0.0",
+    title=about.ABOUT["name"],
+    description=f"Describe a creature. Jev, a model by TypeSafe, decides what it is; code builds it. By {about.ABOUT['author']}, {about.ABOUT['repo']}",
+    version=about.VERSION,
 )
+if visitors.PUBLIC: quiet.hush(); visitors.sweep()
+app.add_middleware(Smaller)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver", *visitors.HOSTS])
 app.mount("/static", Assets(directory=ROOT / "static", long=visitors.PUBLIC), name="static")
 
@@ -66,7 +68,7 @@ class PromptRequest(BaseModel):
 
 
 class GenerateRequest(PromptRequest):
-    pass
+    prompt: str = Field(min_length=2, max_length=500)                # as long as the page allows; PromptRequest keeps older, longer ones open for changes
 
 
 class GenomeBody(BaseModel):
@@ -184,6 +186,8 @@ class LookRequest(GenomeBody):
     image: str = Field(max_length=9_000_000)
 
 
+DAMAGED = "This creature is damaged or too old, so it cannot be opened."
+OPENS = {"/api/phenotype", "/api/choices", "/api/versus", "/api/switch", "/api/whatif"}      # pure code: what breaks there is the creature that was sent
 SAFE = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY"}
 
 
@@ -191,7 +195,7 @@ SAFE = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "
 async def local_guard(request: Request, call_next):
     if request.method == "POST":
         origin = request.headers.get("origin")
-        allowed_origins = {"http://127.0.0.1:8050", "http://localhost:8050", *(f"https://{h}" for h in visitors.HOSTS)}
+        allowed_origins = {"http://127.0.0.1:8050", "http://localhost:8050", *(f"{scheme}://{h}" for h in visitors.HOSTS for scheme in ("https", "http"))}
         if request.url.hostname in {"localhost", "127.0.0.1"}:
             allowed_origins.add(f"{request.url.scheme}://{request.url.netloc}")
         if request.headers.get("x-creature-forge") != "1" or (origin and origin not in allowed_origins):
@@ -199,7 +203,11 @@ async def local_guard(request: Request, call_next):
         size = request.headers.get("content-length", "")
         if not size.isdigit() or int(size) > (9_500_000 if request.url.path == "/api/look" else 2_000_000):
             return JSONResponse({"detail": "This request is too large."}, status_code=413)
-    response = await call_next(request)
+    try: response = await call_next(request)
+    except (OSError, sqlite3.Error): response = JSONResponse({"detail": STORAGE_ERROR}, status_code=503)
+    except Exception as error:                                       # told by kind and place only: the words of an error can quote what was sent
+        quiet.log.error("%s %s", request.url.path, quiet.places(error))
+        response = JSONResponse({"detail": DAMAGED}, status_code=422) if request.url.path in OPENS else JSONResponse({"detail": "Something went wrong. Try again."}, status_code=500)
     response.headers.update(SAFE)
     if request.url.path == "/": response.headers["Cache-Control"] = "no-cache"
     return response
@@ -214,8 +222,8 @@ async def invalid_request(request: Request, error: RequestValidationError):
 
 
 @app.get("/")
-async def index():
-    return FileResponse(ROOT / "static/index.html")
+async def index(request: Request):
+    return HTMLResponse(about.page(f"https://{visitors.HOSTS[0]}" if visitors.HOSTS else str(request.base_url).rstrip("/")), headers={"Cache-Control": "no-cache"})
 
 
 @app.exception_handler(OSError)

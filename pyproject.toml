@@ -3,17 +3,21 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "jev-creature-forge"
-version = "1.2.0"
+name = "creature-forge"
+version = "2.0.0"
 description = "Turns a sentence into a living 3D creature: Jev decides what your words mean, code builds the body"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}
+authors = [{name = "Amine-LG"}]
 dependencies = [
   "typesafe-sdk==0.7.6",
   "fastapi==0.141.1",
   "uvicorn==0.53.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/Amine-LG/jev-creature-forge"
 
 [project.optional-dependencies]
 dev = ["pytest==9.0.2", "httpx==0.28.1"]

@@ -43,7 +43,7 @@ export function creature(raw) {
   const list = Array.isArray(raw.versions) ? raw.versions : [{ ...raw, id: null, parent: null, kind: 'open', words: raw.prompt, thumb: raw.picture }]; if (!list.length || list.length > LIMITS.versions) return null;
   const versions = [], bodies = [], ids = new Set(); for (const r of list) { const v = version(r); if (!v || ids.has(v.head.id)) continue; if (!ids.has(v.head.parent)) v.head.parent = versions[0]?.id || null; ids.add(v.head.id); versions.push(v.head); bodies.push(v.body); }
   if (!versions.length) return null; const now = Date.now(); for (const v of versions) v.at ||= time(raw.at) || now;
-  return { head: { id: known(raw.id) || fresh(), prompt: raw.prompt, name: text(raw.name, LIMITS.name), made: time(raw.made) || versions[0].at, at: time(raw.at) || versions.at(-1).at, now: ids.has(raw.now) ? raw.now : versions.at(-1).id, versions }, bodies };
+  return { head: { id: known(raw.id) || fresh(), prompt: raw.prompt, name: text(raw.name, LIMITS.name) || text(raw.genome?.card?.name, LIMITS.name), made: time(raw.made) || versions[0].at, at: time(raw.at) || versions.at(-1).at, now: ids.has(raw.now) ? raw.now : versions.at(-1).id, versions }, bodies };
 }
 // A whole file: a library, one creature for the catalogue, or one saved creature. Returns what could be read and how many could not.
 export function read(words) {

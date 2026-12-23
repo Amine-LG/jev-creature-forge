@@ -14,6 +14,7 @@ test('every sculpted part has a complete credit', async () => {
   for (const f of files) if (!book.grown.includes(f)) assert.ok(book.sources[book.parts[f]], `${f} needs a line in static/assets3d/credits.json`);
   for (const [k, s] of Object.entries(book.sources)) { for (const field of ['title', 'author', 'url', 'licence', 'licence_url']) assert.ok(s[field], `${k} has no ${field}`); assert.match(s.url, /^https:\/\//); }
 });
+test('a part made by our own code is known as such', async () => { const { grownParts } = await import('../static/forge3d/assembly/registry.js'); assert.ok(Object.keys(grownParts).length > 50); assert.deepEqual(Object.keys(grownParts).filter(p => !book.grown.includes(p)), [], 'these would be reported as parts without an author'); });
 test('the credits of a creature name what it uses, and an unknown part is reported', async () => {
   const wolf = await json('tests/fixtures/export/wolf.json'), c = creditsFor(wolf, book), text = creditsText(c, { title: 'Wolf' }); assert.ok(usedParts(wolf).length > 3); assert.deepEqual(c.missing, []); assert.ok(c.sources.length);
   for (const s of c.sources) for (const v of [s.author, s.title, s.url, s.licence]) assert.ok(text.includes(v)); assert.match(text, /modified/i);

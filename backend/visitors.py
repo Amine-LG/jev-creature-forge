@@ -115,5 +115,10 @@ def forget(run_id: str | None) -> None:
     if PUBLIC and run_id and run_id.replace("-", "").replace("_", "").isalnum(): shutil.rmtree(config.DATA / "passing" / run_id, ignore_errors=True)
 
 
+def sweep() -> None:
+    """At the start of a public site: what a server that was killed in the middle of a creature could not delete itself."""
+    if PUBLIC: shutil.rmtree(config.DATA / "passing", ignore_errors=True)
+
+
 def status(request) -> dict:
     return {"public": True, "shared_left": day().left(visitor(request)) if PER_DAY and own_key() else 0}

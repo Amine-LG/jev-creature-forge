@@ -24,3 +24,5 @@ export async function readPart(buffer) {
 const store = new Map();
 // A part comes from its file, or from the rule that sculpts it (registry.js); nobody behind this line can tell which.
 export function loadPart(name, fetcher = async n => (await fetch(`/static/assets3d/lite/${n}.glb`)).arrayBuffer()) { if (!store.has(name)) { const make = Object.hasOwn(grownParts, name) && grownParts[name], job = make ? Promise.resolve().then(() => make({ name, height: .75, REGION, load: n => loadPart(n, fetcher) })).then(p => complete(p, name)) : fetcher(name).then(readPart); job.catch(() => store.delete(name)); store.set(name, job); } return store.get(name); }
+// A loader that writes down what it was asked for: these names decide whose work is credited on a card, a picture and a 3D file.
+export const noting = load => { const names = new Set(); return { load: name => { names.add(name); return load(name); }, get used() { return [...names].sort(); } }; };

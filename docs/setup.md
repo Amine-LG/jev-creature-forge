@@ -73,6 +73,7 @@ Prepared and tested on one computer with several visitors at once. It has not ru
 |---|---|
 | `FORGE_PUBLIC=1` | Visitors use their own key. The key of the server is never used for them. |
 | `FORGE_HOSTS=creatures.example` | The addresses the page may be opened under. Requests from other pages are refused. |
+| `FORGE_ADDRESS=creatures.example` | The address written on cards and saved pictures. Without it, the address of this repository. |
 | `FORGE_BIND`, `FORGE_PORT` | Where the app listens. Leave it on `127.0.0.1` behind a proxy. |
 | `FORGE_BEHIND_PROXY=1` | Believe the visitor's address that your proxy passes on. Only with a proxy of your own. |
 | `FORGE_AT_ONCE=12` | How many creatures may be made at the same moment. |

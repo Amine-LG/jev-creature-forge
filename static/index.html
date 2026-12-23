@@ -6,7 +6,19 @@
   <title>Creature Forge</title>
   <meta name="description" content="Describe a creature in your own words and see it in 3D. Turn it, change it, keep it.">
   <meta name="theme-color" content="#25330e">
-  <link rel="icon" href="data:,">
+  <meta name="forge-address" content="">
+  <link rel="icon" href="/static/ui/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/ui/icon-180.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Creature Forge">
+  <meta property="og:title" content="Creature Forge">
+  <meta property="og:description" content="Describe a creature. Jev decides what it is. Your browser builds it.">
+  <meta property="og:url" content="http://127.0.0.1:8050/">
+  <meta property="og:image" content="http://127.0.0.1:8050/static/ui/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Creatures made from one sentence each: an elephant of cooling lava, an owl crossed with an octopus, a red dragon">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/static/ui/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/ui/page.css">
   <link rel="stylesheet" href="/static/ui/library/library.css">
@@ -28,7 +40,8 @@
     <!-- Jev deciding, as a tree that grows out of your words (ui/tree). -->
     <div id="tree"></div>
     <section class="empty" id="empty" aria-labelledby="empty-title">
-      <h2 id="empty-title">What shall live here?</h2>
+      <div><h2 id="empty-title">What shall live here?</h2>
+      <p class="by">Made by <a href="https://github.com/Amine-LG" target="_blank" rel="noopener">Amine-LG</a><a href="https://github.com/Amine-LG/jev-creature-forge" target="_blank" rel="noopener">Source code</a></p></div>
       <div class="ideas" id="ideas" role="group" aria-label="Ideas to start with"></div>
     </section>
   </main>
@@ -134,7 +147,8 @@
 
   <dialog id="credits-dialog" aria-labelledby="credits-title">
     <header><h2 id="credits-title">Credits</h2><button class="bare back" type="button" data-close aria-label="Back"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span>Back</span></button></header>
-    <p>Jev reads your words and decides what they mean. Code builds the creature.</p>
+    <p>Made by <a href="https://github.com/Amine-LG" target="_blank" rel="noopener">Amine-LG</a>. <a href="https://github.com/Amine-LG/jev-creature-forge" target="_blank" rel="noopener">Source code on GitHub</a>, <span id="version"></span>code under the MIT licence.</p>
+    <p>Jev, a model by TypeSafe, reads your words and decides what they mean. Code builds the creature. This is an independent project, not affiliated with TypeSafe.</p>
     <p>Some body parts began as these 3D models:</p>
     <ul id="credits-list"></ul>
   </dialog>

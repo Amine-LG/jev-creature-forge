@@ -1,1 +1,1 @@
-"""Jev Creature Forge backend."""
+"""Creature Forge backend."""

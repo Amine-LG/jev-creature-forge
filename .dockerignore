@@ -5,6 +5,9 @@
 !jev_lab
 !library
 !static
+!LICENSE
+!NOTICE
+!ASSETS.md
 **/__pycache__
 **/.env*
 **/*.key
