@@ -1,0 +1,17 @@
+// A creature Jev judged earlier, forged once more in the browser: the same rounds, one after the other, as a real run sends them. No Jev call.
+//   await replay(page, 'old-gull', { gap: 900, last: 1500 })      before page.goto(). Everything else still goes to the real server.
+// The ready-made creatures bring the answers. An edit is answered with a real change of size and the first round of another creature.
+import { readFileSync } from 'node:fs';
+const read = name => JSON.parse(readFileSync(new URL(`../static/gallery/${name}.json`, import.meta.url)));
+export async function replay(page, name, { gap = 900, last = 1200, other = 'coral-the-second-best' } = {}) {
+  await page.addInitScript(({ kept, second, gap, last }) => {
+    const native = window.fetch.bind(window), wait = ms => new Promise(ok => setTimeout(ok, ms)), line = e => new TextEncoder().encode(JSON.stringify(e) + '\n'); window.asked = [];
+    window.fetch = async (path, init = {}) => {
+      if (path !== '/api/generate' && path !== '/api/edit') return native(path, init); const body = JSON.parse(init.body), edit = path === '/api/edit'; window.asked.push(body.instruction || body.prompt);
+      const change = { do: 'scale', part: 'head', by: 1.4 }, genome = edit ? { ...body.genome, edits: [...(body.genome.edits || []), change] } : kept.genome, history = edit ? body.history : kept.decisions;
+      const r = await native('/api/phenotype', { method: 'POST', headers: init.headers, body: JSON.stringify({ genome, history }) }), built = await r.json(), tree = edit ? [{ ...second.tree[0], items: second.tree.flatMap(l => l.items).slice(0, 9) }] : kept.tree;
+      const done = { type: 'done', ...built, decisions: history, tree, totals: { requests: edit ? 1 : 6, reported_cost_usd: edit ? .0004 : .00058 }, ...(edit ? { changes: [{ part: 'head', text: 'A bigger head', order: change }] } : {}) };
+      return new Response(new ReadableStream({ async start(c) { let over = false; init.signal?.addEventListener('abort', () => { over = true; try { c.error(new DOMException('Stopped', 'AbortError')); } catch { /* ended already */ } }); c.enqueue(line({ type: 'start' })); for (const l of tree) { await wait(gap); if (over) return; c.enqueue(line({ type: 'decisions', ...l })); } await wait(last); if (over) return; c.enqueue(line(done)); c.close(); } }));
+    };
+  }, { kept: read(name), second: read(other), gap, last });
+}

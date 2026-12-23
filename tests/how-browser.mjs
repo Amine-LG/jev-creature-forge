@@ -1,4 +1,4 @@
-// "How Jev made this" in a real browser, with made-up rows in the shape of ARCHITECTURE.md. No server and no Jev.
+// "How Jev made it" in a real browser, with made-up rows in the shape of ARCHITECTURE.md. No server and no Jev.
 // Run: node tests/how-browser.mjs     Pictures: FORGE_SCREENSHOTS=/some/folder
 import assert from 'node:assert/strict'; import { createServer } from 'node:http'; import { existsSync, mkdirSync } from 'node:fs'; import { readFile } from 'node:fs/promises'; import { extname } from 'node:path'; import { chromium } from 'playwright';
 const root = new URL('../', import.meta.url), types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2' }, shots = process.env.FORGE_SCREENSHOTS; if (shots) mkdirSync(shots, { recursive: true });

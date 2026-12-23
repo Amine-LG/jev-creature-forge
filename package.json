@@ -21,7 +21,8 @@
     "test:page": "node tests/page.test.mjs",
     "test:library": "node tests/library-browser.mjs && node tests/tree-browser.mjs && node tests/how-browser.mjs",
     "test:settings": "node tests/settings-browser.mjs",
-    "test:share": "node tests/share-browser.mjs"
+    "test:share": "node tests/share-browser.mjs",
+    "test:phone": "node tests/phone-browser.mjs"
   },
   "devDependencies": {
     "@gltf-transform/cli": "4.5.1",

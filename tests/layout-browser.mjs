@@ -1,4 +1,4 @@
-// Nothing is cut off and nothing lies on top of something else: every view and panel, at the four sizes the page is made for.
+// Nothing is cut off and nothing lies on top of something else: every view and panel, at the six sizes the page is made for.
 // Against a real, isolated server with a ready-made creature. No Jev call. Run: node tests/layout-browser.mjs [WIDTHxHEIGHT ...]
 // FORGE_URL=http://127.0.0.1:8061 uses a running server, FORGE_SCREENSHOTS=/some/folder keeps a picture of every view, FORGE_PYTHON names the python.
 import { spawn } from 'node:child_process';
@@ -8,7 +8,7 @@ import { mkdtemp, mkdir } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { chromium } from 'playwright';
 
-const SIZES = process.argv.slice(2).length ? process.argv.slice(2) : ['1366x768', '1920x1080', '390x844', '360x640'];
+const SIZES = process.argv.slice(2).length ? process.argv.slice(2) : ['1366x768', '1920x1080', '390x844', '360x640', '844x390', '820x1180'];
 const shots = process.env.FORGE_SCREENSHOTS; if (shots) mkdirSync(shots, { recursive: true });
 let server = null, stopped = null, base = process.env.FORGE_URL;
 if (!base) {
@@ -25,7 +25,8 @@ function audit() {
   const items = [];
   for (const e of (modal || document.body).querySelectorAll('*')) {
     const control = e.matches('button, a[href], input, textarea, select'), text = [...e.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
-    if (!control && !text.length || e.matches('option, optgroup, script, style') || !seen(e) || !control && e.closest('button, a[href], select')) continue;
+    if (!control && !text.length || e.matches('option, optgroup, script, style, .tw-win i') ||      // .tw-win i: the same words once more, fading out while an answer lights up
+      !seen(e) || !control && e.closest('button, a[href], select')) continue;
     let rects;
     if (control) rects = [...e.getClientRects()];             // a link over two lines is two boxes, not the one around both
     // A line of text is as high as its line, not as the tallest letter the font could draw.
@@ -77,14 +78,13 @@ try {
     const still = async () => { await wait(200); await page.waitForFunction(() => !CreatureForge.state.busy, null, { timeout: 40000 }); };
     const press = selector => page.evaluate(s => document.querySelector(s)?.click(), selector);
     const escape = async () => { await page.keyboard.press('Escape'); await wait(350); };
-    await page.goto(base); await page.waitForFunction(() => window.CreatureForge?.viewer && document.querySelector('#shelf button'), null, { timeout: 40000 }); await look('empty');
-    await page.evaluate(() => document.querySelector('#shelf button[data-id*="dragon"], #shelf button').click()); await still(); await page.waitForFunction(() => CreatureForge.state.model); await wait(1500); await look('creature');
+    await page.goto(base); await page.waitForFunction(() => window.CreatureForge?.viewer && document.querySelector('#shelf button'), null, { timeout: 100000 }); await look('empty');
+    await page.evaluate(() => document.querySelector('#shelf button[data-id*="dragon"], #shelf button').click()); await still(); await page.waitForFunction(() => CreatureForge.state.model, null, { timeout: 100000 }); await wait(1500); await look('creature');
     if (await page.locator('#more').isVisible()) { await press('#more'); await look('card-open'); await press('#more'); }
     await press('[data-move="dance"]'); await look('dance'); await press('[data-move="rest"]');
     await press('#menu-button'); await look('settings'); await page.evaluate(() => { document.querySelector('#menu').scrollTop = 1e6; }); await look('settings-end'); await press('#menu-close');
     await press('#creatures'); await page.waitForSelector('dialog.lib[open]'); await look('library'); await press('#lib-tab-ready'); await look('library-ready'); await escape();
-    if (await page.locator('#more').isVisible()) await press('#more');
-    await press('#why'); await look('how'); await press('.hw-foot button:nth-last-child(2)'); await wait(3500); if (await page.locator('#tree-close').isVisible()) await look('grew'); await press('#tree-close'); await escape();
+    await press('#why'); await wait(500); await look('tree'); await press('#tree-all'); await look('how'); await page.locator('.hw-foot button', { hasText: 'Watch it grow' }).click(); await wait(3500); if (await page.locator('#tree-close').isVisible()) await look('grew'); await press('#tree-close'); await escape();
     if (await page.locator('#versus').isVisible()) { await press('#versus'); await look('why-jev'); await press('#versus-dialog button'); }
     await page.evaluate(() => CreatureForge.viewer.onPart('head')); await wait(1200); await look('part'); await escape(); await escape();
     await press('#card'); await page.waitForSelector('#card-dialog[open]'); await look('card'); await escape();
@@ -92,7 +92,7 @@ try {
     await press('#settings'); await wait(300); await look('key'); await escape();
     // A long history: many versions of this creature, kept the way the page keeps them.
     await page.evaluate(async () => { const s = CreatureForge.state, picture = () => CreatureForge.viewer.picture({ width: 96, height: 96 }); let e = { id: s.id, prompt: s.prompt, name: 'Many versions', genome: s.genome, decisions: s.decisions, phenotype: s.phenotype, landed: [], picture }; for (let i = 0; i < 16; i++) CreatureForge.library.record({ ...e, kind: i ? 'edit' : 'new', words: i ? `make the tail a little longer, time ${i}` : '' }); });
-    await page.waitForSelector('#timeline .tl-stop >> nth=15', { timeout: 20000 }).catch(() => failures.push(`${size} versions: fewer than sixteen versions shown`)); await wait(1000); await look('versions');
+    if (phone) { await page.waitForSelector('#versions', { state: 'visible', timeout: 20000 }).catch(() => {}); await press('#versions'); } await page.waitForSelector('#timeline .tl-stop >> nth=15', { timeout: 20000 }).catch(() => failures.push(`${size} versions: fewer than sixteen versions shown`)); await wait(1000); await look('versions');
     // Every version can be reached: the wheel goes to the first and back to the last.
     const inSight = i => page.evaluate(i => { const l = document.querySelector('.tl-list'), s = [...l.querySelectorAll('.tl-stop')].at(i).getBoundingClientRect(), b = l.getBoundingClientRect(); return s.left >= b.left - 2 && s.right <= b.right + 2; }, i);
     await page.locator('.tl-list').hover();
@@ -102,7 +102,7 @@ try {
     await press('#menu-button'); await wait(250); await page.goBack(); await wait(400); if (await open('#menu')) failures.push(`${size} back did not close the settings`);
     await press('#menu-button'); await wait(250); await escape(); if (await open('#menu')) failures.push(`${size} Escape did not close the settings`);
     await press('#card'); await page.waitForSelector('#card-dialog[open]'); await page.goBack(); await wait(400); if (await open('#card-dialog')) failures.push(`${size} back did not close the card`);
-    if (await page.locator('#more').isVisible()) { await press('#more'); await wait(200); await press('#why'); await wait(600); await page.goBack(); await wait(500); if (await open('#how')) failures.push(`${size} back did not close How Jev made this`); }
+    if (await page.locator('#more').isVisible()) { await press('#why'); await wait(600); await page.goBack(); await wait(500); if (await open('#tree-bar')) failures.push(`${size} back did not close How Jev made it`); }
     for (const e of errors) failures.push(`${size} page error: ${e}`); await context.close();
   }
 } finally {
