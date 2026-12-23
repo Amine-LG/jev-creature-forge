@@ -129,7 +129,7 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
   addEventListener('resize', () => { if (!box.hidden) space(); });
   return {
     get shown() { return !box.hidden; }, get part() { return part; }, close: shutIt, covers: space,
-    open({ part: p, creature: c, why: w = null }) { const fresh = box.hidden || p !== part; part = p; creature = c; why = w; if (fresh) { tab = 'shape'; all = false; find.value = ''; said.textContent = ''; before = []; } box.hidden = false; box.setAttribute('aria-label', cap(p)); which.replaceChildren(new Option(cap(p), p)); reasons(); space(); load(); which.focus({ preventScroll: true }); },
+    open({ part: p, creature: c, why: w = null, tab: first = 'shape' }) { const fresh = box.hidden || p !== part || first !== 'shape'; part = p; creature = c; why = w; if (fresh) { tab = first; all = false; find.value = ''; said.textContent = ''; before = []; } box.hidden = false; box.setAttribute('aria-label', cap(p)); which.replaceChildren(new Option(cap(p), p)); reasons(); space(); load(); which.focus({ preventScroll: true }); },
     refresh(c) { creature = c; if (!box.hidden) load(true); }
   };
 }

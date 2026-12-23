@@ -5,7 +5,7 @@ import { loops } from './motion.js';
 import { creditsFor, creditsText, loadCredits, oneLine } from './export/credits.js';
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), srgb = v => 255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const floats = (a, k = 1) => { const o = new Float32Array(a.length), n = a instanceof Uint16Array ? k / 65535 : a instanceof Uint8Array || a instanceof Uint8ClampedArray ? k / 255 : k; for (let i = 0; i < a.length; i++) o[i] = a[i] * n; return o; };
-const ROUGH = { fur: .92, feathers: .8, skin: .55, wet: .28, scales: .45, chitin: .3, stone: .88, bark: .95, metal: .38 };
+const ROUGH = { fur: .92, feathers: .8, skin: .55, wet: .28, scales: .45, chitin: .3, stone: .88, bark: .95, metal: .46 };
 
 // glTF wants unit normals, one entry per bone and weights that sum to one
 function normals(a) { const o = floats(a); for (let i = 0; i < o.length; i += 3) { const l = Math.hypot(o[i], o[i + 1], o[i + 2]); if (l > 1e-8) { o[i] /= l; o[i + 1] /= l; o[i + 2] /= l; } else { o[i] = 0; o[i + 1] = 1; o[i + 2] = 0; } } return o; }

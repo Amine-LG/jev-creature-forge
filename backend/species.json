@@ -6806,7 +6806,19 @@
    "lifestyle": "ambush"
   }
  },
- "stag_beetle": {
+ "ladybird": {
+  "name": "Ladybird",
+  "latin": "Coccinella septempunctata",
+  "family": "insect",
+  "measures": {"shoulder_cm": null, "body_cm": 0.72, "tail_cm": null, "mass_kg": 0.00004},
+  "sources": {"page": "Coccinella septempunctata", "url": "https://en.wikipedia.org/wiki/Coccinella_septempunctata?oldid=1391452367", "licence": "CC BY-SA 4.0", "measures": {"body_cm": {"checked": true, "evidence": "It has a body length of 6.5–7.8 mm (0.26–0.31 in) and a width of about 4 mm (0.16 in)."}, "mass_kg": {"checked": false}}},
+  "coat": {"colors": ["b4160c", "a8140b", "1a1210"], "tip_share": 0.0, "hair_mm": 0.0, "pattern": "big_spots"},
+  "eye": {"iris": "14100e", "pupil": "round"},
+  "axes": {"wings": "hidden"},
+  "regions": {"forehead": "120d0b", "muzzle": "120d0b", "nape": "120d0b", "cheek": "120d0b", "leg_upper": "120d0b", "leg_lower": "120d0b", "paw": "120d0b"},
+  "ecology": {"habitat": "forest", "climate": "temperate", "diet": "insects", "lifestyle": "ground"}
+},
+"stag_beetle": {
   "name": "Stag beetle",
   "latin": "Lucanus cervus",
   "family": "insect",

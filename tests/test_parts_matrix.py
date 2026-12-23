@@ -93,14 +93,15 @@ def allowed(case: dict, before: dict) -> set[str]:
     """The parts that may change along: a head brings its muzzle, eyes and ears; the arms of an octopus are its legs."""
     ring = {"legs", "feet", "limbs"} if before["plan"].get("ring") and case["part"] in {"arms", "legs", "feet"} else set()
     jaw = {"head"} if case["part"] == "muzzle" and head_of(before).get("part") in {*WHOLE_HEADS, "head_arachnid"} else set()          # a face sculpted in one piece grows as a whole
-    return INSIDE.get(case["part"], {case["part"]}) | WIDER.get((case["part"], case["action"]), set()) | ring | jaw
+    gone = {"horns", "trunk", "tusks"} if case["part"] == "head" and case["action"] == "remove" else set()          # what grows on a head goes with it
+    return INSIDE.get(case["part"], {case["part"]}) | WIDER.get((case["part"], case["action"]), set()) | ring | jaw | gone
 
 
 @pytest.mark.parametrize("case", cases(), ids=lambda c: c["id"])
 def test_an_order_changes_its_own_part_and_nothing_else(case):
     before, _ = creature(case["base"]); after, report = creature(case["base"], case["orders"]); row, part = report[-1], case["part"]; assert valid(case["orders"])
     old, new = ({p: v for p, v in leaves(x) if p[0] not in {"why", "explain", "manner", "ratings", "name"}} for x in (before, after)); worn = worn_by_the_arms(before)
-    changed = {p for p in {*old, *new} if old.get(p) != new.get(p) and not (p[:3] == ("looks", "arms", "coat") and p not in old and new.get(p) == worn.get(p[3:]))}
+    changed = {p for p in {*old, *new} if old.get(p) != new.get(p) and p[:2] != ("state", "lost_head") and not (p[:3] == ("looks", "arms", "coat") and p not in old and new.get(p) == worn.get(p[3:]))}
     if not row["done"]:
         assert not changed and row["note"].strip().endswith((".", "?")) and len(row["note"]) < 160; return
     assert changed, "said it was done, but nothing is different"

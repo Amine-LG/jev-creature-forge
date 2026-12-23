@@ -38,7 +38,7 @@ def number_notes(wanted: dict[str, int], ph: dict, only: str | None = None) -> l
         got = have(ph, part)
         if part == "horns" and n and got and ph["parts"]["horns"]["kind"] == "crown" and only in {None, part}: out.append(f"{word(n).capitalize()} {many(part, n)} {'does' if n == 1 else 'do'} not fit here, so it has a crown of small spikes."); continue
         if got == n or only not in {None, part}: continue
-        if part == "head" and n == 0: out.append("It needs a head to be a creature."); continue
+        if part == "head" and n == 0 and ph["plan"]["heads"]: out.append("It needs a head to be a creature."); continue
         if n == 0: out.append(f"I could not take away its {many(part, got)}."); continue
         if n > MOST[part] and got < MOST[part] and got: out.append(f"This body carries no more than {word(got)} {many(part, got)}, so it has {word(got)}.")
         elif n > MOST[part] and got: out.append(f"{word(MOST[part]).capitalize()} {many(part, MOST[part])} {'is' if MOST[part] == 1 else 'are'} the most that fit{'s' if MOST[part] == 1 else ''}, so it has {word(got)}.")

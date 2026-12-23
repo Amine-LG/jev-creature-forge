@@ -80,7 +80,7 @@ def valid(orders) -> bool:
         if do == "paint" and part in {*PARTS, "nose", "clothes"} and o.get("value") in {*COLORS, "darker", "lighter"}: continue
         if do == "cover" and part in {None, *PARTS} and o.get("value") in {*COVER, *GLASSY}: continue
         if do == "over" and part in {"all", *PARTS} and o.get("value") in {*OVERS, "none"} and isinstance(o.get("by", 1), (int, float)) and 0 <= o.get("by", 1) <= 1: continue
-        if do == "pattern" and o.get("value") in {"stripes", "spots", "none"}: continue
+        if do == "pattern" and o.get("value") in {"stripes", "spots", "flowing", "none"}: continue
         if do == "place" and o.get("value") in {*HABITATS, *CLIMATES, *SETTINGS}: continue
         if do == "dress" and o.get("value") in {None, *shelf.load()["garments"]} and o.get("stuff") in {None, *STUFFS}: continue
         if do == "don" and o.get("value") in {*shelf.load()["worn"], "all"} and o.get("color") in {None, *COLORS}: continue          # a thing worn or held
@@ -270,6 +270,7 @@ def there(ph: dict, part: str) -> bool:
     """Whether the creature has this part at all."""
     plan = ph["plan"]; h = (plan.get("heads") or [{}])[0]; limbs = plan.get("limbs") or []
     if part == "eyes": return bool(plan["eyes"]["count"])
+    if part == "head": return bool(plan.get("heads"))
     if part == "clothes": return bool(ph.get("clothes"))
     if part in WORN_PARTS: return bool(ph["parts"].get(part)) or part == "shell" and plan["trunk"]["part"] == "trunk_turtle" or part in OWN and h.get("part") == "head_elephant" and plan.get(OWN[part]) != 0
     if part == "ears" and h.get("part") == "head_elephant": return h.get("ears") != 0
@@ -370,7 +371,8 @@ def tint(row: list, colour: list, amount: float, reference: float) -> None:
 
 # --- whole parts from another animal -------------------------------------------------------------------------------
 
-HEADLESS = False                     # True as soon as the assembler closes the neck of a plan with `heads: []`
+HEADLESS = True                      # the assembler closes the neck of a plan with `heads: []` and looks out of the chest
+FACE_WEAR = {"head", "eyes", "lip"}    # what is worn on a head, and goes with it
 ON_HEAD = {"head", "face", "form", "muzzle", "eyes", "ears", "horns", "beak", "trunk", "tusks"}
 
 
@@ -379,7 +381,9 @@ def head_of(ph: dict) -> dict: return (ph["plan"].get("heads") or [{}])[0]
 
 def with_head(ph: dict) -> None:
     """Gives a headless creature the head it had."""
-    lost = ph["state"].pop("lost_head"); ph["plan"]["heads"], ph["plan"]["eyes"] = [lost.pop("head")], lost.pop("eyes"); ph["parts"].update(lost)
+    lost = ph["state"].pop("lost_head"); ph["plan"]["heads"], ph["plan"]["eyes"] = [lost.pop("head")], lost.pop("eyes"); ph["plan"].update(lost.pop("plan", {}))
+    worn = lost.pop("worn", None); ph.update({k: lost.pop(k) for k in ("hair", "beard") if k in lost}); ph["parts"].update(lost)
+    if worn: ph["worn"] = [*(ph.get("worn") or []), *worn]
 
 
 # How a whole figure is proportioned: what a body from the library needs to have a silhouette of its own. Only the library writes it.
@@ -398,7 +402,15 @@ def shape(ph: dict, o: dict) -> tuple[str, str | None]:
         for row in ([T["arms"]] if isinstance(T.get("arms"), dict) else []) + [l for l in plan["limbs"] if l["role"] == "arm"]: row[field] = round(row.get(field, 1.0) * to[key], 4)
     plan["shape"] = {k: to[k] for k in ("legs", "leg_thick", "head") if k in to}
     shaped(plan, plan["limbs"], plan["heads"][:1])
+    if to.get("leg_thick", 1) >= 1.5 and person(plan): plan["limbs"] = [pillar(l) if l["role"] == "leg" else l for l in plan["limbs"]]
     return o.get("value") or "A figure of its own", None
+
+
+def pillar(leg: dict) -> dict:
+    """A short thick leg under an upright body: a thigh, a knee and a flat foot in one line. An animal's folded hind leg, that short and that
+    thick, is a lump without a knee. Legs that are named or chosen later replace it."""
+    if leg.get("under"): leg = {**{k: v for k, v in leg.items() if k != "under"}, "part": "hind_human", "length": round(leg["length"] / .74, 4)}
+    return {**leg, "root": round(max(1.0, leg["thick"] * .92), 3), "foot": round(max(leg.get("foot", 1), min(1.8, leg["thick"] ** .75)), 3)} if leg["part"] in {"hind_human", "hind_woman"} else leg
 
 
 def shaped(plan: dict, limbs: list, heads: list) -> None:
@@ -455,11 +467,13 @@ def head(ph: dict, o: dict) -> tuple[str, str | None]:
     if o.get("on") is False:
         if not HEADLESS: return least(ph, "head", "I cannot build a body without a head yet, so I made it as small as I can.")
         if not plan["heads"]: raise Cannot("It has no head already, and it does not seem to miss it.")
-        ph["state"]["lost_head"] = {"head": plan["heads"][0], "eyes": dict(plan["eyes"]), **{k: ph["parts"].pop(k) for k in ("horns", "whiskers", "trunk", "tusks") if k in ph["parts"]}}
-        plan["heads"] = []; plan["eyes"] = {**plan["eyes"], "count": 0}
-        for part in ("head", "eyes", "ears", "muzzle", "beak", "horns", "trunk", "tusks", "mane"): ph["why"].pop(part, None)
-        for own in ("trunk", "tusks"): plan.pop(OWN[own], None)
-        return "No head", None
+        lost = {"head": plan["heads"][0], "eyes": dict(plan["eyes"]), "plan": {}, **{k: ph["parts"].pop(k) for k in ("horns", "whiskers", "trunk", "tusks") if k in ph["parts"]}, **{k: ph.pop(k) for k in ("hair", "beard") if k in ph}}
+        if worn := [w for w in ph.get("worn") or [] if w.get("at") in FACE_WEAR]: lost["worn"] = worn; ph["worn"] = [w for w in ph["worn"] if w not in worn]
+        for part in ("head", "eyes", "ears", "muzzle", "beak", "horns", "trunk", "tusks", "mane", "hair", "beard"): ph["why"].pop(part, None)
+        for own in ("trunk", "tusks"):
+            if OWN[own] in plan: lost["plan"][OWN[own]] = plan.pop(OWN[own])
+        ph["state"]["lost_head"] = lost; plan["heads"] = []          # its eyes stay: the chest looks out with them
+        return "No head", "Its eyes are on its chest." if plan["eyes"].get("count") else None
     if not plan["heads"]:
         with_head(ph)
         if not source: return "Its head is back", None
@@ -584,8 +598,9 @@ def tail(ph: dict, o: dict) -> tuple[str, str | None]:
         if plan.get("tail") or ph["parts"].get("tail"): raise Cannot("It already has a tail.")
         mine = _native(plan["trunk"]["part"]); plan["tail"] = next(iter(rows_from(mine, "tail")), None) if mine and not shared(plan["trunk"]["part"]) else None; kind = plan["trunk"]["part"].split("_", 1)[1]
         plan["tail"] = plan["tail"] or {"part": f"tail_{kind}" if kind in {"canine", "feline", "bear", "ungulate", "equine"} else "tail_feline", "length": 1.0, "thick": 1.0, "lift": .3}; return "A tail", None
-    given = rows_from(source, "tail") if source not in {HUMAN, "woman"} else []
+    given = rows_from(source, "tail") if source not in {HUMAN, "woman"} and (source not in library() or there(_born(source, None, ()), "tail")) else []          # apes and the koala have none, whatever body they are built on
     if not given or anatomy(source)["tail"] == "none" and shared(given[0]["part"]):
+        if there(ph, "tail") and source in library(): raise Cannot(f"{a(called(source)).capitalize()} has no tail, so there is none to give.")
         if not there(ph, "tail"): plan["tail"] = {"part": "tail_feline", "length": .45, "thick": 1.0, "lift": .3}
         lend(ph, ph["coat"], donor(source)["coat"], ("tail",) if source in {HUMAN, "woman"} else ()); return "A small tail", f"{a(called(source)).capitalize()} has no tail, so I made a small plain one."
     d = donor(source); plan["tail"] = given[0]; ph["parts"].pop("tail", None); its = not shared(given[0]["part"]); fresh(ph, "tail"); ph["why"]["tail"] = []; fin = anatomy(source)["tail"]
@@ -656,7 +671,7 @@ def horns(ph: dict, o: dict) -> tuple[str, str | None]:
     old = parts.get("horns"); style = {"straight": "straight_long", "branching": "antlers"}.get(kind, kind or "curved"); brown = linear("6a4a30" if style == "antlers" else "4a3c30")
     if old and not lent and (not kind or old["kind"] == style): raise Cannot("It already has horns.")
     parts["horns"] = lent or {"kind": style, "scale": CROWN if style == "crown" else old["scale"] if old and old["kind"] != "crown" else 1.0, "main": brown, "tip": linear("d8c8a8") if style == "antlers" else [x * .5 for x in brown], "gloss": .3}; dress(ph, parts["horns"]); ph["why"]["horns"] = []
-    return {"antlers": "Antlers", "crown": "A crown of spikes", "rhino": "Horns on its nose"}.get(parts["horns"]["kind"], "Horns") + (f" of {a(called(source))}" if source and not none else ""), f"{a(called(source)).capitalize()} has no horns, so I made plain curved ones." if none else None
+    return {"antlers": "Antlers", "palmate": "Antlers", "crown": "A crown of spikes", "rhino": "Horns on its nose"}.get(parts["horns"]["kind"], "Horns") + (f" of {a(called(source))}" if source and not none else ""), f"{a(called(source)).capitalize()} has no horns, so I made plain curved ones." if none else None
 
 
 PEOPLE = {"head_human", "head_woman"}
@@ -739,7 +754,8 @@ def neck_shape(ph: dict, kind: str) -> tuple[str, str | None]:
     if not entry: raise Cannot("I know no neck of that shape.")
     trunk = plan.get("rise") or plan["trunk"]; kin = trunk["part"].split("_", 1)[1]; own = NECKS.get(kin, PERSON_NECK if kin in {"human", "woman"} else (1.0, 1.0)); shape = entry["shape"]
     if kin in FINNED: shape = {"long": min(shape["long"], 1.8), "thick": min(max(shape["thick"], .85), 1.0), "curve": 0, "lean": 0, **({"slim": 20} if shape["long"] > 1 else {})}                  # a swimmer has no neck of its own: one that is added stays a gentle one, drawn in between head and body
-    trunk.setdefault("neck", {}).update(length=round(min(max(shape["long"] / own[0], .3), 4.5 if own is PERSON_NECK else 3.0), 3), girth=round(min(max(shape["thick"] / own[1], .4), 1.9), 3), curve=shape["curve"], lean=shape["lean"])
+    person_ = own is PERSON_NECK; long = shape["long"] ** 1.35 if person_ and shape["long"] > 1 else shape["long"]          # a person's neck is so short that a tall one needs far more: a giraffe's is three heads long
+    trunk.setdefault("neck", {}).update(length=round(min(max(long / own[0], .3), 8.2 if person_ else 3.0), 3), girth=round(min(max(shape["thick"] / own[1], .4), 1.9), 3), curve=shape["curve"], lean=shape["lean"])
     for k in ("aim", "slim"): trunk["neck"].pop(k, None)
     if "slim" in shape: trunk["neck"]["slim"] = shape["slim"]
     if "aim" in shape and own is not PERSON_NECK: trunk["neck"]["aim"] = shape["aim"]
@@ -1021,7 +1037,9 @@ def scale(ph: dict, o: dict) -> tuple[str, str | None]:
     if part == "muzzle" and not plan["heads"][0].get("beak") and plan["heads"][0]["part"] not in {*SCULPTED_EARS, "head_human", "head_woman"} and not ph["parts"].get("trunk"):      # a crocodile has its big mouth already: the head grows with it, nothing is put on top
         scale(ph, {**o, "part": "head"}); return ("A larger mouth" if o.get("by", o.get("to", 1)) > 1 else "A smaller mouth"), "Its mouth is the shape of its whole head, so the head changed with it."
     if part == "muzzle" and not plan["heads"][0].get("beak") and plan["heads"][0]["part"] not in SCULPTED_EARS:
-        if not ph["parts"].get("trunk"): snout(ph, .4)
+        if not ph["parts"].get("trunk"):
+            if o.get("by", o.get("to", 1)) < 1: raise Cannot("The nose of this face is sculpted, so I can only make it longer.")
+            snout(ph, .4)
         text, note = scale(ph, {**o, "part": "trunk"}); return ("A longer nose" if o.get("by", o.get("to", 1)) > 1 else "A shorter nose"), note or "The mouth of this face is sculpted, so I grew a small snout on it instead."
     if "to" in o:                                                    # "a long tail": against what is usual, whatever it has now
         was = max(measure(ph, part), .05); by = min(max(o["to"] / was, .2), 5.0)
@@ -1036,7 +1054,9 @@ def scale(ph: dict, o: dict) -> tuple[str, str | None]:
         if new != old: row[key] = new; moved = True
     size = "Larger" if more else "Smaller"; long = "Longer" if more else "Shorter"
     if part == "size": grow(ph, "height_m", by ** 1.6, .02, 60); text = f"{size}: about {ph['height_m']:.2g} m at the shoulder"
-    elif part == "head": grow(h, "size", by, .5, 2.6); text = f"{size} head"
+    elif part == "head":
+        grow(h, "size", by, .5, 2.6); text = f"{size} head"
+        if o.get("who") != "jev": grow(h, "said", min(by, o["to"]) if o.get("to", 2) < 1 else by, .4, 2.6)         # words about the head also move the smallest size it may have
     elif part == "eyes":
         grow(plan["eyes"], "size", by, .5, 2.4); text = f"{size} eyes"
     elif part == "ears" and (h["part"] == "head_elephant" and h.get("ears") != 0 or isinstance(h.get("ears"), dict)):

@@ -13,7 +13,8 @@ RATINGS = {
     "stare": ("Staring contests won", "How well would the creature in `description` do in a staring contest?", ("It looks away at once, or cannot see", "It gets distracted quickly", "It wins some", "It wins most", "It has never blinked")),
     "guest": ("Trouble as a house guest", "How much would the creature in `description` damage a tidy living room in one evening?", ("It would leave it tidier", "Some hair on the sofa", "A broken vase", "The furniture is gone", "There is no living room any more")),
 }
-PLAIN, SOFT, HARD, TITLES, EPITHETS = "Wobble Mumble Tumble Quill Snicker Fumble Gizmo Whisk".split(), "wick paws kin belly by whisker puff snout ling".split(), "fang grim jaw claw thorn gore maw spike".split(), "Captain Professor Old Baroness Doctor Uncle".split(), ("the Unhurried", "the Third", "the Mostly Harmless", "of the Quiet Hours", "the Unblinking", "the Slightly Damp", "the Magnificent", "who Knocks", "the Uninvited", "the Patient")
+PLAIN, SOFT, HARD, TITLES, EPITHETS = "Wobble Mumble Tumble Quill Snicker Fumble Gizmo Whisk".split(), "wick paws kin belly by whisker puff snout ling".split(), "fang grim jaw claw thorn gore maw spike".split(), "Captain Professor Old Baroness Doctor Uncle".split(), (
+    "the Unhurried", "the Third", "the Mostly Harmless", "of the Quiet Hours", "the Unblinking", "the Slightly Damp", "the Magnificent", "who Knocks", "the Uninvited", "the Patient", "the Overdressed", "the Late", "the Misunderstood", "the Second-Best", "of the Lower Shelf", "the Almost Famous", "the Unconvinced", "the Easily Startled", "who Was Here First", "the Undecided", "the Well-Meaning", "of No Fixed Address", "the Unreasonable", "the Punctual", "the Barely Awake", "who Never Called Back", "the Reluctant", "the Retired", "of the Back Row", "the Unimpressed", "the Self-Appointed", "who Took the Stairs", "the Hungry", "the Forgetful", "of the Long Weekend", "the Polite", "the Other One", "the Suspicious", "the Tender", "the Restless")
 
 
 def names(prompt: str) -> list[str]:
@@ -58,7 +59,7 @@ TEMPER = {"serene": (.25, .50, .05, .75, .10, .20), "timid": (.50, .08, .92, .50
 SAID = {"energy": ("slow", "quick"), "pride": ("humble", "proud"), "nerves": ("calm", "nervous"), "weight": ("light-footed", "heavy"), "grace": ("clumsy", "graceful"), "menace": ("gentle", "menacing"), "play": ("serious", "playful")}
 
 
-DANCES = {"serene": "elegant", "timid": "robot", "curious": "groovy", "playful": "chaotic", "noble": "elegant", "fierce": "stomp", "cunning": "groovy", "eerie": "robot"}
+DANCES = {"serene": "elegant", "timid": "robot", "curious": "groovy", "playful": "chaotic", "noble": "elegant", "fierce": "stomp", "cunning": "groovy", "eerie": "robot", "sorry": "robot", "weary": "groovy", "grumpy": "stomp"}
 
 
 def dance(a, decisions: list[dict] | None) -> dict:
@@ -81,7 +82,11 @@ def manner(a, ph: dict, mass: float | None) -> dict:
     if ph["cover"] in {"stone", "metal"}: weight += .22
     if ph["material"] in {"smoke", "energy"}: weight -= .30
     if a["condition"] in {"fat", "thin"}: weight += .12 if a["condition"] == "fat" else -.10
-    out = {k: round(min(1.0, max(0.0, v)), 2) for k, v in dict(energy=energy, pride=pride, nerves=nerves, weight=weight, grace=grace, menace=menace, play=play).items()}
+    out = {k: round(min(1.0, max(0.0, v)), 2) for k, v in dict(energy=energy, pride=pride, nerves=nerves, weight=weight, grace=grace, menace=menace, play=play).items()}; droop = (a.g.get("carriage") or {}).get("droop", 0)
     ranked = sorted(out, key=lambda k: -abs(out[k] - .5) * {"pride": 1.15 if out["pride"] > .5 else .3, "nerves": 1.0 if out["nerves"] > .5 else .45, "play": 1.0 if out["play"] > .5 else .35, "grace": .8, "menace": 1.0 if out["menace"] > .5 else .7}.get(k, .9))
     first, second = ranked[:2]; say = lambda k: SAID[k][out[k] >= .5]
-    return {**out, "words": f"{say(first)} and {say(second)}".capitalize()}
+    from .library import load
+    if a.g.get("carriage") and (temper := load()["tempers"].get(a["temperament"])):                         # the temper Jev chose comes first, by its own name, then what else stands out
+        mood = temper["mood"]; own = max((k for k in SAID if k in mood), key=lambda k: abs(mood[k] - .5)); second = next(k for k in ranked if k != own)
+        return {**out, **({"droop": droop} if droop else {}), "words": f"{temper['looks'].split()[0].strip(':,')} and {say(second)}"}
+    return {**out, **({"droop": droop} if droop else {}), "words": f"{say(first)} and {say(second)}".capitalize()}

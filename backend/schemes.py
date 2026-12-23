@@ -34,6 +34,7 @@ def restage(plan: dict, a, state: dict) -> None:
     scheme = a["body_scheme"]; head, torso, lower = owner(a, "head"), owner(a, "torso"), owner(a, "hind_limbs"); state["owners"] = None
     if head == HUMAN: upper_head(plan, a)
     if scheme in {"stacked_torso", "swimmer", "long_limbless"} and torso == HUMAN and lower not in {None, HUMAN}: stacked(plan, a, state, lower)
+    elif scheme == "ring_of_arms" and torso == HUMAN and lower not in {None, HUMAN}: seated(plan, a, state, lower)
     elif scheme == "ring_of_arms": ring(plan, a, state, torso, lower or owner(a, "front_limbs"))
 
 
@@ -52,7 +53,7 @@ def stacked(plan: dict, a, state: dict, lower: str) -> None:
     if a["body_scheme"] == "long_limbless": plan["tail"] = {"part": "stalk", "length": 1.9, "thick": .95}; plan["trunk"].update(length=.8, width=.8); plan["stand"] = .55; tail = None      # a person above, one long coil below
     if tail and plan.get("tail") and family(tail) in RISE: plan["tail"].update(part=f"tail_{family(tail)}", length=1.0, thick=1.0)
     if a["body_scheme"] == "swimmer" and not plan["limbs"] and (plan.get("tail") or {}).get("part") == "stalk":          # a person to the hips, then one tail: the assembler lets the spine run straight down into it, with no second belly in between
-        plan["trunk"]["slim"] = True; plan["tail"].update(length=round(1.47 * a.factor("tail_length"), 3), thick=.64); plan["stand"] = 1.13
+        plan["trunk"]["slim"] = True; plan["tail"].update(length=round(1.47 * (a.factor("tail_length") if a.said("tail_length") else min(1.2, max(.85, a.factor("tail_length")))), 3), thick=.64); plan["stand"] = 1.13
         state["owners"] = {"first": lower, "second": HUMAN, "seam": "waist"}; a.why.pop("neck", None); a.because("body", f"A person to the hips; below them the body runs on as the tail of the {a.name(lower)}", "body_scheme"); return
     state["owners"] = {"first": lower, "second": HUMAN, "seam": "waist"}
     a.why.pop("neck", None); a.because("body", f"Two bodies in one: a human torso rises from the chest of the {a.name(lower)}", "body_scheme"); a.because("body", "They meet at the waist, where muscle runs from one spine to the other", "cross_seam")
@@ -68,6 +69,15 @@ def ring(plan: dict, a, state: dict, torso: str | None, arms_from: str | None) -
     plan["ring"] = {"count": count, "stand": .46, "length": round(1.55 * a.factor("arm_length"), 3), "thick": round(1.45 * (8 / count) ** .35, 3), "radius": .19, "owner": 0}
     state["owners"] = {"first": arms_from, "second": torso, "seam": "waist"} if arms_from and torso and arms_from != torso else None
     a.why.pop("legs", None); a.why.pop("tail", None); a.because("legs", f"{count} arms spread in a ring under the body, joined by a web of skin", "body_scheme")
+
+
+def seated(plan: dict, a, state: dict, lower: str) -> None:
+    """A person to the waist, sitting on a ring of arms: the whole lower half of the animal that has them."""
+    ring(plan, a, state, None, lower); part = plan["trunk"]["part"].split("_", 1)[1]; size = RISE.get(part, 1.35)
+    plan["trunk"].update(part=f"barrel_{part}", pitch=0.0, arch=0.0, neck={}, length=.7); plan["trunk"].pop("chest", None)
+    plan["rise"] = {"part": f"bust_{human_build(a)}", "size": size, "seat": [-.03, .03], "owner": 1, "arms": {"drop": .42, "bend": .35}}
+    plan["heads"][0].update(size=size, owner=1); state["owners"] = {"first": lower, "second": HUMAN, "seam": "waist"}
+    a.why.pop("neck", None); a.because("body", f"A person to the waist; below it, the arms of the {a.name(lower)}", "body_scheme")
 
 
 def hard_bodied(plan: dict, a, state: dict) -> None:
@@ -100,6 +110,19 @@ def hard_bodied(plan: dict, a, state: dict) -> None:
         a.why["body"] = []; a.because("body", {"crustacean": "A broad hard shell, wider than it is long", "insect": "A slim body in parts, worn hard on the outside"}.get(kind, "A round abdomen behind a small front body"), "species_like" if natural else "owner_torso")
         if rise: a.because("body", "A human torso rises where the head would be", "body_scheme")
     a.why["legs"] = [w for w in a.why.get("legs", []) if "pincers" in w["text"]]; a.because("legs", f"{pairs * 2} thin jointed legs that arch out from the body", "leg_count"); a.why["feet"] = []; a.because("feet", "Each leg ends in two small hooks", "contact"); state["crouch"] = 0.0
+    if rise and mine and (lower := who["hind_limbs"]): lower_half(plan, a, state, lower)
+
+
+def lower_half(plan: dict, a, state: dict, lower: str) -> None:
+    """A torso rises from a creature that wears its skeleton outside: all of that creature below comes with it, as its
+    row in the library says: the claws in front of its first legs, a tail in rings with its fan, a sting."""
+    from .bodies_water import FORMS
+    row = library().get(lower) or {}; axes = row.get("axes") or {}; form = FORMS.get(axes.get("form")); built = axes.get("build", "").split("+")
+    mark = {"owner": plan["trunk"]["owner"]} if plan["trunk"].get("owner") else {}; claws = form["claws"] if form and form.get("claws") else {"length": 1.0, "thick": .92} if "scorpion" in built else None
+    if claws and not any(l["role"] == "arm" for l in plan["limbs"]):
+        plan["limbs"].append({"part": "arm_pincer", "at": 1.0, "role": "arm", "length": round(claws["length"] * a.factor("arm_length"), 3), "thick": claws["thick"], "foot": 1, "spread": 1.0, **mark}); a.because("legs", "Claws in front of the first legs", "species_like")
+    if form and form.get("tail"): plan["tail"] = {**form["tail"], **mark}; a.because("tail", "A tail in rings that ends in a fan", "species_like")
+    elif "scorpion" in built: plan["tail"] = {"part": "tail_ungulate", "length": .3, "thick": 1.6, "lift": .6, **mark}; state["stinger"] = True; a.because("tail", "A jointed tail that ends in a sting", "species_like")
 
 
 def sculpted_head(a, animal: str | None, natural: bool) -> str | None:

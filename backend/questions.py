@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 
 from .hair import WORDS as HAIR_WORDS, styles as hair_styles
-from .clothes import NOTHING, PLACES, STUFFS, TINTED, choices
+from .clothes import NOTHING, PLACES, STUFFS, TINTED, choices, shelf_of_things
 from . import library as L
 from .rules import policy
 
@@ -208,11 +208,19 @@ def details(part: str, lib: dict, level: int = 2, word: str = "description", sai
     return ask
 
 
+def apart(judged: dict, groups: list[str]) -> dict[int, list[str]]:
+    """Two animals of a mixture, and the same kind for both although another one is likely as well: a centaur, "horse or person" twice. Then one of them is each."""
+    if len(groups) != 2: return {}
+    if groups[0] != groups[1]: return {i: [g for g in near(judged, f"group_{i}") if g != groups[2 - i]] for i in (1, 2)}          # and what one of them surely is, the other one is not
+    other = {i: max(((p, g) for g, p in judged["answers"][f"group_{i}"].items() if g not in {groups[0], NONE}), default=(0, None)) for i in (1, 2)}; i = max(other, key=lambda i: other[i][0])
+    return {i: [other[i][1]], 3 - i: [groups[0]]} if other[i][0] >= .25 else {}
+
+
 def second(judged: dict, lib: dict) -> tuple[dict, dict]:
     """Round 2: which animals, what the words say about the parts they name, and how a being nobody has seen gets through its life."""
-    kind, ask = kind_of(judged), {}; groups = named(judged, "group") if kind_of(judged) in {REAL, MIXTURE} or sure(judged, "group_1") else []; known = lib["groups"]; counted = bool(numbers(judged["description"]))
+    kind, ask = kind_of(judged), {}; groups = named(judged, "group") if kind_of(judged) in {REAL, MIXTURE} or sure(judged, "group_1") else []; known = lib["groups"]; counted = bool(numbers(judged["description"])); shared = apart(judged, groups) if kind == MIXTURE else {}
     for i, _ in enumerate(groups, 1):
-        members = list(dict.fromkeys(m for g in near(judged, f"group_{i}") if g in known for m in known[g]["members"])); nth = ANIMALS[i - 1]
+        members = list(dict.fromkeys(m for g in shared.get(i) or near(judged, f"group_{i}") if g in known for m in known[g]["members"])); nth = ANIMALS[i - 1]
         ask[f"animal_{i}"] = q(2, f"Which of these is the {nth} animal or person that the creature in `description` is or is made from, or the most usual kind of it, or else the one most like it?", {m: label(m) for m in members})
         ask[f"animal_{i}_same"] = yes_no(2, f"Is the {nth} animal or person of `description` really one of these: {', '.join(label(m).lower() for m in members)}?", "Yes, by this name or by a more general one", "No, it is another one")
     for p in touched(judged, lib): ask |= details(p, lib, said_number=counted, lenders=len(groups) if len(groups) > 1 else 0, animal=bool(groups))
@@ -308,7 +316,7 @@ def fourth(judged: dict, lib: dict) -> tuple[dict, dict]:
     said = {"colour": won(judged, "colour_coat"), "skin": won(judged, "made_coat")}
     ask |= {k: v for k, v in listed(4, (*SURFACE, *CHARACTER), lib).items() if said.get(k) in {None, UNSAID, BY_NAME} and k not in judged["answers"]}
     if won(judged, "pattern_coat") not in {None, UNSAID}: ask.pop("pattern", None)
-    if kind_of(judged) == ROLE and won(judged, "speaks_clothes") in {None, UNSAID}: ask["dressed"] = yes_no(4, "Would `creature` wear clothes, because they show who it is?", "Yes: without them something would be missing", "No: its body alone tells more")
+    if kind_of(judged) == ROLE and won(judged, "speaks_clothes") in {None, UNSAID}: ask["dressed"] = yes_no(4, "How would an artist draw `creature`, so that people see at once who it is?", "Dressed, the way one expects of somebody in its role", "Without clothes: only its own skin, fur or shell")
     return {"creature": creature(judged, lib)}, {**ask, **garment(4, kind_of(judged) == ROLE or any(lib["bodies"][b].get("wears") for b in bodies), judged, lib), **card(judged, things=False)}
 
 
@@ -417,7 +425,9 @@ def plain_size(level: int, lib: dict) -> dict:
 def garment(level: int, wears: bool, judged: dict, lib: dict) -> dict:
     """Whoever has the body of a person wears clothes: that is a rule. Which colour they have is Jev's to say, unless the words said it."""
     if not (wears or won(judged, "speaks_clothes") == YES): return {}
-    ask = {"outfit": q(level, "If `creature` wears clothes, which clothes would it wear, thinking of what `description` says it is and does?", L.texts("garments", lib=lib)),
+    # When what nobody should forget is on the coat, the clothes are chosen with that in mind, and one outfit that leaves it to be seen is offered.
+    coat = (lib["features"].get(won(judged, "feature")) or {}).get("on_the_coat"); rows = lib["garments"]; fit = {k: v for k, v in L.texts("garments", lib=lib).items() if coat or not rows[k].get("only")}
+    ask = {"outfit": q(level, "If `creature` wears clothes, which clothes would it wear, thinking of what `description` says it is and does?" + (f" What nobody should forget about it is {coat}, so the clothes should leave that to be seen." if coat else ""), fit),
            "outfit_stuff": q(level, "If `creature` wears clothes, what are they made of, thinking of what `description` says it is and does?", dict(STUFFS))}
     if wears and won(judged, "colour_clothes") in {None, UNSAID}: ask["garment"] = q(level, "Which colour should the clothes of `creature` have, thinking of what it does and where it lives?", L.texts("colours", lib=lib))
     return ask
@@ -441,11 +451,18 @@ def locks(level: int, judged: dict) -> dict:
 
 
 def worn(level: int, judged: dict) -> dict:
-    """Whether a thing worn or held tells who this is, which, and in which colour. Each place is judged by itself; at most two are put on."""
+    """Whether a thing worn or held tells who this is, which, and in which colour. Each place is judged by itself, and whatever beats "nothing" is put on."""
     out = {}
     for place, (_, do) in PLACES.items():
         out[f"worn_{place}"] = q(level, f"An artist draws `creature` for a picture book, and an animal that is only itself wears nothing. What `description` names counts first: what would it {do}, so that a child sees at once who it is?",
                                  {NOTHING: "Nothing: it is only itself, and needs nothing of this kind to be known", **choices(place)})
+        out[f"names_{place}"] = yes_no(level, f"Does `description` itself say that the creature has something to {do}?", f"Yes: `description` names such a thing, whatever kind it is", "No: `description` names nothing of the kind")
+    words = list(dict.fromkeys(w for w in re.findall(r"[^\W\d_][\w'’-]*", str(judged["description"]).lower()) if len(w) > 2 and not {w, w.removesuffix("s"), w.removesuffix("es")} & L.vocabulary()))[:24]
+    if words:                                                    # what the words ask for and nobody here can build is said, not passed over
+        out["beyond"] = q(level, f"The creature in `description` can get all parts of animals and people, any colour and material, clothes, plants, ice, fire, light, and: {shelf_of_things()}. Which word of `description` names an object that an artist would have to draw on the creature or in its hands, and that is not among these?",
+                          {NOTHING: "None: everything it should have can be made, or the words only tell what it is, does, feels, likes or where it lives", **{w: f'"{w}"' for w in words}})
+        out["on_it"] = yes_no(level, "Does `description` itself say that an object is on the creature: that it wears it, holds it, carries it, rides on it, or has it in place of a part of its body?",
+                              "Yes: the object is on the creature, as in a robe, a lamp in its hand, or keys for teeth", "No: `description` names no object, or only one that it wants, waits for, makes, takes, guards, sees, uses at its work, or is")
     for place, what in TINTED.items():
         out[f"tint_{place}"] = q(level, f"If `creature` had a {what}, which colour would it be?", {"usual": "The usual colour of such a thing", **L.texts("colours")})
     return out

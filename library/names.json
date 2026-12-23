@@ -1,10 +1,10 @@
 [
- {"id": "woods", "looks": "Names from the woods", "words": ["Bramble", "Moss", "Fern", "Thistle", "Bog", "Acorn"]},
- {"id": "winter", "looks": "Names from the snow", "words": ["Frost", "Sleet", "Flurry", "Icicle", "Pine", "Drift"]},
- {"id": "fire", "looks": "Names from fire and sand", "words": ["Ember", "Cinder", "Scorch", "Dune", "Saffron", "Spark"]},
- {"id": "sea", "looks": "Names from the sea", "words": ["Brine", "Kelp", "Ripple", "Barnacle", "Tide", "Squish"]},
- {"id": "dark", "looks": "Names from the night", "words": ["Dusk", "Gloom", "Hush", "Velvet", "Cobweb", "Umbra"]},
- {"id": "proud", "looks": "Names for the proud", "words": ["Vesper", "Bastion", "Regal", "Grim", "Thunder", "Marble"]},
- {"id": "workshop", "looks": "Names from the workshop", "words": ["Clank", "Shimmer", "Pebble", "Facet", "Rivet", "Rust"]},
- {"id": "kitchen", "looks": "Names from the kitchen", "words": ["Muffin", "Crumb", "Noodle", "Button", "Biscuit", "Pudding"]}
+ {"id": "woods", "looks": "Names from the woods", "words": ["Bramble", "Moss", "Fern", "Thistle", "Bog", "Acorn", "Bracken", "Nettle", "Hazel", "Burdock", "Truffle", "Twig", "Sorrel", "Hollow"]},
+ {"id": "winter", "looks": "Names from the snow", "words": ["Frost", "Sleet", "Flurry", "Icicle", "Pine", "Drift", "Hail", "Snowdrop", "Glint", "Rime", "Tundra", "Shiver", "Aurora", "Mitten"]},
+ {"id": "fire", "looks": "Names from fire and sand", "words": ["Ember", "Cinder", "Scorch", "Dune", "Saffron", "Spark", "Flint", "Soot", "Kindle", "Pepper", "Ash", "Blaze", "Paprika", "Tinder"]},
+ {"id": "sea", "looks": "Names from the sea", "words": ["Brine", "Kelp", "Ripple", "Barnacle", "Tide", "Squish", "Coral", "Limpet", "Gull", "Fathom", "Pearl", "Drizzle", "Plank", "Anchovy"]},
+ {"id": "dark", "looks": "Names from the night", "words": ["Dusk", "Gloom", "Hush", "Velvet", "Cobweb", "Umbra", "Raven", "Shade", "Midnight", "Omen", "Whisper", "Hex", "Eclipse", "Murk"]},
+ {"id": "proud", "looks": "Names for the proud", "words": ["Vesper", "Bastion", "Regal", "Grim", "Thunder", "Marble", "Duke", "Laurel", "Sterling", "Fanfare", "Baron", "Pompom", "Trumpet", "Gala"]},
+ {"id": "workshop", "looks": "Names from the workshop", "words": ["Clank", "Shimmer", "Pebble", "Facet", "Rivet", "Rust", "Cog", "Sprocket", "Bolt", "Solder", "Hinge", "Gasket", "Tinker", "Copper"]},
+ {"id": "kitchen", "looks": "Names from the kitchen", "words": ["Muffin", "Crumb", "Noodle", "Button", "Biscuit", "Pudding", "Waffle", "Turnip", "Pickle", "Dumpling", "Marzipan", "Radish", "Custard", "Nutmeg"]}
 ]

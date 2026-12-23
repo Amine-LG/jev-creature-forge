@@ -180,6 +180,17 @@ function antler(m, look, put, k) {
   m.sweep(Array.from({ length: 23 }, (_, i) => put(beam(i / 22))), t => { const r = (.034 * (1 - .60 * t) * (1 - smooth(.86, 1, t) * .82) + .001) * (1 + .5 * Math.exp(-((t - .10) ** 2) * 900)) * k; return [r, r]; }, (t, a) => paint(t * .8, a), { sides: 9, relief: (t, a) => 1 + .05 * Math.sin(a * 5 + t * 9) });
   for (const [at, d, bend, len, r] of [[.17, [.25, .35, .9], [0, .55, -.05], .19, .015], [.34, [.45, .25, .8], [-.1, .60, 0], .13, .012], [.55, [.35, .2, .9], [-.1, .75, -.1], .20, .015], [.80, [-.2, .55, .7], [-.15, .4, .05], .17, .013], [.88, [.55, .75, -.2], [-.2, .35, .1], .16, .012]]) { const o = beam(at), q = unit(d), R = t => (r * 1.35 * Math.max(0, 1 - t) ** .7 + .0015) * flare(t) * k; m.sweep([-.05, .12, .3, .5, .7, .86, 1].map(t => put(add(add(o, q, len * t), bend, len * t * t))), t => [R(t), R(t)], (t, a) => paint(.25 + .75 * t, a), { sides: 7 }); }
 }
+// The antler of a moose or a fallow deer: a short stem out to the side that opens into a broad flat shovel, its rim set with short points.
+function shovel(m, look, put, k) {
+  const stem = curve([[-.01, -.05, .01], [.07, .02, -.03], [.16, .06, -.06], [.24, .10, -.07]]), blade = curve([[.17, .07, -.06], [.32, .13, -.08], [.47, .24, -.09], [.58, .40, -.07], [.63, .54, -.05]]), paint = hornPaint(look);
+  const width = table([[0, .030], [.18, .085], [.45, .155], [.72, .165], [.90, .120], [1, .035]]);
+  m.sweep(Array.from({ length: 11 }, (_, i) => put(stem(i / 10))), t => { const r = .034 * (1 - .15 * t) * (1 + .5 * Math.exp(-t * 14)) * k; return [r, r]; }, (t, a) => paint(t * .4, a), { sides: 9 });
+  m.sweep(Array.from({ length: 19 }, (_, i) => put(blade(i / 18))), t => { const [w] = width(t); return [.016 * (1 - .5 * t) * k, w * k]; }, (t, a) => paint(.25 + .4 * t, a), { sides: 18, relief: (t, a) => 1 + .06 * Math.sin(a * 6 + t * 11) });
+  // Points stand on the upper and outer rim, each leaving the blade the way the blade widens there.
+  const rim = (t, side) => { const p = blade(t), d = unit(sub(blade(Math.min(1, t + .03)), blade(Math.max(0, t - .03)))), n = unit([-d[1] * side, d[0] * side, 0]); return [add(p, n, width(t)[0] * .82), n, d]; };
+  for (const [t, side, len, lean] of [[.30, 1, .13, .35], [.52, 1, .15, .45], [.74, 1, .15, .6], [.95, 1, .14, .9], [.90, -1, .13, .8], [.62, -1, .09, .9]]) { const [o, n, d] = rim(t, side), q = unit(add(n, d, lean)); m.sweep([0, .25, .5, .75, 1].map(u => put(add(add(o, q, len * u), [0, .05, .02], len * u * u))), u => { const r = (.024 * (1 - u) ** .8 + .002) * k; return [r * .7, r]; }, (u, a) => paint(.55 + .45 * u, a), { sides: 7 }); }
+  m.sweep([0, .3, .6, 1].map(u => put(add(stem(.55), [.02, .10, .17], u))), u => { const r = (.024 * (1 - u) ** .7 + .002) * k; return [r, r]; }, (u, a) => paint(.4 + .5 * u, a), { sides: 7 });
+}
 // A rhinoceros carries its horns on the nose: a great one bent back over a smaller one, both on the middle line.
 function noseHorns(body, F, H) {
   const U = body.unit, h = F.B.head, m = new Mesh(), paint = hornPaint(H), L = h ? Math.hypot(...sub(h.tail, h.head)) : .2 * U, k = (H.scale || 1) * L / .24; if (!h) return null; const D = unit([0, h.tail[1] - h.head[1], h.tail[2] - h.head[2]]), N = [0, D[2], -D[1]];
@@ -192,7 +203,7 @@ function horns(body, F, H) {
   const U = body.unit, h = F.B.head, k = (H.scale || 1) * U / 1.6 * Math.min(1, (body.sockets?.skull || U) / (.072 * U)) ** .8, m = new Mesh(); let s = body.sockets?.horn, skull = 0; if (!s) { s = h ? add(mix(h.head, h.tail, .35), [.03 * U, 0, 0]) : [.03 * U, body.height, 0]; skull = 1; }
   const one = H.count === 1; if (one) { s = [0, s[1], s[2]]; if (H.kind === 'curved') H = { ...H, kind: 'single' }; }          // a single horn stands in the middle of the forehead
   const at = surface(body, s, unit(one ? [0, 1, .2] : [.25, 1, 0]), .012 * U), o = add(skull || Math.hypot(...sub(at, s)) < .06 * U ? at : s, [0, -.010 * U, 0]), put = p => add(o, one ? [p[0] * .15, p[1], p[2]] : p, k);
-  if (H.kind === 'antlers') antler(m, H, put, k); else if (H.kind === 'crown') for (let [x, z, l] of [[0, 0, 1], [.03, -.05, .9], [.045, -.11, .75], [.05, -.17, .6]]) {
+  if (H.kind === 'antlers') antler(m, H, put, k); else if (H.kind === 'palmate') shovel(m, H, put, k); else if (H.kind === 'crown') for (let [x, z, l] of [[0, 0, 1], [.03, -.05, .9], [.045, -.11, .75], [.05, -.17, .6]]) {
     // Every spike has its own root: on a sloping skull it starts lower, on a high one it is not swallowed, and on a short one the ring is closer.
     const up = unit([.25, 1, 0]), over = () => { const foot = put([x, 0, z]); return dot(sub(surface(body, foot, up, .012 * U), foot), up); }; let h = over(); for (let i = 0; i < 6 && h < -.05 * U; i++) { x *= .9; z *= .72; h = over(); } h = clamp(h, -.08 * U, .05 * U); const tall = .16 * l * k, lift = Math.max(0, h - .2 * tall), root = Math.min(-.25, h / tall - .15);
     m.sweep([root, 0, .25, .5, .75, 1].map(t => add(put([x + .03 * t, .16 * l * t, z - .07 * t * t * l]), up, lift)), t => [(.017 * (1 - t) + .001) * k, (.017 * (1 - t) + .001) * k], hornPaint(H), { sides: 8 }); } else horn(m, H.kind, H, put, k);
@@ -272,11 +283,27 @@ function sting(body, F, W) {
   return m.done('tail', F.pelvis.i, .7);
 }
 
+// How far each corner of the skin has to stay clear of what grows on it, 0 to 1: under and beside whatever is worn, and in the middle of a face.
+// near: how far away the closest thing worn is. Moss, flowers and crystals leave that ground open (bake.js), fur lies short there.
+function open(body, ph, things) {
+  const U = body.unit, P = body.pos, n = body.count, R = .075 * U, held = new Set((ph?.worn || []).filter(w => w.at === 'hand' || w.at === 'back').map(w => w.shape)), cells = new Map(), key = (x, y, z) => (x + 512) * 1048576 + (y + 512) * 1024 + z + 512, near = new Float32Array(n).fill(R), clear = new Float32Array(n), face = new Float32Array(n);
+  for (const e of things) { if ([...held].some(s => e.name.startsWith(`worn_${s}`))) continue; for (let i = 0; i < e.pos.length; i += 3) { const k = key(Math.floor(e.pos[i] / R), Math.floor(e.pos[i + 1] / R), Math.floor(e.pos[i + 2] / R)); (cells.get(k) || cells.set(k, []).get(k)).push(e.pos[i], e.pos[i + 1], e.pos[i + 2]); } }
+  if (cells.size) for (let i = 0; i < n; i++) { const p = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], [x, y, z] = p.map(v => Math.floor(v / R)); let q = R * R; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) { const l = cells.get(key(x + a, y + b, z + c)); if (l) for (let j = 0; j < l.length; j += 3) q = Math.min(q, (l[j] - p[0]) ** 2 + (l[j + 1] - p[1]) ** 2 + (l[j + 2] - p[2]) ** 2); } near[i] = Math.sqrt(q); clear[i] = 1 - smooth(.035 * U, R, near[i]); }
+  if (body.under) for (let i = 0; i < n; i++) if (body.under[i] > .004) clear[i] = 1;
+  // The face: what lies before a line through the back of the eyes, from the brow to the chin.
+  const head = body.bones.findIndex(b => b.name === 'head'), eyes = (body.eyes || []).filter(e => e.bone === head); if (head >= 0 && eyes.length) {
+    const c = [0, 1, 2].map(k => eyes.reduce((s, e) => s + e.at[k], 0) / eyes.length), wide = Math.max(...eyes.map(e => Math.abs(e.at[0] - c[0]) + e.r), .03 * U);
+    for (let i = 0; i < n; i++) { let w = 0; for (let k = 0; k < 4; k++) if (body.joints[i * 4 + k] === head) w += body.weights[i * 4 + k]; if (w < .5) continue; face[i] = smooth(-.55 * wide, -.05 * wide, P[i * 3 + 2] - c[2]) * (1 - smooth(.55 * wide, 1.1 * wide, P[i * 3 + 1] - c[1])); }
+  }
+  return { clear, face, near, worn: cells.size > 0 };
+}
+
 export function extras(body, ph) {
   const P = ph?.parts || {}, F = frame(body), out = []; if (P.wings) out.push(wings(body, F, P.wings, ph.plan)); if (P.horns) out.push(horns(body, F, P.horns)); if (P.tail?.kind === 'scorpion') out.push(sting(body, F, P.tail));
   if (P.feelers) out.push(feelers(body, F, P.feelers)); if (P.gills) out.push(gills(body, F, P.gills)); if (P.lamp) out.push(lamp(body, F, P.lamp)); if (P.tail?.kind === 'eyes') out.push(fan(body, F, P.tail)); if (P.tail?.kind === 'feathers') out.push(plume(body, F, P.tail)); if (P.crest) out.push(crest(body, F, P.crest)); const dress = garments(body, ph || {}, () => new Mesh()); out.push(...dress.list); body.under = dress.under;          // where cloth lies, no hair grows under it
   if (ph?.hair || ph?.beard) out.push(...tresses(body, ph, out.filter(Boolean), () => new Mesh()));
   if (ph?.worn?.some(w => w.id === 'judge_wig')) for (let i = out.length - 1; i >= 0; i--) if (out[i]?.name === 'hair') out.splice(i, 1);          // a wig is all the hair that shows
   if (ph?.worn?.length) out.push(...wearables(body, ph.worn, out, () => new Mesh()));        // hats, glasses and things held: over everything else, so that they go outside it
+  body.bare = open(body, ph, out.filter(e => e?.own && /^(worn|clothes)_/.test(e.name)));
   return out.filter(Boolean);
 }

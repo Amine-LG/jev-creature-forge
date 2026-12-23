@@ -21,7 +21,15 @@ function ridges({ pos: P, normal: N, tri: I, count: n }, reach) {
 }
 export function trim(body, len, U) { const edge = ridges(body, 2); const R = body.regions, n = body.count; let most = 0; for (let i = 0; i < n; i++) if (R[i * 24 + 9] > .9 && len[i] > most) most = len[i]; const cap = Math.max(.034 * U, Math.min(most, .10 * U) * .8); for (let i = 0; i < n; i++) { let h = 0; for (let r = 0; r < 12; r++) h += R[i * 24 + r]; const near = h + R[i * 24 + 18] + R[i * 24 + 19] + R[i * 24 + 20]; if (near > .3) len[i] = mix(len[i], Math.min(len[i], .030 * U), smooth(edge[i], .10, .22)); if (h < .01) continue; const e = R[i * 24] + R[i * 24 + 1], room = mix(.24 * U, cap, smooth(h, .01, .30)); if (len[i] > room) len[i] = room; len[i] *= 1 - .85 * smooth(e, .02, .30) * (1 - .3 * smooth(e, .8, 1)); } }
 // One huge eye is flat enough for the hair around it to lie across it, so the hair stops well before it.
-export function clearing({ eyes, pos: P, count: n }, len, U) { for (const e of eyes) if (e.r > .042 * U) for (let i = 0; i < n; i++) { const d = Math.hypot(P[i * 3] - e.at[0], P[i * 3 + 1] - e.at[1], P[i * 3 + 2] - e.at[2]) / e.r; if (d < 2.1) len[i] *= smooth(d, 1.25, 2.1); } }
+// No hair comes through cloth: none under it, and beside it only as long as the way to the hem.
+export function beneath({ pos: P, count: n }, len, under, U) {
+  const R = .07 * U, cells = new Map(), key = (x, y, z) => (x + 512) * 1048576 + (y + 512) * 1024 + z + 512, at = i => [0, 1, 2].map(k => Math.floor(P[i * 3 + k] / R));
+  for (let i = 0; i < n; i++) if (under[i] > .004) { const k = key(...at(i)); (cells.get(k) || cells.set(k, []).get(k)).push(i); len[i] = 0; }
+  for (let i = 0; i < n; i++) { if (!len[i]) continue; const [x, y, z] = at(i); let near = R * R;
+    for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) for (const j of cells.get(key(x + a, y + b, z + c)) || []) near = Math.min(near, (P[i * 3] - P[j * 3]) ** 2 + (P[i * 3 + 1] - P[j * 3 + 1]) ** 2 + (P[i * 3 + 2] - P[j * 3 + 2]) ** 2);
+    if (near < R * R) len[i] = Math.min(len[i], .6 * Math.sqrt(near)); }
+}
+export function clearing({ eyes, pos: P, count: n }, len, U) { for (const e of eyes) if (e.r > .042 * U || eyes.length > 2) for (let i = 0; i < n; i++) { const d = Math.hypot(P[i * 3] - e.at[0], P[i * 3 + 1] - e.at[1], P[i * 3 + 2] - e.at[2]) / e.r; if (d < 2.1) len[i] *= smooth(d, 1.25, 2.1); } }
 export function hair(body, coat, light, ph, vane, most = 3000, given = null, colorOf = null, lookOf = null) {
   const n = body.count, U = body.unit, len = new Float32Array(n); for (let i = 0; i < n; i++) { const c = coat.blend && coat.blend[i] > 0 ? coat.other : coat.one; len[i] = Math.abs(body.claw[i]) > .4 ? 0 : given ? given[i] : c[i * 12 + 9]; } if (!vane) trim(body, len, U); clearing(body, len, U);
   const { count, many, grow } = plant(body, len, most, vane); if (!count) return null; let rnd = null; const V = count * 8, o = { pos: new Float32Array(V * 3), normal: new Float32Array(V * 3), uv: new Float32Array(V * 2), color: new Float32Array(V * 3), light: new Float32Array(V * 3), tri: new Uint32Array(count * 18), joints: new Uint16Array(V * 4), weights: new Float32Array(V * 4) }, { pos: P, normal: N, dir: D, tri: I } = body; let v = 0, t = 0;

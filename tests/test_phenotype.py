@@ -236,3 +236,22 @@ def test_hair_and_ears_of_a_row_stand_above_its_family():
     for key in ("woolly_mammoth", "asian_elephant", "wild_boar", "warthog", "african_elephant", "domestic_pig"):
         head = build(creature(key))["plan"]["heads"][0]; made = measures("heads")[head["part"]]["ears"]; own = library()[key]["axes"].get("ear_length", 1.0)
         assert abs((head.get("ears") or {"scale": 1.0})["scale"] - max(own / made, .3)) < .04, (key, head)
+
+
+def test_tails_are_as_long_as_they_were_measured():
+    from backend.bodyplan import TAILS
+    from backend.revise import born
+    from backend.species import library
+    for source, row in library().items():
+        tail, m = born(source)["plan"].get("tail") or {}, row["measures"]
+        if "tail_length" in row["axes"] or not m.get("tail_cm") or row["family"] in {"avian", "ratite", "penguin", "proboscidean", "squamate"} or tail.get("part", "")[5:] not in TAILS: continue
+        if tail["part"] == "tail_bear" and m["tail_cm"] / m["body_cm"] < .16: continue          # a stub is a stub
+        most = 2.4 * TAILS[tail["part"][5:]]; real, drawn = min(most, m["tail_cm"] / m["body_cm"]), tail["length"] * TAILS[tail["part"][5:]]          # no shape is stretched further than that
+        assert abs(drawn - real) < max(.05, real * .35), (source, real, drawn)
+
+
+def test_an_animal_without_a_tail_lends_none():
+    from backend.revise import born, revise
+    for source in ("western_gorilla", "chimpanzee", "bornean_orangutan", "lar_gibbon", "koala"):
+        report = []; revise(born("red_fox"), [{"do": "tail", "from": source}], report)
+        assert not report[0]["done"] and "has no tail" in report[0]["note"]

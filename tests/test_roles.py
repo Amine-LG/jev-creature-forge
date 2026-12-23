@@ -45,5 +45,21 @@ def test_a_role_puts_on_what_tells_it_and_nothing_else_changes():
     before, got = made("wolf", **said)
     assert [w["id"] for w in got["phenotype"]["worn"]] == ["tricorn", "eye_patch"] and got["phenotype"]["coat"] == before["coat"]
     asked = later_questions(answers(**said), before)
-    assert "role_head" in asked and "role_hand" not in asked and not [k for k in asked if k.startswith("shape_")]          # a wolf holds nothing
+    assert "role_head" in asked and "role_hand" in asked and "role_back" not in asked and not [k for k in asked if k.startswith("shape_")]          # a wolf holds a thing in its mouth, and a backpack needs a body that stands upright
     assert all("moustache" not in q.get("criteria", {}) for k, q in asked.items() if k.startswith("role_"))
+
+
+def test_who_has_no_hands_carries_things_in_its_mouth():
+    _, got = made("wolf", thing="none", worn_add="briefcase")
+    assert [w["id"] for w in got["phenotype"]["worn"]] == ["briefcase"] and got["understood"] == ["It holds a briefcase in its mouth"] and not got["note"]
+
+
+def test_a_thing_this_body_cannot_carry_is_said_and_never_swapped_for_another():
+    before, got = made("wolf", thing="none", worn_add="backpack")
+    assert got["phenotype"].get("worn") == before.get("worn") and got["note"] == "Only a body that stands upright can wear a backpack."
+    before, _ = made("wolf"); assert {"backpack", "briefcase", "none"} <= set(later_questions(answers(thing="none"), before)["worn_add"]["criteria"])
+
+
+def test_what_happened_to_it_is_about_the_creature():
+    _, got = made("wolf", about="other", turns="role", turns_again="role", role_head="crown")
+    assert [w["id"] for w in got["phenotype"]["worn"]] == ["crown"]

@@ -64,7 +64,7 @@ EDITS = {
     "old-snow": ("griffin", "an ancient one, up in the snowy mountains", None, "p['habitat'] == 'snow' and r['genome']['life_stage'] == 'old'"),
     "already": ("wolf", "give it four legs", None, "not r['changes'] and 'already' in r['note']"),
     "joke": ("wolf", "what is the capital of Peru?", None, "not r['changes'] and r['note']"),
-    "headless": ("wolf", "no head at all", None, "measure(p,'head') < .8 and 'without a head' in r['note']"),
+    "headless": ("wolf", "no head at all", None, "not p['plan']['heads'] and 'on its chest' in r['note']"),
     "secret": ("wolf", "make it look like it has a secret", None, SAME),
     "proud": ("rabbit-deer", "it should be proud of itself", None, SAME),
     "sweet-danger": ("shark-cat", "more dangerous but still sweet", None, SAME),

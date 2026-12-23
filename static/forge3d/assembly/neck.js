@@ -1,6 +1,6 @@
 // A neck suits the head it carries. The trunk's own neck takes the length, the lean and, ring by ring, the girth of the neck the
 // head was sculpted with, and fades back into the shoulders it grows from. The same rule serves every head on every trunk.
-import { add, cross, dot, len, mix, mul, normals, pitch, sub, unit } from './pose.js';
+import { add, cross, dot, len, mix, mul, normals, pitch, radius, sub, unit } from './pose.js';
 import { REGION } from './grown.js';
 import { outline } from './skin.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, tilt = v => Math.atan2(v[1], v[2]), BINS = 13;
@@ -66,4 +66,21 @@ export function noEars(p) {
   for (const side of [-1, 1]) { const own = live.filter(i => pos[i * 3] * side > 0), c = [0, 1, 2].map(k => own.reduce((a, i) => a + pos[i * 3 + k], 0) / (own.length || 1)), r = Math.max(0, ...own.map(i => len(sub([pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]], c)))), most = Math.max(1e-6, ...own.map(i => swell[i])); for (const i of own) for (let k = 0; k < 3; k++) pos[i * 3 + k] += out[i * 3 + k] * r * .3 * swell[i] / most; }
   for (const i of live) { regions[i * 24 + nape] += regions[i * 24 + e0] + regions[i * 24 + e1]; regions[i * 24 + e0] = regions[i * 24 + e1] = 0; for (let j = 0; j < 4; j++) if (joints[i * 4 + j] === 2 || joints[i * 4 + j] === 3) joints[i * 4 + j] = 1; }
   return p.smooth = { ...p, pos, regions, joints, weights, normal: normals(pos, p.tri), ao: p.ao.map((a, i) => ear[i] ? Math.max(a, .9) : a), neckness: null, deltas: Object.fromEntries(Object.entries(p.deltas || {}).filter(([k]) => !/^ear/.test(k))) };
+}
+// An upright body carries its head where a face can be read: not smaller than a share of its standing height (face.least), its chin clear
+// of the shoulders by as much neck as it was given, and its face not hidden behind a deep chest. Returns the size of the head and
+// the two upper joints of the neck; nothing is ever lowered, drawn back or made smaller. A head without a neck
+// of its own (an owl's) stays where it sits.
+export function bearing(B, head, H, face, { U, stands, neckR }) {
+  const [nb, hb] = head.bones, base = U / head.height, r0 = radius(head.pos, mix(nb.head, nb.tail, .25), sub(nb.tail, nb.head), .05 * head.height), lo = [9, 9, 9], hi = [-9, -9, -9];
+  for (let i = 0; i < head.count; i++) if (head.joints[i * 4] === 1 && head.weights[i * 4] > .8) { const q = pitch(sub([head.pos[i * 3], head.pos[i * 3 + 1], head.pos[i * 3 + 2]], hb.head), H.pitch || 0); for (let c = 0; c < 3; c++) { lo[c] = Math.min(lo[c], q[c]); hi[c] = Math.max(hi[c], q[c]); } }
+  const J = B.joints, tall = Math.max(hi[1] - lo[1], (hi[1] - lo[1] + hi[0] - lo[0]) / 2), foot = stands ? 0 : J[0][1] - .5 * U, own = base * (H.size ?? 1), carried = head.donor !== B.donor && !B.spec.neck?.slim ? clamp(neckR / (head.collar ?? r0) / 1.18, own, own * 2.2) : own;
+  // The shelf a chin has to clear: the top of the shoulders and of the chest, beside the neck and before it.
+  const P = B.mesh.pos, own_ = new Set([...B.ids.slice(1, 4), ...B.sc]), ys = [], zs = [], beside = Math.max(1.5 * neckR, .10 * U);
+  for (let i = 0; i < P.length / 3; i++) { let w = 0; for (let j = 0; j < 4; j++) if (own_.has(B.mesh.joints[i * 4 + j])) w += B.mesh.weights[i * 4 + j]; if (w < .7) continue; const x = Math.abs(P[i * 3]), z = P[i * 3 + 2] - J[4][2]; if (z > -.04 * U && (x > beside || z > beside)) ys.push(P[i * 3 + 1]); }
+  ys.sort((a, b) => a - b); const bent = J[4][2] - J[1][2] > .8 * (J[4][1] - J[1][1]), shelf = ys.length < 9 || bent ? J[4][1] - .5 * tall * own : ys[Math.floor(ys.length * .985)];          // a bent back has no shoulders before the neck: its head stays low
+  for (let i = 0; i < P.length / 3; i++) if (P[i * 3 + 1] > shelf - .12 * U && Math.abs(P[i * 3]) < .25 * U && own_.has(B.mesh.joints[i * 4])) zs.push(P[i * 3 + 2]); const front = zs.length ? Math.max(...zs) : J[4][2], broad = 2 * Math.max(...B.sc.map((_, n) => { let x = 0; for (let i = 0; i < P.length; i += 3) if (own_.has(B.mesh.joints[i / 3 * 4]) && P[i] * (n ? -1 : 1) > x) x = P[i] * (n ? -1 : 1); return x; }));
+  const seen = clamp(((B.spec.neck?.length ?? 1) - .72) * 1.6, 0, .34), at = k => Math.max(J[6][1], shelf + seen * tall * k - lo[1] * k); let k = carried; for (let n = 0; n < 6; n++) { const high = at(k) + hi[1] * k - foot; k = Math.max(carried, face.least * (high + .5 * Math.max(0, broad - .6 * high)) / tall); }          // a body much broader than usual needs a larger head to be read at the same size
+  k = Math.min(k, carried * 3.2); const y = at(k), low = y + lo[1] * k, close = 1 - clamp((low - shelf) / (tall * k) - .5, 0, 1), z = J[6][2] + Math.max(0, front + .06 * tall * k - (J[6][2] + hi[2] * k)) * close;
+  const top = [J[6][0], y, z], rise = head.donor !== 'owl' && len(sub(top, J[6])) > .002 * U; return { size: k / base, joints: rise ? [add(J[4], mix(sub(J[5], J[4]), mul(sub(top, J[4]), .5), .75)), top] : null };
 }

@@ -19,7 +19,7 @@ from copy import deepcopy
 from .hair import human_head, styles as hair_styles
 from . import library
 from .asked import have
-from .clothes import NOTHING, PLACES, WORN_MOST, an, dressed, what_it_is
+from .clothes import NOTHING, PLACES, WORN_EVER, an as some, dressed, what_it_is
 from .crosses import HUMAN
 from .errors import InvalidOperation
 from .revise import COUNTS, PARTS, SCALES, WHOSE, a as an, called, facts, hard, really, revise, there, valid
@@ -44,6 +44,9 @@ DID = {"purpose": "Every later question was asked with this in mind.", "job": "T
 DID |= dict.fromkeys(("feeling", "feature", "believable"), DID["purpose"])
 
 
+LIKED = .3                             # a thing is worn when wearing something is likelier than nothing, and this one thing has at least this share, or when hardly anything speaks for nothing
+
+
 class Judged:
     """The answers, read by one rule. An option somebody tapped takes the place of the winner."""
     def __init__(self, judged: dict, lib: dict):
@@ -52,7 +55,10 @@ class Judged:
         self.rule: dict[str, tuple] = {}; self.did: dict[str, list[str]] = {}; self.part: dict[str, str] = {}; self.notes: list[str] = []
 
     def policy(self, id: str) -> dict:
-        q = self.asked.get(id) or {}; p = policy(self.all.get(id) or {}, q.get("of") or len(q.get("options") or {})); own = self.instead.get(id)
+        q = self.asked.get(id) or {}; answer = self.all.get(id) or {}
+        if id.startswith("worn_") and (self.all.get(f"names_{id[5:]}") or {}).get("yes", 0) > .5: answer = {k: v for k, v in answer.items() if k != NOTHING} or answer          # the words name such a thing: "nothing" is no answer any more
+        bare = id.startswith("worn_") and max((v for k, v in answer.items() if k != NOTHING), default=0) >= (LIKED if answer.get(NOTHING, 0) >= 1 / 3 else 0)      # "something or nothing?" comes before "which?"
+        p = policy(answer, q.get("of") or len(q.get("options") or {}), (NOTHING,) if bare else QUIET); own = self.instead.get(id)
         return {**p, "winner": own, "second": p["winner"] if own != p["winner"] else p["second"], "state": "clear", "tapped": True} if own else {**p, "winner": mine, "second": p["winner"], "state": "clear", "design": True} if (mine := self.design.get(id)) and mine != p["winner"] else p
 
     def pick(self, id: str) -> str | None:
@@ -168,6 +174,10 @@ def halves(j: Judged, owners: dict) -> None:
     if j.pick("joined") == "stacked" and sure("joined") and top != owners["hind_limbs"]:
         for region in ("body", "arms"):
             if (was := owners[OWNER[region]]) != top and not sure(f"whose_{region}"): owners[OWNER[region]] = top; j.rule[f"whose_{region}"] = ("halves", was, top); j.did[f"whose_{region}"] = []
+        low = owners["hind_limbs"]          # and the lower half comes with the whole of its end: a horse's tail, a scorpion's sting
+        if (was := owners[OWNER["tail"]]) != low and not sure("whose_tail"): owners[OWNER["tail"]] = low; j.rule["whose_tail"] = ("halves", was, low); j.did["whose_tail"] = []
+    low = owners["tail"]                     # an octopus has no tail, only arms to stand on: whoever is given "its tail" is given those
+    if j.pick("whose_tail") and low != owners["hind_limbs"] and facts(low)["body_scheme"] == "ring_of_arms" and not sure("whose_legs"): owners["hind_limbs"] = low; j.did["whose_tail"] = [f"{the(low)[:1].upper() + the(low)[1:]} has no tail, so its ring of arms carries the creature."]
     if j.pick("whose_legs") == library.WITHOUT and sure("whose_legs") and owners["tail"] != owners["torso"]: owners["hind_limbs"] = owners["tail"]; j.did["whose_legs"] = ["It has no legs. What carries it comes with its tail."]
     elif j.pick("whose_legs") == library.WITHOUT and sure("whose_legs"):          # its tail comes from no other animal either: then the one that never had legs carries it, with its body too unless Jev is sure of the other
         if (bare := [a for a in named(j) if facts(a)["leg_count"] == "none"]) and owners["hind_limbs"] not in bare:
@@ -190,9 +200,9 @@ def start(j: Judged, orders: list[dict]) -> tuple[dict, list[dict]]:
     """The first order lays the body down: a measured one, or one the builder makes from a plan. The rest is done to it."""
     first, rest = orders[0], orders[1:]
     if first["do"] == "whole":
-        genome = facts(first["from"], first.get("with"), first.get("owners")); alone = whole(j.judged) and (first.get("owners") or {}).get("hind_limbs", first["from"]) == first["from"]; way = j.pick("stands") if first.get("with") and not alone else None       # how a mixture stands follows from none of its animals: a centaur has four legs, a goat man two
+        genome = facts(first["from"], first.get("with"), first.get("owners")); alone = whole(j.judged) and (first.get("owners") or {}).get("hind_limbs", first["from"]) == first["from"]; way = j.pick("stands") if first.get("with") and not alone and not (genome["body_scheme"] == "stacked_torso" and j.policy("stands")["state"] == "close") else None       # how a mixture stands follows from none of its animals: a centaur has four legs, a goat man two
         said = j.pick("stance") if len(named(j)) == 1 else None; plans = ways(j.lib, way or said)
-        if plans and genome["body_scheme"] not in {p["body_scheme"] for p in plans}:
+        if plans and genome["body_scheme"] not in {p["body_scheme"] for p in plans} and not (genome["body_scheme"] == "stacked_torso" and genome["leg_count"] in {p["leg_count"] for p in plans}):          # the upper body of a person on the four legs of a horse stands on four legs already
             genome |= plans[0]
             if genome["leg_count"] == "four" and genome["body_scheme"] == "standing_on_legs" and genome.get("arm_count") == "two": genome["arm_count"] = "none"          # an ape on all fours walks on its arms
             if said:
@@ -293,12 +303,15 @@ def lacking(j: Judged, site: Site) -> None:
     for n in (1, 2, 3):
         id, done = f"lacks_{n}", set()
         if id not in j.all or not counts(j, n): continue
+        if (x := j.pick(f"animal_{n}")) in animals() and called(x).lower() in str(j.judged.get("description") or "").lower(): j.did[id] = ["Not needed: it is one of the kind I have measured."]; continue
         for key in near(j.judged, id):
-            entry = (j.lib.get("traits") or {}).get(key); part = (entry or {}).get("part") or key
+            entry = (j.lib.get("traits") or {}).get(key); part = (entry or {}).get("part") or next((o["part"] for o in (entry or {}).get("build") or [] if o.get("part")), key)
             if not entry: j.did.setdefault(id, ["So nothing was added."]); continue
             if part in done: continue
             done.add(part)
-            if part in PARTS and there(site.ph, part): j.did[id] = ["It has that already."]
+            if (own := animal(j, j.pick(f"whose_{part}"))) and own != j.pick(f"animal_{n}"): j.did.setdefault(id, [f"Its {part} comes from {the(own)}, so nothing was added."]); continue
+            if part == "tail" and site.ph["plan"].get("rise") and not any(l["role"] == "leg" for l in site.ph["plan"]["limbs"]): j.did.setdefault(id, ["It stands on its tail, which is long enough for that already."]); continue
+            if entry.get("part") in PARTS and there(site.ph, part): j.did[id] = ["It has that already."]
             else: site.do(id, entry["build"])
 
 
@@ -319,6 +332,7 @@ def genes(j: Judged) -> tuple[dict, list[dict]]:
         if numbers := {k: v for k, v in manner.items() if not isinstance(v, str)}: carries.append(numbers)
         if entry.get("metres"): _, second, share = j.pair(id); other = (j.lib[file].get(second) or {}).get("metres"); out["metres"] = round(entry["metres"] ** (1 - share) * other ** share, 3) if other else entry["metres"]
     if carries: out["carriage"] = {k: round((carries[0].get(k, .5) + 2 * carries[-1].get(k, .5)) / 3, 3) for k in carries[-1]}                    # its temper is felt, the way it moves is seen: the second counts twice
+    if droop := ((j.lib["tempers"].get(j.pick("temper")) or {}).get("mood") or {}).get("droop"): out["carriage"] = {**(out.get("carriage") or {}), "droop": droop}          # hanging one's head is seen in full, however it walks
     return out, decisions
 
 
@@ -420,23 +434,34 @@ def locks(j: Judged, site: Site) -> None:
     if "hair_colour" in j.all: j.did["hair_colour"] = ["The colour of its hair." if site.ph.get("hair") or site.ph.get("beard") else "No hair to colour."]
 
 
+def beyond(j: Judged) -> None:
+    """What the words ask for and nobody here can build is said by its own word."""
+    what = j.pick("beyond")
+    if "on_it" in j.all: j.did["on_it"] = ["So it has to be there, or I say that I cannot make it." if j.pick("on_it") == "yes" else "So nothing of the kind is missing."]
+    if what in {None, NOTHING}: j.did["beyond"] = ["Everything the words name can be made."]
+    elif j.pick("on_it") != "yes": j.did["beyond"] = ["Your words do not say that it is on the creature."]
+    else: j.did["beyond"] = [f"I cannot make {some(what)} yet, so your creature has none."]; j.notes += j.did["beyond"]
+
+
 def things(j: Judged, site: Site) -> None:
-    """What it wears or holds: every place was judged by itself, and the two that are surest are put on."""
-    picked = {p: k for p in PLACES if (k := j.pick(f"worn_{p}")) and k != NOTHING}
-    keep = sorted(picked, key=lambda p: -j.all[f"worn_{p}"].get(picked[p], 0))[:WORN_MOST]
+    """What it wears or holds: every place was judged by itself. Where something is likelier than nothing, the likeliest thing is put on, one at each place."""
+    told = set(re.findall(r"[a-z]+", str(j.judged.get("description") or "").lower())); colours = j.lib.get("colours") or {}
+    picked = {p: k for p in PLACES if (k := j.pick(f"worn_{p}")) and k != NOTHING}; most = sorted(picked, key=lambda p: -j.all[f"worn_{p}"].get(picked[p], 0))[:WORN_EVER]
     for place in PLACES:
         if place not in picked: j.did[f"worn_{place}"] = ["Nothing there."]
-        if f"tint_{place}" in j.all: j.did[f"tint_{place}"] = ["Nothing there to colour." if place not in keep else "That colour, if it can have one." if j.pick(f"tint_{place}") in (j.lib.get("colours") or {}) else "Its usual colour."]
+        if f"names_{place}" in j.all: j.did[f"names_{place}"] = ["So the likeliest thing of the kind was put on." if place in picked and j.pick(f"names_{place}") == "yes" else "So what suits it best was put on, if anything."]
+        if f"tint_{place}" in j.all: j.did[f"tint_{place}"] = ["Nothing there to colour." if place not in most else "That colour, if it can have one." if j.pick(f"tint_{place}") in colours else "Its usual colour."]
     for place, what in picked.items():
         key = f"worn_{place}"
-        if place not in keep: j.did[key] = ["It wears two things already, so it goes without this one."]; continue
-        tint = j.pick(f"tint_{place}"); colour = tint if tint in (j.lib.get("colours") or {}) and not j.lib["worn"][what].get("keeps") else None
-        if not site.do(key, [{"do": "don", "value": what, **({"color": colour} if colour else {})}], did=f"It {'holds' if place == 'hand' else 'wears'} {an(what_it_is(what, j.lib['worn']))}."): j.did[key] = j.did.get(key) or ["This body cannot carry it."]
+        if place not in most: j.did[key] = ["It wears four things already, and was surer of each of them."]; continue
+        tint = j.pick(f"tint_{place}"); colour = tint if tint in colours and not j.lib["worn"][what].get("keeps") else None; name = what_it_is(what, j.lib["worn"])
+        order = {"do": "don", "value": what, **({"color": colour} if colour else {}), **({"named": True} if colour and told & set(colours[colour].get("called") or ()) else {})}          # a colour the visitor wrote is not moved to another shade
+        if not site.do(key, [order], did=f"It {'holds' if place == 'hand' else 'wears'} {some(name)}."): j.did[key] = j.did.get(key) or ["This body cannot carry it."]
 
 
 def rows(judged: dict, level: int | None = None, lib: dict | None = None, j: Judged | None = None) -> list[dict]:
     """The decisions as the page shows them. Without a finished creature `did` says only what is certain already."""
-    lib = lib or library.load(); j = j or Judged(judged, lib); out = []; body, idle = lib["bodies"].get(j.pick("body")), "The body that was chosen has no such part, so this answer was not needed."
+    lib = lib or library.load(); j = j or Judged(judged, lib); out = []; body, idle = lib["bodies"].get(j.pick("body")), "The body that was chosen brings its own or needs none, so this answer was not needed."
     if "meant" in j.all and "kind" not in j.instead and (kind := kind_of(judged)) != (was := j.policy("kind")["winner"]) and (kind != REAL or was == ROLE): j.rule["kind"] = ("meant" if kind != REAL else "still_animal", j.policy("kind")["winner"], kind); j.did["kind"] = []
     for id, q in j.asked.items():
         if id not in j.all or level is not None and q.get("level") != level: continue
@@ -454,6 +479,12 @@ def rows(judged: dict, level: int | None = None, lib: dict | None = None, j: Jud
     return out
 
 
+def look(j: Judged, site: Site) -> None:
+    """The face that goes with its temper. A head that was chosen for its expression keeps it."""
+    face = (j.lib["tempers"].get(j.pick("temper")) or {}).get("face"); eyes = site.ph["plan"].get("eyes") or {}
+    if face and site.ph["plan"].get("heads") and not {"open", "brow", "slant"} & set(eyes): site.do("temper", [{"do": "face", "value": face}], did=DID["temper"])
+
+
 def nearly(j: Judged) -> None:
     """Where Jev said that no place on offer is really the right one, the closest was taken, and the visitor is told."""
     if j.policy("habitat_fits")["winner"] == "no": text = "None of my places is really where it belongs, so I chose the closest."; j.did["habitat_fits"] = [text]; j.notes += [text] if j.policy("habitat_fits")["state"] == "clear" else []
@@ -463,17 +494,22 @@ def compile(judged: dict, lib: dict | None = None) -> dict:
     """{"genome", "decisions", "rows", "notes"}: everything the builder needs, and what became of every decision."""
     lib = lib or library.load(); j = Judged(judged, lib); orders, by = base(j)
     if not orders: body = next(iter(lib["bodies"].values())); orders, by = body["build"], "body"; j.notes.append("Nothing in the answers could carry a body, so I started from the simplest one.")
-    plan, rest = start(j, orders); made, decisions = genes(j); genome = {**plan, **made}; site = Site(j, genome, decisions)
+    plan, rest = start(j, orders); made, decisions = genes(j); genome = {**plan, **made, "judged": judged}; site = Site(j, genome, decisions)          # marked from the start: the builder guesses nothing that Jev was asked
     if made.get("metres"): site.ph["height_m"] = made["metres"]
     for n in (1, 2, 3):
         if (j.pick("body") or not counts(j, n)) and j.pick(f"animal_{n}_same") == "no": j.did[f"animal_{n}_same"] = ["So nothing was taken from this animal."]; continue
-        if (x := animal(j, j.pick(f"animal_{n}"))) and x in animals() and j.pick(f"animal_{n}_same") == "no": j.did[f"animal_{n}_same"] = [f"I do not know that animal well, so the closest one I have measured stands in: {an(called(x))}"]; j.notes.append(f"{j.did[f'animal_{n}_same'][0]}.")
+        if (x := animal(j, j.pick(f"animal_{n}"))) and x in animals() and j.pick(f"animal_{n}_same") == "no":
+            if called(x).lower() in str(judged.get("description") or "").lower(): j.did[f"animal_{n}_same"] = [f"There are many kinds of {called(x)}. I took the one I have measured."]; continue
+            j.did[f"animal_{n}_same"] = [f"I do not know that animal well, so the closest one I have measured stands in: {an(called(x))}"]; j.notes.append(f"{j.did[f'animal_{n}_same'][0]}.")
     site.do(by, rest); j.did[by] = ["Everything else sits on this body." if by == "body" else "It starts from the measured body."]; j.part[by] = "body"
     shapes(j, site); surface(j, site); lacking(j, site)
     for n, part in known(j).items():                                 # a trunk, a beak or a shell is no region of its own: it is put on the finished body
         if part not in OWNER and part not in {"wings", "horns"} and n <= len(named(j)): site.do(f"known_{n}", [{"do": part, "from": named(j)[n - 1]}], did="So this part comes from it.")
-    words(j, site); marks(j, site); decent(j, site); outfit(j, site); locks(j, site); things(j, site); nearly(j)
-    genome["built"] = site.orders; genome["judged"] = judged; return {"genome": genome, "decisions": decisions, "rows": rows(judged, None, lib, j), "notes": list(dict.fromkeys(j.notes))}
+    words(j, site); marks(j, site); decent(j, site); outfit(j, site); locks(j, site); things(j, site); beyond(j); look(j, site); nearly(j)
+    if not site.ph["plan"].get("heads"):                             # the words took the head off after its shapes had been chosen
+        for id, q in j.asked.items():
+            if id.startswith(("shape_", "again_shape_")) and q.get("region") in {"head", "crown"}: j.did[id] = ["It has no head, so this is not to be seen."]; j.part.pop(id, None)
+    genome["built"] = site.orders; return {"genome": genome, "decisions": decisions, "rows": rows(judged, None, lib, j), "notes": list(dict.fromkeys(j.notes))}
 
 
 def exchanged(genome: dict, id: str, option: str, lib: dict | None = None) -> dict:

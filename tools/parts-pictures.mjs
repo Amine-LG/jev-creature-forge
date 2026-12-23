@@ -47,7 +47,7 @@ for await (const line of createInterface({ input: createReadStream(list), crlfDe
 let left = [...groups.values()].reduce((n, g) => n + g.todo.length, 0), done = 0; console.log(`${lines} pictures in all, ${left} for this process, ${groups.size} creatures`);
 for (const { body, todo } of groups.values()) {
   if ((Date.now() - t0) / 1000 > seconds) break;
-  let model = null; try { model = await modelOf(JSON.parse(body), { size: 256, detail: .4 }).catch(() => modelOf(JSON.parse(body), { size: 512, detail: .4 })); } catch (e) { console.log('FAILED', todo[0][0], todo[0][1], e.message); continue; }          // a very spiny one needs the larger sheet
+  let model = null; try { model = await modelOf(JSON.parse(body), { size: 1024, detail: .4 }); } catch (e) { console.log('FAILED', todo[0][0], todo[0][1], e.message); continue; }          // close pictures of a coat need a fine sheet
   for (const [part, id, stamp] of todo) try { mkdirSync(join(OUT, part), { recursive: true }); await sharp(square(model, part, CELL), { raw: { width: CELL, height: CELL, channels: 4 } }).webp({ quality: 58, alphaQuality: 60, effort: 5 }).toFile(join(OUT, part, id + '.webp')); appendFileSync(mine, `${part}/${id}\t${stamp}\n`); done++; left--; } catch (e) { console.log('FAILED', part, id, e.message); }
 }
 console.log(`${done} drawn in ${((Date.now() - t0) / 1000).toFixed(0)} s, ${left} to go`);

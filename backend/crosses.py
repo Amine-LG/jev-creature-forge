@@ -6,7 +6,6 @@ from .bodies_water import SMOOTH, form
 from .species import families, having, library
 
 HUMAN, MIX, LIMIT = "human", "mix", 3
-OWNERS = ("owner_head", "owner_torso", "owner_front_limbs", "owner_hind_limbs", "owner_skin", "owner_tail", "owner_extras", "owner_posture", "owner_behaviour")
 
 
 # What the data says about families (library/measures/families.json) and about single animals (tools/species/rows.txt).

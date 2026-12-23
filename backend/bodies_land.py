@@ -25,7 +25,6 @@ FACED, LEATHER = set(having("figure")), {k for k, v in having("wings").items() i
 WARM = {"head_feline", "head_canine", "head_bear"}
 WARM_LEGS = {"hind_canine", "hind_feline", "hind_bear", "hind_ungulate", "fore_ungulate", "fore_canine", "fore_feline", "fore_bear"}
 LEG_OF, STUMP = {"leg_bird": (.56, .62), "leg_penguin": (.24, .52)}, "tail_canine"
-INSECT_WINGS = {"clear", "fly", "long", "folded", "broad"}
 
 
 def head(a, animal: str | None, natural: bool) -> str | None:

@@ -99,8 +99,8 @@ def attempt(ph: dict, order: dict) -> tuple[dict | None, dict]:
 
 
 def lends(source: str, part: str, note: str) -> bool:
-    """Whether this animal has such a part itself. The wings of a cat are not a kind of wing."""
-    return " has no " not in note and (part == "wings" or R.there(R.donor(source), part))
+    """Whether this animal has such a part itself. The wings of a cat are not a kind of wing, nor the legs of a cobra a kind of leg."""
+    return " has no " not in note and (part == "wings" or all(R.there(x, part) for x in (R.donor(source), *([R.born(source)] if source in library() and part in {"legs", "feet"} else []))))
 
 
 def already(row: dict) -> bool: return not row["done"] and str(row.get("note") or "").startswith("It already")
@@ -392,13 +392,14 @@ def jobs():
     plain = [R.donor(s) for s in PLAIN]
     for part in R.PARTS:
         for s in everybody():
-            own = R.donor(s); order = {"do": part, "from": s}
+            own = R.donor(s); whole = R.born(s) if s in library() else own; order = {"do": part, "from": s}       # what lends the part stands on four legs; the picture shows the animal as it is
             for base in (own, *plain):
                 after, said = attempt(base, order)
                 if (after or already(said)) and lends(s, part, said.get("note") or ""):
                     # An animal that has the part is its own best picture, and one creature then serves all its parts: far fewer to build.
-                    mine = s != "woman" and part not in {"wings", "fin"} and (part in {"coat", "eyes"} or R.there(own, part))
-                    yield part, s, own if mine else after or base; break
+                    mine = s != "woman" and part not in {"wings", "fin"} and (part in {"coat", "eyes"} or R.there(own, part)); real = whole if part in {"coat", "eyes"} or R.there(whole, part) else own
+                    if part == "wings" and whole is not own: after = attempt(whole, order)[0] or after
+                    yield part, s, real if mine else after or base; break
         done = set(everybody())
         for key, _, _, e in shelf(part, L.load(), None):
             made = e.get("build") or []

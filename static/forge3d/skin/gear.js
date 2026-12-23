@@ -157,7 +157,7 @@ export function gear(T) {
     },
     backpack(M, c, t, make) {
       const H = M.body.height, [chest, neck] = chestline(M), y = chest + .1 * (neck - chest) - .02 * H, l = girdle(M, y, .012 * H); if (!l) return [];
-      const bag = make(), straps = make(), high = .13 * H, wide = .095 * H, deep = .06 * H, back = l.at(Math.PI * 1.5), o = add(back, M.F, -deep * .9), f = frame(o, UP, M.X);
+      const bag = make(), straps = make(), high = .13 * H, wide = clamp(.55 * len(sub(l.at(0), l.mid)), .095 * H, .17 * H), deep = .06 * H, back = l.at(Math.PI * 1.5), o = add(back, M.F, -deep * .9), f = frame(o, UP, M.X);
       lathe(bag, f, [[.55, -high], [.9, -high * .9], [1, -high * .5], [1, high * .4], [.86, high * .8], [.45, high]], c, { sides: 48, sx: wide, sz: deep, n: 4 });
       lathe(bag, frame(add(add(o, M.F, -deep * .85), UP, -high * .35), UP, M.X), [[.6, -high * .42], [1, -high * .3], [1, high * .22], [.6, high * .34]], dark(c, .22), { sides: 36, sx: wide * .75, sz: deep * .42, n: 4 });
       tube(bag, curve([add(add(o, M.X, -wide * .35), UP, high * .9), add(o, UP, high * 1.22), add(add(o, M.X, wide * .35), UP, high * .9)], 12), .008 * H, dark(c, .4), { sides: 6 });

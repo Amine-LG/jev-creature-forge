@@ -18,7 +18,7 @@ export function paid(how, totals) {
   return { how: how === 'open' ? 'open' : 'hand', cost: 0 };
 }
 export function paidLine({ how, cost }, all) {
-  if (how === 'new') return `Made for ${money(cost)}`;
+  if (how === 'new') return `Made for ${money(cost).toLowerCase()}`;
   if (how === 'open') return `Opened: Free${all > 0 ? ` · made for ${money(all)}` : ''}`;
   return `${how === 'try' ? 'Last try' : 'This change'}: ${money(cost)}${all > cost ? ` · in all ${money(all)}` : ''}`;
 }

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -87,3 +88,9 @@ def problems(lib: dict | None = None) -> list[str]:
             if (file in parts or file == "bodies") and not isinstance(e.get("build"), list): out.append(f"{at} cannot be built")
         said = [e.get("looks") for e in rows.values()]; out += [f"{file}: two entries look the same: {t}" for t in dict.fromkeys(said) if said.count(t) > 1]
     return out
+
+
+@lru_cache(maxsize=1)
+def vocabulary() -> frozenset:
+    """Every word by which an entry calls or describes itself: what a sentence names with one of these can be made."""
+    return frozenset(w for file, rows in load().items() if file not in {"names", "habitats"} for k, e in rows.items() if isinstance(e, dict) for w in re.findall(r"[a-z]+", f"{k} {e.get('name') or ''} {e.get('looks') or ''}".lower()))

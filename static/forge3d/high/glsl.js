@@ -86,7 +86,8 @@ vec3 eyeColour() {
   vec3 N = normalize(vBall), V = normalize(vToEye), R = refract(-V, N, 1. / 1.336); float rim = sqrt(max(.05, 1. - irisSize * irisSize)) - .04, lid = .42 + .58 * smoothstep(.95, .12, N.y); vec2 q = N.xy; if (N.z > rim) q += R.xy * (N.z - rim) / max(-R.z, .25);
   float e = N.z > .0 ? length(q) / irisSize : 9., an = atan(q.y, q.x), warp = vn2(vec2(an * 3., e * 4.)) * .5; float fib = vn2(vec2(an * 26. + warp * 3., e * 3.2)) * .6 + vn2(vec2(an * 61. + warp * 5., e * 5.)) * .4; float ring = smoothstep(.10, .0, abs(e - .52 - .05 * warp)) * .35, crypt = smoothstep(.62, .80, vn2(vec2(an * 9., e * 6. + 3.))) * smoothstep(.35, .6, e) * .35;
   float edge = smoothstep(.70, 1., e), core = smoothstep(.92, 1.06, length(q / irisSize / pupil)), outer = smoothstep(.97, 1.05, e); vec2 sl = normalize(vSunL.xy + 1e-4); float caustic = smoothstep(.1, 1., dot(normalize(q + 1e-4), -sl)) * smoothstep(1., .55, e) * smoothstep(.2, .6, e);
-  vec3 g = iris * (.95 + 1.05 * fib + .75 * smoothstep(.75, .35, e) + ring - crypt + 1.1 * caustic); g = mix(g, iris * .12, edge); g = mix(vec3(.0012), g, core); vec3 w = white * (.55 + .12 * vn2(q * 14.)); g = mix(g, w, outer);
+  float pale = max(iris.r, max(iris.g, iris.b)); vec3 hue = iris * min(1., .34 / max(pale, 1e-3));      // a pale eye is a bright colour, not a lamp
+  vec3 g = hue * (.95 + 1.05 * fib + .75 * smoothstep(.75, .35, e) + ring - crypt + 1.1 * caustic); g = mix(g, hue * .12, edge); g = mix(vec3(.0012), g, core); vec3 w = white * (.55 + .12 * vn2(q * 14.)); g = mix(g, w, outer); { float top = max(g.r, max(g.g, g.b)); if (top > .25) g *= (.25 + .27 * (1. - exp((.25 - top) / .27))) / top; }
   if (made.w > .5) { g = made.rgb * mix(.12, 1., core) * (made.w > 1.5 ? 1. : .8 + .4 * fib); if (made.w > 1.5) inner += made.rgb * 3. * core; } return g * lid;
 }
 #endif
@@ -107,7 +108,7 @@ if (stuff >= 3 && stuff != 7) discard;
 #endif
 { float under = smoothstep(.004, .022, vFur / unit); diffuseColor.rgb *= mix(1., .62, under); }
 #ifdef SEE
-vec3 deep = diffuseColor.rgb; diffuseColor.rgb = mix(vec3(1.), pow(max(deep, 1e-3), vec3(.55)), .42);
+vec3 deep = diffuseColor.rgb; diffuseColor.rgb = mix(vec3(1.), pow(max(deep, 1e-3), vec3(stuff == 6 ? .8 : .55)), stuff == 6 ? .92 : .42);      // glass is nearly clear, slime is its colour through and through
 #endif
 #endif
 #ifdef EYE
@@ -125,7 +126,7 @@ diffuseColor.rgb *= .8 + .5 * h12(gl_FragCoord.xy * .0 + floor(vRest.xz * 300.))
 const ROUGH = /* glsl */`
 #include <roughnessmap_fragment>
 #ifdef SKIN
-roughnessFactor = vWear.x; if (stuff == 1) roughnessFactor = .27; if (stuff == 2) roughnessFactor = .19; if (stuff == 7) roughnessFactor = .6;
+roughnessFactor = vWear.x; if (stuff == 1) roughnessFactor = .46; if (stuff == 2) roughnessFactor = .19; if (stuff == 7) roughnessFactor = .6;
 #ifdef SEE
 roughnessFactor = roughness;
 #endif
@@ -134,7 +135,7 @@ roughnessFactor = roughness;
 const METAL = /* glsl */`
 #include <metalnessmap_fragment>
 #ifdef SKIN
-if (stuff == 1 || stuff == 2) metalnessFactor = 1.;
+if (stuff == 1 || stuff == 2) metalnessFactor = stuff == 2 ? 1. : .55;      // worn metal also scatters light: in a bare place a mirror would only be dark
 if (stuff == 7) { float hot = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)); totalEmissiveRadiance += diffuseColor.rgb * diffuseColor.rgb * (2.2 + 9. * hot * hot) * (.88 + .12 * sin(time * 1.9 + vRest.y * 9.)); diffuseColor.rgb *= .05; }
 #endif
 #ifdef FIRE
@@ -174,7 +175,7 @@ const FINISH = /* glsl */`
 #endif
 #ifdef SEE
   // Clear things gather light along their edges and lose none inside.
-  { float edge = pow(1. - nv, 2.5); reflectedLight.indirectSpecular += (vec3(.30, .36, .40) + .35 * diffuseColor.rgb) * edge * 1.25 + diffuseColor.rgb * .05; reflectedLight.directSpecular *= 1.3; }
+  { float edge = pow(1. - nv, 2.5); reflectedLight.indirectSpecular += ((stuff == 6 ? .5 * diffuseColor.rgb : vec3(.30, .36, .40)) + .35 * diffuseColor.rgb) * edge * 1.25 + diffuseColor.rgb * .05; reflectedLight.directSpecular *= 1.3; }
 #endif
 #ifdef FURRY
   { vec3 T = normalize(vFlow + geometryNormal * .35 + vec3(h12(floor(vMapUv * cells)) - .5) * .30), H = normalize(L + Vv); float a = dot(T, H), s = sqrt(max(0., 1. - a * a)), lum = dot(reflectedLight.directDiffuse, vec3(.33)); reflectedLight.directSpecular *= .2; reflectedLight.directSpecular += (pow(s, 70.) * .05 + pow(s, 14.) * .55 * diffuseColor.rgb) * lum * 2.2 * vLayer; reflectedLight.indirectSpecular *= .3;

@@ -1,7 +1,7 @@
 // What the tree shows, read from the answers themselves. Nothing is made up: a question, its options, the winner, and how sure Jev was.
 // No browser needed.
 // Answers that decided nothing one can see on the creature: they are in "How Jev made this", the growing tree leaves them out.
-const ASIDE = /^(rate_|usual_|speaks_|known_|rest$|group_|habitat_fits$)|_same$/;
+const ASIDE = /^(rate_|usual_|speaks_|names_|beyond$|on_it$|known_|rest$|group_|habitat_fits$)|_same$/;
 const QUIET = /^(none|nothing|unspecified|not mentioned|no|false|neither|plain|ordinary)\b/i, upper = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 // Which branch a question belongs to, and with it the part of the body the branch grows into.
 const PLACES = [['place', /home|habitat|climate|light_level|medium|place|weather/], ['moves', /dance|voice|move_|walk|gait|quickness|bearing|sound/], ['mind', /purpose|feeling|temper|menace|comfort|role|character|mood|lifestyle|diet|name|feature|wrong|believ|defence|display|age|life_stage/], ['head', /head|eye|ear(?!th)|mouth|muzzle|beak|horn|face|neck|crest|sense|mane|tusk|feeler|jaw/], ['wings', /wing|fin\b|fins|extras/], ['tail', /tail|sting/], ['legs', /stands|leg|feet|foot|arm(?!our|or)|limb|hand|contact|claw/], ['skin', /colou?r|pattern|surface|made_of|growth|skin|coat|marking|accent|material|wear|condition|garment|cover|paint|make_/]];
@@ -20,8 +20,12 @@ export function plainly(ask) {
 
 // A long question is told by the sentence that asks, and by its main part: "Whose chest does it have, directly below the neck?"
 // The tree has room for two short lines. "The head of `creature` should above all watch in darkness. Which of these does that best and suits it?" is one question here.
+const SAID = { meant: 'Do your words name a creature that exists?', design: 'Which of the whole designs fits best?', surprise: 'Which of them would surprise you most?', against_one: 'Does a part of the first design not fit?', against_two: 'Does a part of the second design not fit?', against_three: 'Does a part of the third design not fit?' };
+const WHOLE = { one: 'The first design', two: 'The second design', three: 'The third design' };
 function asking(t, id = '') {
-  if (/^animal_\d$/.test(id)) return id === 'animal_1' ? 'Which animal or person is it?' : 'And which is the other one?'; t = String(t || ''); const job = t.match(/^(?:This creature's|The) ([\w ]+?)(?: of `?creature`?)? (?:is there to|are there to|should above all) (.+?)\. Which of these/i), change = t.match(/^If (?:its|the) ([\w ]+?)(?: of `?creature`?)? had to change/i);
+  if (/^animal_\d$/.test(id)) return id === 'animal_1' ? 'Which animal or person is it?' : 'And which is the other one?'; t = String(t || '');
+  if (SAID[id]) return SAID[id];
+  const worn = t.match(/\bwhat would (?:it|`creature`) ((?:wear|carry) (?:on|at|in|over|round|around) (?:its|the) [\w ]+)/i), again = t.match(/\bdid not go with the rest: (its [\w ]+?)\./i); if (worn) return `What would it ${worn[1]}?`; if (again) return `What goes better with the rest, for ${again[1]}?`; const job = t.match(/^(?:This creature's|The) ([\w ]+?)(?: of `?creature`?)? (?:is there to|are there to|should above all) (.+?)\. Which of these/i), change = t.match(/^If (?:its|the) ([\w ]+?)(?: of `?creature`?)? had to change/i);
   if (job) return cut(`Which ${job[1]} ${/s$/.test(job[1]) ? 'are' : 'is'} best to ${job[2]}`, 60).replace(/…?$/, m => m + '?'); if (change) return `Which other ${change[1]} would suit it better?`;
   t = plainly((t.split(/(?<=[.?!])\s+/).find(x => x.includes('?')) || t).replace(/\ba creature that is there to .+? (?=(?:hold|move|get|notice|sense|stand|walk)\b)/i, 'it ').replace(/, above all\?/, '?')); if (t.length <= 60) return t; const main = t.split(/[,:;]/)[0]; return main.length > 13 && /^(wh|how|is|does|do|in wh|on wh)/i.test(main) ? cut(main, 60).replace(/[?…]*$/, '?') : cut(t, 60);
 }
@@ -29,7 +33,7 @@ const bare = t => upper(t.replace(/^(?:an?|the)\s+(?=\S)/i, ''));
 
 // One question as a node: { id, branch, ask, win, sure, near: [{ label, sure, second }], more, from, wait, quiet }.
 export function node(item) {
-  const chance = v => Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : null, options = (item.options || []).map(o => typeof o === 'string' ? { label: o } : { label: o.label ?? o.text ?? o.id ?? o.key, id: o.id ?? o.key, sure: chance(o.sure ?? o.p) }), value = item.winner ?? item.value, text = v => clean((options.find(o => o.id === v || o.label === v) || { label: v }).label);
+  const chance = v => Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : null, options = (item.options || []).map(o => typeof o === 'string' ? { label: o } : { label: /^(design|surprise)$/.test(item.id) && WHOLE[o.id ?? o.key] || (o.label ?? o.text ?? o.id ?? o.key), id: o.id ?? o.key, sure: chance(o.sure ?? o.p) }), value = item.winner ?? item.value, text = v => clean((options.find(o => o.id === v || o.label === v) || { label: v }).label);
   const wait = value === undefined || value === null, took = wait ? '' : text(value), won = item.id === 'kind' && KIND[value] || took, sure = item.sure ?? options.find(o => o.id === String(value))?.sure, next = item.second && (typeof item.second === 'object' ? { label: text(item.second.value ?? item.second.label), sure: chance(item.second.sure ?? item.second.p) } : { label: text(item.second), sure: null });
   const near = [...(next?.label && next.label !== took ? [{ ...next, second: true }] : []), ...options.map(o => ({ label: clean(o.label), sure: o.sure ?? null })).filter(o => o.label !== took && o.label !== next?.label).sort((a, b) => (b.sure ?? 0) - (a.sure ?? 0))], shown = near.slice(0, wait ? 3 : 2).map(n => ({ ...n, label: short(n.label, wait ? 32 : 21) }));
   return { id: String(item.id), branch: branch(item), ask: asking(item.ask, String(item.id)), win: item.id === 'kind' ? short(won, 48) : bare(short(won, 48)), sure: chance(sure), near: shown, more: near.length - shown.length + (Number(item.more) || 0), from: item.source || 'jev', wait, quiet: !wait && QUIET.test(won), aside: ASIDE.test(item.id) || /^(not needed|another shape came|only one part)/i.test(item.did || '') };

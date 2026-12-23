@@ -7,7 +7,7 @@ import { rail } from '../rail.js';
 
 export function mountTimeline(el, { onOpen }) {
   const list = make('ol', { class: 'tl-list' }), line = make('p', { class: 'tl-line' }), others = make('div', { class: 'tl-ways', hidden: true, role: 'group', 'aria-label': 'Other ways from here' }); el.classList.add('tl'); el.hidden = true; const step = (name, sign, mark) => make('button', { class: `tl-step tl-${name}`, type: 'button', 'aria-label': `${sign < 0 ? 'Earlier' : 'Later'} versions`, text: mark, onclick: () => list.scrollBy({ left: sign * list.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) });
-  el.replaceChildren(others, step('earlier', -1, '‹'), list, step('later', 1, '›'), line); rail(list);
+  el.replaceChildren(others, step('earlier', -1, '←'), list, step('later', 1, '→'), line); rail(list);
   let drawn = '', all = [], from = null, seen = null;
   const tell = v => { if (!v) return; const quote = make('b', { text: v.words ? `“${v.words}”` : words(v) }), more = v.parent ? did(v) || (v.kind === 'swap' ? 'Jev’s second choice' : v.words ? '' : v.kind === 'part' ? 'Chosen by you' : '') : 'Where it began'; line.replaceChildren(quote, more ? make('span', { text: more }) : ''); line.title = [v.words || words(v), more, v.note].filter(Boolean).join('\n'); };
   const go = async v => { close(); if (v.id === seen) return; const c = await load(from, v.id); if (c) onOpen(c); };

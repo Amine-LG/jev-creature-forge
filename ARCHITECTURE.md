@@ -42,7 +42,7 @@ Files of shapes, one for each region (`regions.json` names them): `heads`, `neck
 |---|---|---|---|
 | Neck | `necks.json`; a region like head or tail, so it is chosen, named in words and changed by hand like the others | `static/forge3d/assembly/neck.js` suits the neck to the head it carries | |
 | Clothes | `garments.json`, four stuffs | `skin/garments.js`: a layer of its own over the skin, never paint on it | Where a person's skin or figure would show, there are clothes (`decent`) |
-| Worn and held things | `worn.json` | `skin/wear.js`: a mesh for each, fitted by what is measured on this body | A new creature wears at most two; edits may make it four |
+| Worn and held things | `worn.json` | `skin/wear.js`: a mesh for each, fitted by what is measured on this body | One thing at each place, four at most: whatever Jev found surer than nothing |
 | Hair and beard | `hair.json` | `skin/tresses.js`: grown over the measured skull | Only on a human head |
 | Faces of their own | `forms.json` | `assembly/forms.js` pushes a sculpted head into another shape | |
 

@@ -4,7 +4,7 @@ let list; export const loadCredits = () => list ??= fetch(LIST).then(r => { if (
 
 export function usedParts(ph) {
   const found = new Set(), walk = v => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'part' && typeof x === 'string') found.add(x); else walk(x); } };
-  walk(ph.plan); if (ph.parts?.horns?.kind === 'antlers') found.add('antler'); return [...found].sort();
+  walk(ph.plan); if (/antlers|palmate/.test(ph.parts?.horns?.kind)) found.add('antler'); return [...found].sort();
 }
 // Every source once, with the parts it gave. An unlisted part is reported, never skipped in silence.
 export function creditsFor(ph, book) {

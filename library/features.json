@@ -12,8 +12,8 @@
  {"id": "thin", "looks": "How thin and fragile it is"},
  {"id": "soft", "looks": "How soft it is"},
  {"id": "worn", "looks": "How old and worn it is"},
- {"id": "its_material", "looks": "What it is made of"},
- {"id": "its_colour", "looks": "Its colour"},
+ {"id": "its_material", "on_the_coat": "what it is made of", "looks": "What it is made of"},
+ {"id": "its_colour", "on_the_coat": "its colour", "looks": "Its colour"},
  {"id": "light", "looks": "The light that comes from it"},
  {"id": "still", "looks": "How still it is"},
  {"id": "restless", "looks": "How it never stops moving"}

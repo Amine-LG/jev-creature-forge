@@ -11,7 +11,8 @@ export async function layOut(ph) {
   let body; globalThis.FORGE_PARTS = (_, laid) => { body = laid; return true; }; try { await assemble(ph.plan, load, .46); } finally { delete globalThis.FORGE_PARTS; }
   const all = [...body.meshes, ...body.details], pos = new Float32Array(all.reduce((s, m) => s + m.pos.length, 0)), joints = new Uint16Array(pos.length / 3 * 4), weights = new Float32Array(joints.length); let v = 0;
   for (const m of all) { pos.set(m.pos, v * 3); joints.set(m.joints, v * 4); weights.set(m.weights, v * 4); v += m.pos.length / 3; }
-  body.pos = pos; body.joints = joints; body.weights = weights; body.count = v; body.extras = extras(body, ph); return body;
+  body.pos = pos; body.joints = joints; body.weights = weights; body.count = v; body.extras = extras(body, { ...ph, clothes: null });          // clothes are cut from the finished skin, which is not made here
+  return body;
 }
 
 // Pieces that touch nothing: the surfaces fill small cells, and whatever cannot be reached from the trunk hangs in the air.

@@ -10,6 +10,7 @@ import * as library from './ui/library/index.js';
 import { mountHow } from './ui/how/index.js';
 import { flat, forPart, settled, sureness } from './ui/how/rows.js';
 import { fromDecisions, mountTree } from './ui/tree/index.js';
+import { node, worth } from './ui/tree/read.js';
 import { Gate } from './ui/gate.js';
 import { fileName, pack, save } from './ui/recipe.js';
 import { about, called, surprise } from './ui/words.js';
@@ -27,12 +28,12 @@ const $ = id => document.getElementById(id), asked = new URLSearchParams(locatio
 const from = mock ? './ui/mock/' : './forge3d/', view = name => { document.body.dataset.view = name; room.measure(); }, painted = () => new Promise(ok => requestAnimationFrame(() => setTimeout(ok)));
 const KEPT = ['id', 'prompt', 'genome', 'decisions', 'phenotype', 'explain', 'landed', 'alternatives', 'model', 'ready', 'given', 'seat', 'tree', 'change', 'facts', 'paid', 'raw'], NONE = { id: null, seat: null, tree: [], change: null, facts: null, paid: null, raw: null, prompt: '', genome: null, decisions: [], phenotype: null, explain: null, landed: [], alternatives: [], model: null, ready: false, given: '' };
 const state = { busy: false, stage: '', ...NONE, error: '', note: '', timings: {} };
-const undo = []; let job = null, viewer = null, retry = null, tap = null, move = 'rest', key = true, coming = '';
+const undo = []; let job = null, viewer = null, retry = null, move = 'rest', key = true, coming = '';
 
 // Nothing is built and nothing heavy is loaded before you choose something. Then each module loads once. A failed load is tried again on the next use.
 const once = load => { let p; return () => p ??= load().catch(e => { p = null; throw e; }); };
 const maker = once(() => import(from + 'maker.js'));
-const screen = once(async () => { const { Viewer } = await import(from + 'viewer.js'); viewer = new Viewer($('creature'), { onPart: (part, at) => touch(part, at ? [at.x, at.y] : tap) }); room.viewer = viewer; sound.connect(viewer); viewer.on?.('quality', q => { if (q.loading !== undefined) choices.loading(q.loading, q.words); else if (q.level) fell(q); }); viewer.background?.(prefs.get().background); room.measure(); level(); return viewer; });
+const screen = once(async () => { const { Viewer } = await import(from + 'viewer.js'); viewer = new Viewer($('creature'), { onPart: (part, at) => touch(part, at?.worn) }); room.viewer = viewer; sound.connect(viewer); viewer.on?.('quality', q => { if (q.loading !== undefined) choices.loading(q.loading, q.words); else if (q.level) fell(q); }); viewer.background?.(prefs.get().background); room.measure(); level(); return viewer; });
 
 // The music belongs to the dance. Whatever ends the dance ends the music in the same moment.
 function quiet() { if (move === 'dance') { move = 'rest'; viewer?.play?.('rest'); $('dances').hidden = true; for (const b of $('moves').children) b.setAttribute('aria-pressed', String(b.dataset.move === move)); } sound.stop(); }
@@ -119,7 +120,7 @@ function sync() {
 function back() { tree.stop(); room.tint(null); const gone = document.body.dataset.view === 'busy'; state.busy = false; state.stage = ''; viewer?.glow?.(null); if (state.model) { if (gone) { viewer.show(state.model); act(move); if (habitat()) viewer.place?.(habitat()); } view('ready'); } else { view('empty'); if (viewer) empty(); } sync(); }
 
 // The one live line: the newest answer in Jev's own question and choice, and for a change the part that is being built.
-function decided({ items = [] }) { const row = [...items].reverse().find(r => r.options?.length && r.winner != null), chosen = row && (row.options.find(o => o.key === row.winner)?.text ?? row.winner); return row ? `Jev: ${row.ask} ${chosen}` : ''; }
+function decided({ items = [] }) { const row = items.filter(i => i.options?.length && !/^(tint|worn)_/.test(i.id)).map(node).filter(n => n.win && !n.wait).sort((a, b) => worth(b) - worth(a))[0]; return row ? `Jev: ${row.ask} ${row.win}` : ''; }      // in the words of the tree, never the raw question
 function building(parts) { return parts?.length && parts.length < 3 && !parts.includes('all') && !parts.includes('coat') ? `Building the new ${parts.join(' and ').replaceAll('_', ' ')}` : 'Building the change'; }
 // Every way to get a creature runs through here. `work` returns { genome, decisions, phenotype, prompt, note }.
 // Without `parts` it is another creature and the plate empties; with them this one changes, there, where it stands.
@@ -193,13 +194,12 @@ $('moves').addEventListener('click', e => { const b = e.target.closest('button')
 
 // Said once, until you have tapped something.
 const TAPPED = 'creature-forge-tapped', tapped = () => { try { return !!localStorage.getItem(TAPPED); } catch { return true; } };
-function touch(part) {
+function touch(part, worn = false) {
   if (!part || !state.model) { panel.close(); return; } if (state.busy) return;
   if (!tapped()) { try { localStorage.setItem(TAPPED, '1'); } catch { /* said again next time */ } } if (progress.box.dataset.kind === 'note') { state.note = ''; progress.clear(); } sound.play('tap'); viewer.glow?.([part]); behind.close(); const own = forPart(flat(rows()), part), n = own.length;
-  panel.open({ part, creature: state, why: { ...because(part, own), more: n ? { label: n === 1 ? 'See the decision behind it' : `See the ${n} decisions behind it`, take: () => explain({ part }) } : null } });
+  panel.open({ part, tab: worn ? 'worn' : 'shape', creature: state, why: { ...because(part, own), more: n ? { label: n === 1 ? 'See the decision behind it' : `See the ${n} decisions behind it`, take: () => explain({ part }) } : null } });
 }
 function goBack() { if (state.busy || !undo.length) return; quiet(); retry = null; const last = undo.pop(), was = { model: state.model, place: habitat() }; Object.assign(state, last, { error: '', note: '' }); if (state.paid) state.paid = { how: 'hand', cost: 0 }; progress.clear(); if (panel.shown) panel.refresh(state); if (behind.shown) behind.refresh(story()); sound.play('undo'); choices.creature(state.phenotype); if (was.model !== state.model) { grow(viewer, state.model, true, null); room.paint(state.model, state.phenotype); } if (was.place !== habitat()) viewer.place?.(habitat()); view('ready'); sync(); ask.dare(state.phenotype); onCreature('undo'); }
-document.addEventListener('pointerdown', e => { tap = [e.clientX, e.clientY]; }, true);
 document.addEventListener('keydown', e => {
   if (e.defaultPrevented) return;
   if (e.key === 'Escape' && !e.target.closest?.('dialog[open]')) { if (layers.back()) e.preventDefault(); else if (state.busy && !document.querySelector('dialog[open]')) $('stop').click(); }

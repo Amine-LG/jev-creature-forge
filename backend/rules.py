@@ -45,9 +45,10 @@ RULES = {
 }
 
 
-def policy(answer: dict[str, float], n: int | None = None) -> dict:
-    """{"winner", "second", "state"}. `answer` holds the options with their probabilities; n is how many options were asked, when some were left out."""
-    rows = sorted(answer.items(), key=lambda kv: (-kv[1], kv[0])); n = max(n or 0, len(rows)); silent = next((k for k in QUIET if k in answer), None)
+def policy(answer: dict[str, float], n: int | None = None, quiet: tuple = QUIET) -> dict:
+    """{"winner", "second", "state"}. `answer` holds the options with their probabilities; n is how many options were asked, when some were left out;
+    quiet are the options that stand for "nothing of the kind"."""
+    rows = sorted(answer.items(), key=lambda kv: (-kv[1], kv[0])); n = max(n or 0, len(rows)); silent = next((k for k in quiet if k in answer), None)
     if silent and answer[silent] < .5 and rows[0][0] == silent and len(rows) > 1: rows = [rows[1], rows[0], *rows[2:]]              # most of the judgment says that something was said: then the likeliest of that counts
     if not rows: return {"winner": None, "second": None, "state": "flat"}
     (first, p), (second, q) = rows[0], rows[1] if len(rows) > 1 else (None, 0.0); chance = 1 / n

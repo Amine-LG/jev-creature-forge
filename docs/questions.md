@@ -242,6 +242,12 @@ Options: entries of `library/colours.json`
 
 Options: "Nothing: it is only itself, and needs nothing of this kind to be known" / entries of `library/worn.json`
 
+**`names_head` … one each for: head, face, neck, body, hand** · 1 wording
+
+> Does `description` itself say that the creature has something to *do*?
+
+Options: "Yes: `description` names such a thing, whatever kind it is" / "No: `description` names nothing of the kind".
+
 **`tint_head` … one each for: head, neck, hand** · 1 wording
 
 > If `creature` had a *thing*, which colour would it be?
@@ -497,6 +503,12 @@ Options: entries of `library/colours.json`
 
 Options: "Nothing: it is only itself, and needs nothing of this kind to be known" / entries of `library/worn.json`
 
+**`names_head` … one each for: head, face, neck, body, hand** · 1 wording
+
+> Does `description` itself say that the creature has something to *do*?
+
+Options: "Yes: `description` names such a thing, whatever kind it is" / "No: `description` names nothing of the kind".
+
 **`tint_head` … one each for: head, neck, hand** · 1 wording
 
 > If `creature` had a *thing*, which colour would it be?
@@ -664,9 +676,9 @@ Options: entries of `library/habitats.json`
 
 **`dressed`** · 1 wording
 
-> Would `creature` wear clothes, because they show who it is?
+> How would an artist draw `creature`, so that people see at once who it is?
 
-Options: "Yes: without them something would be missing" / "No: its body alone tells more".
+Options: "Dressed, the way one expects of somebody in its role" / "Without clothes: only its own skin, fur or shell".
 
 **`outfit`** · 1 wording
 
@@ -780,6 +792,12 @@ Options: "Yes" / "No, it belongs somewhere else".
 > An artist draws `creature` for a picture book, and an animal that is only itself wears nothing. What `description` names counts first: what would it *do*, so that a child sees at once who it is?
 
 Options: "Nothing: it is only itself, and needs nothing of this kind to be known" / entries of `library/worn.json`
+
+**`names_head` … one each for: head, face, neck, body, hand** · 1 wording
+
+> Does `description` itself say that the creature has something to *do*?
+
+Options: "Yes: `description` names such a thing, whatever kind it is" / "No: `description` names nothing of the kind".
 
 **`tint_head` … one each for: head, neck, hand** · 1 wording
 
@@ -1074,7 +1092,7 @@ Options: "`request` does not say what it looks like, or it is none of these" / t
 
 > `request` speaks of something the creature should wear or hold. Which of these is it, or comes closest? When `request` does not say which kind, which one suits the creature in `creature_now` best? A thing it wears already is the answer only when `request` asks for that very thing in another colour.
 
-Options: entries of `library/worn.json`
+Options: "Something else: `request` names a thing that none of these comes close to" / entries of `library/worn.json`
 
 **`worn_tint`** · 1 wording
 
@@ -1130,6 +1148,12 @@ Options: "Leave it as it is" / "Smaller" / "Bigger" / "Many times bigger".
 
 Options: "Leave it as it is" / "Thinner" / "Heavier and stronger".
 
+**`temper_again`** · 1 wording
+
+> Not how people feel, but the creature itself: once `request` is true of it or has been done to it, what does it feel, and how does it then hold itself and look at others?
+
+Options: "Leave it as it is" / entries of `library/tempers.json`
+
 **`cloth`** · 1 wording
 
 > Which colour would make the creature's clothes what `request` asks for?
@@ -1140,7 +1164,7 @@ Options: entries of `library/colours.json`
 
 > Which of the things the creature wears or holds should it lose after `request`?
 
-Options: "All of them" / entries of `library/worn.json`
+Options: "All of them" / "None of these: `request` names a thing that it does not wear" / entries of `library/worn.json`
 
 **`role_head` … one each for: head, back** · 1 wording
 

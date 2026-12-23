@@ -32,10 +32,10 @@ def dressed(ph: dict, named: bool, human_skin: bool) -> bool:
 
 
 # --- things worn and held -------------------------------------------------------------------------------------------
-# library/worn.json says what there is; static/forge3d/skin/wear.js makes the shapes. A new creature wears at most two, one at each
-# place (WORN_MOST); edits may add up to four (WORN_EVER), and only what is in the way comes off.
+# library/worn.json says what there is; static/forge3d/skin/wear.js makes the shapes. One thing at each place, four at most
+# (WORN_EVER), for a new creature as after edits; only what is in the way comes off.
 
-WORN_MOST, WORN_EVER = 2, 4
+WORN_EVER = 4
 
 
 UPRIGHT = {"back", "waist"}                     # what hangs on the back or round the waist is cut for the body of a person
@@ -59,7 +59,8 @@ def don(ph: dict, o: dict) -> tuple[str, str | None]:
         if len(left) == len(worn): raise Cannot("It wears no such thing.")
         ph["worn"] = left; return "Nothing worn" if what == "all" else f"No {name(what)}", None
     row = things[what]
-    if row["at"] == "hand" and not there(ph, "arms"): raise Cannot(f"It has no hand to hold {an(name(what))}.")
+    mouth = row["at"] == "hand" and not there(ph, "arms")                              # no hands: it carries things as a dog does
+    if mouth and not there(ph, "muzzle"): raise Cannot(f"It has no hand to hold {an(name(what))}.")
     if row["at"] in UPRIGHT and not upright(ph): raise Cannot(f"Only a body that stands upright can wear {an(name(what))}.")
     if row["at"] != "hand" and not ph["plan"]["heads"]: raise Cannot(f"It has no head to carry {an(name(what))}.")
     had = next((w for w in worn if w["id"] == what), None)
@@ -74,29 +75,61 @@ def don(ph: dict, o: dict) -> tuple[str, str | None]:
         gone = [w for w in worn if w["at"] in PLACES["face"][0] and row["at"] in PLACES["face"][0]]
         if not gone: raise Cannot("It wears four things already. One has to come off first.")
     ph["worn"] = [w for w in worn if w not in gone] + [thing]
-    return f"It wears {an(name(what))}" if row["at"] != "hand" else f"It holds {an(name(what))}", " ".join(f"The {name(w['id'])} came off." for w in gone) or None
+    return f"It wears {an(name(what))}" if row["at"] != "hand" else f"It holds {an(name(what))}{(' with its trunk' if there(ph, 'trunk') else ' in its mouth') if mouth else ''}", " ".join(f"The {name(w['id'])} came off." for w in gone) or None
 
 
-# Nearer than this (as the eye sees two colours, 0 the same, 1.7 black and white) and a hat is lost in what it lies on.
-NEAR = .22
+# Two colours nearer than this (as the eye tells them apart: 0 the same, 1 black and white) and one is lost on the other.
+NEAR = .30
+DARK = .36          # below this lightness a garment is dark, and keeps being dark
+# What lies behind a thing at each place, as regions of the coat. The rest of the skin behind it is what else is worn there.
+BEHIND = {"head": ("forehead",), "eyes": ("eyering", "bridge", "cheek", "muzzle"), "lip": ("muzzle", "chin"), "neck": ("throat", "ruff", "belly", "flank"), "waist": ("flank", "belly", "leg_upper"), "back": ("saddle", "flank")}
+FACE = {"head", "eyes", "lip"}
 
 
-def stand_out(ph: dict, said: set[str]) -> None:
-    """A thing worn in nearly the colour of what lies under it cannot be seen: it takes a darker or a lighter shade of its colour, and
-    the tree says so. A colour somebody named in an edit (`said`: the things it was named for) stays as it is."""
+def seen(c: list[float]) -> tuple[float, float, float]:
+    """A linear colour as lightness and two hues (OKLab), the hues weighted so that red on black counts as different."""
+    r, g, b = c[:3]; l, m, s = ((.4122 * r + .5363 * g + .0515 * b) ** (1 / 3), (.2119 * r + .6807 * g + .1074 * b) ** (1 / 3), (.0883 * r + .2817 * g + .6300 * b) ** (1 / 3))
+    return .2105 * l + .7936 * m - .0041 * s, 1.6 * (1.9780 * l - 2.4286 * m + .4506 * s), 1.6 * (.0259 * l + .7828 * m - .8087 * s)
+
+
+def apart(a: list[float], b: list[float]) -> float: return sum((x - y) ** 2 for x, y in zip(seen(a), seen(b))) ** .5
+
+
+def distinct(colour: list[float], under: list[list[float]], was: tuple | None = None) -> tuple[list[float], str | None]:
+    """This colour, or the nearest shade of it that nothing behind it swallows. A shade it had before an edit (`was`: the colour, its shade, the word for it) stays while it can still be seen."""
+    least = lambda c: min((apart(c, u) for u in under), default=1)
+    if was and was[0] == colour and least(was[1]) >= .6 * NEAR: return was[1], was[2]
+    if least(colour) >= NEAR: return colour, None
+    shades = [([x * .22 for x in colour], "darker"), ([min(1, x * 2.2) for x in colour], "brighter"), ([x + (1 - x) * .30 for x in colour], "paler"), ([x + (1 - x) * .55 for x in colour], "paler"), ([x + (1 - x) * .85 for x in colour], "paler"), ([x * .06 for x in colour], "darker")]
+    shade = next((q for q in shades if least(q[0]) >= NEAR), None) or max(shades, key=lambda q: least(q[0]))
+    return ([round(x, 5) for x in shade[0]], shade[1]) if least(shade[0]) > least(colour) + .03 else (colour, None)
+
+
+def stand_out(ph: dict, said: set[str], was: dict | None = None) -> dict:
+    """Clothes, or a thing worn, in nearly the colour of what lies behind them cannot be seen: they take a darker or a paler shade, and the
+    tree says so. A colour the visitor named (`said`: the things it was named for, "clothes" among them) stays as it is.
+    Returns what was chosen, so that an edit to something else does not choose again."""
     from .library import load
-    seen = lambda c: [x ** (1 / 2.2) for x in c]
-    apart = lambda a, b: sum((x - y) ** 2 for x, y in zip(seen(a), seen(b))) ** .5
+    from .revise import person
+    chosen, was = {}, was or {}
+    plan = ph.get("plan") or {}; heads = plan.get("heads") or []; other = (ph.get("second") or {}).get("coat"); face = other if other and heads and heads[0].get("owner") else ph["coat"]; body = other if other and (person(plan) or plan.get("trunk") or {}).get("owner") else ph["coat"]
+    skin = lambda coat, names: [coat[r][:3] for r in names if len(coat.get(r) or []) >= 3]; cloth = ph.get("clothes")
+    tell = lambda part, text: ph["why"].setdefault(part, []).append({"text": text, "kind": "code", "gene": None})
+    if cloth and "clothes" not in said and not cloth.get("parts"):
+        under = skin(body, ("flank", "leg_upper", "throat")); near = lambda c: min((apart(c, u) for u in under), default=1)
+        if seen(cloth["color"])[0] < DARK and near(cloth["color"]) < NEAR:          # black on black stays black: charcoal, drawn round by a lighter hem and with a sheen, never a light grey
+            ph["clothes"] = cloth = {**cloth, "color": [round(x + (1 - x) * .022, 5) for x in cloth["color"]], "hem": [round(x + (1 - x) * .30, 5) for x in cloth["color"]]}; tell("body", "Its dark clothes have a lighter hem, so that they show against its dark skin"); shade, way = cloth["color"], None
+        else: shade, way = distinct(cloth["color"], under, was.get("clothes")); chosen["clothes"] = (cloth["color"], shade, way)
+        if way: ph["clothes"] = cloth = {**cloth, "color": shade}; tell("body", f"Its clothes are {way} than first chosen, so that they show against its skin")
     for i, w in enumerate(worn := ph.get("worn") or []):
-        entry = load()["worn"][w["id"]]
-        if w["at"] == "hand" or w["id"] in said or entry.get("keeps"): continue
-        under = (ph.get("clothes") or {}).get("color") if w["at"] == "neck" else None
-        if not under: under = (ph["coat"].get("nape" if w["at"] == "neck" else "forehead") or [])[:3]
-        if len(under) < 3 or apart(w["color"], under) >= NEAR: continue
-        shades = ([x * .22 for x in w["color"]], [x + (1 - x) * .55 for x in w["color"]])
-        shade = shades[0] if apart(shades[0], under) >= NEAR else max(shades, key=lambda c: apart(c, under))      # darker, unless that is lost too
-        worn[i] = {**w, "color": [round(x, 5) for x in shade]}
-        ph["why"].setdefault("head", []).append({"text": f"Its {what_it_is(w['id'], load()['worn'])} is a {'darker' if shade is shades[0] else 'lighter'} {w['colour'].replace('_', ' ')}, so that it shows against what is under it", "kind": "code", "gene": None})
+        entry, at = load()["worn"][w["id"]], w["at"]
+        if at == "hand" or w["id"] in said or entry.get("keeps"): continue
+        under = skin(face if at in FACE else body, BEHIND[at])
+        if at not in FACE and cloth: under = [cloth["color"], *(skin(body, ("throat",)) if entry.get("high") else [])]          # `high`: it sits at the throat, above a collar
+        under += [ph[k]["color"] for k in ("beard",) if at in {"neck", "lip"} and ph.get(k)]
+        shade, way = distinct(w["color"], under, was.get(w["id"])); chosen[w["id"]] = (w["color"], shade, way)
+        if way: worn[i] = {**w, "color": shade}; name = what_it_is(w["id"], load()["worn"]); tell("head", f"Its {name} {'are' if name.endswith('s') else 'is'} {way} than {w['colour'].replace('_', ' ')}, so that {'they show' if name.endswith('s') else 'it shows'} against what is behind")
+    return chosen
 
 
 def what_it_is(key: str, things: dict) -> str:
@@ -104,13 +137,19 @@ def what_it_is(key: str, things: dict) -> str:
 
 
 def an(name: str) -> str:
-    return name if name.endswith("s") else f"{'an' if name[0] in 'aeiou' else 'a'} {name}"
+    return name if name.endswith("s") and not name.endswith("ss") and " and " not in name else f"{'an' if name[0] in 'aeiou' else 'a'} {name}"
 
 
 # Where a thing sits, as the questions put it: the places of the entries, and the words for them.
 PLACES = {"head": (("head",), "wear on its head"), "face": (("eyes", "lip"), "wear on its face"), "neck": (("neck",), "wear at its neck"), "body": (("back", "waist"), "wear on its back or at its waist"), "hand": (("hand",), "carry in its hand")}
 NOTHING = "nothing"
 TINTED = {"head": "hat", "neck": "thing at the neck", "hand": "thing in the hand"}      # the places whose colour is asked
+
+
+def shelf_of_things() -> str:
+    """Everything it could wear or hold, in one line."""
+    from .library import load
+    return ", ".join(what_it_is(k, load()["worn"]) for k in load()["worn"])
 
 
 def choices(place: str) -> dict[str, str]:

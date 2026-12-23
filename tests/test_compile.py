@@ -3,6 +3,8 @@ import copy, json, random
 
 import pytest
 
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from backend import library
@@ -156,3 +158,65 @@ def test_a_size_in_words_has_no_runner_up_in_the_old_scale():
     from backend.told import runner
     d = {"gene": "size", "value": 2, "origin": "inferred", "probabilities": {"house": .7, "person": .3}}
     assert runner({"size": 2}, [d], d, lambda *key: key) is None
+
+
+@pytest.mark.parametrize("name", ["lobster_woman", "goat_man", "goat_horns"])
+def test_the_builder_guesses_nothing_that_jev_was_asked(name, monkeypatch):
+    """The old rule that lends a mark to every animal of a cross is for creatures saved before Jev was asked. It once gave a woman the ears of a lobster, and hid that Jev had given the horns."""
+    import backend.phenotype as builder
+    monkeypatch.setattr(builder, "both_show", lambda *a: pytest.fail("the old rule ran"))
+    from pathlib import Path
+    r = compile(json.loads((Path(__file__).parent / f"fixtures/judged/{name}.json").read_text())); ph = build(r["genome"], r["decisions"])
+    if name == "lobster_woman": assert ph["second"]["coat"]["ear_out"] != ph["coat"]["ear_out"] and not ph["plan"]["heads"][0].get("ears")
+    elif name == "goat_man": assert "horns" not in ph["parts"]          # only its hooves were named
+    else: assert ph["parts"]["horns"] and any(o["do"] == "horns" and o["id"] in {"whose_horns", "known_2"} for o in r["genome"]["built"])
+
+
+def test_a_sad_tired_or_grumpy_temper_is_seen_in_face_and_posture():
+    from backend.library import load
+    from backend.revise import FACES
+    from backend.phenotype import build
+    for key, entry in load()["tempers"].items():
+        if not entry.get("face"): continue
+        assert entry["face"] in FACES and entry["mood"]["droop"] > 0
+        ph = build({"concept_type": "ordinary", "species_like": "red_fox", "temperament": key, "carriage": entry["mood"]}, [])
+        assert ph["manner"]["droop"] == entry["mood"]["droop"]
+
+
+def test_something_or_nothing_comes_before_which_thing():
+    from backend.compile import Judged
+    pick = lambda **row: Judged({"answers": {"worn_face": row}, "asked": {"worn_face": {"of": 9}}}, {}).pick("worn_face")
+    assert pick(nothing=.47, round_glasses=.43, dark_glasses=.10) == "round_glasses"
+    assert pick(nothing=.55, round_glasses=.45) == "nothing"
+    assert pick(nothing=.40, round_glasses=.20, dark_glasses=.20, monocle=.20) == "nothing"                    # nobody can say which
+
+
+def test_what_cannot_be_made_is_said_by_its_own_word():
+    from backend.compile import Judged, beyond
+    from backend.questions import worn
+    say = lambda on, **row: (j := Judged({"answers": {"beyond": row, "on_it": {"yes": on, "no": 1 - on}}, "asked": {}}, {}), beyond(j), j.notes)[2]
+    assert say(.8, guitar=.9, nothing=.1) == ["I cannot make a guitar yet, so your creature has none."] and say(.9, wheels=.8, nothing=.2) == ["I cannot make wheels yet, so your creature has none."]
+    assert say(.01, email=.8, nothing=.2) == [] and say(.9, nothing=.7, guitar=.3) == []                       # it only waits for one; or everything can be made
+    offered = worn(5, {"description": "a knight in armour with a guitar", "answers": {}, "asked": {}})["beyond"]["options"]
+    assert "guitar" in offered and "armour" not in offered                                                       # the library knows armour, so nobody is asked about it
+
+
+def test_what_the_words_name_is_put_on():
+    from backend.compile import Judged
+    row = {"nothing": .9, "top_hat": .1}
+    assert Judged({"answers": {"worn_head": row, "names_head": {"yes": .9, "no": .1}}, "asked": {}}, {}).pick("worn_head") == "top_hat"
+    assert Judged({"answers": {"worn_head": row, "names_head": {"yes": .1, "no": .9}}, "asked": {}}, {}).pick("worn_head") == "nothing"
+
+
+def test_two_animals_of_a_mixture_stay_two():
+    from backend.questions import apart
+    j = lambda a, b: {"answers": {"group_1": a, "group_2": b}, "asked": {k: {"options": {x: x for x in ("horses", "people", "cats", "none")}} for k in ("group_1", "group_2")}}
+    assert apart(j({"horses": .63, "people": .37}, {"horses": .67, "people": .29}), ["horses", "horses"]) == {1: ["people"], 2: ["horses"]}          # a centaur
+    assert apart(j({"horses": .98, "people": .02}, {"horses": .97, "none": .03}), ["horses", "horses"]) == {}                                        # a horse crossed with a zebra
+    assert apart(j({"people": .6, "horses": .4}, {"horses": .86, "none": .14}), ["people", "horses"])[1] == ["people"]                              # a man with the head of a horse
+
+
+@pytest.mark.parametrize("name, legs", [("a_centaur", 2), ("a_mermaid", 0)])
+def test_a_person_rises_from_the_body_of_another(name, legs):
+    r = compile(json.loads((Path(__file__).parent / f"fixtures/judged/{name}.json").read_text())); plan = build(r["genome"], r["decisions"])["plan"]
+    assert plan.get("rise") and sum(l["role"] == "leg" for l in plan["limbs"]) == legs and plan["tail"]["length"] < 1.8          # a mermaid's tail is not made longer twice

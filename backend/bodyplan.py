@@ -18,6 +18,7 @@ from .species import NONE, families, library, measures
 from . import bodies_land, bodies_water
 
 # What each sculpted part is good at. Parts are chosen by these numbers, not by a name.
+TAILS = {"canine": .3231, "feline": .50, "bear": .0526, "ungulate": .079, "equine": .25}          # how long the sculpted tails are, against head and body: grey wolf, lion, brown bear, red deer, horse
 KITS = families("sculpted")
 HEADS, TRUNKS, LEGS = ({k: tuple(v[part]) for k, v in KITS.items()} for part in ("head", "trunk", "legs"))           # length, breadth, bite; weight, reach, speed; strength, speed, hoof
 MEASURED = families("measured_on")                        # whose proportions each part was sculpted to
@@ -72,7 +73,7 @@ def leaning(genome: dict, decisions: list[dict]) -> dict:
     if genome.get("owner_skin") == MIX and genome.get("cross_kind") == "blended": out["owner_skin"] = max(sources, key=lambda s: odds.get("owner_skin", {}).get(s, 0))
     fixed = {d.get("gene") for d in decisions if d.get("origin") in WORDS_ORIGIN}; torso = out.get("owner_torso", genome.get("owner_torso"))
     derived = {d.get("gene") for d in decisions if d.get("origin") == "derived"}                                # a likeness that only followed from the first animal follows the owner of that part
-    asked = "request_kind" in genome                                                                            # since then Jev itself says whose chest it is and how the body stands
+    asked = "judged" in genome                                                                            # since then Jev itself says whose chest it is and how the body stands
     if not asked and HUMAN in sources and HUMAN not in {out.get(p, genome.get(p)) for p in ("owner_head", "owner_torso")}: torso = out["owner_torso"] = HUMAN      # arms alone do not read as a person
     if not asked and torso == HUMAN and genome.get("body_scheme") == "standing_on_legs" and not fixed & {"leg_count", "arm_count", "body_scheme"}: out.update(body_scheme="upright_two_legs", leg_count="two", arm_count="two")      # half a person stands like one
     if genome.get("cross_kind") == "blended" and "owner_head" in out: out["ears_from"] = next((s for s in sources if s not in {out["owner_head"], HUMAN}), None)
@@ -213,7 +214,7 @@ def design(genome: dict, decisions: list[dict] | None = None) -> tuple[dict, Ans
     if head_from:
         own = HEADS.get(kit(head_from)) or trait.get("head")
         if own: want = [w + (o - w) * trust for w, o in zip(want, own)]
-    own_head = trait.get("head") if "request_kind" in a.g and a["owner_head"] == a["head_like"] else None        # the head Jev gave to an animal is that animal's, whatever its mouth has to do
+    own_head = trait.get("head") if "judged" in a.g and a["owner_head"] == a["head_like"] else None        # the head Jev gave to an animal is that animal's, whatever its mouth has to do
     head_part = kit(head_from) if head_from and kit(head_from) in HEADS and a["owner_head"] not in {None, NONE, MIX} else nearest(HEADS, tuple(own_head or want)); size = a.factor("head_ratio"); axes = {k: 0.0 for k in ("muzzle_length", "muzzle_width", "cheek_width", "ear_length", "ear_width")}
     note("head", {"tear": "A tearing mouth: strong jaw, medium muzzle", "crush": "A crushing mouth: short broad jaw, heavy cheeks", "hook": "A hooked mouth for gripping and ripping", "graze": "A grazing mouth: long narrow face", "probe": "A probing mouth: long thin snout", "strain": "A straining mouth: wide jaw", "swallow": "A gulping mouth: wide gape"}[a["mouth"]], "mouth")
     if a["mouth"] == "crush": axes["cheek_width"] += .22
@@ -339,7 +340,10 @@ def design(genome: dict, decisions: list[dict] | None = None) -> tuple[dict, Ans
         style = a["tail_style"]; tr = r.get("tail_length", 1); by_style = {"whip": ("feline", 1.0, .9), "fluffy": ("canine", 1.1, 1.3), "short": ("ungulate", .8, 1.0), "feathered": ("canine", 1.1, 1.1), "fish": ("feline", .95, 1.7), "flukes": ("feline", .95, 1.8), "armored": ("feline", 1.0, 1.6), "tentacles": ("feline", 1.15, 1.6)}
         if style == "scorpion": tail = {"part": "tail_ungulate", "length": .3, "thick": 1.6, "lift": .6}; parts["stinger"] = True; note("tail", "A jointed tail that ends in a sting", "tail_style")
         else:
-            donor, ln, th = (kit(body_from, 1), tr, r.get("tail_thickness", 1)) if natural and body_from and kit(body_from, 1) in TRUNKS and not a.said("tail_style") else by_style.get(style, by_style["whip"]); donor = "feline" if donor == "bear" and tr >= 1.2 else donor; ln = min(ln, 1.0) if donor == "bear" else ln; ln *= a.factor("tail_length"); tail = {"part": f"tail_{donor}", "length": round(clamp(ln, .15, 2.4), 3), "thick": round(th, 3), "lift": round(.30 + .10 * (a["temperament"] in {"playful", "noble", "fierce"}), 2)}
+            donor, ln, th = (kit(body_from, 1), tr, r.get("tail_thickness", 1)) if natural and body_from and kit(body_from, 1) in TRUNKS and not a.said("tail_style") else by_style.get(style, by_style["whip"]); known = natural and body_from and not a.said("tail_style") and "tail_length" not in body_from["axes"] and body_from["measures"].get("tail_cm"); share = known and known / body_from["measures"]["body_cm"]
+            if donor == "bear" and (share >= .16 if share else tr >= 1.2): donor = "feline"          # no stub
+            if share: ln = share / TAILS[donor]          # as long as it was measured, whatever animal the shape was sculpted to
+            ln = min(ln, 1.0) if donor == "bear" else ln; ln *= a.factor("tail_length"); tail = {"part": f"tail_{donor}", "length": round(clamp(ln, .15, 2.4), 3), "thick": round(th, 3), "lift": round(.30 + .10 * (a["temperament"] in {"playful", "noble", "fierce"}), 2)}
             if body_from and body_from["family"] in {"dinosaur", "crocodilian", "squamate"} and not a.said("tail_style"): tail.update(thick=2.3 if body_from["family"] != "squamate" else 1.7, length=round(1.25 * a.factor("tail_length"), 3), lift=.45 if legs == 2 else .12)
             note("tail", {"feline": "A long balancing tail", "canine": "A full brush tail", "ungulate": "A short tail", "equine": "A tail of long hair", "bear": "A stub of a tail"}[donor], "tail_style" if a.source("tail_style") != "code" else "has_tail")
         if not natural and tail and (style in {"fish", "flukes"} or a["medium"] == "deep_water") and style != "scorpion": tail.update(fin="flukes" if style == "flukes" or comfort > menace else "fish", thick=round(max(tail["thick"], 2.6), 3), length=round(clamp(tail["length"], .8, 1.1), 3), lift=.45); note("tail", "The tail ends in a broad fin that drives it through water", "tail_style" if style in {"fish", "flukes"} else "medium")

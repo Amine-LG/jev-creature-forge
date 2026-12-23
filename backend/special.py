@@ -6,7 +6,7 @@ every animal has to be recognised: when none of its own marks shows, the most li
 from __future__ import annotations
 
 from . import revise as R
-from .crosses import HUMAN, SPECIAL, extras, family
+from .crosses import EARS, HUMAN, SPECIAL, extras, family
 from .revise import OWN, RHINO, Cannot, a, called, dress, need, there
 from .species import families, having, library
 
@@ -101,7 +101,8 @@ def born(ph: dict, genome: dict, answers) -> None:
     known = lambda key: genome.get(key) if genome.get(key) in library() else None
     if answers["concept_type"] == "hybrid": head, back = answers["owner_head"], answers["owner_torso"]
     else: head, back = (known("head_like") or known("species_like")), known("species_like")
-    if answers["concept_type"] != "invented": wear_marks(ph, head, back)
+    if ph["plan"].get("rise") and answers["owner_hind_limbs"] in library(): back = answers["owner_hind_limbs"]          # a torso rises from it: its back is the back there is
+    if answers["concept_type"] != "invented": wear_marks(ph, head if ph["plan"]["heads"] else None, back)
     if answers.said("has_tusks") and answers["has_tusks"] and not there(ph, "tusks"):
         try: R.DO["tusks"](ph, {"do": "tusks"}); ph["why"]["tusks"] = [{"text": "Tusks", "kind": "words", "gene": "has_tusks"}]
         except Cannot: pass
@@ -124,13 +125,14 @@ def both_show(ph: dict, genome: dict, decisions: list[dict] | None, answers) -> 
     sources = genome.get("sources") or []
     if answers["concept_type"] != "hybrid" or len(sources) < 2: return
     said = {d["gene"]: d for d in decisions or [] if d.get("gene") in CARRIES.values()}; asked_for = {d.get("value") for d in said.values() if d.get("origin") == "explicit"} | {o.get("from") for o in genome.get("said") or []}
+    seen = {answers[f"owner_{p}"] for p in ("head", "torso", "hind_limbs")}                      # whoever gave the head, the body or what it stands on is seen by that
     for source in sources:
         if source == HUMAN or source not in library() or source in asked_for: continue                 # the words already say what this animal gives
         mine = marks(source)
         if any(showing(ph, source, p, answers) for p in mine): continue
         if library()[source]["axes"].get("form") and answers["owner_torso"] == source: continue          # a body with a form of its own, such as the bell of a jellyfish, is seen without any other mark
         odds = lambda p: ((said.get(CARRIES[p]) or {}).get("probabilities") or {}).get(source, 0)
-        for part in sorted((p for p in mine if p in WORN), key=lambda p: (-round(odds(p), 2), mine.index(p))) + [p for p in ("ears", "tail") if p not in mine and answers[CARRIES[p]] != source]:      # an animal without a mark of its own still lends its ears or its tail
+        for part in sorted((p for p in mine if p in WORN and (ph["plan"]["heads"] or p not in R.ON_HEAD)), key=lambda p: (-round(odds(p), 2), mine.index(p))) + [p for p in (("ears", "tail") if ph["plan"]["heads"] else ("tail",)) if p not in mine and answers[CARRIES[p]] != source and source not in seen and (p != "ears" or family(source) in EARS)]:      # an animal without a mark of its own still lends its ears or its tail
             try: text, _ = R.DO[part](ph, {"do": part, "from": source})
             except Cannot: continue
             ph["why"].setdefault(part, []).append({"text": f"{text}, so that both animals show", "kind": "code", "gene": None}); break

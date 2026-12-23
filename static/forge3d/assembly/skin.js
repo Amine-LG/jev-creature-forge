@@ -155,8 +155,8 @@ function split(m, c) {
   return { root, free, u };
 }
 // The trunk ends a little before the plane where a head is sewn on. Two skins lying on each other there would swell where they blend and leave a collar.
-export function shorten(m, { at, dir }, back, reach) {
-  const n = m.pos.length / 3, u = new Float32Array(n); for (let i = 0; i < n; i++) { const d = [0, 1, 2].map(j => m.pos[i * 3 + j] - at[j]), h = d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2]; u[i] = Math.hypot(...d) < reach ? h + back : -1; }
+export function shorten(m, { at, dir }, back, reach, neck) {          // neck: only what hangs on these bones goes. A head carried low on a deep chest has shoulders and arms beyond the plane as well
+  const n = m.pos.length / 3, u = new Float32Array(n); for (let i = 0; i < n; i++) { const d = [0, 1, 2].map(j => m.pos[i * 3 + j] - at[j]), h = d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2]; let w = 0; for (let j = 0; j < 4; j++) if (neck.has(m.joints[i * 4 + j])) w += m.weights[i * 4 + j]; u[i] = w > .3 && Math.hypot(...d) < reach ? h + back : -1; }
   const keep = []; for (let t = 0; t < m.tri.length; t += 3) if (Math.min(u[m.tri[t]], u[m.tri[t + 1]], u[m.tri[t + 2]]) < 0) keep.push(m.tri[t], m.tri[t + 1], m.tri[t + 2]); if (keep.length === m.tri.length) return m; const caps = rims(keep); if (caps.length !== 1) return m;
   const add = Object.fromEntries(Object.keys(LAYERS).filter(k => m[k]).map(k => [k, [...m[k]]])), lp = caps[0], c = [0, 0, 0]; for (const i of lp) for (let j = 0; j < 3; j++) c[j] += m.pos[i * 3 + j] / lp.length; for (const [k, w] of Object.entries(LAYERS).filter(e => m[e[0]])) for (let j = 0; j < w; j++) add[k].push(k === 'pos' ? c[j] : k === 'normal' ? dir[j] : m[k][lp[0] * w + j]); for (let q = 0; q < lp.length; q++) keep.push(lp[(q + 1) % lp.length], lp[q], n);
   const o = { ...m, tri: Uint32Array.from(keep), count: n + 1 }; for (const k of Object.keys(add)) o[k] = new m[k].constructor(add[k]); return o;

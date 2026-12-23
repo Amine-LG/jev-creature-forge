@@ -10,12 +10,16 @@ export function reshape(m, p, S, { h1, F, X }, eyes) {
   const own = [], lo = [9, 9, 9], hi = [-9, -9, -9], at = i => { const q = sub([m.pos[i * 3], m.pos[i * 3 + 1], m.pos[i * 3 + 2]], h1); return [dot(q, X), q[1], dot(q, F)]; };
   for (let i = 0; i < m.pos.length / 3; i++) { let w = 0; for (let j = 0; j < 4; j++) if (p.joints[i * 4 + j] >= 1 && p.joints[i * 4 + j] < 4) w += p.weights[i * 4 + j]; own.push(w); if (w > .6) at(i).forEach((v, k) => { lo[k] = Math.min(lo[k], v); hi[k] = Math.max(hi[k], v); }); }
   const wide = Math.max(hi[0], -lo[0]) || 1, high = hi[1] - lo[1] || 1, deep = hi[2] - lo[2] || 1, mid = lo[2] + deep / 2;
+  // A deep blunt muzzle: every slice from the brow forward grows about its own middle, so the head is deeper without drooping.
+  const N = 10, top = new Array(N).fill(-9), low = new Array(N).fill(9), slice = w => clamp(w, 0, .999) * N; if (S.deep) for (let i = 0; i < m.pos.length / 3; i++) if (own[i] > .6) { const q = at(i), n = slice((q[2] - lo[2]) / deep) | 0; top[n] = Math.max(top[n], q[1]); low[n] = Math.min(low[n], q[1]); }
+  const middle = w => { const s = clamp(slice(w) - .5, 0, N - 1), a = s | 0, b = Math.min(N - 1, a + 1), of = n => top[n] < low[n] ? lo[1] + high / 2 : (top[n] + low[n]) / 2; return of(a) + (of(b) - of(a)) * (s - a); };
   const move = ([x, y, z]) => {
     const u = x / wide, v = (y - lo[1]) / high, w = (z - lo[2]) / deep, dome = (S.dome || 0) * soft(v, .42, 1), chin = (S.chin || 0) * soft(-v, -.62, -.05), front = soft(w, .45, .85);
     x *= (1 + dome * .9) * (1 - chin) * (1 - (S.pinch || 0) * soft(w, .4, 1)) * (1 + (S.bulb || 0) * front);
     y += dome * high * .5 + (S.crest || 0) * high * soft(v, .7, 1) * clamp(1 - (u / .4) ** 2, 0, 1) - (S.droop || 0) * deep * soft(w, .65, 1) ** 2;
     y = lo[1] + high * .36 + (y - lo[1] - high * .36) * (1 + (S.bulb || 0) * .7 * front);
     z = mid + (z - mid) * (1 + dome * .55) + (S.long || 0) * deep * soft(w, .4, 1) - (S.flat || 0) * soft(w, .55, 1) * Math.max(0, z - lo[2] - deep * .6);
+    if (S.deep) y += (y - middle(w)) * S.deep * soft(w, .2, .7);
     const lip = (S.lip || 0) * soft(w, .72, .95) * soft(-v, -.75, -.3); x *= 1 + lip; z = Math.min(z, mid + deep * (.53 + (S.long || 0) - .16 * (S.lip || 0)) + (z - mid - deep * (.53 + (S.long || 0))) * (lip ? .25 : 1));
     return [x, y, z];
   }, world = q => add(add(add(h1, mul(X, q[0])), [0, q[1], 0]), mul(F, q[2]));

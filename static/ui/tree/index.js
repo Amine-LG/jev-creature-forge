@@ -25,6 +25,8 @@ export function mountTree(el, { onLand = () => {}, avoid = '.top' } = {}) {
   let box, slots, used, nodes, taken, spare, timers = [], change = false, on = false, phone = false, keep = false, climbs = false, two = false, named = '', bud, trunk, reach = 0, said = 0, step = 0, busy = 0, size = .2;
   const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; }, waiting = () => Math.max(0, busy - performance.now());
   const move = (e, frames, { delay = 0, duration = 500, easing = EASE } = {}) => { if (calm()) { frames = frames.map(({ transform, ...f }) => f).filter(f => Object.keys(f).some(k => k !== 'offset')); if (frames.length < 2) return; duration = Math.min(duration, 160); } return e.animate(frames, { delay, duration, easing, fill: 'both' }); };
+  // From where it is by then, not from where it is now: several levels may be on their way at once, and none may jump ahead of the one before.
+  const onward = (e, frame, { delay = 0, duration = 500, easing = EASE } = {}) => { if (!calm()) e.animate([frame], { delay, duration, easing, fill: 'forwards' }); };
 
   // Where nodes may stand: on both sides of the place where the creature forms, from the words upwards. On a phone one above the other.
   function plan(free) {
@@ -44,11 +46,11 @@ export function mountTree(el, { onLand = () => {}, avoid = '.top' } = {}) {
     const root = put('p', 'tw-root', words); root.dataset.long = words.length > 90 ? 2 : words.length > 38 ? 1 : 0; Object.assign(root.style, phone ? { left: '44px', width: box.w - 60 + 'px', bottom: '8px' } : { left: box.cx - box.gap / 2 + 14 + 'px', width: box.gap - 28 + 'px', bottom: '0' }); frame.prepend(bud); if (phone) crown.append(trunk, root); else { crown.before(trunk); frame.append(root); }      // beside a creature that forms, the words stay and the branches climb past them
     move(root, [{ opacity: 0, transform: 'translateY(16px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 420 }); move(bud, [{ opacity: 0, transform: 'scale(.12)' }, { opacity: .47, transform: 'scale(.2)' }], { duration: 900 }); grow(phone ? 110 : 130, 0);
   }
-  function grow(to, delay) { if (!trunk || to <= reach) return; const h = box.root - 10; move(trunk, [{ transform: `scaleY(${reach / h})` }, { transform: `scaleY(${phone ? to / h : Math.min(1, to / h)})` }], { delay, duration: 620 }); reach = to; }
+  function grow(to, delay) { if (!trunk || to <= reach) return; const h = box.root - 10; onward(trunk, { transform: `scaleY(${phone ? to / h : Math.min(1, to / h)})` }, { delay, duration: 620 }); reach = to; }
 
   function put_in(list, gap) {
     if (!list.length) return; const page = document.createDocumentFragment(), begin = waiting(); list.forEach((x, i) => place(x, slots[used++], page, begin + i * gap)); busy = performance.now() + begin + list.length * gap; crown.append(page);
-    if (!(phone || climbs) || !used) return; const to = Math.max(0, 8 - Math.min(...slots.slice(Math.max(0, used - 4), used).map(s => s.y))); if (to > step) { const time = { delay: begin + 120, duration: Math.max(600, list.length * gap), easing: phone ? 'linear' : 'ease-in-out' }; move(crown, [{ transform: `translateY(${step}px)` }, { transform: `translateY(${to}px)` }], time);
+    if (!(phone || climbs) || !used) return; const to = Math.max(0, 8 - Math.min(...slots.slice(Math.max(0, used - 4), used).map(s => s.y))); if (to > step) { const time = { delay: begin + 120, duration: Math.max(600, list.length * gap), easing: phone ? 'linear' : 'ease-in-out' }; onward(crown, { transform: `translateY(${to}px)` }, time);
       for (const h of nodes.values()) { if (h.gone || h.slot.y + to < box.h - (phone ? 84 : 100)) continue; h.gone = true; for (const e of [h.e, ...(h.lines || [])]) e.animate([{ opacity: 0 }], { ...time, duration: time.duration * .8, fill: 'forwards' }); } for (const e of crown.querySelectorAll('.tw-level')) if (e.offsetTop + to > box.h - 120) e.animate([{ opacity: 0 }], { ...time, fill: 'forwards' }); step = to; }      // the tree slides down as it grows, so the newest branch is always in view
   }
   function add(event) {

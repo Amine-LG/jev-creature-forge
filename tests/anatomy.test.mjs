@@ -10,3 +10,11 @@ test('an elephant without trunk, tusks and ears is smaller by exactly those', as
 test('a limb that cannot be sewn on is melted in, and all the others stay as they were sculpted', async () => {
   const plan = body('canine', 'canine', {}); plan.limbs = plan.limbs.map(l => ({ ...l, part: l.at ? 'fore_bear' : 'hind_bear', length: 1.325 })); plan.tail = { part: 'tail_canine', length: 1, thick: 1, lift: .4 };
   const b = await assemble(plan, load, .46); assert.ok(b.count < 25000, `${b.count} points: the whole body went through the lattice`); });
+test('a head carried low on a deep chest takes nothing from the arms', async () => {
+  const arms = { drop: .24, bend: .26, thick: 1.8, length: 1.65 }, plan = { ...body('human', 'arachnid'), trunk: { part: 'bust_human', size: 1, length: 1, beast: true, width: 2, depth: 1.7, chest: 1.64, hips: .95, neck: { length: .73, girth: 1.67 }, arms }, tail: null }; plan.limbs = [{ part: 'hind_human', at: 0, role: 'leg', length: .55, thick: 1.9, foot: 1.4, splay: 0, spread: 1 }]; plan.heads[0].size = .5;
+  const b = await assemble(plan, load, .3), count = {}; for (let i = 0; i < b.count; i++) { const n = b.bones[b.joints[i * 4]].name; count[n] = (count[n] || 0) + 1; }
+  for (const s of 'LR') assert.ok(count[`forepaw.${s}`] > 50 && count[`metacarpus.${s}`] > 20, `the hand ${s} is there`); });
+test('skin goes over into scales on one level line round the waist, before and behind', async () => {
+  const plan = JSON.parse(readFileSync(new URL('./fixtures/people.json', import.meta.url))), mermaid = Object.values(plan).find(p => p.trunk.slim && p.tail?.part === 'stalk'), b = await assemble(mermaid, load, .3), arm = new Set(b.arms.flatMap(a => a.bones)); let skin = 9, scales = -9;
+  for (let i = 0; i < b.count; i++) { if (arm.has(b.joints[i * 4])) continue; const y = b.pos[i * 3 + 1]; if (b.kin[i] > 0) skin = Math.min(skin, y); else scales = Math.max(scales, y); }
+  assert.ok(Math.abs(skin - scales) < .06 * b.unit, `skin down to ${skin}, scales up to ${scales}`); });

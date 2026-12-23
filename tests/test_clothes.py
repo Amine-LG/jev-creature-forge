@@ -87,3 +87,28 @@ def test_a_thing_in_the_colour_of_the_coat_takes_another_shade():
     far = {"worn": [cap], "coat": {"forehead": [.8, .8, .8]}, "why": {}}; stand_out(far, set())
     assert named["worn"] == far["worn"] == [cap], "a colour somebody named, or one that shows already, stays"
 
+
+
+def test_a_shade_differs_from_everything_behind_it_and_a_named_colour_stays():
+    from backend.clothes import NEAR, apart, distinct
+    grey, throat, belly = [.05, .05, .05], [.08, .08, .08], [.46, .07, .02]
+    shade, way = distinct(grey, [throat, belly]); assert way and min(apart(shade, throat), apart(shade, belly)) >= NEAR
+    assert distinct([.4, .01, .02], [[.01, .01, .01]]) == ([.4, .01, .02], None), "red on black is seen by its hue"
+    base = {**MERMAID["genome"], "edits": [{"do": "paint", "part": "coat", "value": "gray"}, {"do": "don", "value": "scarf", "color": "gray"}]}
+    from backend.phenotype import COLORS, linear
+    assert build(base, HISTORY)["worn"][0]["color"] == [round(x, 5) for x in linear(COLORS["gray"])]
+
+
+def test_words_about_the_head_move_the_smallest_size_it_may_have():
+    least = lambda *edits: build({**MERMAID["genome"], "edits": list(edits)}, HISTORY)["plan"]["face"]["least"]
+    plain = least(); small, large = ({"do": "scale", "part": "head", "by": k} for k in (.5, 1.4))
+    assert least(small) < plain * .6 and least(large) > plain * 1.3
+    assert least({"do": "don", "value": "round_glasses"}) > plain, "what is worn on a face needs a face to be seen on"
+    assert least({**small, "who": "jev", "id": "size"}) == plain, "a size that code worked out is no word about the head"
+
+
+def test_black_on_black_stays_dark_and_gets_a_lighter_hem():
+    from backend.clothes import apart, seen, stand_out
+    black, skin = [.007, .006, .005], [.011, .011, .010]; ph = {"why": {}, "coat": {r: skin for r in ("flank", "leg_upper", "throat")}, "clothes": {"kind": "long_coat", "color": black}, "worn": []}
+    stand_out(ph, set()); got = ph["clothes"]; assert seen(got["color"])[0] < .36 and apart(got["hem"], skin) > .30 and "hem" in ph["why"]["body"][0]["text"]
+    named = {"why": {}, "coat": ph["coat"], "clothes": {"kind": "long_coat", "color": black}}; stand_out(named, {"clothes"}); assert named["clothes"]["color"] == black and "hem" not in named["clothes"]

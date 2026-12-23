@@ -7,7 +7,7 @@ import { COVERS, PART_NAMES, W, REGIONS, covering, looksOf, wears, paint, patter
 import { KIND, NATURAL, PAINT, PLAIN, SEE, kindOf, matter, veins, warm } from './matter.js';
 import { cover as lay, grow, layer, level, mask, thick } from './over.js';
 import { SUN, Shade, lit, mood } from './light.js';
-import { clearing, hair, hairMap, trim } from './hair.js';
+import { clearing, beneath, hair, hairMap, trim } from './hair.js';
 export { PART_NAMES };
 const GLOSS = [.10, .20, .75, .42, .12, .60, .85, .05, .10];
 const ENC = new Uint8Array(4097); for (let i = 0; i <= 4096; i++) { const v = (i / 4096) ** 2; ENC[i] = Math.round(255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055)); }
@@ -29,19 +29,21 @@ export function bake(body0, ph, extras0 = [], { size = 1024, hairs = 3000, deep 
   // Shine is one number for the whole skin, or one per corner when parts differ.
   const shiny = c => kindOf(c) ? 0 : Math.max(GLOSS[c] ?? .1, wet * (c === 4 ? .45 : .7)), mixed = looks.list.length > 1 || laid; let glossAt = null; if (mixed) { glossAt = new Float32Array(body.count); for (let i = 0; i < body.count; i++) glossAt[i] = shiny(looks.list[look[i]].cover ?? coverA) * (1 - .9 * (laid ? laid.amount[i] : 0)); }
   const whole = looks.list.length === 1 && SEE[kindOf(base.cover)] ? base.color || (ph.coat.flank || NATURAL.glass).slice(0, 3) : null;
-  const skin = { pos: take(body.pos, 3), normal: take(body.normal, 3), uv: map.uv.slice(), tri: map.tri.slice(), light: take(light, 3), joints: take(body.joints, 4, Uint16Array), weights: take(body.weights, 4), part: take(coat.part, 1), gloss: mixed ? 1 : shiny(base.cover ?? coverA), clear: whole };
+  const seen = whole || (l => l && (l.color || (ph.coat.flank || NATURAL.glass).slice(0, 3)))(looks.list.find(l => SEE[kindOf(l.cover)])) || null;          // the colour light takes on its way through, also when the belly or a part looks different
+  const skin = { pos: take(body.pos, 3), normal: take(body.normal, 3), uv: map.uv.slice(), tri: map.tri.slice(), light: take(light, 3), joints: take(body.joints, 4, Uint16Array), weights: take(body.weights, 4), part: take(coat.part, 1), gloss: mixed ? 1 : shiny(base.cover ?? coverA), clear: seen };
   if (glossAt) skin.glossAt = take(glossAt, 1);
   // Hair grows only where the coat is still a coat, and not through moss or armour.
   const soft = c => c === 0 || c === 8, vane = (base.cover ?? coverA) === 8, furry = [base.cover ?? coverA, ...(base.cover === null ? [coverB, coverH] : []), ...looks.list.map(l => l.cover)].some(soft) || Object.values(ph.coat).some(r => r[3] > .07 * body0.unit); let len = null;
   if (furry && (!looks.plain || !soft(coverA))) { len = new Float32Array(body.count); for (let i = 0; i < body.count; i++) { const l = looks.list[look[i]], other = coat.blend && coat.blend[i] > 0, c = l.cover ?? (other ? coverB : coverA), have = (other ? coat.other : coat.one)[i * W + 9]; len[i] = soft(c) ? (laid ? 1 - laid.amount[i] : 1) * have * (l.glow ? 1 - .96 * smooth(coat.shares[i * coat.K + look[i]], .2, .6) : 1) : have > .07 * body.unit && !SEE[kindOf(c)] && kindOf(c) !== KIND.energy ? have * .9 : 0; } }          // a metal horse still has a mane and a tail, of metal
   // A spider with a fur coat has bristles, however short its coat is said to be.
   if (coverA === 0 && ph.plan?.limbs?.some(l => /arthropod/.test(l.part || ''))) { len ||= Float32Array.from({ length: body.count }, (_, i) => (coat.blend && coat.blend[i] > 0 ? coat.other : coat.one)[i * W + 9]); for (let i = 0; i < body.count; i++) { const l = looks.list[look[i]]; if ((l.cover ?? (coat.blend && coat.blend[i] > 0 ? coverB : coverA)) === 0 && coat.one[i * W + 11] < .3) len[i] = Math.max(len[i], .033 * body.unit); } }
-  if (furry && under) { len ||= Float32Array.from({ length: body.count }, (_, i) => (coat.blend && coat.blend[i] > 0 ? coat.other : coat.one)[i * W + 9]); for (let i = 0; i < body.count; i++) if (under[i] > .004) len[i] = 0; }
+  if (furry && body0.bare?.worn) { len ||= Float32Array.from({ length: body.count }, (_, i) => (coat.blend && coat.blend[i] > 0 ? coat.other : coat.one)[i * W + 9]); short(len, body0.bare.near, body.unit); }
+  if (furry && under) { len ||= Float32Array.from({ length: body.count }, (_, i) => (coat.blend && coat.blend[i] > 0 ? coat.other : coat.one)[i * W + 9]); beneath(body, len, under, body.unit); }
   // What a graphics card can use and a painter cannot: how the coat lies and how long it is, what covers each corner, how sheltered it is.
   function deepen() {
     const n = body.count, U = body.unit, head = coverH === null ? null : headOf(body0), cover = new Uint8Array(n), moist = new Float32Array(n), fur = new Float32Array(n), groom = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) { const other = coat.blend && coat.blend[i] > 0, row = other ? coat.other : coat.one, l = looks.list[look[i]], c = l.cover ?? (head && head[i] > .5 ? coverH : other ? coverB : coverA); cover[i] = c === 3 && body.grown?.[i] === 2 ? 2 : c; moist[i] = row[i * W + 11]; if (under?.[i] > .004) { cover[i] = 1; moist[i] = 0; continue; } fur[i] = c === 0 && Math.abs(body.claw[i]) < .4 && !(body.grown?.[i] === 3 || body.grown?.[i] === 4) ? (len ? len[i] : row[i * W + 9]) * (laid ? 1 - laid.amount[i] : 1) : 0; }
-    trim(body, fur, U); clearing(body, fur, U); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) groom[i * 4 + k] = body.dir[i * 3 + k]; groom[i * 4 + 3] = fur[i] * (1 - smooth(moist[i], .12, .45)); } return { groom: take(groom, 4), cover: take(cover, 1), moist: take(moist, 1), claw: take(body.claw, 1), ao: take(body.ao, 1, Float32Array) };
+    trim(body, fur, U); clearing(body, fur, U); if (body0.bare?.worn) short(fur, body0.bare.near, U); if (under) beneath(body, fur, under, U); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) groom[i * 4 + k] = body.dir[i * 3 + k]; groom[i * 4 + 3] = fur[i] * (1 - smooth(moist[i], .12, .45)); } return { groom: take(groom, 4), cover: take(cover, 1), moist: take(moist, 1), claw: take(body.claw, 1), ao: take(body.ao, 1, Float32Array) };
   }
   const cards = furry ? hair(body, coat, light, ph, vane, hairs, len, looks.list.some(l => l.color) ? i => looks.list[look[i]].color : null, looks.list.some(l => l.pattern !== undefined) ? i => looks.list[look[i]] : null) : null; lap('hair');
   if (deep) skin.deep = deepen();
@@ -57,12 +59,15 @@ function gaze(ph, facets) {
   const M = ph.looks?.eyes?.material; if (!M || PAINT[M] === undefined) return ph.eye; const iris = ph.eye?.iris, c = ph.looks.eyes.color || (KIND[M] === KIND.energy && iris ? iris.map(v => Math.min(1, v * 1.5)) : NATURAL[M]) || [.3, .3, .3]; return { ...ph.eye, mat: KIND[M] || 0, made: c }; }
 // Finer pictures can bear more light and shade: less light from everywhere, more from the sun and along the edges.
 const shaped = M => ({ ...M, sun: M.sun.map(v => v * 1.08), sky: M.sky.map(v => v * .84), ground: M.ground.map(v => v * .84), rim: M.rim.map(v => v * 1.5) });
+// Fur beside a thing worn is no longer than the way to it, so that glasses, a tie or a scarf lie on the coat and not in it.
+const short = (len, near, U) => { for (let i = 0; i < len.length; i++) if (near[i] < .07 * U) len[i] = Math.min(len[i], .010 * U + .55 * near[i]); };
 // The look each corner mostly has.
 function belongs({ shares, K }, n) { const o = new Uint8Array(n); if (shares) for (let i = 0; i < n; i++) { let b = -1; for (let k = 0; k < K; k++) if (shares[i * K + k] > b) { b = shares[i * K + k]; o[i] = k; } } return o; }
 // Coverings: how much lies at each corner, and the skin raised by it. It thins out where the covered part ends.
 function layers(body, looks, look, ph, { shares, K, part }) {
   const n = body.count, U = body.unit, P = body.pos, N = body.normal, amount = new Float32Array(n), free = new Float32Array(n).fill(1), pos = P.slice(), list = looks.list.map(l => l.over && { L: l.over, m: new Float32Array(n), here: new Uint8Array(n) });
   for (const e of body.eyes) for (let i = 0; i < n; i++) { const d = Math.hypot(P[i * 3] - e.at[0], P[i * 3 + 1] - e.at[1], P[i * 3 + 2] - e.at[2]) / e.r; if (d < 1.8) free[i] = Math.min(free[i], smooth(d, 1.05, 1.6)); }
+  const bare = body.bare, grows = list.filter(l => l && /^(moss|flowers|crystals)$/.test(l.L.kind)), most = grows.some(l => l.L.patches) ? 1 : .8; if (bare) for (let i = 0; i < n; i++) free[i] *= (1 - bare.clear[i]) * (grows.length ? 1 - most * bare.face[i] : 1);          // room round what is worn, and a face to look at
   const lids = ph.looks?.eyes?.over ? looks.of[PART_NAMES.indexOf('eyes')] : -1; if (lids > 0) for (let i = 0; i < n; i++) if (look[i] === lids) free[i] = 1;          // moss on the eyes themselves was asked for
   const thin = list.filter(l => l?.L.patches); if (thin.length) {          // patches leave the whole face alone, and come out as large as they should be
     for (const e of body.eyes) { const r = Math.max(e.r * 2.6, .035 * U); for (let i = 0; i < n; i++) { const d = Math.hypot(P[i * 3] - e.at[0], P[i * 3 + 1] - e.at[1], P[i * 3 + 2] - e.at[2]) / r; if (d < 1.2 && look[i] !== lids) free[i] = Math.min(free[i], smooth(d, .75, 1.15)); } }

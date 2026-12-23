@@ -6,7 +6,6 @@ SLOT_FIELDS = ("head_family", "body_family", "limb_family", "appendage_family")
 
 # Version 4 adds real-animal likeness and ecology. Older creatures get the plain
 # animal of their archetype; nothing they recorded is changed and no call is made.
-LIKENESS = ("species_like", "head_like", "coat_like", "limb_like", "appendage_like")
 ECOLOGY = ("habitat", "climate", "diet", "life_stage", "lifestyle", "condition")
 FAMILY_ANIMAL = {
     "canine": "grey_wolf", "feline": "lion", "bear": "brown_bear", "ungulate": "red_deer", "avian": "golden_eagle", "ape": "chimpanzee", "tailed_primate": "rhesus_macaque",

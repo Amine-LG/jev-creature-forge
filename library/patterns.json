@@ -2,5 +2,6 @@
  {"id": "plain", "looks": "No pattern: one calm surface", "suggests": ["calm", "being overlooked"], "build": [{"do": "pattern", "value": "none"}]},
  {"id": "stripes", "looks": "Stripes around the body", "suggests": ["warning", "order", "imprisonment"], "build": [{"do": "pattern", "value": "stripes"}]},
  {"id": "spots", "looks": "Spots all over the body", "suggests": ["play", "stars", "stains"], "build": [{"do": "pattern", "value": "spots"}]},
+ {"id": "flowing", "looks": "Several strong colours that flow into one another", "suggests": ["changing", "speaking without words", "joy"], "build": [{"do": "pattern", "value": "flowing"}]},
  {"id": "light_lines", "looks": "A line of light along its back", "suggests": ["magic", "deep water", "signals"], "build": [{"do": "cover", "part": "back", "value": "energy"}]}
 ]

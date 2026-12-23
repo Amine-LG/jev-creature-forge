@@ -1,5 +1,6 @@
 [
  {"id": "tee", "name": "plain top", "looks": "A plain short-sleeved top and trousers, for every day", "stuff": "cloth", "build": [{"do": "dress", "value": "tee", "part": "clothes"}]},
+ {"id": "vest", "name": "vest and shorts", "looks": "A sleeveless vest and short trousers, so that arms, legs and neck stay bare", "stuff": "cloth", "only": "coat", "build": [{"do": "dress", "value": "vest", "part": "clothes"}]},
  {"id": "long_shirt", "name": "shirt", "looks": "A buttoned shirt with long sleeves, and trousers", "stuff": "cloth", "build": [{"do": "dress", "value": "long_shirt", "part": "clothes"}]},
  {"id": "long_coat", "name": "coat", "looks": "A long coat with a collar and brass buttons", "stuff": "cloth", "build": [{"do": "dress", "value": "long_coat", "part": "clothes"}]},
  {"id": "robe", "name": "robe", "looks": "A long flowing robe down to the ankles, with a sash", "stuff": "cloth", "build": [{"do": "dress", "value": "robe", "part": "clothes"}]},

@@ -24,15 +24,24 @@ export function measure(body, others = []) {
   const X = unit(cross(UP, F)), ys = skull.map(i => P[i * 3 + 1]), top = pct(ys, .997), W = Math.max(.02 * body.height, pct(skull.map(i => Math.abs(dot(sub(at(i), c), X))), .93));
   const eyeY = seeing.length ? seeing.reduce((s, e) => s + e.at[1], 0) / seeing.length : top - W, eyeR = seeing.length ? Math.max(...seeing.map(e => e.r)) : .1 * W;
   // Everything a thing must stay outside of: the skin, the other parts that have grown on it, and the eyes.
-  const sets = [{ pos: P, normal: Nn, count: n }, ...others.filter(e => e.pos?.length).map(e => ({ pos: e.pos, normal: e.normal, count: e.pos.length / 3 }))];
+  const sets = [{ pos: P, normal: Nn, count: n }, ...others.filter(e => e.pos?.length).map(e => ({ pos: e.pos, normal: e.normal, joints: e.joints, weights: e.weights, count: e.pos.length / 3, cloth: /^clothes_/.test(e.name || '') }))];
   const cell = Math.max(.012, Math.min(.06, W * .3)), grid = new Map(), key = (x, y, z) => ((x + 512) * 1048576) + ((y + 512) * 1024) + (z + 512);
   sets.forEach((s, k) => { for (let i = 0; i < s.count; i++) { const h = key(Math.floor(s.pos[i * 3] / cell), Math.floor(s.pos[i * 3 + 1] / cell), Math.floor(s.pos[i * 3 + 2] / cell)); let l = grid.get(h); if (!l) grid.set(h, l = []); l.push(k, i); } });
-  const nearest = (p, reach = 1) => { let best = null, far = 1e9; const x = Math.floor(p[0] / cell), y = Math.floor(p[1] / cell), z = Math.floor(p[2] / cell); for (let r = 1; r <= reach && !best; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) for (let d = -r; d <= r; d++) { const l = grid.get(key(x + a, y + b, z + d)); if (l) for (let j = 0; j < l.length; j += 2) { const s = sets[l[j]], i = l[j + 1], q = (s.pos[i * 3] - p[0]) ** 2 + (s.pos[i * 3 + 1] - p[1]) ** 2 + (s.pos[i * 3 + 2] - p[2]) ** 2; if (q < far) { far = q; best = [l[j], i]; } } } return best; };
+  const nearest = (p, reach = 1, ok = null) => { let best = null, far = 1e9; const x = Math.floor(p[0] / cell), y = Math.floor(p[1] / cell), z = Math.floor(p[2] / cell); for (let r = 1; r <= reach && !best; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) for (let d = -r; d <= r; d++) { const l = grid.get(key(x + a, y + b, z + d)); if (l) for (let j = 0; j < l.length; j += 2) { if (ok && !ok(l[j], l[j + 1])) continue; const s = sets[l[j]], i = l[j + 1], q = (s.pos[i * 3] - p[0]) ** 2 + (s.pos[i * 3 + 1] - p[1]) ** 2 + (s.pos[i * 3 + 2] - p[2]) ** 2; if (q < far) { far = q; best = [l[j], i]; } } } return best; };
   // p moved out of the skin until it is `gap` above it.
   const clear = (p, gap) => { for (let round = 0; round < 4; round++) { const hit = nearest(p); if (hit) { const s = sets[hit[0]], i = hit[1] * 3, N = [s.normal[i], s.normal[i + 1], s.normal[i + 2]], v = sub(p, [s.pos[i], s.pos[i + 1], s.pos[i + 2]]), h = dot(v, N); if (h < gap && len(v) < cell * 1.6) { p = add(p, N, gap - h); continue; } } for (const e of seeing) { const v = sub(p, e.at), d = len(v), R = e.r * 1.06 + gap; if (d < R) p = add(e.at, unit(d ? v : F), R); } break; } return p; };
   // How far forward the body reaches at this height and this far to the side; null where there is nothing.
   const front = (p, r, ok) => { let best = null; for (let i = 0; i < n; i++) { if (ok && !ok(i)) continue; const q = at(i); if (Math.abs(q[1] - p[1]) > r || Math.abs(dot(sub(q, p), X)) > r) continue; const f = dot(q, F); if (best === null || f > best) best = f; } return best; };
-  return { body, names, dom, at, head, skull, ears, eyes: seeing, c, F, X, W, top, eyeY, eyeR, clear, nearest, front, named, id, others };
+  // The same for what lies on the body already: clothes, and a beard that lies on the chest. One that hangs free before it, from a snout, is left alone.
+  const cloths = others.filter(e => e.pos?.length && /^clothes_/.test(e.name || '')), beards = others.filter(e => e.pos?.length && e.name === 'beard');
+  const fore = (p, rx, ry = rx) => { const a = ahead(cloths, p, rx, ry), b = ahead(beards, p, rx, ry); return b !== null && b - Math.max(a ?? -1e9, dot(p, F)) < .5 * W ? Math.max(a ?? b, b) : a; };
+  // How far down a beard still covers something `wide` to each side: its thin tip may cross what lies under it.
+  const covered = (p, wide) => { let y = 1e9; for (const e of beards) for (let i = 0; i < e.pos.length; i += 3) { const x = Math.abs((e.pos[i] - p[0]) * X[0] + (e.pos[i + 2] - p[2]) * X[2]); if (x > .32 * wide && x < wide) y = Math.min(y, e.pos[i + 1]); } return y; };
+  const ahead = (list, p, rx, ry) => { let best = null; for (const e of list) for (let i = 0; i < e.pos.length; i += 3) { if (Math.abs(e.pos[i + 1] - p[1]) > ry) continue; const q = [e.pos[i], e.pos[i + 1], e.pos[i + 2]]; if (Math.abs(dot(sub(q, p), X)) > rx) continue; const f = dot(q, F); if (best === null || f > best) best = f; } return best; };
+  // What a thing at the neck moves with: the skin or the clothes under it, never the head, which turns and nods on its own.
+  const skullOf = named(/^(head|ear|nose|jaw)/), own = (k, i) => { if (k && !sets[k].cloth) return false; const J = k ? sets[k].joints : body.joints, V = k ? sets[k].weights : body.weights; if (!J) return false; let w = 0; for (let j = 0; j < 4; j++) if (skullOf[J[i * 4 + j]]) w += V[i * 4 + j]; return w < .35; };
+  const under = p => { const hit = nearest(p, 3, own) || nearest(p, 9, own) || nearest(p, 4); if (!hit) return null; const [k, i] = hit, J = k ? sets[k].joints : body.joints, V = k ? sets[k].weights : body.weights; return J ? [J, V, i * 4] : null; };
+  return { fore, covered, under, clothed: cloths.length > 0, body, names, dom, at, head, skull, ears, eyes: seeing, c, F, X, W, top, eyeY, eyeR, clear, nearest, front, named, id, others };
 }
 
 // --- shapes ------------------------------------------------------------------------------------------------------------------
@@ -185,35 +194,35 @@ const SHAPES = {
     return [{ name: 'band', mesh: band, gloss: .55 }, { mesh: cups, gloss: .7 }, { name: 'pads', mesh: pad, gloss: .15 }];
   },
   bow_tie(M, c, t, make) {
-    const N = neckline(M), p = N.surface(.3, 0), s = N.size, cloth = make(), q = add(p, N.front, .1 * s), side = N.side;
+    const N = neckline(M), s = Math.max(N.size, .84 * M.W), p = N.shown(.48 * s, .6 * s), cloth = make(), q = add(p, N.front, .1 * s), side = N.side, g = N.size;
     for (const e of [1, -1]) tube(cloth, curve([q, add(add(q, side, e * .45 * s), N.front, .1 * s), add(add(q, side, e * 1.0 * s), N.front, .03 * s)], 14), u => [s * (.13 + .36 * u ** .8) * (u > .92 ? 1 - (u - .92) * 6 : 1), s * (.13 - .07 * u)], u => u > .25 && u < .33 ? dark(c, .25) : c, { sides: 16, up: N.up });
     lathe(cloth, frame(add(q, N.front, .03 * s), N.up, side), [[.11 * s, -.2 * s], [.17 * s, -.14 * s], [.17 * s, .14 * s], [.11 * s, .2 * s]], dark(c, .12), { sides: 20, n: 4 });
-    const collar = make(); tube(collar, N.loop(.36, .02 * s), [.09 * s, .035 * s], dark(c, .3), { up: N.up, sides: 8 });
-    return [{ mesh: cloth, gloss: .4, part: 'neck', bind: 'skin' }, { name: 'band', mesh: collar, gloss: .2, part: 'neck', bind: 'skin' }];
+    const collar = make(); N.band(collar, p, [.12 * g, .045 * g], dark(c, .3));
+    return [{ mesh: cloth, gloss: .4, part: 'neck', bind: 'one', at: p }, { name: 'band', mesh: collar, gloss: .2, part: 'neck', bind: 'skin' }];
   },
   tie(M, c, t, make) {
-    const N = neckline(M), s = N.size, cloth = make(), knot = add(N.surface(.3, 0), N.front, .09 * s), pts = N.hang(knot, 3.1 * s, .09 * s);
+    const N = neckline(M), s = Math.max(N.size, .62 * M.W), cloth = make(), knot = add(N.shown(.16 * s, .2 * s), N.front, .09 * s), pts = N.hang(knot, Math.max(3.1 * s, .5 * N.chest), .09 * s);
     tube(cloth, curve(pts, 30), u => [s * (u < .85 ? .14 + .26 * u : Math.max(.01, .36 * (1 - u) / .15)), s * .045], u => Math.floor(u * 14 + .5) % 4 === 0 ? t : c, { sides: 12, up: N.side });
     lathe(cloth, frame(knot, N.up, N.side), [[.12 * s, -.17 * s], [.2 * s, .06 * s], [.17 * s, .15 * s]], c, { sides: 18, n: 3.5 });
-    tube(cloth, N.loop(.36, .02 * s), [.1 * s, .035 * s], dark(c, .2), { up: N.up, sides: 8 });
+    N.band(cloth, knot, [.12 * N.size, .045 * N.size], dark(c, .2));
     return [{ mesh: cloth, gloss: .4, part: 'neck', bind: 'skin' }];
   },
   scarf(M, c, t, make) {
     // Soft knitted wool: a full wrap with a second fold over it, and two flat ends that widen as they hang. One colour, with two
     // thin lines near each end, and a short fine fringe.
-    const N = neckline(M), r = clamp(.27 * N.girth, .17 * M.W, .36 * M.W), wool = make(), knit = (u, a) => dark(c, .07 * (1 - Math.cos(a * 2 + u * 34)) / 2);
+    const N = neckline(M), r = clamp(.27 * N.girth, .24 * M.W, .40 * M.W), wool = make(), knit = (u, a) => dark(c, .07 * (1 - Math.cos(a * 2 + u * 34)) / 2);
     const fold = (at, lift, k, turn) => { const pts = curve(N.loop(at, r * lift).map((p, i) => add(p, N.up, r * .22 * Math.sin(i / 48 * TAU + turn))), 96); tube(wool, pts, u => { const q = r * k * (1 + .10 * Math.sin(u * TAU * 3 + turn)); return [q, q * .92]; }, knit, { sides: 20, up: N.up, relief: (u, a) => 1 + .05 * Math.sin(a * 3 + u * 22) }); };
-    fold(.14, .85, 1.15, 0); fold(.3, .7, .9, 2.4);
-    const knot = add(add(N.surface(.14, .4), N.outward(.4), 1.5 * r), N.up, -.5 * r); ball(wool, knot, 1.05 * r, c, .85);
+    fold(.02, .85, 1.15, 0); fold(.2, .7, .9, 2.4);
+    const knot = add(add(N.surface(.02, .4), N.outward(.4), 1.5 * r), N.up, -.5 * r); ball(wool, knot, 1.05 * r, c, .85);
     for (const [long, s] of [[6.2, 1], [4.6, -1]]) {
-      const start = add(add(knot, N.side, s * .5 * r), N.front, .15 * r), pts = curve(N.hang(start, long * N.size, r * 1.1).map((p, i) => add(p, N.side, s * r * .09 * i)), 48);
+      const start = add(add(knot, N.side, s * .5 * r), N.front, .15 * r), pts = curve(N.hang(start, Math.min(long * Math.max(N.size, r * 1.6), long / 6.2 * Math.max(N.chest * 1.1, 2.2 * M.W), long / 6.2 * .7 * start[1]), r * 1.1).map((p, i) => add(p, N.side, s * r * .09 * i)), 48);
       tube(wool, pts, u => [r * (1.0 + .75 * u), r * (.36 - .14 * u)], (u, a) => u > .80 && u < .83 || u > .88 && u < .91 ? t : knit(u, a), { sides: 16, up: N.side });
       const end = pts[pts.length - 1]; for (let j = -5; j <= 5; j++) { const p = add(end, N.side, j * r * .34); tube(wool, [p, add(p, UP, -r * .55)], u => { const q = r * .055 * (1 - .5 * u); return [q, q]; }, c, { sides: 5 }); }
     }
     return [{ mesh: wool, gloss: .02, part: 'neck', bind: 'skin' }];
   },
   medal(M, c, t, make) {
-    const N = neckline(M), s = N.size, ribbon = make(), gold = make(), low = add(N.surface(.3, 0), N.front, .12 * s), D = N.hang(low, 1.9 * s, .14 * s).pop(), R = clamp(.62 * s, .17 * M.W, .45 * M.W);
+    const N = neckline(M), s = Math.max(N.size, .55 * M.W), ribbon = make(), gold = make(), low = add(N.shown(.1 * s, .2 * s), N.front, .12 * s), D = N.hang(low, Math.min(1.9 * s, .4 * N.chest), .14 * s).pop(), R = clamp(.62 * s, .34 * M.W, .5 * M.W);
     for (const e of [1, -1]) { const from = N.surface(.5, e * 1.15), pts = each(11, i => M.clear(add(mix(from, add(D, UP, R * .9), i / 10), N.front, .05 * s), .08 * s)); tube(ribbon, curve([add(from, N.outward(e * 1.15), .08 * s), ...pts.slice(1)], 26), [s * .17, s * .035], (u, a) => Math.abs(Math.cos(a)) < .45 ? pale(t, .6) : t, { up: N.side, sides: 12 }); }
     const f = frame(D, N.front, N.side);
     lathe(gold, f, [[R * .7, -.04 * R], [R, -.02 * R], [R, .12 * R], [R * .84, .16 * R], [R * .78, .08 * R], [R * .4, .1 * R]], c, { sides: 40 });
@@ -222,7 +231,8 @@ const SHAPES = {
     return [{ name: 'ribbon', mesh: ribbon, gloss: .35, part: 'neck', bind: 'skin' }, { mesh: gold, mat: 2, part: 'body', bind: 'one' }];
   },
   walking_stick(M, c, t, make) {
-    const h = hand(M, -1); if (!h) return []; const S = h.size, wood = make(), brass = make(), x = add(h.at, h.out, h.wide * .55), foot = [x[0] + h.out[0] * .03 * S, .006 * S, x[2] + .03 * S], top = add(x, UP, .035 * S), r = .0085 * S;
+    const h = hand(M, -1); if (!h) return []; if (h.away) { const m = make(), e = make(), r = .011 * h.size, at = k => add(add(h.at, M.X, k * .34 * h.size), M.F, .02 * h.size); tube(m, curve([at(-1), at(-.3), at(.3), at(.8), add(at(1), M.F, .05 * h.size), add(at(.86), M.F, .09 * h.size)], 28), r, c); ball(e, at(-1), r * 1.3, t); return [{ mesh: m, gloss: .6, part: 'muzzle' }, { name: 'brass', mesh: e, mat: 2, part: 'muzzle' }]; }          // crosswise
+    const S = h.size, wood = make(), brass = make(), x = add(h.at, h.out, h.wide * .55), foot = [x[0] + h.out[0] * .03 * S, .006 * S, x[2] + .03 * S], top = add(x, UP, .035 * S), r = .0085 * S;
     tube(wood, line(foot, top, 24).map(p => M.clear(p, r * 1.2)), u => [r * (.72 + .28 * u), r * (.72 + .28 * u)], c);
     tube(wood, curve([top, add(top, UP, .035 * S), add(add(top, UP, .045 * S), M.F, .025 * S), add(add(top, UP, .015 * S), M.F, .052 * S)], 16), r * 1.15, c);
     lathe(brass, frame(foot), [[r * .9, -.006 * S], [r * .85, .035 * S]], t, { sides: 12 }); lathe(brass, frame(top), [[r * 1.3, -.012 * S], [r * 1.3, .006 * S]], t, { sides: 12 });
@@ -239,7 +249,7 @@ const SHAPES = {
     return [{ mesh: cloth, gloss: .45, two: true, part: 'arms', joint: h.bone }, { name: 'frame', mesh: metal, mat: 1, part: 'arms', joint: h.bone }, { name: 'grip', mesh: wood, gloss: .5, part: 'arms', joint: h.bone }];
   },
   lantern(M, c, t, make) {
-    const h = hand(M, 1); if (!h) return []; const S = h.size, w = .045 * S, H = .085 * S, iron = make(), glow = make(), O = add(h.at, h.out, h.wide * .5 + w * .8), y = Math.max(H + .06 * S, h.at[1] - .06 * S), mid = [O[0], y - H * .55, O[2]], f = frame(mid, UP, M.X);
+    const h = hand(M, 1); if (!h) return []; const S = h.size, w = .045 * S, H = .085 * S, iron = make(), glow = make(), O = add(h.at, h.away || h.out, h.away ? w : h.wide * .5 + w * .8), y = Math.max(H + .06 * S, h.at[1] - .06 * S), mid = [O[0], y - H * .55, O[2]], f = frame(mid, UP, M.X);
     tube(iron, each(21, i => add(add([mid[0], h.at[1] - .012 * S, mid[2]], M.X, Math.cos(i / 20 * TAU) * .016 * S), UP, Math.sin(i / 20 * TAU) * .022 * S)), .004 * S, c, { sides: 7 });
     tube(iron, [[mid[0], h.at[1] - .03 * S, mid[2]], [mid[0], mid[1] + H * .8, mid[2]]], .004 * S, c, { sides: 7 });
     lathe(iron, f, [[w * .25, H * .86], [w * .4, H * .8], [w * 1.25, H * .54], [w * 1.25, H * .48], [w * .9, H * .48]], c, { sides: 6 }); lathe(iron, f, [[w * 1.15, -H * .5], [w * 1.2, -H * .4], [w * .9, -H * .34]], c, { sides: 6 });
@@ -250,7 +260,7 @@ const SHAPES = {
   briefcase(M, c, t, make) {
     const h = hand(M, -1); if (!h) return []; const S = h.size, wide = .1 * S, high = .072 * S, thin = .027 * S, leather = make(), brass = make();
     let O = add(h.at, h.out, h.wide * .3); O = [O[0], Math.max(high + .004 * S, h.at[1] - .05 * S - high), O[2]];
-    for (let k = 0; k < 14; k++) { const hit = [-1, 0, 1].some(a => [-1, 0, 1].some(b => { const p = add(add(add(O, M.F, a * wide * .85), UP, b * high * .8), h.out, -thin); return len(sub(M.clear(p, .002 * S), p)) > 1e-5; })); if (!hit) break; O = add(O, h.out, .012 * S); }
+    for (let k = 0; k < 14; k++) { const hit = [-1, 0, 1].some(a => [-1, 0, 1].some(b => { const p = add(add(add(O, M.F, a * wide * .85), UP, b * high * .8), h.out, -thin); return len(sub(M.clear(p, .002 * S), p)) > 1e-5; })); if (!hit) break; O = add(O, h.away || h.out, .012 * S); }
     const f = frame(O, h.out, M.F);
     lathe(leather, f, [[.86, -thin], [.97, -thin * .7], [1, -thin * .3], [1, thin * .3], [.97, thin * .7], [.86, thin]], c, { sides: 56, sx: wide, sz: high, n: 7 });
     for (const y of [-.02, .02]) tube(leather, each(57, i => ring(f, 1.005, y * thin * 12, i / 56 * TAU, wide, high, 7)), .0024 * S, dark(c, .45), { sides: 5, up: h.out });
@@ -272,13 +282,13 @@ function spectacles(M, c, make, { dim = false, one = false }) {
   const rim = make(), glass = make(), apart = pair.length > 1 ? len(sub(pair[0].at, pair[1].at)) : 9 * W;
   const lenses = pair.map(e => {
     // The glass faces the way the eye looks, so its middle is over the eye whether that is in front, on the side or on top.
-    const N = unit(add(e.dir, F, .25)), r = Math.max(e.r * 1.45, Math.min(clamp(e.r * 1.7, .26 * W, .46 * W), apart * .43)), s = Math.sign(dot(sub(e.at, M.c), X)) || 1;
+    const N = unit(add(e.dir, F, .25 + .75 * clamp(.8 - dot(e.dir, F), 0, .8))), r = Math.max(e.r * 1.45, Math.min(clamp(e.r * 1.7, .40 * W, .56 * W), Math.max(.45 * apart, .26 * W))), s = Math.sign(dot(sub(e.at, M.c), X)) || 1;
     const flat = Math.abs(N[1]) > .9 ? F : UP, S = unit(cross(flat, N)), in_ = add(mul(X, -s), F, .8), I = unit(add(in_, N, -dot(in_, N)));
     let d = e.r * 1.05; for (const i of M.skull) { const v = sub(M.at(i), e.at), h = dot(v, N); if (h > d && h < e.r * 2 + r && len(sub(v, mul(N, h))) < r * .8) d = h; } d = Math.min(d, e.r * 1.25 + .3 * r) + .025 * W;
     return { e, N, S, U: cross(N, S), I, r, at: add(e.at, N, d), s };
   });
   const tall = dim ? .82 : 1, wide = dim ? 1.12 : 1, shape = (L, a, k = 1) => { const x = Math.cos(a), y = Math.sin(a), n = dim ? 2.6 : 2, e = 2 / n; return add(add(L.at, L.S, Math.sign(x) * Math.abs(x) ** e * L.r * wide * k), L.U, Math.sign(y) * Math.abs(y) ** e * L.r * tall * k); };
-  const thick = L => L.r * (dim ? .13 : one ? .09 : .075);
+  const thick = L => L.r * (dim ? .14 : one ? .11 : .12);
   for (const L of lenses) {
     tube(rim, each(37, i => shape(L, i / 36 * TAU)), thick(L), c, { sides: 8, up: L.N });
     const rows = [.02, .45, .8, 1].map(k => each(36, j => add(shape(L, j / 36 * TAU, k), L.N, (1 - k * k) * L.r * .12))); glass.loft(rows, dim ? () => INK : () => CLEAR);
@@ -321,7 +331,7 @@ function neckline(M) {
     if (sections.has(t)) return sections.get(t); const p0 = mix(a, b, t), slab = Math.max(.2 * W, .012), rad = new Array(BINS).fill(0), all = [], pts = [];
     for (let i = 0; i < body.count; i++) { if (!own[dom[i]]) continue; const v = sub(at(i), p0), h_ = dot(v, d); if (Math.abs(h_) > slab) continue; const q = sub(v, mul(d, h_)), r = len(q); pts.push([Math.atan2(dot(q, side), dot(q, front)), r, neck[dom[i]]]); if (neck[dom[i]]) all.push(r); }
     const mid = all.length > 20 ? pct(all, .6) : pct(pts.map(q => q[1]), .4) || W * .7, cap = mid * 1.75;
-    for (const [u, r] of pts) { if (r > cap) continue; const k = Math.round((u / TAU + 1) * BINS) % BINS; rad[k] = Math.max(rad[k], r); }
+    for (const [u, r, own_] of pts) { if (r > (own_ || all.length <= 20 ? cap : mid * 1.3)) continue; const k = Math.round((u / TAU + 1) * BINS) % BINS; rad[k] = Math.max(rad[k], r); }
     for (let k = 0; k < BINS; k++) if (!rad[k]) { let j = 1; while (j < BINS && !rad[(k + j) % BINS] && !rad[(k - j + BINS) % BINS]) j++; rad[k] = Math.max(rad[(k + j) % BINS], rad[(k - j + BINS) % BINS]) || mid; }
     let soft = rad; for (let r = 0; r < 2; r++) soft = soft.map((v, k) => Math.max(v, (soft[(k + BINS - 1) % BINS] + soft[(k + 1) % BINS]) / 2));
     soft = soft.map((v, k) => (soft[(k + BINS - 1) % BINS] + 2 * v + soft[(k + 1) % BINS]) / 4);
@@ -331,14 +341,34 @@ function neckline(M) {
   const surface = (t, u) => { const s = section(t); return add(s.p0, outward(u), reach(s, u)); };
   const girth = section(.3).mid, size = clamp(girth * .85, .3 * W, .6 * W), trunk = M.named(/^(neck\d|chest|spine\d|pelvis|scapula\.[LR])$/);
   // Down the front of the body from `p`, never inside it; where the body draws back the thing hangs straight.
-  const hang = (p, long, gap) => { let z = dot(p, F); return each(13, i => { const y = Math.max(.02, p[1] - long * i / 12), q = add(p, UP, y - p[1]), f = M.front(q, Math.max(.18 * W, long / 18), j => trunk[dom[j]]); z = Math.max(f === null ? -1e9 : f + gap, z - long * .02); return i ? add(q, F, z - dot(q, F)) : p; }); };
+  // Under a neck that is carried forward (four legs) the breast lies behind the throat: there it lies on the neck, mane and breast, and ends with them.
+  const c1 = B('chest') || B('spine2'), p1 = B('pelvis') || B('spine1'), level = !!c1 && !!p1 && c1 !== p1 && unit(sub(c1.tail, p1.head))[1] < .6;
+  const hang = (p, long, gap) => { let z = dot(p, F); if (level) { let n = 12; while (n > 5 && M.front(add(p, UP, -long * n / 12), Math.max(.18 * W, long / 18), j => trunk[dom[j]]) === null) n--; long *= n / 12; } const back = level ? .1 : .02; return each(13, i => { const y = Math.max(.02, p[1] - long * i / 12), q = add(p, UP, y - p[1]), r = Math.max(.18 * W, long / 18), f = Math.max(M.front(q, r, j => trunk[dom[j]]) ?? -1e9, M.fore(q, r) ?? -1e9); z = Math.max(f + gap, z - long * back); return i ? add(q, F, z - dot(q, F)) : p; }); };
   // A closed line round the neck that lies on the skin: where the slice is wider than the neck under it, it is drawn in.
   const loop = (t, gap) => { const s = section(t), pts = each(48, i => { const u = i / 48 * TAU; let r = reach(s, u) + gap; for (let k = 0; k < 24; k++) { const p = add(s.p0, outward(u), r * .965), q = M.clear(p, gap * .8); if (len(sub(q, p)) > 1e-5 || !M.nearest(p, 2)) break; r *= .965; } return add(s.p0, outward(u), r); }); const l = smoothed(pts, 3); return [...l, l[0]]; };
-  return M.neck = { up: d, front, side, size, girth, outward, surface, loop, hang };
+  const c0 = B('chest') || B('spine2'), p0 = B('pelvis') || B('spine1'), chest = c0 && p0 ? Math.max(.1 * body.height, len(sub(a, p0.head))) : W * 3;
+  // Where something under the chin is seen: on the front of the neck, or below the jaw, the beak or the snout that hangs before it, and
+  // always outside a beard and a collar. high and wide: how far the thing reaches up and to each side.
+  const shown = (high, wide) => {
+    let p = surface(.3, 0), jaw = 1e9; for (const i of M.skull) { const q = at(i); if (dot(sub(q, p), F) > -.1 * W && Math.abs(dot(sub(q, p), X)) < Math.max(.4 * W, wide * .6)) jaw = Math.min(jaw, q[1]); }
+    jaw = Math.min(jaw, M.covered(p, wide)); const y = Math.max(jaw - 1.02 * high, p[1] - 1.6 * W, a[1] - .35 * chest); if (y < p[1]) { const q = [p[0], y, p[2]], f = M.front(q, Math.max(.15 * W, high * .6), j => trunk[dom[j]]); if (f !== null) p = add(q, F, f - dot(q, F)); }
+    const f = M.fore(p, wide * .7, high); return f === null ? p : add(p, F, Math.max(0, f - dot(p, F)));
+  };
+  // The band a tie hangs on: round the neck and down to the knot in front. Under a collar it is not seen, so there is none.
+  const size0 = size, band = (mesh, knot, thick, colour) => { if (M.clothed) return; const l = loop(.36, .02 * size0), drop = sub(knot, l[0]); tube(mesh, l.map((p, i) => { const w = Math.max(0, Math.cos(i / 48 * TAU)) ** 2; return M.clear(add(p, UP, drop[1] * w), .02 * size0); }), thick, colour, { up: d, sides: 8 }); };
+  return M.neck = { band, up: d, front, side, size, girth, outward, surface, loop, hang, shown, chest };
+}
+// Whoever has no hands carries a thing in its trunk, if it has one that long, or in its mouth, as a dog does: the front of the jaw, below the middle of the face.
+function mouth(M) {
+  const nose = M.body.bones.map((b, i) => /^nose\d/.test(b.name) ? i : -1).filter(i => i >= 0);
+  if (nose.length > 2) { const bone = nose[nose.length - 1]; let tip = null; for (let i = 0; i < M.body.count; i++) if (M.dom[i] === bone) { const q = M.at(i); if (!tip || dot(q, M.F) > dot(tip, M.F)) tip = q; } if (tip) return { at: [M.c[0], tip[1], tip[2]], bone, out: M.X, away: M.F, wide: 0, size: .95 * M.body.height }; }
+  let far = -1e9, low = 1e9, top = -1e9; for (const i of M.skull) { const q = M.at(i); low = Math.min(low, q[1]); top = Math.max(top, q[1]); } if (top < low) return null;
+  let tip = null; for (const i of M.skull) { const q = M.at(i), f = dot(q, M.F); if (q[1] < low + .5 * (top - low) && Math.abs(q[0] - M.c[0]) < .5 * M.W && f > far) { far = f; tip = q; } } if (!tip) return null;
+  return { at: [M.c[0], tip[1], tip[2] - .10 * M.W], bone: M.head, out: M.X, away: M.F, wide: 0, size: Math.max(.45 * M.body.height, Math.min(M.body.height, 2.6 * M.W)) };
 }
 // The hand that holds things: its place, the way away from the body, and the bone it moves with.
 function hand(M, prefer) {
-  const arms = M.body.arms || [], a = arms.find(q => !q.soft && q.side === prefer) || arms.find(q => q.side === prefer) || arms[0]; if (!a) return null;
+  const arms = M.body.arms || [], a = arms.find(q => !q.soft && q.side === prefer) || arms.find(q => q.side === prefer) || arms[0]; if (!a) return mouth(M);
   const bone = a.bones[a.bones.length - 1], b = M.body.bones[bone]; let c = [0, 0, 0], n = 0; for (let i = 0; i < M.body.count; i++) if (M.dom[i] === bone) { c = add(c, M.at(i)); n++; }
   c = n > 8 ? mul(c, 1 / n) : mix(b.head, b.tail, .5); let wide = 0; for (let i = 0; i < M.body.count; i += 3) if (M.dom[i] === bone) wide = Math.max(wide, Math.abs(dot(sub(M.at(i), c), M.X)));
   const out = mul(M.X, Math.sign(dot(sub(c, M.body.bones[0].head), M.X)) || prefer);
@@ -353,8 +383,8 @@ export function wearables(body, list, others, make) {
     for (const q of build(M, item.color || INK, item.trim || GOLD, make)) {
       if (!q.mesh.count) continue;
       const bone = q.joint ?? M.head, e = q.mesh.done(`worn_${item.shape}${q.name ? '_' + q.name : ''}`, bone, q.gloss || 0, !!q.two);
-      if (q.bind) { let one = null; for (let i = 0; i < e.pos.length / 3; i++) { if (q.bind === 'skin' || !one) one = M.nearest([e.pos[i * 3], e.pos[i * 3 + 1], e.pos[i * 3 + 2]], 4) || one; const j = one?.[0] === 0 ? one[1] : -1; if (j >= 0) for (let k = 0; k < 4; k++) { e.joints[i * 4 + k] = body.joints[j * 4 + k]; e.weights[i * 4 + k] = body.weights[j * 4 + k]; } } }
-      out.push({ ...e, own: true, part: q.part || 'head', ...(q.mat ? { mat: q.mat } : {}) });
+      if (q.bind) { const n = e.pos.length / 3, whole = q.bind === 'one' ? M.under(q.at || [0, 1, 2].map(k => { let v = 0; for (let i = 0; i < n; i++) v += e.pos[i * 3 + k] / n; return v; })) : null; let one = null; for (let i = 0; i < n; i++) { one = whole || M.under([e.pos[i * 3], e.pos[i * 3 + 1], e.pos[i * 3 + 2]]) || one; if (one) for (let k = 0; k < 4; k++) { e.joints[i * 4 + k] = one[0][one[2] + k]; e.weights[i * 4 + k] = one[1][one[2] + k]; } } }
+      out.push({ ...e, own: true, part: q.part === 'arms' && !(body.arms || []).length ? 'muzzle' : q.part || 'head', ...(q.mat ? { mat: q.mat } : {}) });
     }
   }
   return out;

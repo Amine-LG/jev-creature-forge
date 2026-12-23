@@ -74,7 +74,7 @@ def test_a_new_head_touches_only_the_head(who):
     before, after, r = change(who, HEAD); head = after["plan"]["heads"][0]
     assert head["part"] == "head_dinosaur" and not head.get("beak") and head["owner"] == 1 and after["plan"]["eyes"]["count"] == 2 and after["second"]
     assert r["note"] is None and "The head of a" in r["changes"][0]["text"]
-    allowed = ("plan/heads", "plan/eyes", "eye", "parts/whiskers", "second", "head_cover")
+    allowed = ("plan/heads", "plan/face", "plan/eyes", "eye", "parts/whiskers", "second", "head_cover")
     assert without(before, *allowed) == without(after, *allowed)
     if before["second"]:                                                    # two skins stay two: only the regions of the head change inside the second
         neck = {k: v for k, v in before["second"]["coat"].items() if k in {"flank", "belly", "ruff", "nape", "throat", "saddle", "leg_lower"}}

@@ -6,6 +6,8 @@ then Jev's answers; then rules and defaults written here. Every visible choice r
 """
 from __future__ import annotations
 
+from copy import deepcopy
+
 from .bodies import built
 from .bodyplan import BOOKS, WORDS_ORIGIN, Answers, clamp, design, interpolate, lead
 from .bodies_water import form
@@ -169,7 +171,7 @@ def parts_of(a: Answers, state: dict, coat: dict) -> dict:
         kind = own if own and donor in (body, None) else given
         if a.said("horn_style") or not kind: kind = HORN_STYLES.get(a["horn_style"], "curved")
         antler = kind in {"antlers", "small_antlers", "palmate"}; scale = {"small_antlers": .5, "palmate": 1.1}.get(kind, 1.0) * a.factor("horn_scale") * (1 + .10 * (float(a["menace"]) - 2) if not state["natural"] else 1); base = linear("6a4a30") if antler else linear("4a3c30") if kind != "nubs" else coat["forehead"]["main"]
-        parts["horns"] = {"kind": "antlers" if antler else kind, "scale": round(scale, 3), "main": colour("horn_color", base), "tip": colour("horn_color", linear("d8c8a8") if antler else [x * .5 for x in base]), "gloss": {"matte": .05, "gloss": .9}.get(a["horn_finish"], .3)}
+        parts["horns"] = {"kind": "antlers" if antler and kind != "palmate" else kind, "scale": round(scale, 3), "main": colour("horn_color", base), "tip": colour("horn_color", linear("d8c8a8") if antler else [x * .5 for x in base]), "gloss": {"matte": .05, "gloss": .9}.get(a["horn_finish"], .3)}
         gene = "has_horns" if a["has_horns"] else "defence"; a.because("horns", f"{'Antlers' if antler else 'A crown of spikes' if kind == 'crown' else 'Horns'}{' shaped like those of a ' + donor['name'].lower() if given and kind == given and donor else ''}" + (" to defend itself" if gene == "defence" else ""), "appendage_like" if given and kind == given and not a.said("has_horns") else gene)
     if a["has_wings"] and state.get("folded"): a.because("wings", "Its wings lie folded along its sides, part of the same skin", "has_wings")
     elif a["has_wings"]:
@@ -227,9 +229,24 @@ def imagined_coat(a: Answers) -> dict:
 
 def build(genome: dict, decisions: list[dict] | None = None, report: list | None = None) -> dict:
     """The complete, deterministic description the renderer draws: the described creature, then every edit in order."""
-    ph = described(genome, decisions); ph["height_m"] = genome.get("metres") or ph["height_m"]; ph = revise(ph, genome.get("built")); ph = revise(ph, genome.get("edits"), report); stand_out(ph, {o.get("value") for o in genome.get("edits") or [] if o["do"] == "don" and o.get("color")}); a = Answers(genome, decisions); body = lead(a, "species_like") if a["concept_type"] in {"ordinary", "modified"} else None
+    ph = described(genome, decisions); ph["height_m"] = genome.get("metres") or ph["height_m"]; ph = revise(ph, genome.get("built")); first = stand_out(deepcopy(ph), named({**genome, "edits": []})) if genome.get("edits") else None; ph = revise(ph, genome.get("edits"), report); stand_out(ph, named(genome), first); readable(ph); a = Answers(genome, decisions); body = lead(a, "species_like") if a["concept_type"] in {"ordinary", "modified"} else None
     ph["manner"] = manner(a, ph, body["measures"].get("mass_kg") if body else 70 if genome.get("sources") == ["human"] else None); ph["manner"].update(dance(a, decisions)); genome.get("voice") and ph["manner"].update(voice=genome["voice"]); ph["ratings"] = ratings(genome, decisions); ph["name"] = (genome.get("card") or {}).get("name")
     return spoken_plainly(ph)
+
+
+def named(genome: dict) -> set[str]:
+    """What the visitor named a colour for: things worn, and "clothes"."""
+    edits, made = [*(genome.get("edits") or []), *(genome.get("said") or [])], [o for o in genome.get("built") or [] if o.get("who") in {"words", "you"} or o.get("named")]
+    return {"clothes" if o["do"] == "paint" else o.get("value") for o in [*edits, *made] if o["do"] == "don" and o.get("color") or o["do"] == "paint" and o.get("part") in {"clothes", "coat"} and ("who" not in o or o.get("who") != "jev")}
+
+
+def readable(ph: dict) -> None:
+    """The smallest head an upright body may have, as a share of its standing height (assembly/neck.js, bearing): a sixth, more when
+    something is worn on it, less for the plain figure of a person. What was said about the head (`said`) counts against that share."""
+    plan = ph["plan"]; heads = plan.get("heads") or []; plan.pop("face", None)
+    if len(heads) != 1 or not person(plan): return
+    worn = any(w["at"] in {"head", "eyes", "lip"} for w in ph.get("worn") or []); plain = heads[0]["part"] in {"head_human", "head_woman"} and not plan.get("shape")
+    plan["face"] = {"least": round((.150 if plain else .168) * (1.14 if worn else 1.0) * heads[0].get("said", 1.0), 4)}
 
 
 # The one detail Jev chose for an imagined creature, in the words of the questions the builder already reads.
@@ -267,12 +284,12 @@ DETAIL = {"horns": {"do": "horns", "kind": "curved"}, "crown": {"do": "horns", "
 
 def imagine(ph: dict, genome: dict, a: Answers) -> dict:
     """An idea that took the body of an animal: only the body is borrowed. Its covering, its colours and its details are what Jev chose."""
-    if "like" not in built(genome.get("body_idea")) and not (genome.get("request_kind") == "invented" and len(genome.get("sources") or []) == 1): return ph
+    if "like" not in built(genome.get("body_idea")): return ph
     sure = lambda gene, orders: [(gene, o) for o in orders]; rows = []; skin, made = genome.get("surface"), genome.get("made_of"); main, under = genome.get("primary_color"), genome.get("secondary_color"); accent, marking = genome.get("accent"), genome.get("marking")
     if made in {None, "flesh"} and skin in COVER and COVER[skin] != ph["cover"]: rows += sure("surface", [{"do": "cover", "value": skin}])
     if main in COLORS and not a.said("primary_color"): rows += sure("primary_color", [{"do": "paint", "part": "coat", "value": main}])
     if under in COLORS and under != main: rows += sure("secondary_color", [{"do": "paint", "part": "belly", "value": under}])
-    if marking in {"stripes", "spots"}: rows += sure("marking", [{"do": "pattern", "value": marking, **({"color": accent} if accent in COLORS else {})}])
+    if marking in {"stripes", "spots", "flowing"}: rows += sure("marking", [{"do": "pattern", "value": marking, **({"color": accent} if accent in COLORS else {})}])
     if marking == "light" and made != "energy": rows += sure("marking", [{"do": "cover", "part": "back", "value": "energy"}, *([{"do": "paint", "part": "back", "value": accent}] if accent in COLORS else [])])
     if accent in COLORS and ph["plan"]["eyes"]["count"] and not a.said("eye_color"): rows += sure("accent", [{"do": "paint", "part": "eyes", "value": accent}])
     if genome.get("mark") in DETAIL: rows += sure("mark", [DETAIL[genome["mark"]]])
@@ -322,7 +339,7 @@ def wears(ph: dict, genome: dict, a: Answers, decisions: list[dict] | None = Non
         if ph["plan"]["eyes"]["count"] and not a.said("eye_color") and "human" not in ph["plan"]["heads"][0]["part"]:
             ph["eye"]["iris"] = [round(x, 4) for x in bright]; ph["why"]["eyes"] = [r for r in ph["why"].get("eyes", []) if not r["text"].startswith(("Dark", "Amber"))] + [{"text": f"{name.capitalize()} eyes: the colour nobody forgets", "kind": a.source("accent"), "gene": "accent"}]
             if (ph.get("looks") or {}).get("eyes", {}).get("material") == "energy": ph["looks"]["eyes"]["color"] = [round(x, 4) for x in bright]
-        if marking in {"stripes", "spots"} and not a.said("pattern") and ph["material"] is None and ph["cover"] in {"fur", "skin", "wet", "scales", "feathers", "chitin"}: ph["pattern"], ph["ink"] = marking, [round(x, 5) for x in bright]; ph["why"].setdefault("coat", []).insert(0, {"text": f"{name.capitalize()} {marking}, because they suit what it does", "kind": a.source("marking"), "gene": "marking"})
+        if marking in {"stripes", "spots", "flowing"} and not a.said("pattern") and ph["material"] is None and ph["cover"] in {"fur", "skin", "wet", "scales", "feathers", "chitin"}: ph["pattern"], ph["ink"] = marking, [round(x, 5) for x in bright]; ph["why"].setdefault("coat", []).insert(0, {"text": f"{name.capitalize()} {marking}, because they suit what it does", "kind": a.source("marking"), "gene": "marking"})
         if marking == "light" and not eyes_only and there(ph, "back"):
             if ph["cover"] == "stone": darken(ph)                                                       # rock first, then the light in it
             try: made_of(ph, "back", "energy"); repaint(ph, {"part": "back", "value": accent}); ph["why"].setdefault("back", []).insert(0, {"text": f"Lines of {name} light run along its back", "kind": a.source("marking"), "gene": "marking"})
@@ -342,7 +359,7 @@ def wears(ph: dict, genome: dict, a: Answers, decisions: list[dict] | None = Non
         n = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9}.get(genome.get(gene))
         if n and (part == "head" or there(ph, "tail") and not ph["parts"].get("tail")): text, _ = count(ph, {"part": part, "n": n}); ph["why"].setdefault(part, []).insert(0, {"text": text, "kind": a.source(gene), "gene": gene})
     worn = a["garment"] if a["garment"] not in {None, "none"} else None
-    someone = genome.get("request_kind") and person(ph["plan"]) and ("human" in (genome.get("sources") or []) or genome.get("body_idea") in {"person", "half_beast"})      # a person's chest is covered, whoever asked for it and whatever it is made of
+    someone = "judged" in genome and person(ph["plan"]) and ("human" in (genome.get("sources") or []) or genome.get("body_idea") in {"person", "half_beast"})      # a person's chest is covered, whoever asked for it and whatever it is made of
     if someone or dressed(ph, bool(worn) or any(o["do"] == "dress" or o.get("part") == "clothes" for o in genome.get("said") or []), bare_person(a)):
         wear(ph, worn or accent)
         if any(o["do"] == "dress" or o.get("part") == "clothes" for o in genome.get("said") or []): ph["clothes"]["asked"] = True
@@ -351,7 +368,7 @@ def wears(ph: dict, genome: dict, a: Answers, decisions: list[dict] | None = Non
     born(ph, genome, a)
     said = [o for o in genome.get("said") or [] if o["do"] in {*PARTS, "count", "pattern"} or o["do"] == "wear" and ph["second"] is None or o["do"] != "wear" and "part" in o and there(ph, o["part"])]; missed = []; done = revise(ph, said, missed); ph.clear() if done is not ph else None; ph.update(done)                    # what the first sentence says about one part, done the way an edit does it
     ph["missed"] = [m["note"] for m in missed if not m["done"] and not m["note"].startswith("It already")]          # said once, when the creature is born
-    if "request_kind" not in genome: both_show(ph, genome, decisions, a)                                      # since then Jev says by which part each animal is known
+    if "judged" not in genome: both_show(ph, genome, decisions, a)                                      # since then Jev says by which part each animal is known
     mirror(ph)
     if any(o["do"] == "over" and o["value"] == a["growth"] for o in said): return
     growing = {"crystals": "crystal", "frost": "ice"}.get(a["growth"]); worn = {a[f"{r}_surface"] for r in PLACE_OF} | {a["wing_style"], surface}
@@ -424,9 +441,9 @@ def drawn_from(genome: dict, decisions: list[dict] | None = None) -> dict:
     if body and a.said("size"): metres *= interpolate((.4, .7, 1, 1.5, 2.4), a["size"])
     if a["life_stage"] == "young": metres *= .5
     if not body or a.said("size"): a.because("body", f"About {metres:.1f} m at the shoulder" if metres >= 1 else f"About {round(metres * 100)} cm at the shoulder", "size")
-    pattern = coat_from["coat"]["pattern"] if coat_from else {"stripes": "stripes", "spots": "spots", "belly": "none", "gradient": "none", "solid": "none"}.get(a["pattern"], "none")
-    if a.said("pattern"): pattern = {"stripes": "stripes", "spots": "spots" if pattern != "tear_spots" else pattern}.get(a["pattern"], pattern)
-    if pattern in {"stripes", "spots", "tear_spots"}: a.because("coat", f"{'Stripes' if pattern == 'stripes' else 'Spots'} that follow the skin around the body", "pattern" if not coat_from or a.said("pattern") else "coat_like")
+    pattern = coat_from["coat"]["pattern"] if coat_from else {"stripes": "stripes", "spots": "spots", "flowing": "flowing", "belly": "none", "gradient": "none", "solid": "none"}.get(a["pattern"], "none")
+    if a.said("pattern"): pattern = {"stripes": "stripes", "flowing": "flowing", "spots": pattern if pattern in {"tear_spots", "big_spots"} else "spots"}.get(a["pattern"], pattern)
+    if pattern in {"stripes", "spots", "tear_spots", "big_spots", "flowing"}: a.because("coat", f"{'Stripes' if pattern == 'stripes' else 'A few large spots' if pattern == 'big_spots' else 'Flowing colours' if pattern == 'flowing' else 'Spots'} that follow the skin around the body", "pattern" if not coat_from or a.said("pattern") else "coat_like")
     wear = float(a["wear"]); state["scale"] = round(interpolate((150, 130, 110, 92, 78), float(a["menace"]))); state |= {"scales": SCALES.get((coat_from or body or {}).get("family"), 44)} if cover == "scales" else {}; state["moss"] = round(clamp((wear - 1.4) * .42, 0, 1), 3) if cover in {"stone", "bark"} else 0
     if cover in {"stone", "bark"}:
         plan["relief"] = {"amount": round(.006 + .004 * wear, 4)}
