@@ -62,12 +62,15 @@ export class Viewer {
       const m = c.of = this.newest(); if (c.stop.signal.aborted) c.stop = new AbortController(); let fine = m; if (!m || !m.phenotype && !(card && m.skin.deep)) { this.bare(level); break; }
       try { if (card ? !m.skin.deep : (m.level || 'light') !== level) fine = await this.built(m.phenotype, level, c); } catch (e) { if (gone()) return; if (e.name !== 'AbortError') throw e; await nap(50); continue; }
       if (gone()) return; if (card) { const h = await this.card(gone); if (gone()) return; const there = await h.load(fine, fine.phenotype); if (gone()) return; if (!there) continue; }
-      while (this.change) { await nap(50); if (gone()) return; } if (card) this.drape(m, fine); else { this.scenery(level); await nap(0); if (gone()) return; if (this.newest() !== m || this.change) continue; this.swap(fine, level); } const now = this.newest(); if (now === m || now === fine) break;
+      while (this.change) { await nap(50); if (gone()) return; } if (card) this.drape(m, fine); else { this.scenery(level); await nap(0); if (this.high?.on && !gone() && !this.change) await this.rehearse(fine, gone); if (gone()) return; if (this.newest() !== m || this.change) continue; this.swap(fine, level); } const now = this.newest(); if (now === m || now === fine) break;
     }
     if (gone()) return; this.choice = null; this.say(level, 'ready'); c.yes(level); this.spare();
   }
   // The plants of the coming quality are set out before the picture changes, not in the first picture of it.
   scenery(level) { const was = current(); use(level); if (this.back === 'full') prepare(this.habitat); use(was); }
+  // After a while in High the processor has forgotten how to draw: its first picture takes many times longer. So the new creature is drawn
+  // once behind the scene, in short slices, while High is still on screen.
+  async rehearse(model, gone) { const s = this.other.soft, W = Math.round((this.canvas.clientWidth || 1) * .75), H = Math.round((this.canvas.clientHeight || 1) * .75); s.load(model); s.size(W, H); for (const _ of s.frame(this.lens(W, H), 12)) { await nap(0); if (gone() || this.change) break; } if (!this.change) s.drop(); await nap(0); }
   // No creature on stage: only the numbers change.
   bare(level) { use(level); this.fresh(); if (LEVELS[level].renderer !== 'webgl') this.ground(); this.model ? this.wake() : this.draw(); }
   fresh() { this.costs.clear(); this.level = null; this.times.length = 0; this.fine = 0; this.job++; }

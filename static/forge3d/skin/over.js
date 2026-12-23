@@ -61,7 +61,7 @@ const PETALS = [[.86, .86, .80], [.90, .32, .48], [.95, .62, .10], [.55, .30, .8
 // host: { pos, normal, tri, joints, weights, light, part | partId }; m: how much lies at each corner; U: unit of the body.
 // here: which corners wear it at all, when it lies on one part only.
 export function grow(L, host, m, U, seed = 5, share = 1, here = null) {
-  const g = new Growth(), rnd = random(seed * 977 + 13), N = host.normal, { kind, amount, color: C, patches } = L; if (patches) share *= kind === 'moss' ? .62 : .60;          // as dense as before, on less skin
+  const g = new Growth(), rnd = random(seed * 977 + 13), N = host.normal, { kind, amount, color: C, patches } = L; if (patches) share *= kind === 'crystals' ? 1.8 : .62;          // as dense as before, on less skin
   if (kind === 'moss') {
     for (const { p, n: q, host: h } of spots(host, Math.round(2300 * (.35 + .65 * amount) * share), m, rnd)) { const [a, b] = frame(q, rnd), w = rnd() * 6.28, big = (.6 + .9 * rnd() * rnd()) * (patches ? .72 : 1), sun = .7 + .6 * rnd(), yellow = rnd() * .9; for (let k = 0; k < 3; k++) { const t = w + k * 2.1, s = [a[0] * Math.cos(t) + b[0] * Math.sin(t), a[1] * Math.cos(t) + b[1] * Math.sin(t), a[2] * Math.cos(t) + b[2] * Math.sin(t)], x = cross(q, s), d = unit(go(go(q, s, .75), [0, 1, 0], .15)), l = (.022 + .030 * rnd()) * U * big, r = .0085 * U * big, o = go(p, q, -.004 * U), i = g.v(go(o, x, r), q, tint(C, .42 * sun), h); g.v(go(o, x, -r), q, tint(C, .42 * sun), h); g.v(go(o, d, l), unit(go(q, d, .6)), [C[0] * (2.0 + yellow) * sun, C[1] * 2.1 * sun, C[2] * 1.6 * sun], h); g.i.push(i, i + 1, i + 2); } }
     // strands that hang from the belly, the jaw and the tail

@@ -58,13 +58,14 @@ def test_settings_and_terminal_keys_reach_real_sdk(transport_client):
                             ("", "offline-terminal-key")]:
         if value is not None:
             assert client.post("/api/settings/api-key", json={"api_key": value}).status_code == 200
+        before = len(requests)
         response = client.post("/api/generate", json={"prompt": "computer"})
         assert response.status_code == 200
         events = [json.loads(line) for line in response.text.splitlines()]
         assert not any(event["type"] == "error" for event in events), events
-        assert requests[-1].headers["authorization"] == f"Bearer {expected}"
+        sent = requests[before:]                              # a creature takes up to five rounds, one request each
+        assert 1 <= len(sent) <= 5 and {r.headers["authorization"] for r in sent} == {f"Bearer {expected}"}
         assert expected not in response.text
-    assert len(requests) == 3
     receipts = "".join(p.read_text() for p in path.rglob("results.jsonl"))
     assert "offline-terminal-key" not in receipts
     assert "offline-session-key" not in receipts

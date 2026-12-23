@@ -11,7 +11,6 @@ from backend.edits import switch
 from backend.errors import InvalidOperation
 from backend.looks import decode_image, verdict
 from backend.migrations import CURRENT_GENOME_VERSION, FAMILY_ANIMAL, migrate_genome
-from backend.constraints import extract_constraints
 from backend.phenotype import COLORS, REGIONS, alternatives, build, provenance, without_jev
 from backend.schema import GENES
 from backend.species import NONE, blend_weights, library, options, plan_of
@@ -167,14 +166,6 @@ def test_real_animals_the_kit_cannot_build_say_so():
     body = build(creature("malayan_tapir"))
     assert body["plan"] and "tapir" in body["approx"] and build(creature("red_king_crab"))["approx"] is None and build(creature())["approx"] is None
     assert build({"species_like": NONE})["plan"]
-
-
-def test_stated_materials_and_borrowed_adjectives():
-    read = lambda p: {k: v["value"] for k, v in extract_constraints(p).items()}
-    assert read("an owl crossed with an octopus, made of wet stone")["surface"] == "stone"
-    assert "surface" not in read("a creature living under a stone bridge")
-    assert "life_stage" not in read("something that guards an old drowned church")
-    assert read("a six-legged predator that evolved in total darkness")["light_level"] == "lightless"
 
 
 def test_likeness_options_follow_the_body_plan():

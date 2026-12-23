@@ -46,7 +46,7 @@ Only you should be able to read that file. On Linux and macOS: `chmod 600 ~/.con
 
 - The page never shows or stores the key. See [SECURITY.md](../SECURITY.md).
 - What you type is sent to TypeSafe. Answers are saved in `artifacts/runs/` on your computer, with your words in them; look before you share that folder.
-- Keep the app on this computer. It is not built to be put on the internet.
+- The app listens only on this computer, unless you switch on the public mode below.
 - `artifacts/budget.sqlite3` counts every question sent to Jev and stops at a limit, whatever key is used. This protects you from surprises; it is not a bill. Turning, walking, dancing, changing the place or the quality never asks Jev.
 
 Inspect the ledger with your venv Python:
@@ -62,3 +62,19 @@ python -m backend.budget --import-ledger PATH_TO_PREVIOUS_LEDGER
 ```
 
 Imports are additive/idempotent. Do not delete/reset a ledger to work around its limit.
+
+## Putting it on the internet
+
+Prepared and tested on one computer with several visitors at once. It has not run on a public site yet. Read [SECURITY.md](../SECURITY.md) first.
+
+| Setting | What it does |
+|---|---|
+| `FORGE_PUBLIC=1` | Visitors use their own key. The key of the server is never used for them. |
+| `FORGE_HOSTS=creatures.example` | The addresses the page may be opened under. Requests from other pages are refused. |
+| `FORGE_BIND`, `FORGE_PORT` | Where the app listens. Leave it on `127.0.0.1` behind a proxy. |
+| `FORGE_BEHIND_PROXY=1` | Believe the visitor's address that your proxy passes on. Only with a proxy of your own. |
+| `FORGE_AT_ONCE=12` | How many creatures may be made at the same moment. |
+| `FORGE_SHARED_PER_DAY=0` | How many creatures and edits a day visitors without a key may make with yours. 0 is off. |
+| `FORGE_SHARED_PER_VISITOR=5` | The part of these that one visitor may use. |
+
+Put a proxy with HTTPS in front of it, such as Caddy or nginx. The proxy must not buffer answers, or the tree does not grow while a creature is made.

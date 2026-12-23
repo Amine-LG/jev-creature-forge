@@ -19,13 +19,13 @@ from .choices import choices
 from .compile import exchanged, sound
 from .told import explain
 from .edits import edit, switch
-from .forge import by_levels, generate
+from .forge import generate
 from .looks import decode_image, look
 from .migrations import migrate_genome
 from .phenotype import alternatives, build, without_jev
 from .revise import PARTS, SETTINGS, valid as valid_edits
 from .runtime_settings import api_key_status, clear_runtime_api_key, set_runtime_api_key
-from .schema import GENES, LIKENESS_GENE_IDS, PRESENCE_GENE_IDS, public_schema
+from .schema import GENES, LIKENESS_GENE_IDS, PRESENCE_GENE_IDS
 from .errors import InvalidOperation
 from .scopes import validate_properties
 from jev_lab.core import BudgetExceeded, BudgetLedger, JevRequestError
@@ -225,8 +225,9 @@ async def info(request: Request, response: Response):
 
 @app.get("/api/schema")
 async def schema():
-    """Every question Jev may be asked, for people who want to read them. The page does not need it."""
-    return public_schema()
+    """The five levels and everything Jev can choose from, for people who want to read it. The page does not need it."""
+    from .library import load; from .questions import TITLES
+    return {"levels": TITLES, "library": {name: [{k: row.get(k) for k in ("id", "looks", "good_for", "suggests") if row.get(k)} for row in rows.values()] for name, rows in load().items() if isinstance(rows, dict)}}
 
 
 @app.post("/api/settings/api-key")
@@ -324,7 +325,7 @@ async def begin(iterator, request: Request):
 
 @app.post("/api/generate")
 async def create(settings: GenerateRequest, request: Request):
-    return await begin((by_levels if os.environ.get("FORGE_FLOW") == "levels" else generate)(settings.prompt.strip()), request)      # the new flow by rounds, until it takes over
+    return await begin(generate(settings.prompt.strip()), request)
 
 
 @app.post("/api/edit")
@@ -370,7 +371,7 @@ async def what_if(settings: WhatIfRequest, request: Request):
         judged = settings.genome.get("judged") or {}
         try: judged, last = back_to(judged, settings.id, settings.option)
         except KeyError: raise HTTPException(409, "Jev did not weigh that answer, so nothing can be asked from there.") from None
-        return await begin(by_levels(judged["description"], judged, last), request)
+        return await begin(generate(judged["description"], judged, last), request)
     try:
         new = exchanged(settings.genome, settings.id, settings.option)
     except InvalidOperation as error:

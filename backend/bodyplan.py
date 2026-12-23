@@ -13,25 +13,16 @@ from __future__ import annotations
 
 from .crosses import EARS, HUMAN, MIX, SPECIAL, body as anatomy_of, family
 from .schemes import LEAPERS, OWLS, hard_bodied, human_build, low_and_long, restage, sculpted_head
-from .species import NONE, library
+from .species import NONE, families, library
 from . import bodies_land, bodies_water
 
 # What each sculpted part is good at. Parts are chosen by these numbers, not by a name.
-HEADS = {"canine": (.75, .35, .50), "feline": (.30, .60, .75), "bear": (.50, .85, .90), "ungulate": (.88, .28, .20), "equine": (1.0, .45, .25)}                 # length, breadth, bite
-TRUNKS = {"canine": (.45, .35, .65), "feline": (.40, .60, .45), "bear": (.95, .75, .15), "ungulate": (.45, .20, .85), "equine": (.80, .30, .70)}                # weight, reach, speed
-LEGS = {"canine": (.35, .8, 0), "feline": (.50, .5, 0), "bear": (.95, .15, 0), "ungulate": (.25, .9, 1), "equine": (.70, .7, 1)}                                 # strength, speed, hoof
-MEASURED = {"canine": "grey_wolf", "feline": "lion", "ungulate": "red_deer", "equine": "horse", "bear": "brown_bear"}                                          # whose proportions each part was sculpted to
-# Library animals whose own parts are not in the kit lend only numbers and features to the nearest part.
-FEATURES = {
-    "avian": {"head": (.10, .60, .40), "beak": .085, "disc": 0, "cover": "feathers", "contact": "claws"}, "ratite": {"head": (.3, .3, .2), "beak": .10, "cover": "feathers"}, "penguin": {"head": (.3, .3, .2), "beak": .09, "cover": "feathers"},
-    "cephalopod": {"limbs": "tentacle", "cover": "skin", "head": (.05, .9, .3)}, "crustacean": {"cover": "chitin"}, "insect": {"cover": "chitin"}, "arachnid": {"cover": "chitin"},
-    "squamate": {"head": (.6, .6, .5), "cover": "scales"}, "crocodilian": {"head": (1.0, .5, 1.0), "cover": "scales"}, "serpent": {"head": (.6, .7, .5), "cover": "scales"}, "fish": {"head": (.5, .8, .5), "cover": "scales"}, "cetacean": {"head": (.7, .8, .3), "cover": "skin"},
-    "amphibian": {"head": (.2, 1.0, .2), "cover": "skin"}, "ape": {"head": (.25, .7, .7)}, "tailed_primate": {"head": (.25, .5, .4)}, "bovine": {"head": (.85, .7, .2)},
-}
-SCALED = {"dinosaur", "squamate", "crocodilian", "serpent", "fish", "cetacean", "generalized"}      # earless, long-jawed heads: the sculpted dinosaur head stands for all of these
-# Which trunk and which legs come closest for animals the kit has no parts for, and how long those legs are.
-NEAR = {"dinosaur": ("bear", "feline", 1.15), "crocodilian": ("feline", "bear", .5), "squamate": ("feline", "feline", .5), "proboscidean": ("bear", "bear", 1.25), "bovine": ("equine", "ungulate", .85), "hyena": ("canine", "canine", 1.0), "generalized": ("bear", "feline", .5), "ape": ("bear", "bear", .8), "tailed_primate": ("feline", "canine", .8), "marsupial": ("ungulate", "canine", 1.0),
-        "small_mammal": ("canine", "feline", .7), "arachnid": ("bear", "ungulate", .9), "crustacean": ("bear", "ungulate", .6), "insect": ("canine", "ungulate", .8), "cetacean": ("bear", "bear", 1.0), "fish": ("feline", "bear", 1.0), "penguin": ("bear", "bear", .4), "ratite": ("ungulate", "ungulate", 1.3)}
+KITS = families("sculpted")
+HEADS, TRUNKS, LEGS = ({k: tuple(v[part]) for k, v in KITS.items()} for part in ("head", "trunk", "legs"))           # length, breadth, bite; weight, reach, speed; strength, speed, hoof
+MEASURED = families("measured_on")                        # whose proportions each part was sculpted to
+FEATURES = families("features")                           # families whose own parts are not in the kit lend only numbers and features to the nearest part
+SCALED = set(families("long_jaw"))                        # earless, long-jawed heads: the sculpted long-jawed head stands for all of these
+NEAR = {k: tuple(v) for k, v in families("near").items()}          # which trunk and which legs come closest, and how long those legs are
 # Families with books of their own (water: fish, whales, crabs, squid ...; land: insects, frogs, birds ...). A book has:
 #   FEATURES  family -> what its animals lend to a foreign body, as above       NEAR  family -> nearest trunk and legs, as above
 #   head(a, animal, natural) -> the name of a head part of its own, or None     HEAD_SIZE  head part -> its size beside the body

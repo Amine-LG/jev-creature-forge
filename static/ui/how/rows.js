@@ -51,7 +51,7 @@ export function summary(rows, words = '') {
 
 export const forPart = (rows, part) => rows.filter(r => r.part === part || r.region === part).sort((a, b) => (b.source === 'jev') - (a.source === 'jev') || LEVELS.findIndex(l => l[0] === b.level) - LEVELS.findIndex(l => l[0] === a.level));
 export function facts({ model, calls, ms, cost } = {}, rows = []) {
-  const n = rows.filter(r => r.source === 'jev').length, money = c => c < .001 ? 'under $0.001' : c < .1 ? `$${c.toFixed(3)}` : `$${c.toFixed(2)}`;
+  const n = rows.filter(r => r.source === 'jev').length, money = c => c < .001 ? 'under\u00a0$0.001' : c < .1 ? `$${c.toFixed(3)}` : `$${c.toFixed(2)}`;
   return [model && String(model).replace(/^jev-?/i, 'Jev ').replace(/^Jev $/, 'Jev'), calls > 0 && `${calls} ${calls === 1 ? 'call' : 'calls'}`, n && `${n} ${n === 1 ? 'decision' : 'decisions'} by Jev`, ms > 0 && `${(ms / 1000).toFixed(1)} s`, Number.isFinite(cost) && cost > 0 && money(cost)].filter(Boolean).join(' · ');
 }
 export const settled = (changes = [], parts = []) => { const touched = new Set(changes.flatMap(c => c.part ? [c.part] : [])); return parts.filter(p => !touched.has(p)); };

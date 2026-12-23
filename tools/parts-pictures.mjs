@@ -30,24 +30,27 @@ const { jobs, shared, balls, described } = JSON.parse(execFileSync(join(ROOT, '.
 const names = new Map(), stamp = (part, ph) => createHash('sha1').update(JSON.stringify([part, LOOK[part], CELL, { ...ph, why: 0, explain: 0 }])).digest('hex').slice(0, 16), file = (part, ph) => { const k = names.get(ph) || names.set(ph, {}).get(ph); return k[part] ||= join(CACHE, `${stamp(part, ph)}.rgba`); }, todo = [];
 for (const [animal, parts] of Object.entries(jobs)) for (const [part, ph] of Object.entries(parts)) if (only.size ? only.has(animal) : !existsSync(file(part, ph))) todo.push([animal, part, ph, file(part, ph)]);
 for (const [name, ph] of Object.entries(balls)) if (only.size ? only.has(name) : !existsSync(file('ball', ph))) todo.push([name, 'ball', ph, file('ball', ph)]);
+// The sheets: one for each part, so a panel loads only its own. Written again after every twenty pictures, so what is drawn can be used.
+async function sheets(quality = 40) {
+  const index = { cell: CELL, sheets: {} }; let total = 0;
+  async function sheet(name, cells, cell, quality) {
+    const cols = Math.min(12, cells.length), at = {}, put = []; for (const [i, [key, path]] of cells.entries()) { at[key] = i; put.push({ input: readFileSync(path), raw: { width: cell, height: cell, channels: 4 }, left: i % cols * cell, top: Math.floor(i / cols) * cell }); }
+    const out = await sharp({ create: { width: cols * cell, height: Math.ceil(cells.length / cols) * cell, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(put).webp({ quality, alphaQuality: 60, effort: 6 }).toBuffer(); writeFileSync(join(OUT, name + '.webp'), out); total += out.length; 
+    return { cols, rows: Math.ceil(cells.length / cols), cell, at };
+  }
+  for (const [part, who] of Object.entries(shared)) {
+    const cells = Object.entries(jobs).filter(([a, p]) => p[part] && existsSync(file(part, p[part]))).map(([a, p]) => [a, file(part, p[part])]); if (!cells.length) continue; const s = await sheet(part, cells, CELL, quality);
+    index.sheets[part] = { cols: s.cols, rows: s.rows, at: Object.fromEntries(Object.entries(who).map(([a, list]) => [a, s.at[list.find(k => k in s.at)]]).filter(([, i]) => i !== undefined)) };
+  }
+  const round = Object.entries(balls).filter(([, ph]) => existsSync(file('ball', ph))).map(([n, ph]) => [n, file('ball', ph)]); if (round.length) { const s = await sheet('balls', round, 64, 55); index.sheets.balls = { cols: s.cols, rows: s.rows, cell: 64, at: s.at }; }
+  if (total > 395 * 1024 && quality > 12) return sheets(quality - 6);          // all of them together stay under 400 KB
+  writeFileSync(join(OUT, 'pictures.json'), JSON.stringify(index)); console.log(new Date().toLocaleTimeString('en-GB'), done, 'drawn, all sheets together', (total / 1024).toFixed(0), 'KB');
+}
 const waits = new Set(todo.map(t => t[0])), animals = args.includes('--described') ? described.filter(a => waits.has(a)) : [...new Set([...described, ...Object.keys(balls), ...Object.keys(jobs)])].filter(a => waits.has(a)), t0 = Date.now(); let done = 0; console.log(`${todo.length} pictures of ${animals.length} animals to draw`);
 for (const a of animals) {
   if (done >= most) break;
-  let last = '', model = null; for (const [, part, ph, to] of todo.filter(t => t[0] === a)) { try { const key = JSON.stringify({ ...ph, why: 0 }); if (key !== last) { model = await modelOf(ph, { size: 512, detail: .4 }); last = key; }
-    const made = part === 'ball' ? square(model, [1.35, .16, ['body', 'belly', 'back']], 64, model.height * .12) : square(model, LOOK[part], CELL); if (made) { writeFileSync(to, made); done++; } else console.log('nothing to see:', a, part); } catch (e) { console.log('FAILED', a, part, e.message); } }
+  let last = '', model = null; for (const [, part, ph, to] of todo.filter(t => t[0] === a)) { try { const key = JSON.stringify({ ...ph, why: 0 }); if (key !== last) { model = await modelOf(ph, { size: 256, detail: .4 }); last = key; }
+    const made = part === 'ball' ? square(model, [1.35, .16, ['body', 'belly', 'back']], 64, model.height * .12) : square(model, LOOK[part], CELL); if (made) { writeFileSync(to, made); if (++done % 20 === 0) await sheets(); } else console.log('nothing to see:', a, part); } catch (e) { console.log('FAILED', a, part, e.message); } }
 }
 console.log(done, 'drawn in', ((Date.now() - t0) / 1000).toFixed(0), 's,', Math.max(0, todo.length - done), 'to go'); 
-
-// The sheets: one for each part, so a panel loads only its own.
-const index = { cell: CELL, sheets: {} }; let total = 0;
-async function sheet(name, cells, cell, quality) {
-  const cols = Math.min(12, cells.length), at = {}, put = []; for (const [i, [key, path]] of cells.entries()) { at[key] = i; put.push({ input: readFileSync(path), raw: { width: cell, height: cell, channels: 4 }, left: i % cols * cell, top: Math.floor(i / cols) * cell }); }
-  const out = await sharp({ create: { width: cols * cell, height: Math.ceil(cells.length / cols) * cell, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(put).webp({ quality, alphaQuality: 60, effort: 6 }).toBuffer(); writeFileSync(join(OUT, name + '.webp'), out); total += out.length; console.log(name, cells.length, 'pictures', (out.length / 1024).toFixed(0), 'KB');
-  return { cols, rows: Math.ceil(cells.length / cols), cell, at };
-}
-for (const [part, who] of Object.entries(shared)) {
-  const cells = Object.entries(jobs).filter(([a, p]) => p[part] && existsSync(file(part, p[part]))).map(([a, p]) => [a, file(part, p[part])]); if (!cells.length) continue; const s = await sheet(part, cells, CELL, 40);
-  index.sheets[part] = { cols: s.cols, rows: s.rows, at: Object.fromEntries(Object.entries(who).map(([a, list]) => [a, s.at[list.find(k => k in s.at)]]).filter(([, i]) => i !== undefined)) };
-}
-const round = Object.entries(balls).filter(([, ph]) => existsSync(file('ball', ph))).map(([n, ph]) => [n, file('ball', ph)]); if (round.length) { const s = await sheet('balls', round, 64, 55); index.sheets.balls = { cols: s.cols, rows: s.rows, cell: 64, at: s.at }; }
-writeFileSync(join(OUT, 'pictures.json'), JSON.stringify(index)); console.log('together', (total / 1024).toFixed(0), 'KB');
+await sheets();

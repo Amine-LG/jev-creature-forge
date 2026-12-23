@@ -10,10 +10,22 @@ import json
 
 from .config import ROOT
 
-# Library families that share one construction plan in the genome's vocabulary.
-PLAN = {"equine": "ungulate", "bovine": "ungulate", "ratite": "avian", "penguin": "avian", "proboscidean": "ungulate",
-        "hyena": "canine", "small_mammal": "generalized", "marsupial": "generalized", "amphibian": "generalized"}
+MEASURES = ROOT / "library" / "measures"                 # what the sculpted parts and the families measure: data, read by the code that builds
+
+
+@lru_cache(maxsize=8)
+def measures(book: str) -> dict[str, dict]:
+    """{id: row} of one file in library/measures: families, forms or heads."""
+    return {row.pop("id"): row for row in json.loads((MEASURES / f"{book}.json").read_text("utf-8"))}
+
+
+def families(field: str) -> dict:
+    """{family: value} for every family whose row has this field."""
+    return {k: row[field] for k, row in measures("families").items() if field in row}
+
+
 NONE = "none_of_these"
+PLAN = families("plan")                                  # families that share one construction plan in the genome's vocabulary
 
 
 @lru_cache(maxsize=1)
@@ -59,3 +71,16 @@ def blend_weights(probabilities: dict[str, float], *, floor: float = .08, keep: 
 
 def mix(weights: dict[str, float], read, default: float = 1.0) -> float:
     return sum(w * float(read(library()[k]) if read(library()[k]) is not None else default) for k, w in weights.items()) if weights else default
+
+
+def special(field: str) -> dict:
+    """{animal: what is special about it here}, from library/animals.json: a trunk for a nose, a shell on its back, ears of their own shape."""
+    from .library import load
+    return {k: row[field] for k, row in load()["animals"].items() if field in row}
+
+
+@lru_cache
+def everyday() -> dict:
+    """{animal: the short name people use for it}, from library/groups.json: "crocodile" for the Nile crocodile."""
+    from .library import load
+    return {k: word for group in load()["groups"].values() for k, word in (group.get("called") or {}).items()}

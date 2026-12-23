@@ -5,12 +5,10 @@ builder needs into the plan. A part belongs to the head or the back that carries
 every animal has to be recognised: when none of its own marks shows, the most likely one, by Jev's odds for that place, is added."""
 from __future__ import annotations
 
-import re
-
 from . import revise as R
 from .crosses import HUMAN, SPECIAL, extras, family
 from .revise import OWN, RHINO, Cannot, a, called, dress, need, there
-from .species import having, library
+from .species import families, having, library
 
 # Which animal carries what stands in its own row (tools/species/rows.txt), not here.
 NOSES, TUSKS, BACKS = having("nose"), having("tusks"), having("load")
@@ -33,7 +31,7 @@ def marks(source: str) -> tuple[str, ...]:
     if extras(source): out.append(extras(source))
     if kind == "equine" or library()[source]["coat"].get("pattern") == "mane": out.append("mane")
     if library()[source]["coat"].get("pattern"): out.append("coat")
-    return tuple(out + {"arachnid": ["legs"], "cephalopod": ["legs"], "crustacean": ["arms"], "ape": ["head"], "tailed_primate": ["head", "tail"], "serpent": ["head", "coat"], "insect": ["head"]}.get(kind, ["head"]))
+    return tuple(out + families("known_by").get(kind, ["head"]))
 
 
 # --- the orders ----------------------------------------------------------------------------------------------------
@@ -139,61 +137,22 @@ def both_show(ph: dict, genome: dict, decisions: list[dict] | None, answers) -> 
 
 # --- the words -----------------------------------------------------------------------------------------------------
 
-SAYS = {"trunk": r"(?<!tree )(?<!tree-)trunks?(?! of (?:a|an|the|old) \w*(?:tree|oak|wood|willow|pine|birch))|proboscis|(?:very |really )?long snouts?", "tusks": r"tusks?|tusked", "shell": r"shells?|carapaces?|humps?|humped|quills?|spines|back plates", "bill": r"(?:duck |flat )?bills?|duckbill"}
-LOAN = {"trunk": r"trunk|nose|snout|proboscis|muzzle", "tusks": r"tusks?|horns?|tooth|teeth", "shell": r"shell|carapace|humps?|quills?|spines?|back|plates?", "bill": r"bill|beak|nose|snout|mouth"}
-GIVE = r"\b(?:give|gives?|add|grow|grows|put|want|needs?|with|have|has|get|gets|wear|wears|replace|swap|change|turn|carry|carries|carrying|like)\b"
-TAKE = r"\b(?:remove|without|no|take|lose|loses|cut|get rid|delete|drop|off|minus)\b"
-BORROWED = {"ears": r"\bears?\b", "neck": r"\bneck\b", "mane": r"\bmane\b", "eyes": r"\beyes?\b", "beak": r"\b(?:beak|bill)\b", "muzzle": r"\b(?:muzzle|snout|nose|mouth)\b"}      # details any animal can lend, in its own shape and colours
 
-
-def loan(source: str, given: str) -> dict | None:
-    """The order for a special part these words borrow from this animal: "the nose of an elephant", "a narwhal's horn"."""
-    for part, table in (("trunk", NOSES), ("tusks", TUSKS), ("shell", BACKS)):
-        if source not in table: continue
-        if re.search(rf"\b(?:{LOAN['bill' if table[source] == 'bill' else part]})\b", given.lower()) and (part != "tusks" or table[source] == "narwhal" or "tusk" in given.lower()): return {"do": part, "from": source}
-    return None
-
-
-def kinds(text: str) -> dict[str, dict]:
-    """Special parts the words name without saying whose: "a wolf with a trunk", "a pig with two humps"."""
-    out = {}
-    for part, words in SAYS.items():
-        if not (m := re.search(rf"\b(?:{words})\b", text)): continue
-        word = m[0]; place = "trunk" if part == "bill" else part
-        kind = "bill" if part == "bill" else "snout" if "snout" in word else "hump" if "hump" in word else "quills" if re.search("quill|spines", word) else "plates" if "plate" in word else "snail" if part == "shell" and re.search(r"\b(?:snail|spiral)", text) else {"trunk": "trunk", "tusks": "boar", "shell": "shell"}[part]
-        out.setdefault(place, {"do": place, "kind": kind})
-    return out
-
-
-def details(rows: list[dict], prompt: str) -> tuple[list[dict], list[dict]]:
-    """Orders for the small parts the first sentence borrows or names. A narwhal that lends its horn lends nothing else."""
-    out, orders = [], []; text = prompt.lower(); rest = text
-    for r in rows:
-        r = {**r, "owns": list(r["owns"])}; out.append(r)
-        if not r["accepted"] or not r["given"]: continue
-        rest = rest.replace(r["given"].lower(), " @ "); special = loan(r["id"], r["given"]) if r["id"] in library() else None
-        if special:
-            orders.append(special)
-            if special["do"] == "tusks" and "owner_extras" in r["owns"]: r["owns"].remove("owner_extras"); r["accepted"] = bool(r["owns"])
-            continue
-        orders += [{"do": "beak" if part == "muzzle" and family(r["id"]) in {"avian", "ratite", "penguin"} else part, "from": r["id"]} for part, words in BORROWED.items() if r["id"] in library() and re.search(words, r["given"].lower())]
-    has = re.search(r"\b(?:with|has|have|having|grows?|and|plus|wears|wearing|carries|carrying)\b", rest)                                # a trunk may be a tree's or a traveller's; nobody owns a shell but an animal
-    orders += [{**o, **({"n": 2} if o.get("kind") == "hump" and re.search(r"\b(?:two|2|double)[ -](?:\w+ )?hump", rest) else {})} for part, o in kinds(rest).items() if (has or part != "trunk") and part not in {x["do"] for x in orders} and not re.search(rf"\b(?:no|without|without an?|without any) (?:\w+ )?(?:{SAYS[part]})\b", rest)]
-    return out, orders
-
-
-def asked(instruction: str, owned: dict, now: dict) -> dict[str, dict]:
-    """What a later sentence says about these parts in so many words. `owned` tells whose part it is."""
-    from .crosses import mentions
-    text = instruction.lower(); out = {}; found = mentions(instruction)
-    for f in found:
-        if f["given"] and (o := loan(f["id"], f["given"])): out[o["do"]] = o
-    if out: return out
-    for part, o in kinds(text).items():
-        if re.search(TAKE, text): out[part] = {"do": part, "on": False}
-        elif re.search(GIVE, text) and (not now(part) or (n := re.search(r"\b(one|two|1|2)[ -](?:\w+ )?hump", text))):
-            out[part] = {**o, **({"n": 1 if n[1] in {"one", "1"} else 2} if (n := re.search(r"\b(one|two|1|2)[ -](?:\w+ )?hump", text)) and o["kind"] == "hump" else {})}
-    return out
-
-
-ALIAS = {"trunk": ("muzzle", "beak", "body", "head"), "tusks": ("horns", "muzzle", "head"), "shell": ("coat", "back", "body")}      # what a part is easily taken for
+def can_lend(source: str) -> set[str]:
+    """The parts of this animal the builder can put on another body. A fact about the library, not a judgment."""
+    from .crosses import EARS, HUMAN, body, extras, family
+    kind = family(source); has = {"head", "eyes", "legs", "coat", "body"}
+    if source in {HUMAN, "woman"}: return {"head", "arms", "legs", "body"}
+    if source in NOSES: has.add("trunk")
+    if source in TUSKS: has.add("tusks")
+    if source in BACKS: has.add("shell")
+    if kind in EARS: has.add("ears")
+    if kind in {"avian", "ratite", "penguin"} or NOSES.get(source) == "bill": has.add("beak")
+    if source in library():
+        if body(source)["tail"] != "none": has.add("tail")
+        if body(source)["legs"] == "none" and kind != "cephalopod": has.discard("legs")
+        if (library()[source]["axes"].get("neck_length") or 1) >= 1.2: has.add("neck")
+        if library()[source]["coat"].get("pattern") in {"mane", "mane_horse"} or kind == "equine": has.add("mane")
+        if kind in {"crustacean", "arachnid", "ape"}: has.add("arms")
+        if extras(source): has.add(extras(source))
+    return has | ({"horns"} if having("horns").get(source) else set())

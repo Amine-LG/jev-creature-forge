@@ -44,7 +44,7 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
     if (busy) return; busy = true; box.setAttribute('aria-busy', 'true'); const was = creature.genome.edits || [];
     try {
       const now = back && onUndo ? await onUndo() : await onApply?.({ part, edits, text }); if (!now?.genome) { said.textContent = 'That did not work. Nothing was changed.'; return; }
-      if (back) before.pop(); else before.push(was); creature = { genome: now.genome, decisions: now.decisions || creature.decisions }; last = text; said.textContent = back ? 'Taken back.' : note || `${text.length > 40 ? `New ${data.name}` : text}. You chose this.`; await load(true);
+      if (back) before.pop(); else before.push(was); creature = { genome: now.genome, decisions: now.decisions || creature.decisions }; last = text; said.textContent = back ? 'Taken back.' : note || `${text.length > 32 ? `New ${data.name}` : text}. You chose this.`; await load(true);
     } catch (e) { if (e.name !== 'AbortError') said.textContent = e.message || 'That did not work. Nothing was changed.'; } finally { busy = false; box.removeAttribute('aria-busy'); }
   }
   const edits = () => creature.genome.edits || [], choose = (order, text, note) => apply(withOrder(edits(), order), text, { note });
@@ -57,7 +57,7 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
   const press = (row, text, order, ...kids) => { const b = el('button', { type: 'button' }, ...kids); b.dataset.id = row.id; b.setAttribute('aria-pressed', String(!!row.now)); b.addEventListener('click', () => { from = row.id; choose(order, text, row.note); }); return b; };
   const tile = row => press(row, nameOf(row), orderOf(row), look(row), el('span', { textContent: cap(row.name) }), (share(row) || find.value && close(row)) && el('small', { textContent: share(row) || close(row) }));
   const dot = row => { const s = el('span', { className: `pp-dot ${row.hex ? '' : row.id}` }); if (row.hex) s.style.setProperty('--dot', row.hex); return press(row, `${cap(data.name)}: ${row.name.toLowerCase()}`, row.order, s, el('span', { textContent: row.name }), row.sure ? el('small', { textContent: share(row) }) : null); };
-  const round = row => { const b = el('span', { className: 'pp-ball' }, cell('balls', sheets?.sheets?.balls?.at?.[row.id])); if (row.hex) b.style.background = row.hex; return b; };
+  const round = row => { const b = el('span', { className: 'pp-ball' }, cell('balls', sheets?.sheets?.balls?.at?.[row.id])); if (row.hex) b.style.backgroundColor = row.hex; if (!b.firstChild) b.classList.add(row.id); return b; };
   const ball = row => press(row, `${cap(data.name)}: ${row.name.toLowerCase()}`, row.order, round(row), el('span', { textContent: row.name }), row.sure ? el('small', { textContent: share(row) }) : null);
   const group = (title, kind, rows, make) => rows.length ? el('section', {}, title && el('h3', { textContent: title }), el('div', { className: `pp-${kind}` }, ...rows.map(make))) : null;
   function slider(s) {

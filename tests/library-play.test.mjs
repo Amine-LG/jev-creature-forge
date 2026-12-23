@@ -14,8 +14,9 @@ test('what an entry builds is known to the code that shows it, and nothing the c
 });
 test('every voice sounds different on the same creature, and a new one can come as data alone', () => {
   const as = voice => { const { kind, pitch, chime, said } = voiceOf({ height_m: 1, cover: 'fur', manner: { voice } }); return JSON.stringify([kind, Math.round(pitch), chime, said]); };
-  const all = read('voices').map(r => as(r.build.manner.voice)); assert.equal(new Set(all).size, all.length); assert.ok(!all.includes(as(undefined)));
-  const own = voiceOf({ height_m: 1, manner: { voice: { kind: 'throat', high: 1.5, long: .4 } } }); assert.equal(own.said.high, 1.5); for (const odd of ['yodel', {}, null, 7, { kind: 'constructor' }]) assert.equal(as(odd), as(undefined));
+  // What it is made of never swallows the choice: on glass and on stone they all differ too.
+  for (const cover of ['fur', 'glass', 'stone', 'chitin', 'feathers']) { const all = read('voices').map(r => { const { kind, pitch, chime } = voiceOf({ height_m: 1, cover, looks: { all: { material: cover } }, manner: { voice: r.build.manner.voice } }); return `${kind} ${Math.round(pitch)} ${chime}`; }); assert.equal(new Set(all).size, all.length, cover); }
+  const own = voiceOf({ height_m: 1, manner: { voice: { kind: 'throat', near: 900, long: .4 } } }); assert.equal(own.said.near, 900); assert.notEqual(own.pitch, voiceOf({ height_m: 1 }).pitch); for (const odd of ['yodel', {}, null, 7, { kind: 'constructor' }]) assert.equal(as(odd), as(undefined));
 });
 test('two movements never look the same on a body with legs: another posture, another tempo or both', () => {
   for (const name of ['human', 'giraffe', 'spider']) { const got = read('movements').map(r => { const mo = new Motion(modelOf(name), { weight: .45, ...r.build.manner }), sum = mo.H.map(() => [0, 0, 0]); mo.play('walk'); for (let i = 0; i < 240; i++) { mo.update(1 / 30); if (i >= 60) mo.P.forEach((p, k) => p.forEach((v, a) => { sum[k][a] += v / 180 / mo.U; })); } return { id: r.id, sum, cycle: mo.pace.cycle }; });

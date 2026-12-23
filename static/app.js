@@ -46,8 +46,15 @@ const panel = mountPartPanel($('part-panel'), {
 // "How Jev made this": every decision with its options, and the part it shaped. Only one of the two stands beside the creature.
 const behind = mountHow($('how'), {
   onLight: parts => { if (!state.busy) viewer?.glow?.(parts); }, onReplay: regrow, onUndo: goBack, onSpace: beside,
-  onWhatIf: async ({ id, option, text, again }) => { const { prompt, genome, decisions } = state; await run(async signal => ({ prompt, same: 'That answer changes nothing you can see here.', ...await whatif({ genome, history: decisions, id, option, again }, signal) }), { first: 1, parts: [flat(rows()).find(r => r.id === id)?.part].filter(Boolean), words: text, kind: 'whatif' }); if (state.genome === genome) throw new Error(state.error || state.note); behind.refresh(story()); },
+  onWhatIf: exchange,
 });
+// One saved answer exchanged for another. Refused, or nothing to see: an error with the reason.
+async function exchange({ id, option, text, again }) { const { prompt, genome, decisions } = state; await run(async signal => ({ prompt, same: 'That answer changes nothing you can see here.', ...await whatif({ genome, history: decisions, id, option, again }, signal) }), { first: 1, parts: [flat(rows()).find(r => r.id === id)?.part].filter(Boolean), words: text, kind: 'whatif' }); if (state.genome === genome) throw new Error(state.error || state.note); behind.refresh(story()); }
+// Why a part is as it is: the shape that was chosen for it, by whom, and what came second. Creatures from before bring their own reasons.
+function because(part, own) {
+  const old = reason(state, part); if (old) return { text: sentence(old.text), origin: origin(old), second: old.runner && old.gene ? { label: old.runner.label, take: () => swap(old, part) } : null };
+  const r = own.find(r => /^(shape|whose)_/.test(r.id)) || own[0]; return r ? { text: sentence(r.win.text), origin: `${sureness(r)}.`, second: r.source === 'jev' && r.second ? { label: r.second.text, take: () => { panel.close(); exchange({ id: r.id, option: r.second.key, text: r.second.text }).catch(() => {}); } } : null } : {};
+}
 function beside(side) { room.side = side; document.body.toggleAttribute('data-panel', !!(side.right || side.bottom)); document.body.style.setProperty('--panel', `${side.right}px`); room.measure(); }
 const rows = () => state.tree?.length ? state.tree : fromDecisions(state.decisions), story = () => ({ tree: rows(), words: state.prompt, change: state.change, raw: state.raw?.length ? state.raw : null, ...state.facts });
 function explain(at) { panel.close(); shut(); behind.open(story(), at); }
@@ -165,8 +172,8 @@ $('moves').addEventListener('click', e => { const b = e.target.closest('button')
 const TAPPED = 'creature-forge-tapped', tapped = () => { try { return !!localStorage.getItem(TAPPED); } catch { return true; } };
 function touch(part) {
   if (!part || !state.model) { panel.close(); return; } if (state.busy) return;
-  if (!tapped()) { try { localStorage.setItem(TAPPED, '1'); } catch { /* said again next time */ } } if (progress.box.dataset.kind === 'note') { state.note = ''; progress.clear(); } sound.play('tap'); viewer.glow?.([part]); behind.close(); const why = reason(state, part), own = forPart(flat(rows()), part).length;
-  panel.open({ part, creature: state, why: { ...(why && { text: sentence(why.text), origin: origin(why), second: why.runner && why.gene ? { label: why.runner.label, take: () => swap(why, part) } : null }), more: own ? { label: own === 1 ? 'See the decision behind it' : `See the ${own} decisions behind it`, take: () => explain({ part }) } : null } });
+  if (!tapped()) { try { localStorage.setItem(TAPPED, '1'); } catch { /* said again next time */ } } if (progress.box.dataset.kind === 'note') { state.note = ''; progress.clear(); } sound.play('tap'); viewer.glow?.([part]); behind.close(); const own = forPart(flat(rows()), part), n = own.length;
+  panel.open({ part, creature: state, why: { ...because(part, own), more: n ? { label: n === 1 ? 'See the decision behind it' : `See the ${n} decisions behind it`, take: () => explain({ part }) } : null } });
 }
 function goBack() { if (state.busy || !undo.length) return; quiet(); retry = null; const last = undo.pop(), was = { model: state.model, place: habitat() }; Object.assign(state, last, { error: '', note: '' }); progress.clear(); if (panel.shown) panel.refresh(state); if (behind.shown) behind.refresh(story()); sound.play('undo'); choices.creature(state.phenotype); if (was.model !== state.model) { grow(viewer, state.model, true, null); room.paint(state.model, state.phenotype); } if (was.place !== habitat()) viewer.place?.(habitat()); view('ready'); sync(); ask.dare(state.phenotype); onCreature('undo'); }
 document.addEventListener('pointerdown', e => { tap = [e.clientX, e.clientY]; }, true);

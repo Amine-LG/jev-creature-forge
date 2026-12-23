@@ -1,5 +1,5 @@
 [
- {"id": "clean", "looks": "Nothing: it is clean", "suggests": ["care", "being new"], "build": []},
+ {"id": "clean", "looks": "Nothing: its body is clean", "suggests": ["care", "being new"], "build": []},
  {"id": "moss", "looks": "Moss", "suggests": ["age", "damp", "standing still"], "build": [{"do": "over", "part": "all", "value": "moss", "by": 0.3}]},
  {"id": "frost", "looks": "Frost", "suggests": ["cold", "silence"], "build": [{"do": "over", "part": "all", "value": "frost", "by": 0.3}]},
  {"id": "crystals", "looks": "Small crystals", "suggests": ["minerals", "magic"], "build": [{"do": "over", "part": "all", "value": "crystals", "by": 0.3}]},

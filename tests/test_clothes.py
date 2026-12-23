@@ -5,25 +5,13 @@ from pathlib import Path
 
 import pytest
 
-from backend.clothes import figure
-from backend.constraints import extract_constraints
 from backend.edits import apply_answers
 from backend.phenotype import COLORS, build, linear
 from backend.revise import revise
 from backend.schema import GENES
-from backend.scopes import extract_properties
 
 MERMAID = json.loads((Path(__file__).parent / "fixtures" / "parts" / "mermaid.json").read_text())
 HISTORY = MERMAID.get("decisions") or MERMAID.get("history")
-
-
-@pytest.mark.parametrize("words, who", [("an old woman", "woman"), ("a man with the legs of a goat", "human"), ("half woman, half fish", "woman"), ("a fisherman", "human"), ("a queen of bees", "woman"), ("a human crossed with a cat", None), ("the lighthouse keeper", None)])
-def test_the_words_decide_between_a_man_and_a_woman(words, who): assert figure(words) == who
-
-
-def test_a_red_shirt_is_not_red_skin():
-    locks = extract_constraints("a centaur in a red shirt", extract_properties("a centaur in a red shirt")); assert "primary_color" not in locks and locks["clothing_color"]["value"] == "crimson"
-    assert extract_constraints("a red horse", extract_properties("a red horse"))["primary_color"]["value"] == "crimson"
 
 
 def test_a_person_is_dressed_and_the_clothes_take_another_colour():

@@ -1,19 +1,7 @@
 """A person wears something: plain cloth over chest, back, hips and legs, in the colour Jev found fitting or the words named."""
 from __future__ import annotations
 
-import re
-
-WORN = r"clothes|clothing|outfit|shirt|t-shirt|suit|jacket|trousers|pants|dress|robe|tunic|uniform|jersey|sweater|cloak|garments?|overalls|raincoat|oilskins?"
-BARE = r"naked|nude|undress\w*|topless|strip(?:ped)?"
 TOP, LEGS = ("flank", "saddle", "belly"), ("leg_upper", "leg_lower")
-FEMALE, MALE = r"wom[ae]n|lad(?:y|ies)|girls?|queens?|princess(?:es)?|witch(?:es)?|goddess(?:es)?|mothers?|grandmothers?|nuns?|duchess|mermaids?|\w+woman|she|her", r"m[ae]n|gentlem[ae]n|boys?|kings?|princes?|wizards?|gods?|fathers?|grandfathers?|monks?|merm[ae]n|\w+man|he|his|him"
-
-PERSON = r"wom[ae]n|m[ae]n|gentlem[ae]n|lad(?:y|ies)|girls?|boys?|persons?|people|humans?|somebody|someone|child(?:ren)?|mothers?|fathers?|grand(?:mother|father|ma|pa)s?|queens?|kings?|princess(?:es)?|princes?"      # a postman is a job, a man is a person
-
-
-def figure(prompt: str) -> str | None:
-    """What the words say about the person: whichever is named first."""
-    m = re.search(rf"\b(?:(?P<w>{FEMALE})|(?P<m>human|{MALE}))\b", prompt.lower()); return None if not m or m["m"] == "human" else "woman" if m["w"] else "human"
 
 
 def wear(ph: dict, colour: str | None) -> None:

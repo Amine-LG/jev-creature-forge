@@ -31,12 +31,14 @@ export function mountHow(el, { onLight = () => {}, onWhatIf, onUndo, onReplay, o
   addEventListener('resize', () => { if (!el.hidden) space(); });
   const tell = (text, undo) => said.replaceChildren(...(text ? [make('p', { text }), undo && onUndo && make('button', { onclick: async () => { said.replaceChildren(); await onUndo(); } }, icon('undo'), make('span', { text: 'Undo' }))].filter(Boolean) : []));
 
+  // What your words mean is Jev's judgment too: such a row says both.
+  const judged = r => r.source === 'jev' || r.source === 'words' && r.win.p !== null;
   // One decision. Closed: question, winner, how sure, and one bar that shows how the options shared Jev's vote. Open: every option by name.
   function share(r) {
-    const known = r.options.filter(o => o.p !== null); if (r.source !== 'jev' || known.length < 2) return null; const bar = make('span', { class: 'hw-share', 'aria-hidden': 'true' }); let rest = 0, n = 0;
+    const known = r.options.filter(o => o.p !== null); if (!judged(r) || known.length < 2) return null; const bar = make('span', { class: 'hw-share', 'aria-hidden': 'true' }); let rest = 0, n = 0;
     for (const o of known) { if (o.p < .012 || n > 6) { rest += o.p; continue; } const s = make('i', { class: o === r.win ? 'win' : o === r.second ? 'second' : undefined }); s.style.flexGrow = o.p; bar.append(s); n++; } if (rest > .012) { const s = make('i'); s.style.flexGrow = rest; bar.append(s); } return bar;
   }
-  const how_sure = r => r.source !== 'jev' ? '' : r.state === 'flat' ? 'no clear favourite' : r.win.p === null ? '' : r.win.p >= .93 ? 'certain' : r.state === 'close' ? `${percent(r.win.p)}, a close call` : `${percent(r.win.p)} sure`;
+  const how_sure = r => !judged(r) ? '' : r.source === 'words' ? `as Jev read them${r.win.p >= .93 ? ', certain' : `, ${percent(r.win.p)} sure`}` : r.state === 'flat' ? 'no clear favourite' : r.win.p === null ? '' : r.win.p >= .93 ? 'certain' : r.state === 'close' ? `${percent(r.win.p)}, a close call` : `${percent(r.win.p)} sure`;
   const mark = r => make('span', { class: 'hw-mark' }, r.source !== 'jev' && icon({ words: 'words', tap: 'tap', code: 'rule' }[r.source]), make('b', { text: SOURCE[r.source] }), make('span', { text: how_sure(r) }));
   function entry(r) {
     const on = open.has(r.id), id = `hw-of-${r.id}`, more = make('div', { class: 'hw-more', id, hidden: !on }), li = make('li', { 'data-row': r.id, 'data-from': r.source, 'data-on': on }, make('button', { class: 'hw-row', 'aria-expanded': String(on), 'aria-controls': id, onclick: () => pick(r.id) }, make('span', { class: 'hw-ask', text: r.ask }), make('span', { class: 'hw-win', text: r.win.text }), share(r), mark(r)), more); if (on) details(r, more); return li;

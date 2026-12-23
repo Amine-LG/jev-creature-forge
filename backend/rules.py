@@ -23,6 +23,8 @@ RULES = {
     "size": "A part can only grow or shrink so far before it stops working.",
     "smaller_part": "One colour was meant for one place: the smaller part takes it, not everything around it.",
     "with_body": "What nobody spoke of comes with the body.",
+    "same_part": "Two words for one part: it is changed once.",
+    "goes_along": "It goes together with the part it sits on.",
     "once": "The part that suited least is exchanged, and only once.",
     "decent": "People here are grown up and stay dressed.",
     "with_owner": "What is borrowed comes with its own skin.",

@@ -111,3 +111,10 @@ def test_how_a_mixture_stands_is_jevs_answer():
 def test_words_about_one_part():
     r, ph, row = made(animal_1="grey_wolf", speaks_tail="no", speaks_wings="yes", colour_wings="gold", made_back="moss", usual_size="very_large")
     assert not there(ph, "tail") and there(ph, "wings") and ph["looks"]["back"]["over"]["kind"] == "moss" and row["speaks_tail"]["did"] == "No tail." and ph["height_m"] > made(animal_1="grey_wolf")[1]["height_m"] * 2 and row["speaks_wings"]["source"] == "words"
+
+
+def test_a_long_question_does_not_lock_its_creature():
+    """A saved creature carries the questions Jev got. One that names every place is long, and refusing it made every tap on the creature fail."""
+    from backend.compile import sound
+    judged = {"library": "x", "description": "a fox", "answers": {"habitat": {"forest": .9}}, "asked": {"habitat": {"level": 3, "region": None, "ask": "Where? " * 250, "options": {"forest": "a forest"}}}}
+    assert sound(judged) and not sound({**judged, "asked": {"habitat": {**judged["asked"]["habitat"], "ask": "x" * 5000}}})

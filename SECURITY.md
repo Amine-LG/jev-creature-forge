@@ -1,6 +1,6 @@
 # Security policy
 
-Jev Creature Forge is a localhost development application. The supported configuration binds to `127.0.0.1:8050`; it is not a hardened public web service.
+Creature Forge normally runs on your own computer and listens only on `127.0.0.1:8050`. It also has a public mode, which is off unless you switch it on. Nobody outside this project has reviewed that mode yet.
 
 ## API keys
 
@@ -8,9 +8,16 @@ Use the in-app **API settings** dialog for an interactive session, or set `TYPES
 
 The UI and API never return a configured key. They expose only whether a key is configured and whether its source is `session`, `environment`, or `none`. Rotate any key that is accidentally committed, logged, shared, or pasted into an untrusted hosted instance.
 
-## Deployment boundary
+## Public mode
 
-Do not expose the included FastAPI/Uvicorn server directly to a public network. A hosted version would need independent user authentication, encrypted secret storage, CSRF and origin policy appropriate to its domain, rate limiting, HTTPS, operational monitoring, and a threat review. Those controls are intentionally outside this local studio.
+`FORGE_PUBLIC=1` prepares the app for visitors who do not know each other. How to set it up is in [docs/setup.md](docs/setup.md#putting-it-on-the-internet).
+
+- Every visitor brings their own key. It arrives with a request, is used for that request and is then forgotten. It is never stored, logged or shared, and the key of the server is never used in its place.
+- Without a key the ready-made creatures work, and everything that asks Jev says that it needs one.
+- Creatures are kept in the visitor's own browser. The server keeps no creature and none of the visitor's words.
+- A shared key with a daily limit is prepared and switched off.
+
+You still have to bring: HTTPS, a proxy in front, and an eye on how it runs. There are no accounts and there is no protection against a flood of requests beyond a limit on how many creatures are made at once.
 
 ## Reporting
 

@@ -5,7 +5,7 @@ So a mantis lends its grasping arms to a horse, a dragonfly its wings to a cat, 
 from __future__ import annotations
 
 from .crosses import HUMAN, MIX, family
-from .species import library
+from .species import library, special
 
 COUNT = {k: i for i, k in enumerate(("none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"))} | {"many": 8}
 # The anatomy of the insects in the library, region by region. head: jaws, tube, pads and eyes as sculpted; body: how thorax, waist and
@@ -39,7 +39,7 @@ FEATURES: dict = {"gastropod": {"head": (.2, .6, .2), "cover": "skin"}}
 NEAR: dict = {"gastropod": ("bear", "bear", .5)}
 HEAD_SIZE: dict = {f"head_{k['head']}": 1.15 for k in INSECTS.values()} | {"head_frog": 1.0, "head_chameleon": 1.15, "head_axolotl": 1.35, "head_snail": 1.5}
 # Birds share one skull, one kind of foot and many bills: (size of the skull, how long and slim the bill is). Owls keep their own.
-BIRDS, OWLS = {"avian", "ratite", "penguin"}, {"barn_owl", "great_horned_owl", "snowy_owl"}
+BIRDS, OWLS, LEATHER = {"avian", "ratite", "penguin"}, {k for k, v in special("shape").items() if v == "round_owl"}, {k for k, v in special("wings").items() if v == "bare_skin"}
 INSECT_WINGS = {"clear", "fly", "long", "folded", "broad"}
 
 
@@ -151,7 +151,7 @@ def aliens(plan: dict, a, state: dict, idea: dict) -> None:
 def feathered(animal: str | None) -> str | None:
     """The kind of bird this library animal is, or None. The bat has the same kind of rule: its own head, small feet, a slim body."""
     if animal in {None, "none", MIX} or animal not in library(): return None
-    return "bat" if animal == "large_flying_fox" else family(animal) if family(animal) in BIRDS and animal not in OWLS else None
+    return "bat" if animal in LEATHER else family(animal) if family(animal) in BIRDS and animal not in OWLS else None
 
 
 def birds(plan: dict, a, state: dict, who: dict) -> None:

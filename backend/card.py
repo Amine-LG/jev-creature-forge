@@ -36,20 +36,6 @@ def names(prompt: str) -> list[str]:
     return out
 
 
-def questions(prompt: str) -> dict:
-    return {**{f"rate_{k}": {"type": "score", "instructions": q, "criteria": list(steps)} for k, (_, q, steps) in RATINGS.items()},
-            "name": {"type": "choice", "instructions": "Which of these names fits the creature in `description` best?", "criteria": {n: n for n in names(prompt)}}}
-
-
-def card(answers: dict) -> dict:
-    """Kept with the creature: the name Jev picked, the other names in order, and the scores."""
-    out = {"ratings": {}}
-    for k in RATINGS:
-        if row := answers.get(f"rate_{k}"): out["ratings"][k] = [round(float(row["score"]) * 25), round(max(row["probabilities"].values()), 3)]
-    if row := answers.get("name"): ranked = sorted(row["probabilities"].items(), key=lambda kv: -kv[1]); out["name"], out["names"] = row["choice"], [n for n, _ in ranked[:3]]
-    return out
-
-
 def valid(card) -> bool:
     if not isinstance(card, dict) or set(card) - {"ratings", "name", "names"}: return False
     name = lambda n: isinstance(n, str) and 0 < len(n) <= 40 and re.fullmatch(r"[A-Za-z' -]+", n)
@@ -67,7 +53,7 @@ def ratings(genome: dict, decisions: list[dict] | None) -> list[dict]:
     return [{"key": k, "label": RATINGS[k][0], "value": int(min(100, max(0, v + move.get(k, 0)))), "sure": s} for k, (v, s) in kept.items() if k in RATINGS]
 
 
-# temperament: energy, pride, nerves, grace, menace, play
+# For creatures saved before temper was an entry of the library with its own mood.
 TEMPER = {"serene": (.25, .50, .05, .75, .10, .20), "timid": (.50, .08, .92, .50, .05, .20), "curious": (.60, .40, .35, .55, .20, .50), "playful": (.90, .50, .20, .50, .10, 1.0), "noble": (.35, 1.0, .05, .80, .45, .10), "fierce": (.75, .80, .10, .45, 1.0, .10), "cunning": (.50, .55, .30, .85, .60, .35), "eerie": (.18, .50, .10, .70, .85, .05)}
 SAID = {"energy": ("slow", "quick"), "pride": ("humble", "proud"), "nerves": ("calm", "nervous"), "weight": ("light-footed", "heavy"), "grace": ("clumsy", "graceful"), "menace": ("gentle", "menacing"), "play": ("serious", "playful")}
 

@@ -10,7 +10,7 @@ import pytest
 
 from backend import forge
 
-QUIET = ("none", "none_of_these", "nobody", "flesh")
+QUIET = ("unsaid", "none", "none_of_these", "nobody", "flesh")
 
 
 class Jev:
@@ -23,7 +23,7 @@ class Jev:
         self.calls.append(copy.deepcopy(spec)); answers = {}
         for key, q in spec["questions"].items():
             said = self.says.get(key)
-            if q["type"] == "noul": answers[key] = {"noul": (.9 if key.startswith(("same_", "home_fits", "body_fits")) else .05) if said is None else float(said)}
+            if q["type"] == "noul": answers[key] = {"noul": (.9 if key.endswith(("_same", "_fits")) or key.startswith("fits_") else .05) if said is None else float(said)}
             elif q["type"] == "score": level = 2 if said is None else said; answers[key] = {"score": float(level), "probabilities": {str(level): 1.0}}
             else:
                 if isinstance(said, str) and said not in q["criteria"]: raise AssertionError(f"{said} is no option of {key}: {list(q['criteria'])}")

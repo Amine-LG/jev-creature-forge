@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pytest
 
-from backend.constraints import extract_constraints
 from backend.phenotype import build
 from backend.revise import revise, valid
 

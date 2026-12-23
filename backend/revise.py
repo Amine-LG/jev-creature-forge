@@ -13,9 +13,9 @@ import re
 from copy import deepcopy
 from functools import lru_cache
 
-from .crosses import EARS, FLIERS, HUMAN, LEATHER, WORDS, body as anatomy, family
+from .crosses import EARS, FLIERS, HUMAN, LEATHER, body as anatomy, family
 from .bodies_land import ALIENS
-from .species import library
+from .species import everyday, library, special
 
 PARTS = ("head", "muzzle", "eyes", "ears", "neck", "body", "legs", "feet", "tail", "coat", "wings", "horns", "arms", "belly", "back", "beak", "fin", "mane", "trunk", "tusks", "shell")      # the names every file of this app shares
 PLACES = {p: p for p in PARTS} | {"size": "body", "weight": "body", "nose": "muzzle", "all": "coat", "clothes": "body"}      # which part of `why` an order belongs to
@@ -31,7 +31,7 @@ MADE = {"stone", "bark", "metal", "gold", "glass", "crystal", "ice", "slime", "e
 LOCKS = .05                                                                                     # hair longer than this, a mane or a tail, is still there in stone or gold
 OVERS = ("moss", "frost", "crystals", "armour", "flowers")
 WHOLE_HEADS = {"head_owl", "head_dinosaur", "head_serpent", "head_crocodile", "head_turtle", "head_elephant"}      # sculpted in one piece, with their own mouth and no place for other ears
-OWLS = {"barn_owl", "great_horned_owl", "snowy_owl"}
+OWLS = {k for k, v in special("shape").items() if v == "round_owl"}
 SPREAD = {"spread": .16, "shift": 0.0}
 WORD = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 10: "ten", 12: "twelve"}
 SCALES = ("head", "ears", "eyes", "muzzle", "neck", "body", "legs", "arms", "tail", "wings", "horns", "size", "weight", "feet", "belly", "back", "beak", "fin", "mane", "trunk", "tusks", "shell", "coat")
@@ -52,8 +52,7 @@ def called(source: str) -> str:
     """The everyday name: "crocodile", not "Nile crocodile"."""
     if source in {HUMAN, "woman"}: return source
     if source in ALIENS: return ALIENS[source]["called"]
-    full = library()[source]["name"].lower(); short = WORDS.get(source, "").split()
-    return short[0] if short and (" " in full or source == "tyrannosaurus") else full
+    return everyday().get(source) or library()[source]["name"].lower()
 
 
 NAME = re.compile(r"[a-z0-9_.:-]{1,80}")
@@ -502,7 +501,7 @@ def coat(ph: dict, o: dict) -> tuple[str, str | None]:
 
 # --- parts that are there or not -----------------------------------------------------------------------------------
 
-BROAD = {"monarch_butterfly"}                                                                      # insects whose wings are wide sails
+BROAD = {k for k, v in special("wings").items() if v == "broad"}                                                   # insects whose wings are wide sails
 
 
 def wings(ph: dict, o: dict) -> tuple[str, str | None]:
@@ -532,7 +531,7 @@ def plucked(ph: dict) -> tuple[str, str | None]:
     ph["why"].pop("wings", None); return "No wings", "Its wings were part of its body, so it got a plain round one in the same feathers."
 
 
-RHINO = {"white_rhinoceros"}
+RHINO = set(special("horns"))
 
 
 def horns(ph: dict, o: dict) -> tuple[str, str | None]:
@@ -552,7 +551,7 @@ def horns(ph: dict, o: dict) -> tuple[str, str | None]:
 
 PEOPLE = {"head_human", "head_woman"}
 CROWN = 1.8                          # the size at which its spikes stand clear of fur and ears
-GREAT = dict.fromkeys(("african_elephant", "asian_elephant"), "elephant")                                                          # ears with a shape of their own
+GREAT = special("ears")                                                          # ears with a shape of their own
 
 
 def ears(ph: dict, o: dict) -> tuple[str, str | None]:
@@ -1096,8 +1095,11 @@ def dress_up(ph: dict, o: dict) -> tuple[str, str | None]:
     from .clothes import bare, wear as put_on
     if o.get("on") is False:
         if not ph.get("clothes"): raise Cannot("It wears no clothes.")
-        if bare(ph): raise Cannot("People keep their clothes on here. Another colour is no trouble.")
+        if bare(ph) or ph["clothes"].get("always"): raise Cannot("People keep their clothes on here. Another colour is no trouble.")
         ph.pop("clothes"); return "No clothes", None
+    if o.get("part") == "body":                                              # the rule for a person's body: cloth over fur and scales as well
+        if not ph.get("clothes"): put_on(ph, None)
+        ph["clothes"]["always"] = True; return "It wears clothes", None
     if ph.get("clothes"): raise Cannot("It already wears clothes.")
     put_on(ph, None); return "It wears clothes now", None if person(ph["plan"]) else "I made a plain shirt that fits its chest, because sleeves and trousers only fit the body of a person."
 
@@ -1120,6 +1122,13 @@ def mark(part: str):
 
 DO = {**{part: mark(part) for part in MARKS}, "whole": whole, "dress": dress_up, "muzzle": borrow("muzzle"), "neck": borrow("neck"), "belly": borrow("belly"), "back": back, "feet": feet, "eyes": eyes, "beak": beak, "fin": fin, "mane": mane, "over": over, "wear": wear, "head": head, "body": trunk, "legs": legs, "tail": tail, "coat": coat, "wings": wings, "horns": horns, "ears": ears, "arms": arms, "count": count, "scale": scale, "paint": paint, "cover": cover, "pattern": pattern, "place": place, "scars": scars, "wet": wet}
 BELONGS = {**dict.fromkeys(MARKS, "head"), "whole": "body", "dress": "body", "pattern": "coat", "place": "place", "scars": "coat", "wet": "coat"}
+
+
+def really(part: str, source: str) -> str:
+    """What a borrowed part is by its anatomy: the nose of an elephant is a trunk, the beak of a duck a flat bill, the horn of a narwhal a tooth."""
+    from .special import NOSES, TUSKS
+    if part == "muzzle" and source in NOSES or part == "beak" and NOSES.get(source) == "bill": return "trunk"
+    return "tusks" if part == "horns" and TUSKS.get(source) == "narwhal" else part
 
 
 def belongs(o: dict) -> str: return BELONGS.get(o["do"]) or PLACES.get(o.get("part") or ("coat" if o["do"] in {"cover", "over"} else o["do"]), "body")

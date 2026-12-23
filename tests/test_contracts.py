@@ -1,18 +1,8 @@
-from backend.families import BIOLOGY, FAMILIES, FORBIDDEN, SOCKETS, anatomy_contract
+import json
+from pathlib import Path
 from backend.schema import GENES
 
-
-def test_every_family_has_complete_written_anatomy_contract():
-    assert set(FAMILIES) == set(BIOLOGY) == set(SOCKETS) == set(FORBIDDEN)
-    for family_id, family in FAMILIES.items():
-        contract = anatomy_contract(family_id)
-        assert contract["required_parts"]
-        assert contract["sockets"]
-        assert contract["stance"]
-        assert contract["head_profile"]
-        assert contract["forbidden"]
-        for name, bounds in contract["ranges"].items():
-            assert len(bounds) == 2 and bounds[0] <= bounds[1], (family_id, name)
+FAMILIES = json.loads((Path(__file__).parents[1] / "static/anatomy-contract.json").read_text())["families"]
 
 
 def test_natural_counts_and_parts_are_typed_and_coherent():

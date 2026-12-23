@@ -7,15 +7,15 @@ Owner 0 is the lower or carrying animal, owner 1 the other one; the skin uses it
 from __future__ import annotations
 
 from .crosses import HUMAN, MIX, family
-from .species import having, library
+from .species import families, having, library
 from .levels import target
 
 NOBODY = {None, "none", MIX}
 COUNT = {k: i for i, k in enumerate(("none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"))} | {"many": 8}
 SPREAD = (.10, .16, .26, .42, .70)                    # how far one coat reaches into the other, in body heights
-RISE = {"equine": 1.42, "ungulate": 1.30, "feline": 1.34, "canine": 1.30, "bear": 1.46}         # an upper body whose shoulders suit the chest it grows from
-HARD = {"arachnid", "crustacean", "insect"}                       # animals that wear their skeleton outside
-MUZZLES = {"crocodilian": "crocodile", "serpent": "serpent", "squamate": "serpent"}                # families whose head is sculpted from code
+RISE = families("rise")                                                     # an upper body whose shoulders suit the chest it grows from
+HARD = set(families("hard"))                                                # animals that wear their skeleton outside
+MUZZLES = families("muzzle")                                                # families whose head is sculpted from code
 LEAPERS = frozenset(having("stance"))                                       # animals that stand and travel on two long hind feet
 TRUNKED = frozenset(k for k, v in having("nose").items() if v == "trunk")
 OWLS = frozenset(having("figure"))                                          # birds whose head and folded body are sculpted in one piece

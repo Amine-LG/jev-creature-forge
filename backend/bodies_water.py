@@ -5,40 +5,16 @@ parts with measures, not a finished animal: head, trunk, tail and fins each foll
 Fins are data (see assembly/fins.js): from and to run along the spine from hips (0) to neck (1), sizes are shares of the body's unit."""
 from __future__ import annotations
 
-from .species import library
+from .species import measures, library
 
 NOBODY = {None, "none", "none_of_these", "mix", "human"}
-FEATURES: dict = {
-    "fish": {"head": (.5, .8, .5), "cover": "scales"}, "cetacean": {"head": (.7, .8, .3), "cover": "skin"}, "crustacean": {"cover": "chitin"}, "jelly": {"cover": "skin", "head": (.05, 1.0, .1)},
-}
+FEATURES: dict = {}                                        # families of the water stand in library/measures/families.json
 NEAR: dict = {}
 
 
-def pair(kind, at, low, size, shape="soft", **k): return {"kind": kind, "at": at, "low": low, "size": size, "shape": shape, **k}
-def ridge(kind, a, b, size, shape="soft", **k): return {"kind": kind, "from": a, "to": b, "size": size, "shape": shape, **k}
-
-
-FORMS: dict[str, dict] = {
-    "fish": dict(head="fish", trunk="fish", swim="side", tail=dict(length=.13, end=.85, fin="fork", fan=.72), fins=[ridge("dorsal", .32, .70, .150), ridge("anal", .06, .30, .105), pair("pectoral", .94, -.42, .180), pair("pelvic", .60, -.86, .100)], text="A flat-sided spindle of a body"),
-    "goldfish": dict(head="fish", trunk="goldfish", swim="side", tail=dict(length=.10, end=.9, fin="veil", fan=.85), fins=[ridge("dorsal", .26, .76, .185), ridge("anal", .06, .28, .13), pair("pectoral", .94, -.42, .185), pair("pelvic", .60, -.86, .14)], text="A short, deep, rounded body"),
-    "shark": dict(head="shark", trunk="shark", swim="side", tail=dict(length=.20, end=.62, fin="shark", fan=1.02), fins=[ridge("dorsal", .38, .68, .225, "shark"), ridge("dorsal", .08, .16, .055, "shark"), ridge("anal", .05, .12, .045, "shark"), pair("pectoral", .74, -.50, .30, "blade", wide=.15), pair("pelvic", .24, -.70, .095, "blade", wide=.07)], text="A long round body built to cruise"),
-    "eel": dict(head="eel", trunk="eel", swim="side", tail=dict(length=.86, end=.18, ribbon=.055), fins=[pair("pectoral", .98, -.10, .075)], text="One long body with a single low fin round the tail"),
-    "puffer": dict(head="puffer", trunk="puffer", swim="side", tail=dict(length=.12, end=.8, fin="round", fan=.42), fins=[ridge("dorsal", .02, .16, .115), ridge("anal", .02, .14, .09), pair("pectoral", .78, .02, .135, wide=.085)], back=[{"kind": "prickles", "size": .050, "gap": .070}], text="A ball of a body, blown up and set with thorns"),
-    "angler": dict(head="angler", trunk="angler", swim="side", tail=dict(length=.12, end=.8, fin="round", fan=.52), fins=[ridge("dorsal", .04, .22, .10, "spiny"), ridge("anal", .02, .16, .08), pair("pectoral", .70, .0, .115)], feelers=[{"kind": "lure", "length": .34, "thick": .011}], text="A short heavy body, most of it mouth"),
-    "seahorse": dict(head="seahorse", trunk="seahorse", swim="side", pitch=1.28, nod=-.34, tail=dict(length=.86, end=.16, curl=1.15, ribs=22), fins=[ridge("dorsal", .22, .42, .105, "soft", rays=14), pair("pectoral", 1.0, .10, .055, wide=.04)], stand=.62, text="An upright body in bony rings, the tail rolled up to hold on"),
-    "ray": dict(head="ray", trunk="ray", swim="ripple", tail=dict(length=1.05, end=.12, thick=.62), fins=[pair("pelvic", .10, -.10, .10, wide=.09), ridge("dorsal", .0, .06, .035, "low")], text="A flat body that has become two wide wings"),
-    "manta": dict(head="manta", trunk="ray", swim="ripple", tail=dict(length=.70, end=.12, thick=.5), fins=[pair("pelvic", .10, -.10, .09, wide=.09), ridge("dorsal", .02, .12, .05, "shark")], text="A flat body that has become two wide wings"),
-    "dolphin": dict(head="dolphin", trunk="dolphin", swim="updown", tail=dict(length=.20, end=.60, fin="flukes", fan=.78), fins=[ridge("dorsal", .40, .60, .165, "shark")], paddles=dict(at=.94, length=.62, thick=.72), text="A smooth round body driven by a flat tail"),
-    "orca": dict(head="orca", trunk="dolphin", swim="updown", wide=1.08, tail=dict(length=.20, end=.62, fin="flukes", fan=.84), fins=[ridge("dorsal", .40, .60, .27, "shark", lean=.25)], paddles=dict(at=.92, length=.72, thick=1.05), text="A strong round body driven by a flat tail"),
-    "whale": dict(head="whale", trunk="whale", swim="updown", tail=dict(length=.24, end=.62, fin="flukes", fan=1.05), fins=[ridge("dorsal", .14, .26, .055, "shark")], paddles=dict(at=.96, length=1.0, thick=.86), text="A huge body, its throat in long folds"),
-    "seal": dict(head="seal", trunk="dolphin", swim="updown", wide=1.05, short=.92, girth=.76, tail=dict(length=.12, end=.8, fin="flukes", fan=.42), fins=[], paddles=dict(at=.90, length=.58, thick=.86), text="A round body in blubber, the hind feet turned into a tail"),
-    "crab": dict(head="crab", trunk="crab", legs=4, stride=.66, slope=[4, 0, -8, -36, -62, -52], claws=dict(length=.86, thick=1.42), stand=.34, text="A broad hard shell, wider than it is long"),
-    "lobster": dict(head="lobster", trunk="lobster", legs=4, stride=.52, girth=.52, slope=[0, 0, -10, -44, -66, -52], claws=dict(length=1.0, thick=1.22), stand=.32, tail=dict(part="tail_lobster", length=1.0, thick=1.0, lift=-.10, fin="fan"), feelers=[{"kind": "antenna", "length": .80, "thick": .011}, {"kind": "antenna", "length": .24, "thick": .007, "low": .8}], text="A long body in rings, each laid over the next"),
-    "squid": dict(head="squid", trunk="squid", swim="jet", fins=[pair("mantle", .14, .10, .21, "blade", wide=.27)], feelers=[{"kind": "arms", "count": 8, "clubs": 2, "length": .34, "thick": .020}], text="A long mantle, all arms at the front"),
-    "jelly": dict(head="jelly", trunk="jelly", swim="pulse", pitch=1.571, feelers=[{"kind": "threads", "count": 26, "length": .62, "thick": .0050}, {"kind": "ribbons", "count": 5, "length": .58, "thick": .042}], short=.42, stand=.62, text="A bell of clear jelly with frilled arms below it"),
-}
-SMOOTH = {"shark", "ray", "manta", "eel", "angler", "puffer", "seahorse"}      # fish whose skin shows no scales
-HEAD_SIZE: dict = {**{f"head_{k}": 1.0 for k in {f["head"] for f in FORMS.values()} | {"hammerhead"}}, "head_ape": 1.12, "head_bovine": 1.08, "head_pig": 1.0}      # the last three belong to animals that walk: only their heads stand in this book
+FORMS = measures("forms")                                 # library/measures/forms.json: every row is one body, in shares of its own size
+SMOOTH = {k for k, F in FORMS.items() if F.get("smooth")}  # fish whose skin shows no scales
+HEAD_SIZE: dict = {**{f"head_{F['head']}": 1.0 for F in FORMS.values()}, **{k: row["size"] for k, row in measures("heads").items()}}
 TAILS = {"updown": "Flat flukes that beat up and down", "side": "An upright fin that beats from side to side", "ripple": "A thin whip"}
 STEER = {"updown": "No legs: two flippers steer", "jet": "No legs: it shoots backwards on a jet of water", "pulse": "No legs: it swims by closing its bell", "ripple": "No legs: the wings carry it through the water", "side": "No legs: paired fins steer"}
 

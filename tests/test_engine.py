@@ -1,11 +1,13 @@
 import asyncio
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 from jev_lab.core import BudgetExceeded, BudgetLedger, SemanticEngine
-from backend.families import FAMILIES
 from backend.schema import GENES
+
+FAMILIES = json.loads((Path(__file__).parents[1] / "static/anatomy-contract.json").read_text())["families"]
 
 
 @pytest.mark.parametrize("kind", ["TypeSafeAPIConnectionError", "TypeSafeAPITimeoutError"])
