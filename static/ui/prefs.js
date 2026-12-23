@@ -1,7 +1,7 @@
 // What a visitor chose once and should not have to choose again: picture quality, background, sound, dance. Kept in this browser only.
 //   prefs.get() -> { quality, background, sound, volume, dance }     prefs.set({ volume: .4 })     const off = prefs.on(now => ...)
 const KEY = 'creature-forge-choices', DEFAULT = { quality: 'auto', background: 'full', sound: true, volume: .6, dance: 'auto' };
-export const QUALITIES = ['auto', 'light', 'medium', 'high'], BACKGROUNDS = ['full', 'simple', 'off'], DANCES = ['auto', 'groovy', 'robot', 'stomp', 'elegant', 'chaotic'];
+export const QUALITIES = ['auto', 'light', 'medium', 'high'], BACKGROUNDS = ['full', 'simple', 'off'], DANCES = ['auto', 'groovy', 'robot', 'stomp', 'elegant', 'chaotic', 'moonwalk', 'breakdance'];
 
 // Anything unknown, broken or from another version falls back to the default, one choice at a time.
 export function clean(v) {

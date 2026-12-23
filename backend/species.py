@@ -21,6 +21,12 @@ def library() -> dict[str, dict]:
     return json.loads((ROOT / "backend" / "species.json").read_text(encoding="utf-8"))
 
 
+@lru_cache(maxsize=64)
+def having(field: str) -> dict[str, str]:
+    """The animals whose row names this feature, and its kind: having("nose") -> {animal: "trunk", ...}. What an animal has stands in its data, never in code."""
+    return {k: s["axes"][field] for k, s in library().items() if s["axes"].get(field)}
+
+
 def plan_of(species_id: str) -> str:
     family = library()[species_id]["family"]
     return PLAN.get(family, family)

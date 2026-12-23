@@ -1,0 +1,3240 @@
+[
+{
+"words": "the last light in an empty station",
+"name": "Duskgrim",
+"tree": [
+{
+"level": 1,
+"items": [
+{
+"id": "kind",
+"level": 1,
+"region": null,
+"ask": "What does `description` ask for?",
+"options": [
+{
+"key": "idea",
+"text": "Something that is no living being at all: a feeling, a thought, a thing, a place, a time or a job, to be shown as a creature",
+"p": 0.96
+},
+{
+"key": "nothing",
+"text": "Nothing that could be shown as a creature",
+"p": 0.02
+},
+{
+"key": "being",
+"text": "A being that does not exist and is not made from animals people know",
+"p": 0.01
+},
+{
+"key": "real",
+"text": "One real animal or person, perhaps with something changed: its colour, its size, what it is made of, or an extra part",
+"p": 0.01
+}
+],
+"winner": "idea",
+"second": "nothing",
+"state": "clear",
+"source": "words",
+"did": "",
+"part": null
+},
+{
+"id": "group_1",
+"level": 1,
+"region": null,
+"ask": "Which kind of animal or person is the creature in `description`, or the first of those its body is made from?",
+"options": [
+{
+"key": "none",
+"text": "None: no such animal or person is part of its body. Also when one is only met, hunted, eaten, feared or guarded by it",
+"p": 0.98
+},
+{
+"key": "people",
+"text": "People: a man, a woman, a human being",
+"p": 0.02
+}
+],
+"winner": "none",
+"second": "people",
+"state": "clear",
+"source": "words",
+"did": "",
+"part": null
+},
+{
+"id": "purpose",
+"level": 1,
+"region": null,
+"ask": "What is the creature in `description` there to do?",
+"options": [
+{
+"key": "wait",
+"text": "Wait for something or someone, for a very long time",
+"p": 0.69
+},
+{
+"key": "remember",
+"text": "Keep alive the memory of what is gone",
+"p": 0.18
+},
+{
+"key": "tend",
+"text": "Look after a place or a machine and keep it working",
+"p": 0.06
+},
+{
+"key": "guide",
+"text": "Lead others along the right way",
+"p": 0.04
+},
+{
+"key": "guard",
+"text": "Guard a place, a thing or someone",
+"p": 0.03
+}
+],
+"winner": "wait",
+"second": "remember",
+"state": "clear",
+"source": "jev",
+"did": "Every later question was asked with this in mind.",
+"part": null
+},
+{
+"id": "feeling",
+"level": 1,
+"region": null,
+"ask": "How should people feel when they meet the creature in `description`?",
+"options": [
+{
+"key": "lonely",
+"text": "Alone and far from everyone",
+"p": 0.35
+},
+{
+"key": "sad",
+"text": "Sad, as after a loss",
+"p": 0.24
+},
+{
+"key": "hopeful",
+"text": "Hopeful",
+"p": 0.17
+},
+{
+"key": "uneasy",
+"text": "Uneasy: something is wrong, but they cannot say what",
+"p": 0.14
+},
+{
+"key": "tender",
+"text": "Tender: they want to look after it",
+"p": 0.05
+},
+{
+"key": "awe",
+"text": "Very small, in front of something great",
+"p": 0.01
+}
+],
+"winner": "lonely",
+"second": "sad",
+"state": "close",
+"source": "jev",
+"did": "Every later question was asked with this in mind.",
+"part": null
+},
+{
+"id": "feature",
+"level": 1,
+"region": null,
+"ask": "What about the creature in `description` should nobody forget?",
+"options": [
+{
+"key": "light",
+"text": "The light that comes from it",
+"p": 1.0
+}
+],
+"winner": "light",
+"second": null,
+"state": "clear",
+"source": "jev",
+"did": "Every later question was asked with this in mind.",
+"part": null
+},
+{
+"id": "believable",
+"level": 1,
+"region": null,
+"ask": "What must people believe about the creature in `description`?",
+"options": [
+{
+"key": "light",
+"text": "That it weighs almost nothing",
+"p": 0.54
+},
+{
+"key": "dream",
+"text": "Nothing: it may look like something out of a dream",
+"p": 0.24
+},
+{
+"key": "place",
+"text": "That it belongs to the place where it lives",
+"p": 0.08
+},
+{
+"key": "real_stuff",
+"text": "That it is really made of what it seems to be made of",
+"p": 0.07
+},
+{
+"key": "old",
+"text": "That it has been there for a very long time",
+"p": 0.03
+},
+{
+"key": "person",
+"text": "That there is a person inside it",
+"p": 0.03
+}
+],
+"winner": "light",
+"second": "dream",
+"state": "clear",
+"source": "jev",
+"did": "Every later question was asked with this in mind.",
+"part": null
+}
+]
+},
+{
+"level": 2,
+"items": [
+{
+"id": "stands",
+"level": 2,
+"region": null,
+"ask": "How should `creature` hold itself up, to do what it is there for?",
+"options": [
+{
+"key": "In the air, with nothing under it",
+"text": "In the air, with nothing under it",
+"p": 0.65
+},
+{
+"key": "On roots or on a coil, as if it had grown there",
+"text": "On roots or on a coil, as if it had grown there",
+"p": 0.22
+},
+{
+"key": "Upright on two legs",
+"text": "Upright on two legs",
+"p": 0.09
+},
+{
+"key": "Flat on the ground, without any legs",
+"text": "Flat on the ground, without any legs",
+"p": 0.02
+},
+{
+"key": "On a ring of long soft arms",
+"text": "On a ring of long soft arms",
+"p": 0.01
+},
+{
+"key": "On four legs, its back level",
+"text": "On four legs, its back level",
+"p": 0.01
+}
+],
+"winner": "In the air, with nothing under it",
+"second": "On roots or on a coil, as if it had grown there",
+"state": "clear",
+"source": "jev",
+"did": "Only bodies that stand like this were offered.",
+"part": null
+},
+{
+"id": "moves",
+"level": 2,
+"region": null,
+"ask": "How should `creature` get from place to place?",
+"options": [
+{
+"key": "It hardly ever moves from its place",
+"text": "It hardly ever moves from its place",
+"p": 0.98
+},
+{
+"key": "It drifts wherever it is carried",
+"text": "It drifts wherever it is carried",
+"p": 0.01
+},
+{
+"key": "It flies",
+"text": "It flies",
+"p": 0.01
+}
+],
+"winner": "It hardly ever moves from its place",
+"second": null,
+"state": "clear",
+"source": "jev",
+"did": "The body was chosen with this in mind.",
+"part": null
+},
+{
+"id": "senses",
+"level": 2,
+"region": null,
+"ask": "How should `creature` notice what happens around it?",
+"options": [
+{
+"key": "With ears that catch the smallest sound",
+"text": "With ears that catch the smallest sound",
+"p": 0.34
+},
+{
+"key": "With very large eyes that see in the dark",
+"text": "With very large eyes that see in the dark",
+"p": 0.29
+},
+{
+"key": "With sharp eyes that see far",
+"text": "With sharp eyes that see far",
+"p": 0.23
+},
+{
+"key": "With its skin, which feels every tremble",
+"text": "With its skin, which feels every tremble",
+"p": 0.08
+},
+{
+"key": "With many eyes that look everywhere at once",
+"text": "With many eyes that look everywhere at once",
+"p": 0.06
+}
+],
+"winner": "With ears that catch the smallest sound",
+"second": "With very large eyes that see in the dark",
+"state": "close",
+"source": "jev",
+"did": "The body was chosen with this in mind.",
+"part": null
+}
+]
+},
+{
+"level": 3,
+"items": [
+{
+"id": "body",
+"level": 3,
+"region": null,
+"ask": "Which of these bodies suits `creature` best?",
+"options": [
+{
+"key": "hollow_bell",
+"text": "A hollow bell that floats, with one great eye and a light hanging inside",
+"p": 0.95
+},
+{
+"key": "drifting_bell",
+"text": "A soft see-through bell with long trailing threads",
+"p": 0.03
+},
+{
+"key": "light_bird",
+"text": "A light body on two thin legs, with wings",
+"p": 0.01
+},
+{
+"key": "paper_wings",
+"text": "A tiny thin body between two very broad delicate wings",
+"p": 0.01
+}
+],
+"winner": "hollow_bell",
+"second": "drifting_bell",
+"state": "clear",
+"source": "jev",
+"did": "Everything else sits on this body.",
+"part": "body"
+},
+{
+"id": "job_head",
+"level": 3,
+"region": "head",
+"ask": "What should the head of `creature` be able to do, above all?",
+"options": [
+{
+"key": "listen for the smallest sound",
+"text": "Listen for the smallest sound",
+"p": 0.55
+},
+{
+"key": "watch in darkness",
+"text": "Watch in darkness",
+"p": 0.43
+},
+{
+"key": "look at someone and be understood",
+"text": "Look at someone and be understood",
+"p": 0.01
+},
+{
+"key": "see all round without turning",
+"text": "See all round without turning",
+"p": 0.01
+}
+],
+"winner": "listen for the smallest sound",
+"second": "watch in darkness",
+"state": "close",
+"source": "jev",
+"did": "Then I asked which shape does this best.",
+"part": null
+},
+{
+"id": "job_eyes",
+"level": 3,
+"region": "eyes",
+"ask": "What should the eyes of `creature` be able to do, above all?",
+"options": [
+{
+"key": "watch in darkness",
+"text": "Watch in darkness",
+"p": 1.0
+}
+],
+"winner": "watch in darkness",
+"second": null,
+"state": "clear",
+"source": "jev",
+"did": "Then I asked which shape does this best.",
+"part": null
+},
+{
+"id": "job_crown",
+"level": 3,
+"region": "crown",
+"ask": "What should the top of its head of `creature` be able to do, above all?",
+"options": [
+{
+"key": "listen for the smallest sound",
+"text": "Listen for the smallest sound",
+"p": 0.84
+},
+{
+"key": "feel its way in the dark",
+"text": "Feel its way in the dark",
+"p": 0.07
+},
+{
+"key": "without",
+"text": "Nothing: a bare smooth head",
+"p": 0.05
+},
+{
+"key": "be admired",
+"text": "Be admired",
+"p": 0.04
+}
+],
+"winner": "listen for the smallest sound",
+"second": "feel its way in the dark",
+"state": "clear",
+"source": "jev",
+"did": "Then I asked which shape does this best.",
+"part": null
+},
+{
+"id": "job_legs",
+"level": 3,
+"region": "legs",
+"ask": "What should the legs of `creature` be able to do, above all?",
+"options": [
+{
+"key": "stand still for a very long time",
+"text": "Stand still for a very long time",
+"p": 0.99
+},
+{
+"key": "move without a sound",
+"text": "Move without a sound",
+"p": 0.01
+}
+],
+"winner": "stand still for a very long time",
+"second": null,
+"state": "clear",
+"source": "jev",
+"did": "Then I asked which shape does this best.",
+"part": null
+},
+{
+"id": "job_tail",
+"level": 3,
+"region": "tail",
+"ask": "What should the tail of `creature` be able to do, above all?",
+"options": [
+{
+"key": "keep its balance",
+"text": "Keep its balance",
+"p": 0.5
+},
+{
+"key": "without",
+"text": "No tail",
+"p": 0.23
+},
+{
+"key": "show what it feels",
+"text": "Show what it feels",
+"p": 0.2
+},
+{
+"key": "be admired",
+"text": "Be admired",
+"p": 0.03
+},
+{
+"key": "hold on to something",
+"text": "Hold on to something",
+"p": 0.03
+},
+{
+"key": "look larger than it is",
+"text": "Look larger than it is",
+"p": 0.01
+}
+],
+"winner": "keep its balance",
+"second": "without",
+"state": "clear",
+"source": "jev",
+"did": "Then I asked which shape does this best.",
+"part": null
+},
+{
+"id": "job_back",
+"level": 3,
+"region": "back",
+"ask": "What should the back of `creature` be able to do, above all?",
+"options": [
+{
+"key": "without",
+"text": "Nothing: a plain back",
+"p": 0.35
+},
+{
+"key": "outlast everything",
+"text": "Outlast everything",
+"p": 0.26
+},
+{
+"key": "catch the light",
+"text": "Catch the light",
+"p": 0.13
+},
+{
+"key": "fly",
+"text": "Fly",
+"p": 0.09
+},
+{
+"key": "be admired",
+"text": "Be admired",
+"p": 0.04
+},
+{
+"key": "keep everyone at a distance",
+"text": "Keep everyone at a distance",
+"p": 0.04
+}
+],
+"winner": "without",
+"second": "outlast everything",
+"state": "close",
+"source": "jev",
+"did": "Then I asked which shape does this best.",
+"part": null
+}
+]
+},
+{
+"level": 4,
+"items": [
+{
+"id": "shape_head",
+"level": 4,
+"region": "head",
+"ask": "The head of `creature` should above all listen for the smallest sound. Which of these does that best and suits `creature`?",
+"options": [
+{
+"key": "huge_ears",
+"text": "A tiny pointed face under two enormous upright ears",
+"p": 0.86
+},
+{
+"key": "echo_face",
+"text": "A small furry face with an upturned nose and thin ears nearly as tall as the head",
+"p": 0.11
+},
+{
+"key": "own",
+"text": "One great eye inside the bell",
+"p": 0.03
+}
+],
+"winner": "huge_ears",
+"second": "echo_face",
+"state": "clear",
+"source": "jev",
+"did": "This is its head now.",
+"part": "head"
+},
+{
+"id": "shape_eyes",
+"level": 4,
+"region": "eyes",
+"ask": "The eyes of `creature` should above all watch in darkness. Which of these does that best and suits `creature`?",
+"options": [
+{
+"key": "pale_lamps",
+"text": "Two very large pale eyes that seem to give off light",
+"p": 0.92
+},
+{
+"key": "golden_discs",
+"text": "Two wide golden eyes with round black pupils",
+"p": 0.08
+}
+],
+"winner": "pale_lamps",
+"second": "golden_discs",
+"state": "clear",
+"source": "jev",
+"did": "These are its eyes now.",
+"part": "eyes"
+},
+{
+"id": "skin",
+"level": 4,
+"region": null,
+"ask": "What should the body of `creature` be covered with or made of, so that people see what it is there for and feel what they should feel?",
+"options": [
+{
+"key": "glass",
+"text": "Clear glass",
+"p": 0.38
+},
+{
+"key": "energy",
+"text": "Glowing light, as if it had no body",
+"p": 0.33
+},
+{
+"key": "metal",
+"text": "Plain metal, riveted and scuffed",
+"p": 0.26
+},
+{
+"key": "smoke",
+"text": "Drifting smoke",
+"p": 0.02
+},
+{
+"key": "crystal",
+"text": "Cut crystal",
+"p": 0.01
+}
+],
+"winner": "glass",
+"second": "energy",
+"state": "close",
+"source": "jev",
+"did": "This covers its body.",
+"part": "coat"
+},
+{
+"id": "colour",
+"level": 4,
+"region": null,
+"ask": "Which colour should most of `creature` have, so that people feel what they should feel?",
+"options": [
+{
+"key": "gray",
+"text": "Gray, like stone or rain",
+"p": 0.38
+},
+{
+"key": "navy",
+"text": "Dark night blue",
+"p": 0.13
+},
+{
+"key": "ice_blue",
+"text": "Very pale blue",
+"p": 0.11
+},
+{
+"key": "pale_gold",
+"text": "Pale straw yellow",
+"p": 0.09
+},
+{
+"key": "black",
+"text": "Black",
+"p": 0.08
+},
+{
+"key": "silver",
+"text": "Silver",
+"p": 0.07
+}
+],
+"winner": "gray",
+"second": "navy",
+"state": "clear",
+"source": "jev",
+"did": "This is its main colour.",
+"part": "coat"
+},
+{
+"id": "second_colour",
+"level": 4,
+"region": null,
+"ask": "Which second colour should `creature` have on its details, one that people remember?",
+"options": [
+{
+"key": "ember",
+"text": "Glowing orange red, like embers",
+"p": 0.31
+},
+{
+"key": "yellow",
+"text": "Bright yellow",
+"p": 0.24
+},
+{
+"key": "gold",
+"text": "Deep gold",
+"p": 0.11
+},
+{
+"key": "white",
+"text": "White",
+"p": 0.08
+},
+{
+"key": "pale_gold",
+"text": "Pale straw yellow",
+"p": 0.07
+},
+{
+"key": "silver",
+"text": "Silver",
+"p": 0.05
+}
+],
+"winner": "ember",
+"second": "yellow",
+"state": "close",
+"source": "jev",
+"did": "Two answers were nearly equal, so it is between them. This is the colour below.",
+"part": "belly"
+},
+{
+"id": "pattern",
+"level": 4,
+"region": null,
+"ask": "Which pattern suits the body of `creature` best?",
+"options": [
+{
+"key": "plain",
+"text": "No pattern: one calm surface",
+"p": 0.52
+},
+{
+"key": "light_lines",
+"text": "A line of light along its back",
+"p": 0.47
+},
+{
+"key": "stripes",
+"text": "Stripes around the body",
+"p": 0.01
+}
+],
+"winner": "plain",
+"second": "light_lines",
+"state": "close",
+"source": "jev",
+"did": "This runs over its body.",
+"part": null
+},
+{
+"id": "growth",
+"level": 4,
+"region": null,
+"ask": "What has grown on `creature` or gathered on it over time?",
+"options": [
+{
+"key": "clean",
+"text": "Nothing: it is clean",
+"p": 0.53
+},
+{
+"key": "moss",
+"text": "Moss",
+"p": 0.2
+},
+{
+"key": "frost",
+"text": "Frost",
+"p": 0.16
+},
+{
+"key": "crystals",
+"text": "Small crystals",
+"p": 0.1
+},
+{
+"key": "scars",
+"text": "Old scars",
+"p": 0.01
+}
+],
+"winner": "clean",
+"second": "moss",
+"state": "clear",
+"source": "jev",
+"did": "This grows on it.",
+"part": null
+},
+{
+"id": "size",
+"level": 4,
+"region": null,
+"ask": "How big is `creature`?",
+"options": [
+{
+"key": "person",
+"text": "As big as a person",
+"p": 0.47
+},
+{
+"key": "hand",
+"text": "Small enough to sit in a hand",
+"p": 0.25
+},
+{
+"key": "cat",
+"text": "As big as a cat",
+"p": 0.2
+},
+{
+"key": "house",
+"text": "As big as a house",
+"p": 0.06
+},
+{
+"key": "elephant",
+"text": "As big as an elephant",
+"p": 0.02
+}
+],
+"winner": "person",
+"second": "hand",
+"state": "clear",
+"source": "jev",
+"did": "It stands this tall.",
+"part": null
+},
+{
+"id": "weight",
+"level": 4,
+"region": null,
+"ask": "How heavily is `creature` built?",
+"options": [
+{
+"key": "lean",
+"text": "Lean and light",
+"p": 0.67
+},
+{
+"key": "spindly",
+"text": "Nearly nothing on its bones: thin and spindly",
+"p": 0.33
+}
+],
+"winner": "lean",
+"second": "spindly",
+"state": "clear",
+"source": "jev",
+"did": "Its body is this heavy.",
+"part": "body"
+},
+{
+"id": "age",
+"level": 4,
+"region": null,
+"ask": "How old does `creature` look?",
+"options": [
+{
+"key": "ancient",
+"text": "Ancient: cracked and worn by hundreds of years",
+"p": 0.71
+},
+{
+"key": "old",
+"text": "Old, gray and thin",
+"p": 0.23
+},
+{
+"key": "grown",
+"text": "Grown up and in full strength",
+"p": 0.04
+},
+{
+"key": "young",
+"text": "Young, with a big head and soft shapes",
+"p": 0.02
+}
+],
+"winner": "ancient",
+"second": "old",
+"state": "clear",
+"source": "jev",
+"did": "Its skin and its shape show this.",
+"part": null
+},
+{
+"id": "temper",
+"level": 4,
+"region": null,
+"ask": "Which temper does `creature` have?",
+"options": [
+{
+"key": "eerie",
+"text": "Strange and absent, as if it saw something else",
+"p": 0.9
+},
+{
+"key": "serene",
+"text": "Calm: nothing disturbs it",
+"p": 0.08
+},
+{
+"key": "curious",
+"text": "Curious about everything",
+"p": 0.01
+},
+{
+"key": "timid",
+"text": "Shy and easily frightened",
+"p": 0.01
+}
+],
+"winner": "eerie",
+"second": "serene",
+"state": "clear",
+"source": "jev",
+"did": "It moves and looks at you like this.",
+"part": null
+},
+{
+"id": "voice",
+"level": 4,
+"region": null,
+"ask": "Which voice does `creature` have?",
+"options": [
+{
+"key": "chime",
+"text": "Clear ringing notes that fade slowly, like small glass bells",
+"p": 0.98
+},
+{
+"key": "whisper",
+"text": "Hardly more than a breath, soft and without a clear tone",
+"p": 0.02
+}
+],
+"winner": "chime",
+"second": "whisper",
+"state": "clear",
+"source": "jev",
+"did": "This is how it sounds.",
+"part": null
+},
+{
+"id": "movement",
+"level": 4,
+"region": null,
+"ask": "How does `creature` carry itself when it moves?",
+"options": [
+{
+"key": "trembles",
+"text": "Crouches with its head pulled in, takes tiny steps, stops again and again and keeps looking around",
+"p": 0.43
+},
+{
+"key": "shuffles",
+"text": "Lets its head and tail hang, drags itself along slowly and hardly lifts its feet off the ground",
+"p": 0.4
+},
+{
+"key": "strolls",
+"text": "Goes along at an easy pace with its head level, and its tail swings loosely from side to side",
+"p": 0.08
+},
+{
+"key": "strides",
+"text": "Carries its head high and its tail raised, and takes long steps with its feet lifted well off the ground",
+"p": 0.05
+},
+{
+"key": "lumbers",
+"text": "Moves very slowly and heavily, and its whole body sinks each time a foot lands",
+"p": 0.02
+},
+{
+"key": "skips",
+"text": "Hurries along on light, quick, high steps, and its tail wags fast all the time",
+"p": 0.01
+}
+],
+"winner": "trembles",
+"second": "shuffles",
+"state": "close",
+"source": "jev",
+"did": "This is how it walks.",
+"part": null
+},
+{
+"id": "dance",
+"level": 4,
+"region": null,
+"ask": "If `creature` had to dance, which dance would be most like it?",
+"options": [
+{
+"key": "elegant",
+"text": "Turns slowly with long, flowing movements and a deep bow, to slow, soft chords",
+"p": 0.94
+},
+{
+"key": "robot",
+"text": "Snaps from pose to pose like a machine, one part of the body at a time, with dead stops in between, to a ticking, buzzing beat",
+"p": 0.05
+},
+{
+"key": "groovy",
+"text": "Rolls its hips and nods to an easy, warm beat with plucked bass, relaxed and a little behind the music",
+"p": 0.01
+}
+],
+"winner": "elegant",
+"second": "robot",
+"state": "clear",
+"source": "jev",
+"did": "This is how it dances.",
+"part": null
+},
+{
+"id": "habitat",
+"level": 4,
+"region": null,
+"ask": "Where is `creature` at home?",
+"options": [
+{
+"key": "ruins",
+"text": "Broken stone columns and old paving with grass between the stones, in warm light",
+"p": 0.54
+},
+{
+"key": "studio",
+"text": "An empty, bright room with a plain light floor and nothing else in it",
+"p": 0.37
+},
+{
+"key": "cave",
+"text": "A dark cave with pointed stones that grow from the floor, and crystals that glow a little",
+"p": 0.04
+},
+{
+"key": "snow",
+"text": "White ground, dark fir trees and mountain peaks, with snow falling quietly",
+"p": 0.02
+},
+{
+"key": "swamp",
+"text": "Green standing water with lily pads, reeds and dead trees in the mist, and small lights that float in the air",
+"p": 0.02
+},
+{
+"key": "desert",
+"text": "Pale sand in long waves, a few cactuses and rocks, a wide blue sky and dust in the wind",
+"p": 0.01
+}
+],
+"winner": "ruins",
+"second": "studio",
+"state": "close",
+"source": "jev",
+"did": "This is where it stands.",
+"part": null
+},
+{
+"id": "habitat_fits",
+"level": 4,
+"region": null,
+"ask": "Is one of these really where `creature` belongs: green standing water with lily pads, reeds and dead trees in the mist, and small lights that float in the air; pale sand in long waves, a few cactuses and rocks, a wide blue sky and dust in the wind; tall tree trunks, ferns and fallen leaves in soft green light; white ground, dark fir trees and mountain peaks, with snow falling quietly; the bottom of the sea in blue light, with corals, waving weed and rising bubbles; a dark cave with pointed stones that grow from the floor, and crystals that glow a little; broken stone columns and old paving with grass between the stones, in warm light; black rock with glowing lava between the plates, a burning mountain behind it and sparks in the air; an empty, bright room with a plain light floor and nothing else in it?",
+"options": [
+{
+"key": "no",
+"text": "No, it belongs somewhere else",
+"p": 0.55
+},
+{
+"key": "yes",
+"text": "Yes",
+"p": 0.45
+}
+],
+"winner": "no",
+"second": "yes",
+"state": "close",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "name",
+"level": 4,
+"region": null,
+"ask": "Which of these names fits `creature` best?",
+"options": [
+{
+"key": "Duskgrim",
+"text": "Duskgrim",
+"p": 0.72
+},
+{
+"key": "Icicle who Knocks",
+"text": "Icicle who Knocks",
+"p": 0.09
+},
+{
+"key": "Grimby",
+"text": "Grimby",
+"p": 0.06
+},
+{
+"key": "Wobbleling",
+"text": "Wobbleling",
+"p": 0.04
+},
+{
+"key": "Old Dune",
+"text": "Old Dune",
+"p": 0.03
+},
+{
+"key": "Wobblekin",
+"text": "Wobblekin",
+"p": 0.02
+}
+],
+"winner": "Duskgrim",
+"second": "Icicle who Knocks",
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "rate_danger",
+"level": 4,
+"region": null,
+"ask": "How dangerous would the creature in `description` be to a person who meets it?",
+"options": [
+{
+"key": "0",
+"text": "Not at all: a child could sit next to it",
+"p": 1.0
+}
+],
+"winner": "0",
+"second": null,
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "rate_cuddly",
+"level": 4,
+"region": null,
+"ask": "How much would people want to cuddle the creature in `description`?",
+"options": [
+{
+"key": "2",
+"text": "A careful pat, perhaps",
+"p": 0.48
+},
+{
+"key": "0",
+"text": "Nobody would touch it",
+"p": 0.18
+},
+{
+"key": "3",
+"text": "Most people would like to",
+"p": 0.17
+},
+{
+"key": "1",
+"text": "Only on a dare",
+"p": 0.15
+},
+{
+"key": "4",
+"text": "Impossible to stop hugging it",
+"p": 0.02
+}
+],
+"winner": "2",
+"second": "0",
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "rate_lunch",
+"level": 4,
+"region": null,
+"ask": "How likely is the creature in `description` to steal someone's lunch?",
+"options": [
+{
+"key": "0",
+"text": "It would never think of it",
+"p": 0.9
+},
+{
+"key": "4",
+"text": "The lunch is already gone",
+"p": 0.08
+},
+{
+"key": "1",
+"text": "Only if starving",
+"p": 0.02
+}
+],
+"winner": "0",
+"second": "4",
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "rate_stare",
+"level": 4,
+"region": null,
+"ask": "How well would the creature in `description` do in a staring contest?",
+"options": [
+{
+"key": "3",
+"text": "It wins most",
+"p": 0.48
+},
+{
+"key": "4",
+"text": "It has never blinked",
+"p": 0.47
+},
+{
+"key": "2",
+"text": "It wins some",
+"p": 0.04
+},
+{
+"key": "1",
+"text": "It gets distracted quickly",
+"p": 0.01
+}
+],
+"winner": "3",
+"second": "4",
+"state": "close",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "rate_guest",
+"level": 4,
+"region": null,
+"ask": "How much would the creature in `description` damage a tidy living room in one evening?",
+"options": [
+{
+"key": "0",
+"text": "It would leave it tidier",
+"p": 0.8
+},
+{
+"key": "1",
+"text": "Some hair on the sofa",
+"p": 0.18
+},
+{
+"key": "2",
+"text": "A broken vase",
+"p": 0.02
+}
+],
+"winner": "0",
+"second": "1",
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+}
+]
+},
+{
+"level": 5,
+"items": [
+{
+"id": "fits_head",
+"level": 5,
+"region": "head",
+"ask": "Does this part suit `creature` and the feeling people should have: \"A tiny pointed face under two enormous upright ears\"?",
+"options": [
+{
+"key": "yes",
+"text": "Yes, it belongs to such a creature",
+"p": 0.96
+},
+{
+"key": "no",
+"text": "No, it looks out of place on it",
+"p": 0.04
+}
+],
+"winner": "yes",
+"second": "no",
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "better_head",
+"level": 5,
+"region": "head",
+"ask": "If the head of `creature` had to change, which of these would suit it better?",
+"options": [
+{
+"key": "own",
+"text": "One great eye inside the bell",
+"p": 0.45
+},
+{
+"key": "echo_face",
+"text": "A small furry face with an upturned nose and thin ears nearly as tall as the head",
+"p": 0.37
+},
+{
+"key": "triangle_stare",
+"text": "A small triangular head with two huge eyes at its corners and thin feelers",
+"p": 0.06
+},
+{
+"key": "round_watcher",
+"text": "A round flat face with two enormous eyes that look straight ahead, and a small hooked beak",
+"p": 0.04
+},
+{
+"key": "hooded_eye",
+"text": "One single great eye under a soft hood, and nothing else",
+"p": 0.02
+},
+{
+"key": "fine_grazer",
+"text": "A slender wedge of a face with leaf-shaped ears and large dark side eyes",
+"p": 0.01
+}
+],
+"winner": "own",
+"second": "echo_face",
+"state": "close",
+"source": "jev",
+"did": "Not needed: it suits.",
+"part": null
+},
+{
+"id": "fits_eyes",
+"level": 5,
+"region": "eyes",
+"ask": "Does this part suit `creature` and the feeling people should have: \"Two very large pale eyes that seem to give off light\"?",
+"options": [
+{
+"key": "yes",
+"text": "Yes, it belongs to such a creature",
+"p": 0.94
+},
+{
+"key": "no",
+"text": "No, it looks out of place on it",
+"p": 0.06
+}
+],
+"winner": "yes",
+"second": "no",
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "better_eyes",
+"level": 5,
+"region": "eyes",
+"ask": "If the eyes of `creature` had to change, which of these would suit it better?",
+"options": [
+{
+"key": "one_great_eye",
+"text": "One single huge eye in the middle of the face",
+"p": 0.66
+},
+{
+"key": "level_bars",
+"text": "Two pale eyes with a flat bar for a pupil",
+"p": 0.11
+},
+{
+"key": "soft_dark",
+"text": "Two large dark round eyes, wet and gentle",
+"p": 0.11
+},
+{
+"key": "blind_white",
+"text": "Two eyes entirely clouded with white",
+"p": 0.05
+},
+{
+"key": "golden_discs",
+"text": "Two wide golden eyes with round black pupils",
+"p": 0.05
+},
+{
+"key": "narrow_slits",
+"text": "Two eyes with a thin upright slit for a pupil",
+"p": 0.02
+}
+],
+"winner": "one_great_eye",
+"second": "level_bars",
+"state": "clear",
+"source": "jev",
+"did": "Not needed: it suits.",
+"part": null
+}
+]
+}
+],
+"calls": 5,
+"ms": 1253,
+"cost": 0.0006990900000000001
+},
+{
+"words": "a man crossed with a heron",
+"name": "Vesperwick",
+"tree": [
+{
+"level": 1,
+"items": [
+{
+"id": "kind",
+"level": 1,
+"region": null,
+"ask": "What does `description` ask for?",
+"options": [
+{
+"key": "mixture",
+"text": "A mixture of two or more animals or people in one body, also one known from legends",
+"p": 1.0
+}
+],
+"winner": "mixture",
+"second": null,
+"state": "clear",
+"source": "words",
+"did": "",
+"part": null
+},
+{
+"id": "group_1",
+"level": 1,
+"region": null,
+"ask": "Which kind of animal or person is the creature in `description`, or the first of those its body is made from?",
+"options": [
+{
+"key": "people",
+"text": "People: a man, a woman, a human being",
+"p": 0.74
+},
+{
+"key": "birds",
+"text": "Birds of garden, forest and water: ravens, parrots, chickens, ducks, swans, peacocks",
+"p": 0.26
+}
+],
+"winner": "people",
+"second": "birds",
+"state": "clear",
+"source": "words",
+"did": "",
+"part": null
+},
+{
+"id": "group_2",
+"level": 1,
+"region": null,
+"ask": "Which kind is the second animal or person that gives the creature in `description` a part of its body, even if it is of the same kind as another one?",
+"options": [
+{
+"key": "birds",
+"text": "Birds of garden, forest and water: ravens, parrots, chickens, ducks, swans, peacocks",
+"p": 0.97
+},
+{
+"key": "hunting_birds",
+"text": "Birds that hunt: eagles, hawks, falcons, vultures",
+"p": 0.02
+},
+{
+"key": "people",
+"text": "People: a man, a woman, a human being",
+"p": 0.01
+}
+],
+"winner": "birds",
+"second": "hunting_birds",
+"state": "clear",
+"source": "words",
+"did": "",
+"part": null
+},
+{
+"id": "purpose",
+"level": 1,
+"region": null,
+"ask": "What is the creature in `description` there to do?",
+"options": [
+{
+"key": "hunt",
+"text": "Hunt and catch others",
+"p": 0.6
+},
+{
+"key": "wait",
+"text": "Wait for something or someone, for a very long time",
+"p": 0.21
+},
+{
+"key": "live",
+"text": "Nothing special: it eats, rests and lives its own life",
+"p": 0.11
+},
+{
+"key": "guide",
+"text": "Lead others along the right way",
+"p": 0.02
+},
+{
+"key": "warn",
+"text": "Warn of something that is coming",
+"p": 0.02
+},
+{
+"key": "carry",
+"text": "Carry heavy loads or travellers",
+"p": 0.01
+}
+],
+"winner": "hunt",
+"second": "wait",
+"state": "clear",
+"source": "jev",
+"did": "Every later question was asked with this in mind.",
+"part": null
+},
+{
+"id": "feeling",
+"level": 1,
+"region": null,
+"ask": "How should people feel when they meet the creature in `description`?",
+"options": [
+{
+"key": "uneasy",
+"text": "Uneasy: something is wrong, but they cannot say what",
+"p": 0.33
+},
+{
+"key": "curious",
+"text": "Curious: they want to come closer",
+"p": 0.28
+},
+{
+"key": "awe",
+"text": "Very small, in front of something great",
+"p": 0.17
+},
+{
+"key": "respect",
+"text": "Respectful: they fall silent and keep their distance",
+"p": 0.1
+},
+{
+"key": "afraid",
+"text": "Afraid: they want to run away",
+"p": 0.05
+},
+{
+"key": "charmed",
+"text": "Charmed by how beautiful it is",
+"p": 0.04
+}
+],
+"winner": "uneasy",
+"second": "curious",
+"state": "close",
+"source": "jev",
+"did": "Every later question was asked with this in mind.",
+"part": null
+},
+{
+"id": "feature",
+"level": 1,
+"region": null,
+"ask": "What about the creature in `description` should nobody forget?",
+"options": [
+{
+"key": "wings",
+"text": "Its wings",
+"p": 0.72
+},
+{
+"key": "limbs",
+"text": "Its arms or legs",
+"p": 0.1
+},
+{
+"key": "headdress",
+"text": "What rises from its head",
+"p": 0.05
+},
+{
+"key": "mouth",
+"text": "Its mouth and what is in it",
+"p": 0.05
+},
+{
+"key": "thin",
+"text": "How thin and fragile it is",
+"p": 0.05
+},
+{
+"key": "still",
+"text": "How still it is",
+"p": 0.02
+}
+],
+"winner": "wings",
+"second": "limbs",
+"state": "clear",
+"source": "jev",
+"did": "Every later question was asked with this in mind.",
+"part": null
+},
+{
+"id": "believable",
+"level": 1,
+"region": null,
+"ask": "What must people believe about the creature in `description`?",
+"options": [
+{
+"key": "person",
+"text": "That there is a person inside it",
+"p": 0.61
+},
+{
+"key": "dream",
+"text": "Nothing: it may look like something out of a dream",
+"p": 0.26
+},
+{
+"key": "real_stuff",
+"text": "That it is really made of what it seems to be made of",
+"p": 0.06
+},
+{
+"key": "wild",
+"text": "That it is a living animal and could be met in the wild",
+"p": 0.06
+},
+{
+"key": "thinks",
+"text": "That it thinks and understands",
+"p": 0.01
+}
+],
+"winner": "person",
+"second": "dream",
+"state": "clear",
+"source": "jev",
+"did": "Every later question was asked with this in mind.",
+"part": null
+}
+]
+},
+{
+"level": 2,
+"items": [
+{
+"id": "animal_1",
+"level": 2,
+"region": null,
+"ask": "Which of these is the first animal or person that the creature in `description` is or is made from, or the most usual kind of it, or else the one most like it?",
+"options": [
+{
+"key": "human",
+"text": "A human being",
+"p": 1.0
+}
+],
+"winner": "human",
+"second": null,
+"state": "clear",
+"source": "words",
+"did": "",
+"part": null
+},
+{
+"id": "animal_1_same",
+"level": 2,
+"region": null,
+"ask": "Is the first animal or person of `description` really one of these: a human being, woman?",
+"options": [
+{
+"key": "yes",
+"text": "Yes, by this name or by a more general one",
+"p": 0.86
+},
+{
+"key": "no",
+"text": "No, it is another one",
+"p": 0.14
+}
+],
+"winner": "yes",
+"second": "no",
+"state": "clear",
+"source": "words",
+"did": "",
+"part": null
+},
+{
+"id": "animal_2",
+"level": 2,
+"region": null,
+"ask": "Which of these is the second animal or person that the creature in `description` is or is made from, or the most usual kind of it, or else the one most like it?",
+"options": [
+{
+"key": "grey_heron",
+"text": "Grey heron",
+"p": 1.0
+}
+],
+"winner": "grey_heron",
+"second": null,
+"state": "clear",
+"source": "words",
+"did": "",
+"part": null
+},
+{
+"id": "animal_2_same",
+"level": 2,
+"region": null,
+"ask": "Is the second animal or person of `description` really one of these: common raven, scarlet macaw, toco toucan, chicken, indian peafowl, mallard, mute swan, pelican, greater flamingo, grey heron?",
+"options": [
+{
+"key": "yes",
+"text": "Yes, by this name or by a more general one",
+"p": 0.98
+},
+{
+"key": "no",
+"text": "No, it is another one",
+"p": 0.02
+}
+],
+"winner": "yes",
+"second": "no",
+"state": "clear",
+"source": "words",
+"did": "",
+"part": null
+},
+{
+"id": "stands",
+"level": 2,
+"region": null,
+"ask": "How does the creature in `description` hold itself up?",
+"options": [
+{
+"key": "Upright on two legs",
+"text": "Upright on two legs",
+"p": 1.0
+}
+],
+"winner": "Upright on two legs",
+"second": null,
+"state": "clear",
+"source": "jev",
+"did": "Only bodies that stand like this were offered.",
+"part": null
+}
+]
+},
+{
+"level": 3,
+"items": [
+{
+"id": "joined",
+"level": 3,
+"region": null,
+"ask": "How are the animals or people in `description` joined into one body?",
+"options": [
+{
+"key": "together",
+"text": "Grown together: every part passes softly into the next",
+"p": 0.51
+},
+{
+"key": "stacked",
+"text": "One on top of the other: the upper body of one on the whole body of the other",
+"p": 0.35
+},
+{
+"key": "halves",
+"text": "In two clearly different halves",
+"p": 0.14
+}
+],
+"winner": "together",
+"second": "stacked",
+"state": "close",
+"source": "jev",
+"did": "It starts from the measured body.",
+"part": "body"
+},
+{
+"id": "whose_head",
+"level": 3,
+"region": "head",
+"ask": "Whose head or face should the creature in `description` have?",
+"options": [
+{
+"key": "human",
+"text": "That of the a human being",
+"p": 0.53
+},
+{
+"key": "grey_heron",
+"text": "That of the grey heron",
+"p": 0.47
+}
+],
+"winner": "human",
+"second": "grey_heron",
+"state": "close",
+"source": "words",
+"did": "",
+"part": null
+},
+{
+"id": "whose_body",
+"level": 3,
+"region": "body",
+"ask": "Whose trunk, from chest to hips should the creature in `description` have?",
+"options": [
+{
+"key": "human",
+"text": "That of the a human being",
+"p": 0.78
+},
+{
+"key": "grey_heron",
+"text": "That of the grey heron",
+"p": 0.22
+}
+],
+"winner": "human",
+"second": "grey_heron",
+"state": "clear",
+"source": "words",
+"did": "",
+"part": null
+},
+{
+"id": "whose_arms",
+"level": 3,
+"region": "arms",
+"ask": "Whose arms, hands, tentacles or pincers should the creature in `description` have?",
+"options": [
+{
+"key": "human",
+"text": "That of the a human being",
+"p": 0.94
+},
+{
+"key": "without",
+"text": "Nobody's: it has none",
+"p": 0.06
+}
+],
+"winner": "human",
+"second": "without",
+"state": "clear",
+"source": "words",
+"did": "",
+"part": null
+},
+{
+"id": "whose_legs",
+"level": 3,
+"region": "legs",
+"ask": "Whose legs should the creature in `description` have?",
+"options": [
+{
+"key": "human",
+"text": "That of the a human being",
+"p": 0.55
+},
+{
+"key": "grey_heron",
+"text": "That of the grey heron",
+"p": 0.45
+}
+],
+"winner": "human",
+"second": "grey_heron",
+"state": "close",
+"source": "words",
+"did": "",
+"part": null
+},
+{
+"id": "whose_tail",
+"level": 3,
+"region": "tail",
+"ask": "Whose tail, or the sting at its end should the creature in `description` have?",
+"options": [
+{
+"key": "without",
+"text": "Nobody's: it has none",
+"p": 0.56
+},
+{
+"key": "grey_heron",
+"text": "That of the grey heron",
+"p": 0.44
+}
+],
+"winner": "without",
+"second": "grey_heron",
+"state": "close",
+"source": "words",
+"did": "",
+"part": null
+},
+{
+"id": "whose_wings",
+"level": 3,
+"region": "wings",
+"ask": "Whose wings should the creature in `description` have?",
+"options": [
+{
+"key": "grey_heron",
+"text": "That of the grey heron",
+"p": 1.0
+}
+],
+"winner": "grey_heron",
+"second": null,
+"state": "clear",
+"source": "words",
+"did": "The wings of a heron, joined above the shoulder blades.",
+"part": "wings"
+},
+{
+"id": "age",
+"level": 3,
+"region": null,
+"ask": "How old does `creature` look?",
+"options": [
+{
+"key": "old",
+"text": "Old, gray and thin",
+"p": 0.54
+},
+{
+"key": "grown",
+"text": "Grown up and in full strength",
+"p": 0.46
+}
+],
+"winner": "old",
+"second": "grown",
+"state": "close",
+"source": "jev",
+"did": "Its skin and its shape show this.",
+"part": null
+},
+{
+"id": "temper",
+"level": 3,
+"region": null,
+"ask": "Which temper does `creature` have?",
+"options": [
+{
+"key": "eerie",
+"text": "Strange and absent, as if it saw something else",
+"p": 0.58
+},
+{
+"key": "cunning",
+"text": "Clever and up to something",
+"p": 0.23
+},
+{
+"key": "fierce",
+"text": "Fierce and quick to attack",
+"p": 0.11
+},
+{
+"key": "curious",
+"text": "Curious about everything",
+"p": 0.08
+}
+],
+"winner": "eerie",
+"second": "cunning",
+"state": "clear",
+"source": "jev",
+"did": "It moves and looks at you like this.",
+"part": null
+},
+{
+"id": "voice",
+"level": 3,
+"region": null,
+"ask": "Which voice does `creature` have?",
+"options": [
+{
+"key": "croak",
+"text": "Two short, rattling croaks, one after the other",
+"p": 0.55
+},
+{
+"key": "hiss",
+"text": "Air pressed out sharply, a long s without any tone",
+"p": 0.28
+},
+{
+"key": "chirp",
+"text": "A few clear whistled notes, like a bird in the morning",
+"p": 0.08
+},
+{
+"key": "whisper",
+"text": "Hardly more than a breath, soft and without a clear tone",
+"p": 0.03
+},
+{
+"key": "click",
+"text": "A quick row of dry clicks, like small pieces of wood knocked together",
+"p": 0.02
+},
+{
+"key": "growl",
+"text": "A low, rough growl that shakes in the throat",
+"p": 0.02
+}
+],
+"winner": "croak",
+"second": "hiss",
+"state": "clear",
+"source": "jev",
+"did": "This is how it sounds.",
+"part": null
+},
+{
+"id": "movement",
+"level": 3,
+"region": null,
+"ask": "How does `creature` carry itself when it moves?",
+"options": [
+{
+"key": "stalks",
+"text": "Holds its head low and its tail still, looks straight ahead and comes closer at an even pace",
+"p": 0.69
+},
+{
+"key": "strides",
+"text": "Carries its head high and its tail raised, and takes long steps with its feet lifted well off the ground",
+"p": 0.28
+},
+{
+"key": "trembles",
+"text": "Crouches with its head pulled in, takes tiny steps, stops again and again and keeps looking around",
+"p": 0.03
+}
+],
+"winner": "stalks",
+"second": "strides",
+"state": "clear",
+"source": "jev",
+"did": "This is how it walks.",
+"part": null
+},
+{
+"id": "dance",
+"level": 3,
+"region": null,
+"ask": "If `creature` had to dance, which dance would be most like it?",
+"options": [
+{
+"key": "elegant",
+"text": "Turns slowly with long, flowing movements and a deep bow, to slow, soft chords",
+"p": 0.73
+},
+{
+"key": "robot",
+"text": "Snaps from pose to pose like a machine, one part of the body at a time, with dead stops in between, to a ticking, buzzing beat",
+"p": 0.24
+},
+{
+"key": "chaotic",
+"text": "Flings its body in every direction, shakes and jumps without warning, to fast and crazy music",
+"p": 0.02
+},
+{
+"key": "stomp",
+"text": "Stamps its feet hard on deep, slow drums and throws its whole weight into every beat",
+"p": 0.01
+}
+],
+"winner": "elegant",
+"second": "robot",
+"state": "clear",
+"source": "jev",
+"did": "This is how it dances.",
+"part": null
+},
+{
+"id": "habitat",
+"level": 3,
+"region": null,
+"ask": "Where is `creature` at home?",
+"options": [
+{
+"key": "swamp",
+"text": "Green standing water with lily pads, reeds and dead trees in the mist, and small lights that float in the air",
+"p": 1.0
+}
+],
+"winner": "swamp",
+"second": null,
+"state": "clear",
+"source": "jev",
+"did": "This is where it stands.",
+"part": null
+},
+{
+"id": "habitat_fits",
+"level": 3,
+"region": null,
+"ask": "Is one of these really where `creature` belongs: green standing water with lily pads, reeds and dead trees in the mist, and small lights that float in the air; pale sand in long waves, a few cactuses and rocks, a wide blue sky and dust in the wind; tall tree trunks, ferns and fallen leaves in soft green light; white ground, dark fir trees and mountain peaks, with snow falling quietly; the bottom of the sea in blue light, with corals, waving weed and rising bubbles; a dark cave with pointed stones that grow from the floor, and crystals that glow a little; broken stone columns and old paving with grass between the stones, in warm light; black rock with glowing lava between the plates, a burning mountain behind it and sparks in the air; an empty, bright room with a plain light floor and nothing else in it?",
+"options": [
+{
+"key": "yes",
+"text": "Yes",
+"p": 0.97
+},
+{
+"key": "no",
+"text": "No, it belongs somewhere else",
+"p": 0.03
+}
+],
+"winner": "yes",
+"second": "no",
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "usual_size",
+"level": 3,
+"region": null,
+"ask": "Does `description` say how big the creature is as a whole, against others of its kind?",
+"options": [
+{
+"key": "unsaid",
+"text": "No",
+"p": 1.0
+}
+],
+"winner": "unsaid",
+"second": null,
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "usual_weight",
+"level": 3,
+"region": null,
+"ask": "Does `description` say how heavily the creature is built, against others of its kind?",
+"options": [
+{
+"key": "unsaid",
+"text": "No",
+"p": 1.0
+}
+],
+"winner": "unsaid",
+"second": null,
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "name",
+"level": 3,
+"region": null,
+"ask": "Which of these names fits `creature` best?",
+"options": [
+{
+"key": "Vesperwick",
+"text": "Vesperwick",
+"p": 0.32
+},
+{
+"key": "Rivet the Unblinking",
+"text": "Rivet the Unblinking",
+"p": 0.23
+},
+{
+"key": "Gloomwick",
+"text": "Gloomwick",
+"p": 0.15
+},
+{
+"key": "Boggore",
+"text": "Boggore",
+"p": 0.13
+},
+{
+"key": "Ferngore",
+"text": "Ferngore",
+"p": 0.09
+},
+{
+"key": "Mumblemaw",
+"text": "Mumblemaw",
+"p": 0.04
+}
+],
+"winner": "Vesperwick",
+"second": "Rivet the Unblinking",
+"state": "close",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "rate_danger",
+"level": 3,
+"region": null,
+"ask": "How dangerous would the creature in `description` be to a person who meets it?",
+"options": [
+{
+"key": "3",
+"text": "It could seriously hurt someone",
+"p": 0.78
+},
+{
+"key": "4",
+"text": "Nobody would come back",
+"p": 0.18
+},
+{
+"key": "2",
+"text": "Best kept at a distance",
+"p": 0.04
+}
+],
+"winner": "3",
+"second": "4",
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "rate_cuddly",
+"level": 3,
+"region": null,
+"ask": "How much would people want to cuddle the creature in `description`?",
+"options": [
+{
+"key": "1",
+"text": "Only on a dare",
+"p": 0.49
+},
+{
+"key": "0",
+"text": "Nobody would touch it",
+"p": 0.32
+},
+{
+"key": "2",
+"text": "A careful pat, perhaps",
+"p": 0.19
+}
+],
+"winner": "1",
+"second": "0",
+"state": "close",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "rate_lunch",
+"level": 3,
+"region": null,
+"ask": "How likely is the creature in `description` to steal someone's lunch?",
+"options": [
+{
+"key": "3",
+"text": "Very likely",
+"p": 0.37
+},
+{
+"key": "4",
+"text": "The lunch is already gone",
+"p": 0.26
+},
+{
+"key": "0",
+"text": "It would never think of it",
+"p": 0.16
+},
+{
+"key": "2",
+"text": "If nobody is looking",
+"p": 0.11
+},
+{
+"key": "1",
+"text": "Only if starving",
+"p": 0.1
+}
+],
+"winner": "3",
+"second": "4",
+"state": "close",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "rate_stare",
+"level": 3,
+"region": null,
+"ask": "How well would the creature in `description` do in a staring contest?",
+"options": [
+{
+"key": "3",
+"text": "It wins most",
+"p": 0.64
+},
+{
+"key": "4",
+"text": "It has never blinked",
+"p": 0.23
+},
+{
+"key": "2",
+"text": "It wins some",
+"p": 0.09
+},
+{
+"key": "1",
+"text": "It gets distracted quickly",
+"p": 0.03
+},
+{
+"key": "0",
+"text": "It looks away at once, or cannot see",
+"p": 0.01
+}
+],
+"winner": "3",
+"second": "4",
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "rate_guest",
+"level": 3,
+"region": null,
+"ask": "How much would the creature in `description` damage a tidy living room in one evening?",
+"options": [
+{
+"key": "2",
+"text": "A broken vase",
+"p": 0.7
+},
+{
+"key": "3",
+"text": "The furniture is gone",
+"p": 0.14
+},
+{
+"key": "1",
+"text": "Some hair on the sofa",
+"p": 0.09
+},
+{
+"key": "0",
+"text": "It would leave it tidier",
+"p": 0.04
+},
+{
+"key": "4",
+"text": "There is no living room any more",
+"p": 0.03
+}
+],
+"winner": "2",
+"second": "3",
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+}
+]
+}
+],
+"calls": 3,
+"ms": 875,
+"cost": 0.000454188
+},
+{
+"words": "a giraffe that is afraid of heights",
+"name": "Acorn the Unhurried",
+"tree": [
+{
+"level": 1,
+"items": [
+{
+"id": "kind",
+"level": 1,
+"region": null,
+"ask": "What does `description` ask for?",
+"options": [
+{
+"key": "real",
+"text": "One real animal or person, perhaps with something changed: its colour, its size, what it is made of, or an extra part",
+"p": 0.99
+},
+{
+"key": "idea",
+"text": "Something that is no living being at all: a feeling, a thought, a thing, a place, a time or a job, to be shown as a creature",
+"p": 0.01
+}
+],
+"winner": "real",
+"second": null,
+"state": "clear",
+"source": "words",
+"did": "",
+"part": null
+},
+{
+"id": "group_1",
+"level": 1,
+"region": null,
+"ask": "Which kind of animal or person is the creature in `description`, or the first of those its body is made from?",
+"options": [
+{
+"key": "deer",
+"text": "Deer, antelopes, moose and giraffes",
+"p": 1.0
+}
+],
+"winner": "deer",
+"second": null,
+"state": "clear",
+"source": "words",
+"did": "",
+"part": null
+},
+{
+"id": "purpose",
+"level": 1,
+"region": null,
+"ask": "What is the creature in `description` there to do?",
+"options": [
+{
+"key": "live",
+"text": "Nothing special: it eats, rests and lives its own life",
+"p": 0.97
+},
+{
+"key": "play",
+"text": "Play and make others laugh",
+"p": 0.03
+}
+],
+"winner": "live",
+"second": "play",
+"state": "clear",
+"source": "jev",
+"did": "Every later question was asked with this in mind.",
+"part": null
+},
+{
+"id": "feeling",
+"level": 1,
+"region": null,
+"ask": "How should people feel when they meet the creature in `description`?",
+"options": [
+{
+"key": "amused",
+"text": "Amused: they have to laugh",
+"p": 0.54
+},
+{
+"key": "tender",
+"text": "Tender: they want to look after it",
+"p": 0.44
+},
+{
+"key": "charmed",
+"text": "Charmed by how beautiful it is",
+"p": 0.01
+},
+{
+"key": "curious",
+"text": "Curious: they want to come closer",
+"p": 0.01
+}
+],
+"winner": "amused",
+"second": "tender",
+"state": "close",
+"source": "jev",
+"did": "Every later question was asked with this in mind.",
+"part": null
+},
+{
+"id": "feature",
+"level": 1,
+"region": null,
+"ask": "What about the creature in `description` should nobody forget?",
+"options": [
+{
+"key": "huge",
+"text": "How huge it is",
+"p": 0.87
+},
+{
+"key": "limbs",
+"text": "Its arms or legs",
+"p": 0.07
+},
+{
+"key": "headdress",
+"text": "What rises from its head",
+"p": 0.02
+},
+{
+"key": "eyes",
+"text": "Its eyes and how it looks at people",
+"p": 0.01
+},
+{
+"key": "restless",
+"text": "How it never stops moving",
+"p": 0.01
+},
+{
+"key": "still",
+"text": "How still it is",
+"p": 0.01
+}
+],
+"winner": "huge",
+"second": "limbs",
+"state": "clear",
+"source": "jev",
+"did": "Every later question was asked with this in mind.",
+"part": null
+},
+{
+"id": "believable",
+"level": 1,
+"region": null,
+"ask": "What must people believe about the creature in `description`?",
+"options": [
+{
+"key": "feels",
+"text": "That it has feelings of its own",
+"p": 0.94
+},
+{
+"key": "thinks",
+"text": "That it thinks and understands",
+"p": 0.02
+},
+{
+"key": "wild",
+"text": "That it is a living animal and could be met in the wild",
+"p": 0.02
+},
+{
+"key": "dream",
+"text": "Nothing: it may look like something out of a dream",
+"p": 0.01
+},
+{
+"key": "person",
+"text": "That there is a person inside it",
+"p": 0.01
+}
+],
+"winner": "feels",
+"second": "thinks",
+"state": "clear",
+"source": "jev",
+"did": "Every later question was asked with this in mind.",
+"part": null
+}
+]
+},
+{
+"level": 2,
+"items": [
+{
+"id": "animal_1",
+"level": 2,
+"region": null,
+"ask": "Which of these is the first animal or person that the creature in `description` is or is made from, or the most usual kind of it, or else the one most like it?",
+"options": [
+{
+"key": "giraffe",
+"text": "Giraffe",
+"p": 1.0
+}
+],
+"winner": "giraffe",
+"second": null,
+"state": "clear",
+"source": "words",
+"did": "It starts from the measured body.",
+"part": "body"
+},
+{
+"id": "animal_1_same",
+"level": 2,
+"region": null,
+"ask": "Is the first animal or person of `description` really one of these: red deer, european roe deer, european fallow deer, white-tailed deer, moose, reindeer, okapi, giraffe, pronghorn, impala, thomson's gazelle, greater kudu, gemsbok, blue wildebeest?",
+"options": [
+{
+"key": "yes",
+"text": "Yes, by this name or by a more general one",
+"p": 1.0
+}
+],
+"winner": "yes",
+"second": null,
+"state": "clear",
+"source": "words",
+"did": "",
+"part": null
+},
+{
+"id": "age",
+"level": 2,
+"region": null,
+"ask": "How old does `creature` look?",
+"options": [
+{
+"key": "grown",
+"text": "Grown up and in full strength",
+"p": 0.81
+},
+{
+"key": "young",
+"text": "Young, with a big head and soft shapes",
+"p": 0.18
+},
+{
+"key": "old",
+"text": "Old, gray and thin",
+"p": 0.01
+}
+],
+"winner": "grown",
+"second": "young",
+"state": "clear",
+"source": "jev",
+"did": "Its skin and its shape show this.",
+"part": null
+},
+{
+"id": "temper",
+"level": 2,
+"region": null,
+"ask": "Which temper does `creature` have?",
+"options": [
+{
+"key": "timid",
+"text": "Shy and easily frightened",
+"p": 0.97
+},
+{
+"key": "serene",
+"text": "Calm: nothing disturbs it",
+"p": 0.02
+},
+{
+"key": "playful",
+"text": "Playful and full of nonsense",
+"p": 0.01
+}
+],
+"winner": "timid",
+"second": "serene",
+"state": "clear",
+"source": "jev",
+"did": "It moves and looks at you like this.",
+"part": null
+},
+{
+"id": "voice",
+"level": 2,
+"region": null,
+"ask": "Which voice does `creature` have?",
+"options": [
+{
+"key": "rumble",
+"text": "A deep rumble with grinding in it, like heavy stones that move against each other",
+"p": 0.49
+},
+{
+"key": "whisper",
+"text": "Hardly more than a breath, soft and without a clear tone",
+"p": 0.2
+},
+{
+"key": "hiss",
+"text": "Air pressed out sharply, a long s without any tone",
+"p": 0.12
+},
+{
+"key": "squeak",
+"text": "A short, high squeak that jumps upwards",
+"p": 0.11
+},
+{
+"key": "chirp",
+"text": "A few clear whistled notes, like a bird in the morning",
+"p": 0.02
+},
+{
+"key": "click",
+"text": "A quick row of dry clicks, like small pieces of wood knocked together",
+"p": 0.02
+}
+],
+"winner": "rumble",
+"second": "whisper",
+"state": "clear",
+"source": "jev",
+"did": "This is how it sounds.",
+"part": null
+},
+{
+"id": "movement",
+"level": 2,
+"region": null,
+"ask": "How does `creature` carry itself when it moves?",
+"options": [
+{
+"key": "trembles",
+"text": "Crouches with its head pulled in, takes tiny steps, stops again and again and keeps looking around",
+"p": 0.79
+},
+{
+"key": "shuffles",
+"text": "Lets its head and tail hang, drags itself along slowly and hardly lifts its feet off the ground",
+"p": 0.06
+},
+{
+"key": "stalks",
+"text": "Holds its head low and its tail still, looks straight ahead and comes closer at an even pace",
+"p": 0.06
+},
+{
+"key": "strolls",
+"text": "Goes along at an easy pace with its head level, and its tail swings loosely from side to side",
+"p": 0.04
+},
+{
+"key": "lumbers",
+"text": "Moves very slowly and heavily, and its whole body sinks each time a foot lands",
+"p": 0.03
+},
+{
+"key": "scuttles",
+"text": "Stays close to the ground and runs in bursts of very quick, short steps, with sudden stops",
+"p": 0.01
+}
+],
+"winner": "trembles",
+"second": "shuffles",
+"state": "clear",
+"source": "jev",
+"did": "This is how it walks.",
+"part": null
+},
+{
+"id": "dance",
+"level": 2,
+"region": null,
+"ask": "If `creature` had to dance, which dance would be most like it?",
+"options": [
+{
+"key": "elegant",
+"text": "Turns slowly with long, flowing movements and a deep bow, to slow, soft chords",
+"p": 0.75
+},
+{
+"key": "groovy",
+"text": "Rolls its hips and nods to an easy, warm beat with plucked bass, relaxed and a little behind the music",
+"p": 0.14
+},
+{
+"key": "stomp",
+"text": "Stamps its feet hard on deep, slow drums and throws its whole weight into every beat",
+"p": 0.06
+},
+{
+"key": "robot",
+"text": "Snaps from pose to pose like a machine, one part of the body at a time, with dead stops in between, to a ticking, buzzing beat",
+"p": 0.04
+},
+{
+"key": "chaotic",
+"text": "Flings its body in every direction, shakes and jumps without warning, to fast and crazy music",
+"p": 0.01
+}
+],
+"winner": "elegant",
+"second": "groovy",
+"state": "clear",
+"source": "jev",
+"did": "This is how it dances.",
+"part": null
+},
+{
+"id": "habitat",
+"level": 2,
+"region": null,
+"ask": "Where is `creature` at home?",
+"options": [
+{
+"key": "desert",
+"text": "Pale sand in long waves, a few cactuses and rocks, a wide blue sky and dust in the wind",
+"p": 0.66
+},
+{
+"key": "forest",
+"text": "Tall tree trunks, ferns and fallen leaves in soft green light",
+"p": 0.26
+},
+{
+"key": "studio",
+"text": "An empty, bright room with a plain light floor and nothing else in it",
+"p": 0.03
+},
+{
+"key": "swamp",
+"text": "Green standing water with lily pads, reeds and dead trees in the mist, and small lights that float in the air",
+"p": 0.03
+},
+{
+"key": "ruins",
+"text": "Broken stone columns and old paving with grass between the stones, in warm light",
+"p": 0.02
+}
+],
+"winner": "desert",
+"second": "forest",
+"state": "clear",
+"source": "jev",
+"did": "This is where it stands.",
+"part": null
+},
+{
+"id": "habitat_fits",
+"level": 2,
+"region": null,
+"ask": "Is one of these really where `creature` belongs: green standing water with lily pads, reeds and dead trees in the mist, and small lights that float in the air; pale sand in long waves, a few cactuses and rocks, a wide blue sky and dust in the wind; tall tree trunks, ferns and fallen leaves in soft green light; white ground, dark fir trees and mountain peaks, with snow falling quietly; the bottom of the sea in blue light, with corals, waving weed and rising bubbles; a dark cave with pointed stones that grow from the floor, and crystals that glow a little; broken stone columns and old paving with grass between the stones, in warm light; black rock with glowing lava between the plates, a burning mountain behind it and sparks in the air; an empty, bright room with a plain light floor and nothing else in it?",
+"options": [
+{
+"key": "no",
+"text": "No, it belongs somewhere else",
+"p": 0.57
+},
+{
+"key": "yes",
+"text": "Yes",
+"p": 0.43
+}
+],
+"winner": "no",
+"second": "yes",
+"state": "close",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "usual_size",
+"level": 2,
+"region": null,
+"ask": "Does `description` say how big the creature is as a whole, against others of its kind?",
+"options": [
+{
+"key": "unsaid",
+"text": "No",
+"p": 0.98
+},
+{
+"key": "large",
+"text": "Bigger than usual",
+"p": 0.01
+},
+{
+"key": "very_large",
+"text": "Many times bigger than usual",
+"p": 0.01
+}
+],
+"winner": "unsaid",
+"second": null,
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "usual_weight",
+"level": 2,
+"region": null,
+"ask": "Does `description` say how heavily the creature is built, against others of its kind?",
+"options": [
+{
+"key": "unsaid",
+"text": "No",
+"p": 0.99
+},
+{
+"key": "large",
+"text": "Heavier or stronger than usual",
+"p": 0.01
+}
+],
+"winner": "unsaid",
+"second": null,
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "name",
+"level": 2,
+"region": null,
+"ask": "Which of these names fits `creature` best?",
+"options": [
+{
+"key": "Acorn the Unhurried",
+"text": "Acorn the Unhurried",
+"p": 0.51
+},
+{
+"key": "Muffin of the Quiet Hours",
+"text": "Muffin of the Quiet Hours",
+"p": 0.27
+},
+{
+"key": "Old Sleet",
+"text": "Old Sleet",
+"p": 0.08
+},
+{
+"key": "Mumblepaws",
+"text": "Mumblepaws",
+"p": 0.03
+},
+{
+"key": "Baroness Ripple",
+"text": "Baroness Ripple",
+"p": 0.02
+},
+{
+"key": "Button the Unblinking",
+"text": "Button the Unblinking",
+"p": 0.02
+}
+],
+"winner": "Acorn the Unhurried",
+"second": "Muffin of the Quiet Hours",
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "rate_danger",
+"level": 2,
+"region": null,
+"ask": "How dangerous would the creature in `description` be to a person who meets it?",
+"options": [
+{
+"key": "3",
+"text": "It could seriously hurt someone",
+"p": 0.64
+},
+{
+"key": "2",
+"text": "Best kept at a distance",
+"p": 0.22
+},
+{
+"key": "0",
+"text": "Not at all: a child could sit next to it",
+"p": 0.09
+},
+{
+"key": "1",
+"text": "It might scratch or nip",
+"p": 0.05
+}
+],
+"winner": "3",
+"second": "2",
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "rate_cuddly",
+"level": 2,
+"region": null,
+"ask": "How much would people want to cuddle the creature in `description`?",
+"options": [
+{
+"key": "3",
+"text": "Most people would like to",
+"p": 0.6
+},
+{
+"key": "2",
+"text": "A careful pat, perhaps",
+"p": 0.33
+},
+{
+"key": "4",
+"text": "Impossible to stop hugging it",
+"p": 0.05
+},
+{
+"key": "0",
+"text": "Nobody would touch it",
+"p": 0.01
+},
+{
+"key": "1",
+"text": "Only on a dare",
+"p": 0.01
+}
+],
+"winner": "3",
+"second": "2",
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "rate_lunch",
+"level": 2,
+"region": null,
+"ask": "How likely is the creature in `description` to steal someone's lunch?",
+"options": [
+{
+"key": "0",
+"text": "It would never think of it",
+"p": 0.78
+},
+{
+"key": "1",
+"text": "Only if starving",
+"p": 0.17
+},
+{
+"key": "2",
+"text": "If nobody is looking",
+"p": 0.03
+},
+{
+"key": "3",
+"text": "Very likely",
+"p": 0.01
+},
+{
+"key": "4",
+"text": "The lunch is already gone",
+"p": 0.01
+}
+],
+"winner": "0",
+"second": "1",
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "rate_stare",
+"level": 2,
+"region": null,
+"ask": "How well would the creature in `description` do in a staring contest?",
+"options": [
+{
+"key": "2",
+"text": "It wins some",
+"p": 0.3
+},
+{
+"key": "3",
+"text": "It wins most",
+"p": 0.27
+},
+{
+"key": "1",
+"text": "It gets distracted quickly",
+"p": 0.24
+},
+{
+"key": "0",
+"text": "It looks away at once, or cannot see",
+"p": 0.18
+},
+{
+"key": "4",
+"text": "It has never blinked",
+"p": 0.01
+}
+],
+"winner": "2",
+"second": "3",
+"state": "flat",
+"source": "jev",
+"did": "",
+"part": null
+},
+{
+"id": "rate_guest",
+"level": 2,
+"region": null,
+"ask": "How much would the creature in `description` damage a tidy living room in one evening?",
+"options": [
+{
+"key": "4",
+"text": "There is no living room any more",
+"p": 0.58
+},
+{
+"key": "3",
+"text": "The furniture is gone",
+"p": 0.22
+},
+{
+"key": "2",
+"text": "A broken vase",
+"p": 0.1
+},
+{
+"key": "1",
+"text": "Some hair on the sofa",
+"p": 0.08
+},
+{
+"key": "0",
+"text": "It would leave it tidier",
+"p": 0.02
+}
+],
+"winner": "4",
+"second": "3",
+"state": "clear",
+"source": "jev",
+"did": "",
+"part": null
+}
+]
+}
+],
+"calls": 2,
+"ms": 641,
+"cost": 0.000405972
+}
+]

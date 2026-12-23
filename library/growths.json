@@ -1,0 +1,9 @@
+[
+ {"id": "clean", "looks": "Nothing: it is clean", "suggests": ["care", "being new"], "build": []},
+ {"id": "moss", "looks": "Moss", "suggests": ["age", "damp", "standing still"], "build": [{"do": "over", "part": "all", "value": "moss", "by": 0.3}]},
+ {"id": "frost", "looks": "Frost", "suggests": ["cold", "silence"], "build": [{"do": "over", "part": "all", "value": "frost", "by": 0.3}]},
+ {"id": "crystals", "looks": "Small crystals", "suggests": ["minerals", "magic"], "build": [{"do": "over", "part": "all", "value": "crystals", "by": 0.3}]},
+ {"id": "armour", "looks": "Plates of armour", "suggests": ["battle", "duty"], "build": [{"do": "over", "part": "all", "value": "armour", "by": 0.4}]},
+ {"id": "flowers", "looks": "Flowers", "suggests": ["spring", "mourning", "kindness"], "build": [{"do": "over", "part": "all", "value": "flowers", "by": 0.3}]},
+ {"id": "scars", "looks": "Old scars", "suggests": ["survival", "old fights"], "build": [{"do": "scars"}]}
+]

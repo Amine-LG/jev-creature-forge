@@ -9,16 +9,12 @@ import re
 
 from . import revise as R
 from .crosses import HUMAN, SPECIAL, extras, family
-from .schemes import TRUNKED
 from .revise import OWN, RHINO, Cannot, a, called, dress, need, there
-from .species import library
+from .species import having, library
 
-ELEPHANTS = tuple(sorted(TRUNKED))
-TURTLES = ("green_sea_turtle", "galapagos_tortoise", "common_box_turtle")
-NOSES = {**dict.fromkeys(ELEPHANTS, "trunk"), "giant_anteater": "snout", "aardvark": "snout", "malayan_tapir": "snout", "mallard": "bill", "platypus": "bill"}
-TUSKS = {**dict.fromkeys(ELEPHANTS, "elephant"), "walrus": "walrus", "wild_boar": "boar", "warthog": "boar", "narwhal": "narwhal"}
-BACKS = {**dict.fromkeys(TURTLES, "shell"), "nine_banded_armadillo": "shell", "dromedary": "hump", "bactrian_camel": "hump", "european_hedgehog": "quills", "crested_porcupine": "quills", "stegosaurus": "plates"}
-HUMPS = {"bactrian_camel": 2}
+# Which animal carries what stands in its own row (tools/species/rows.txt), not here.
+NOSES, TUSKS, BACKS = having("nose"), having("tusks"), having("load")
+HUMPS = {k: int(v) for k, v in having("humps").items()}
 WORDS = {"trunk": "a trunk", "snout": "a long snout", "bill": "a flat bill", "shell": "a shell", "snail": "a spiral shell", "hump": "a hump", "quills": "quills", "plates": "plates"}
 IVORY, HORN = "e6dabd", "7a6a4c"
 CARRIES = {"trunk": "owner_head", "tusks": "owner_head", "ears": "owner_head", "head": "owner_head", "horns": "owner_extras", "wings": "owner_extras", "neck": "owner_torso", "shell": "owner_torso", "mane": "owner_torso", "tail": "owner_tail", "legs": "owner_hind_limbs", "arms": "owner_front_limbs", "coat": "owner_skin"}
@@ -47,29 +43,28 @@ def put(part: str, lenders: dict, plain: str, colour: str | None):
         source, parts, plan = o.get("from"), ph["parts"], ph["plan"]; h = plan["heads"][0]; own = part in OWN and elephant(ph)
         if o.get("on") is False:
             need(ph, part, "remove")
-            if part == "shell" and plan["trunk"]["part"] == "trunk_turtle": raise Cannot("It is built into its shell, so the shell has to stay.")
+            if part == "shell" and plan["trunk"]["part"] == "trunk_turtle":
+                plan["trunk"] = {"part": "trunk_bear", "length": .8, "width": 1.0, "depth": .8, "chest": 1.0, "hips": 1.0, "arch": 0.0, "pitch": 0.0, "neck": {"length": 1.0, "girth": .8, "pitch": 0.0}, **({"owner": plan["trunk"]["owner"]} if "owner" in plan["trunk"] else {})}; return "No shell", "It was built into its shell, so I gave it a soft plain body in the same colours."
             gone = parts.pop(part, None); ph["why"].pop(part, None)
             if own: plan[OWN[part]] = 0
             return f"No {named(part, gone['kind'] if gone else OWN_KIND[part], bare=True)}", None
-        if source and source not in lenders: raise Cannot(f"{a(called(source)).capitalize()} has no {part} to lend.")
+        note = f"{a(called(source)).capitalize()} has no {part}, so I made a plain one." if source and source not in lenders and part != "tusks" else f"{a(called(source)).capitalize()} has no tusks, so I made plain ones." if source and source not in lenders else None
         kind = lenders.get(source) or o.get("kind") or plain; old = parts.get(part); name = named(part, kind)
         if own:
             if plan.get(OWN[part]) != 0: raise Cannot(f"It already has {name if kind in {'trunk', 'elephant'} or part == 'tusks' else 'a trunk'}.")
             plan.pop(OWN[part]); ph["why"][part] = []; return name.capitalize(), None
         if old and old["kind"] == kind and not source and int(o.get("n") or old.get("count") or 1) == (old.get("count") or 1): raise Cannot(f"It already has {name}.")
         trunk = plan["trunk"]["part"]
-        if part != "shell" and h["part"] == "head_arachnid": raise Cannot(f"A spider's face has no room for {name}.")
-        if part == "shell" and trunk == "trunk_turtle": raise Cannot("It already lives in a shell, and that fills its whole back.")
-        if part == "shell" and trunk in {"trunk_owl", "trunk_penguin"}: raise Cannot(f"The back of this bird cannot carry {name} yet.")
-        if part == "shell" and kind == "hump" and R.person(plan) and not plan.get("rise"): raise Cannot("An upright back cannot carry a hump yet." if R.person(plan).get("beast") else "A person's back cannot carry a hump yet.")
+        if part == "shell" and trunk == "trunk_turtle" and kind == "shell": raise Cannot("It already lives in a shell.")
+        if part == "shell" and trunk == "trunk_turtle": R.DO["shell"](ph, {"on": False})
         if part == "trunk" and h.get("beak"): h.pop("beak"); parts.pop("beak", None); ph["why"].pop("beak", None)
         row = {"kind": kind, "scale": old["scale"] if old else 1.0}
         if kind == "hump" and (o.get("n") or source in HUMPS): row["count"] = int(o.get("n") or HUMPS[source])
         if colour and kind != "hump":                                 # a trunk and a hump are skin and wear the coat around them; ivory and shell have a colour of their own
             from .phenotype import coat_of, linear
-            main = coat_of(source)["saddle"]["main"] if source and part == "shell" else linear(colour); row.update(main=[round(x, 5) for x in main], tip=[round(x * (.9 if part == "tusks" else .5), 5) for x in main], gloss=.4)
+            main = coat_of(source)["saddle"]["main"] if source in library() and part == "shell" else linear(colour); row.update(main=[round(x, 5) for x in main], tip=[round(x * (.9 if part == "tusks" else .5), 5) for x in main], gloss=.4)
         parts[part] = dress(ph, row); ph["why"][part] = []
-        return (name.capitalize() if part != "shell" or row.get("count") != 2 else "Two humps") + (f" of {a(called(source))}" if source and kind != "narwhal" else ""), None
+        return (name.capitalize() if part != "shell" or row.get("count") != 2 else "Two humps") + (f" of {a(called(source))}" if source in lenders and kind != "narwhal" else ""), note
     return do
 
 

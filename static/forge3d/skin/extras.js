@@ -1,3 +1,4 @@
+import { KIND } from './matter.js';
 // Parts that join the body at anatomy sockets: wings, horns, antlers, a crown, pincers and a scorpion's sting.
 // Plain arithmetic on typed arrays, no DOM and no three.js, so it runs in the worker with the rest of the build.
 // extras(body, phenotype) -> [{ name, pos, normal, color, tri, joints, weights, gloss, twoSided }]
@@ -102,6 +103,19 @@ function insectWing(m, put, W) {
   const vein = mul(W.main, .22), pale = mix(W.main, [.75, .82, .85], .45); arm(m, put, curve([[-.05, .02], [.02, 0], [.08, -.01]]), table([[0, .06, .05], [.5, .034, .03], [1, .010, .010]]), () => vein, 6);
   for (const [len, wide, ang, off] of [[.86, .17, .10, 0], [.60, .19, .62, -.012]]) sheet(m, (t, u, h) => { const rear = Math.sin(Math.PI * clamp(t ** .72 * .985 + .02)) ** .75, fore = .077 * Math.sin(Math.PI * clamp(t * 1.02)) ** .6, x = len * t, y = (u * (fore * 1.6 + rear * 1.25) - fore * 1.6) * wide; return put(x * Math.cos(ang) - y * Math.sin(ang), x * Math.sin(ang) + y * Math.cos(ang), off + .010 * Math.sin(u * 16) * (1 - t) + h); }, 26, 13, .0016, (t, u, r, j) => mix(pale, vein, j === 0 || j === 12 || j % 3 === 1 || r % 5 === (j & 1) * 2 ? .85 : .08 + .2 * (1 - t)));
 }
+// Clear or folded insect wings. Each kind says where its wings point (out along the wing, and back across it), and per wing: length, width,
+// how far behind the first it starts, and how its rear edge swells from the root to the tip.
+const CLEAR = {
+  clear: { out: [.74, .46, -.49], across: [.30, -.30, -.90], set: [[.86, .25, 0, 1.25], [.58, .20, .09, 1.1]] },
+  fly: { out: [.62, .20, -.76], across: [-.70, -.05, -.70], set: [[.88, .34, 0, 1.1]] },
+  long: { out: [.965, .14, .22], across: [0, -.10, -1], set: [[1.02, .155, 0, 1.35], [.96, .200, .115, .75]], sweep: -.20, net: 1 },
+  folded: { out: [.030, .015, -1], across: [.62, -.78, 0], set: [[1.02, .20, 0, 1.0]], solid: true } };
+function clearWing(m, put, W, look, [len, wide, , swell]) {
+  const main = W.main, vein = look.solid ? mul(main, .55) : mul(main, .10), film = look.solid ? main : mix(main, [.80, .86, .88], .55), rows = look.net ? 40 : 30, cols = 15, net = look.net ? 2 : 5;
+  arm(m, put, curve([[-.05, .01], [.02, .005], [.10, 0]]), table([[0, .030, .026], [.5, .022, .018], [1, .006, .005]]), () => vein, 6, 8);
+  m.loft(Array.from({ length: rows + 1 }, (_, r) => { const t = r / rows, x = Math.min(1, t * 1.0), round = x > .70 ? Math.sqrt(Math.max(0, 1 - ((x - .70) / .30) ** 2)) : 1, rear = (.16 + .84 * smooth(0, .55 / swell, x)) * round, fore = .10 * Math.sin(Math.PI * x) * round; return Array.from({ length: cols }, (_, j) => { const u = j / (cols - 1); return put(len * x, wide * (u * (rear + fore) - fore), .012 * Math.sin(u * 22) * (1 - x) - .03 * Math.sin(u * Math.PI)); }); }),
+    (t, _, r, j) => j === 0 || j === cols - 1 ? vein : look.net && j < 2 && t > .84 && t < .91 ? vein : mix(film, vein, j % 3 === 1 ? .80 : (r + (j >> 1)) % net === 0 && j < cols - 1 ? .42 : t < .04 ? .7 : .04), { closed: false });
+}
 // Butterfly wings: a great fore wing and a round hind wing, dark veins, a dark edge with a row of pale spots.
 function broadWing(m, put, W) {
   const main = W.main, dark = mul(main, .07), pale = mix(main, [.95, .92, .86], .8), bend = (t, u) => .05 * Math.sin(u * Math.PI) * t + .05 * t * t;
@@ -115,6 +129,11 @@ function broadWing(m, put, W) {
 // butterfly's nearly as high as the body is tall. An upright body keeps the size of its shoulders.
 const REACH = { insect: .60, bat: .56, feathered: .61 }, bodyLength = F => 2.35 * Math.hypot(...sub(F.chest.head, F.pelvis.head));
 function wings(body, F, W, plan) {
+  const look = W.kind === 'insect' && W.shape !== 'broad' && (CLEAR[W.shape] || CLEAR.clear); if (look) {
+    const U = body.unit, m = new Mesh(), up = F.upright > .5, k = clamp(W.scale || 1, .35, 2.2) * clamp(.8 * bodyLength(F) / .6, .92 * U, 1.40 * U), pairs = clamp(W.pairs || 1, 1, 3), from = up ? unit([.62, .06, -.78]) : F.back;
+    for (let n = 0; n < pairs; n++) for (const [i, w] of look.set.entries()) { const turned = v => up ? unit([v[0], -v[2] * .55 + v[1], v[2] * .55 - .3]) : unit(v), at = add([up ? .012 * U : Math.max(F.scapula[0] * .72, .028 * U), F.scapula[1], F.scapula[2]], F.spine, -(w[2] * k + .15 * n * U)), A = turned(add(look.out, [0, -.12 * n, (look.sweep || 0) * i])), c0 = turned(look.across), C = unit(add(c0, A, -dot(c0, A))), H = unit(cross(C, A)), o = add(surface(body, at, from, .022 * U), from, -.018 * k); clearWing(m, (s, c, h) => add(add(add(o, A, s * k), C, c * k), H, (h - .10 * s * s) * k), W, look, w); }
+    const e = m.mirror().done('wings', F.chest.i, look.solid ? .45 : 0, true); return look.solid ? e : { ...e, mat: KIND.glass };          // you see through the film between the veins
+  }
   const U = body.unit, m = new Mesh(), pairs = clamp(W.pairs || 1, 1, 3), up = F.upright > .5, broad = W.kind === 'insect' && W.shape === 'broad', need = up ? 0 : .8 * bodyLength(F) / (REACH[W.kind] || .6), k0 = clamp(W.scale || 1, .35, 2.2) * Math.max(U * .74 * (broad ? 1.1 : 1), need), H0 = plan?.heads?.[0], ears = H0 && H0.ears !== 0 && (H0.part === 'head_elephant' || H0.ears?.kind === 'elephant'), behind = ears && !up ? .42 * Math.hypot(...sub(F.chest.head, F.pelvis.head)) : 0, from = up ? unit([.62, .06, -.78]) : F.back;      // a four-legged back is open above; an upright one at the side of the shoulder blade
   for (let n = 0; n < pairs; n++) { const k = k0 * (1 - .20 * n), at = add([up ? .012 * U : Math.max(F.scapula[0] * .72, .028 * U), F.scapula[1], F.scapula[2]], F.spine, (-.02 - .15 * n) * U - behind), o = add(surface(body, at, from, .022 * U), from, -.080 * Math.min(k, .74 * U)), W0 = wingSpace(F, k, n, up ? 0 : 1), stub = Math.min(1, .5 * U / k), put = (s, c, h) => W0(o, s < 0 ? s * stub : s, c, h);      // the root stays inside the shoulder, however large the wing
     if (broad) broadWing(m, put, W); else if (W.kind === 'insect') insectWing(m, put, W); else if (W.kind === 'bat') batWing(m, put, W); else featherWing(m, put, W, 11 + n * 7, pairs > 1); }
@@ -168,6 +187,69 @@ function horns(body, F, H) {
   return (one ? m : m.mirror()).done('horns', h?.i ?? 0, H.gloss ?? .3);
 }
 
+// --- feelers -------------------------------------------------------------------------------------------------------
+// Two of them, from the brow. bend: points from the root to the tip, out to the side, up and forward; thick: girth along it.
+const FEELERS = {
+  elbowed: { bend: [[0, 0, 0], [.07, .075, .03], [.135, .115, .06], [.165, .095, .12], [.180, .045, .22], [.185, -.02, .31]], thick: [[0, .010], [.40, .008], [.46, .0105], [1, .008]], rings: 13 },
+  thread: { bend: [[0, 0, 0], [.03, .10, .10], [.08, .24, .19], [.16, .40, .24], [.27, .54, .22], [.40, .64, .13]], thick: [[0, .011], [.10, .0085], [1, .0022]], rings: 34 },
+  clubbed: { bend: [[0, 0, 0], [.045, .09, .08], [.10, .19, .16], [.165, .285, .22]], thick: [[0, .0085], [.10, .0055], [.74, .0055], [.90, .019], [1, .012]], rings: 16 },
+  feathered: { bend: [[0, 0, 0], [.06, .10, .06], [.14, .19, .09], [.23, .25, .08]], thick: [[0, .010], [1, .004]], rings: 18, comb: .085 },
+  short: { bend: [[0, 0, 0], [.010, .012, .035], [.024, .022, .075], [.045, .034, .110]], thick: [[0, .011], [.34, .013], [.44, .0032], [1, .0012]], rings: 5 } };
+function feelers(body, F, W) {
+  const U = body.unit, h = F.B.head, look = FEELERS[W.kind] || FEELERS.thread, k = clamp(W.scale || 1, .4, 2.5) * U / .75, m = new Mesh(); if (!h) return null; const s = body.sockets?.horn || add(mix(h.head, h.tail, .4), [.03 * U, .05 * U, 0]), far = body.sockets?.nose, reach = Math.hypot(...sub(h.tail, h.head)), o = add(s, unit(sub([0, h.head[1], h.head[2] + reach * .3], s)), .012 * U), line = curve(look.bend), main = W.main, pale = mix(main, [.75, .62, .45], .14), g = table(look.thick), N = W.kind === 'short' ? 12 : 26; void far;
+  const at = t => add(o, line(t), k); m.sweep(Array.from({ length: N }, (_, i) => at(i / (N - 1))), t => { const r = g(t)[0] * k * (1 + .14 * Math.sin(t * look.rings * 6.283)); return [r, r]; }, t => Math.sin(t * look.rings * 6.283) > .55 ? pale : main, { sides: 7 });
+  if (look.comb) for (let i = 2; i < 24; i++) for (const side of [1, -1]) { const t = i / 24, p = at(t), T = unit(sub(at(t + .02), p)), out = unit(cross(T, [0, 0, 1])), l = look.comb * k * Math.sin(Math.PI * clamp(t * .92 + .08)) ** .8; m.sweep([0, .5, 1].map(q => add(add(p, out, side * l * q), T, l * .55 * q)), q => [(.0042 - .003 * q) * k, (.0042 - .003 * q) * k], () => pale, { sides: 4 }); }
+  return m.mirror().done('feelers', h.i, W.gloss ?? .35);
+}
+
+// --- outer gills ----------------------------------------------------------------------------------------------------
+// Three soft stalks on each side behind the head, each with two rows of fine threads.
+function gills(body, F, W) {
+  const U = body.unit, h = F.B.head, m = new Mesh(); if (!h) return null; const k = clamp(W.scale || 1, .4, 2.5) * U, D = unit(sub(h.tail, h.head)), up = unit(cross(D, [1, 0, 0])), main = W.main, pale = mix(main, [.9, .5, .48], .35);
+  for (const [i, [rise, back, len]] of [[.62, -.34, .30], [.22, -.42, .30], [-.10, -.40, .25]].entries()) {
+    const d = unit(add(add([.80, 0, 0], up, rise), D, back)), at = add(add(h.head, D, (.030 - .020 * i) * U), up, (.030 - .034 * i) * U), o = add(surface(body, at, unit([1, .1, 0]), .016 * U), [1, 0, 0], -.012 * U), line = curve([o, add(o, d, .10 * k), add(add(o, d, .20 * k), up, .012 * k), add(add(o, d, len * k), up, .050 * k)]), L = len * k;
+    m.sweep(Array.from({ length: 15 }, (_, q) => line(q / 14)), t => { const r = (.0165 * (1 - t) ** .7 + .003) * k; return [r, r]; }, t => mix(main, pale, .3 * t), { sides: 8 });
+    for (let q = 2; q < 26; q++) for (const s of [1, -1]) { const t = q / 26, p = line(t), T = unit(sub(line(t + .02), p)), side = unit(add(mul(up, s), cross(T, up), .25)), l = .24 * L * Math.sin(Math.PI * clamp(t * .86 + .10)) ** .7; m.sweep([0, .35, .7, 1].map(v => add(add(add(p, side, s * 0 + l * v), T, l * .40 * v), up, -l * .16 * v * v)), v => { const r = (.0046 * (1 - v) + .0010) * k; return [r, r]; }, v => mix(pale, main, v * .5), { sides: 4 }); }
+  }
+  return m.mirror().done('gills', h.i, .3);
+}
+
+// --- a fan of feathers with eyes, and a crest ---------------------------------------------------------------------------
+// Long stems that rise from the root of the tail and spread into a half circle behind the body, in rows, each with an eye near its tip.
+function fan(body, F, W) {
+  const U = body.unit, m = new Mesh(), k = clamp(W.scale || 1, .4, 2) * Math.max(.80 * U, .62 * bodyLength(F)), up = F.upright > .5, o = up ? add(F.pelvis.head, [0, .04, -.10], U) : add(add(F.pelvis.head, F.back, .05 * U), F.spine, -.07 * U), Y = [0, .985, -.17], Z = [0, .17, .985], main = W.main, blue = W.tip || main, bronze = mix(main, [.42, .22, .06], .62), teal = mix(blue, [.02, .42, .44], .62), ink = mul(blue, .25), pale = mix(main, [.55, .62, .20], .45);
+  const place = (a, r, lift) => add(add(add(o, [Math.sin(a), 0, 0], r * k), Y, Math.cos(a) * r * k), Z, (lift - .22 * r * r) * k);
+  for (const [row, count, reach, size] of [[0, 23, 1.34, .108], [1, 20, 1.12, .102], [2, 17, .90, .094], [3, 14, .68, .084], [4, 10, .48, .072]]) for (let i = 0; i < count; i++) {
+    const a = ((i + .5) / count * 2 - 1) * (1.62 - .05 * row), R = reach * (1 + .02 * Math.sin(i * 7.1 + row)), lift = .016 * row + .004 * (i % 2);
+    m.sweep([.04, .35, .7, 1].map(t => place(a, R * t, lift)), t => { const r = (.0062 - .0036 * t) * k; return [r, r]; }, () => pale, { sides: 4 });
+    // the loose barbs along the stem: one narrow blade; then the eye: rings of colour in a drop
+    const blade = (c0, len, wide, z, ring) => { const n = 14, rows = ring.length, s = m.count; for (let q = 0; q < rows; q++) for (let j = 0; j < n; j++) { const w = j / n * TAU2, e = ring[q][0], x = Math.sin(w) * wide * e, y = Math.cos(w) * len * e * (Math.cos(w) < 0 ? 1.25 : 1), r = c0 + y; m.vert(place(a + x / Math.max(.2, r), r, lift + z - .010 * e * e), ring[q][1]); } for (let q = 1; q < rows; q++) for (let j = 0; j < n; j++) { const A = s + (q - 1) * n + j, B = s + (q - 1) * n + (j + 1) % n, C = s + q * n + j, D = s + q * n + (j + 1) % n; m.i.push(A, C, B, B, C, D); } };
+    blade(R * .66, R * .30, .030, .001, [[.02, pale], [.5, main], [1, mul(main, .6)]]);
+    blade(R - size * .25, size, size * .80, .006, [[.02, ink], [.26, ink], [.30, mul(blue, 1.1)], [.44, teal], [.48, teal], [.52, bronze], [.74, bronze], [.80, pale], [1, main]]);
+  }
+  return m.done('fan', F.pelvis.i, .45, true);
+}
+// The tail of any other bird: a dozen long feathers side by side, each lying a little over the next.
+function plume(body, F, W) {
+  const U = body.unit, m = new Mesh(), k = clamp(W.scale || 1, .4, 2.6) ** .8 * U, B = body.bones, tip = B.filter(b => /^tail/.test(b.name)).at(-1), o = tip ? mix(tip.head, tip.tail, .2) : add(F.pelvis.head, F.back, .05 * U), D = unit(tip ? sub(tip.tail, tip.head) : [0, -.2, -1]), Y = unit([0, D[1] * .30 - .04, Math.min(-.6, D[2])]), Z = unit(cross([1, 0, 0], Y)), n = 11, main = W.main, dark = W.tip || mul(main, .5);
+  for (let i = 0; i < n; i++) { const u = i / (n - 1) * 2 - 1, a = u * .42, L = (.40 - .05 * u * u) * k, wide = .036 * k, d = [Math.sin(a), Math.cos(a)], s = [Math.cos(a), -Math.sin(a)], at = (t, w, h) => { const l = L * (t - .22), x = d[0] * l + s[0] * w, y = d[1] * l + s[1] * w; return add(add(add(o, [x, 0, 0]), Y, y), Z, (.0045 * (Math.abs(i - 5) % 2 ? 1 : -1) + .012 * (1 - Math.abs(u))) * U - .10 * L * t * t + h); };
+    sheet(m, (t, v, h) => at(t, (v * 2 - 1) * wide * Math.min(1, .35 + 1.4 * t) * Math.sqrt(Math.max(.0004, 1 - clamp((t - .80) / .20) ** 2)), h - .004 * U * Math.abs(v * 2 - 1)), 14, 7, .0012 * U, (t, v, r, j) => mul(mix(main, dark, clamp((t - .70) / .14) * .9), j === 3 ? .62 : .86 + .14 * Math.sin((t * 40 + Math.abs(j - 3) * 2.2)))); }
+  return m.done('fan', tip?.i ?? F.pelvis.i, .15, true);
+}
+const TAU2 = Math.PI * 2;
+function crest(body, F, W) {
+  const U = body.unit, h = F.B.head, m = new Mesh(); if (!h) return null; const k = clamp(W.scale || 1, .4, 2.5) * U / .75, s0 = body.sockets?.horn || add(h.head, [0, .06 * U, 0]), s = [0, s0[1], s0[2]], D = unit(sub(h.tail, h.head));
+  for (let i = 0; i < 11; i++) { const a = (i / 10 * 2 - 1) * .62, up = unit([Math.sin(a) * .55, Math.cos(a), 0]), d = unit(add(up, D, -.35 - .25 * Math.abs(a) + .5 * ((i % 3) - 1) * .16)), L = (.098 - .018 * Math.abs(a)) * k; m.sweep([0, .3, .6, .74, .84, .93, 1].map(t => add(add(s, d, L * t - .012 * k), D, -.012 * k * t * t)), t => { const r = (t < .7 ? .0016 : .0016 + .0085 * Math.sin(clamp((t - .7) / .3) * Math.PI) ** .7) * k; return [r, r * .5]; }, t => t < .7 ? mul(W.main, .5) : W.main, { sides: 7, up: [1, 0, 0] }); }
+  return m.done('crest', h.i, .4);
+}
+
+// --- a light inside -----------------------------------------------------------------------------------------------------
+// A drop that glows, hanging on a thread from the inside of the body.
+function lamp(body, F, W) {
+  const U = body.unit, m = new Mesh(), k = clamp(W.scale || 1, .4, 2) * U, rise = sub(F.chest.head, F.pelvis.head), up = rise[1] > Math.abs(rise[2]), top = up ? F.chest.head : mix(F.chest.head, F.pelvis.head, .3), o = add(top, [0, 1, 0], .10 * U), L = .27 * k, line = [0, .3, .5, .56, .62, .70, .78, .86, .93, .98, 1].map(t => add(o, [0, -1, 0], L * t)), g = table([[0, .012], [.50, .010], [.62, .062], [.80, .098], [.93, .066], [1, .004]]);
+  m.sweep(line, t => { const r = g(t)[0] * k; return [r, r]; }, () => W.main, { sides: 16, up: [1, 0, 0] }); return { ...m.done('lamp', F.chest.i, 0), mat: KIND.energy };
+}
+
 // --- sting ---------------------------------------------------------------------------------------------------------
 // Five growing segments and a bulb with a hollow barb, arched over the back like a real metasoma.
 function sting(body, F, W) {
@@ -180,5 +262,5 @@ function sting(body, F, W) {
 
 export function extras(body, ph) {
   const P = ph?.parts || {}, F = frame(body), out = []; if (P.wings) out.push(wings(body, F, P.wings, ph.plan)); if (P.horns) out.push(horns(body, F, P.horns)); if (P.tail?.kind === 'scorpion') out.push(sting(body, F, P.tail));
-  return out;
+  if (P.feelers) out.push(feelers(body, F, P.feelers)); if (P.gills) out.push(gills(body, F, P.gills)); if (P.lamp) out.push(lamp(body, F, P.lamp)); if (P.tail?.kind === 'eyes') out.push(fan(body, F, P.tail)); if (P.tail?.kind === 'feathers') out.push(plume(body, F, P.tail)); if (P.crest) out.push(crest(body, F, P.crest)); return out.filter(Boolean);
 }

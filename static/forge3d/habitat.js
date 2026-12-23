@@ -2,7 +2,7 @@
 // drifting specks of light. All plain arithmetic into a small picture that is stretched behind the creature, so it looks
 // softly out of focus and costs a few milliseconds. It turns with the camera, and is only redrawn when the camera moves.
 import { clamp, fbm, mix, pn, random, smooth } from './skin/noise.js';
-import { LEVELS, current } from './quality.js';
+import { LEVELS, drawn as current } from './quality.js';
 export const PLACES = ['swamp', 'desert', 'forest', 'snow', 'water', 'cave', 'ruins', 'volcano', 'studio'];
 // Colours as seen on screen, 0 to 255. light: how the place colours the creature. sky, land: what shiny things reflect.
 const LOOK = {
@@ -24,7 +24,8 @@ const id = name => name + LEVELS[current()].props;          // a richer place is
 const PW = 1280, PH = 144, TOP = .40, BASE = -.05, GS = 512, SPAN = 6, places = new Map();
 const pack = (r, g, b) => 0xff000000 | clamp(b, 0, 255) << 16 | clamp(g, 0, 255) << 8 | clamp(r, 0, 255);
 // Made once per place, in small steps so the page can do it ahead of time without a hitch.
-function* making(name) { const p = { name, ...LOOK[name] }; p.ring = yield* ring(name); p.ground = yield* ground(name); yield; p.props = props(name); p.specks = specks(name); places.set(id(name), p); return p; }
+function* making(name) { const p = { name, ...LOOK[name] }; const twin = [...places.values()].find(p => p.name === name); p.ring = twin?.ring || (yield* ring(name)); p.ground = twin?.ground || (yield* ground(name));          // only plants and specks differ between qualities
+  yield; p.props = props(name); p.specks = specks(name); places.set(id(name), p); return p; }
 function placeOf(name) { let p = places.get(id(name)); if (p) return p; const steps = making(name); for (;;) { const s = steps.next(); if (s.done) return s.value; } }
 
 // --- far scenery: a ring of 360 degrees, from just below the horizon to about 23 degrees up -------------------------------
@@ -165,7 +166,7 @@ export class Habitat {
   soften(px, W, H) { const M = 0xff00ff, G = 0x00ff00, L = this.line && this.line.length >= W ? this.line : this.line = new Uint32Array(W); for (let y = 0; y < H; y++) { const o = y * W; let a = px[o], b = a; for (let x = 0; x < W - 1; x++) { const c = px[o + x + 1]; px[o + x] = 0xff000000 | ((a & M) + 2 * (b & M) + (c & M) >>> 2) & M | ((a & G) + 2 * (b & G) + (c & G) >>> 2) & G; a = b; b = c; } } L.set(px.subarray(0, W)); for (let y = 1; y < H - 1; y++) for (let x = 0, o = y * W; x < W; x++, o++) { const a = L[x], b = px[o], c = px[o + W]; L[x] = b; px[o] = 0xff000000 | ((a & M) + 2 * (b & M) + (c & M) >>> 2) & M | ((a & G) + 2 * (b & G) + (c & G) >>> 2) & G; } }
   // One prop: turned, scaled, hazed by distance, and left out when it would stand in front of the creature.
   stand(px, zb, W, H, { X, Y, Z, eye, lift, tanX, d: cd, dist }, o, P, size, fx, fy, fz, travel) {
-    let oz = o.z - (travel / size) % (FAR * 2); if (oz < -FAR) oz += FAR * 2; if (Math.hypot(o.x, oz) < o.near * .82) { const push = o.near * .82 / (Math.hypot(o.x, oz) || 1); o = { ...o, x: o.x + (o.x < 0 ? -1 : 1) * (o.near * .82 - Math.abs(o.x)) * (Math.abs(o.x) < o.near * .82 ? 1 : 0) }; void push; }
+    let oz = o.z - (travel / size) % (FAR * 2); if (oz < -FAR) oz += FAR * 2; else if (oz > FAR) oz -= FAR * 2; if (Math.hypot(o.x, oz) < o.near * .82) { const push = o.near * .82 / (Math.hypot(o.x, oz) || 1); o = { ...o, x: o.x + (o.x < 0 ? -1 : 1) * (o.near * .82 - Math.abs(o.x)) * (Math.abs(o.x) < o.near * .82 ? 1 : 0) }; void push; }
     const bx = fx + o.x * size, bz = fz + oz * size, rx = bx - eye[0], ry = fy - eye[1], rz = bz - eye[2], away = -(rx * Z[0] + ry * Z[1] + rz * Z[2]), D = cd || dist || 5, seen = smooth(away - D, .25 * size, 1.1 * size) * (1 - smooth(Math.abs(oz), FAR * .86, FAR)); if (seen < .02) return;
     const F = W / 2 / tanX, cx = W / 2, cy = H / 2 - lift * H / 2, c = Math.cos(o.yaw), s = Math.sin(o.yaw), S = o.s * size, n = o.pos.length / 3, side = (rx * X[0] + rz * X[2]) / away; if (Math.abs(side) > tanX * 1.25 + S / away) return; const T = this.tmp && this.tmp.length >= n * 3 ? this.tmp : this.tmp = new Float32Array(n * 3 + 300), p = o.pos;
     for (let i = 0; i < n * 3; i += 3) { const lx = p[i] * S, ly = p[i + 1] * S, lz = p[i + 2] * S, x = rx + lx * c + lz * s, y = ry + ly, z = rz - lx * s + lz * c, w = -(x * Z[0] + y * Z[1] + z * Z[2]), q = w > .05 ? 1 / w : 0; T[i] = cx + (x * X[0] + z * X[2]) * F * q; T[i + 1] = cy - (x * Y[0] + y * Y[1] + z * Y[2]) * F * q; T[i + 2] = q; }

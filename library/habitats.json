@@ -1,0 +1,11 @@
+[
+{"id": "swamp", "looks": "Green standing water with lily pads, reeds and dead trees in the mist, and small lights that float in the air", "good_for": ["hide what is under the surface", "keep strangers away"], "suggests": ["mist", "decay", "secrets"], "build": {"habitat": "swamp"}},
+{"id": "desert", "looks": "Pale sand in long waves, a few cactuses and rocks, a wide blue sky and dust in the wind", "good_for": ["live with almost nothing", "see far in every direction"], "suggests": ["heat", "emptiness", "endurance"], "build": {"habitat": "desert"}},
+{"id": "forest", "looks": "Tall tree trunks, ferns and fallen leaves in soft green light", "good_for": ["give shelter and food", "let things grow in peace"], "suggests": ["growth", "calm", "fairy tales"], "build": {"habitat": "forest"}},
+{"id": "snow", "looks": "White ground, dark fir trees and mountain peaks, with snow falling quietly", "good_for": ["keep something frozen and unchanged", "be alone in silence"], "suggests": ["cold", "silence", "purity"], "build": {"habitat": "snow"}},
+{"id": "water", "looks": "The bottom of the sea in blue light, with corals, waving weed and rising bubbles", "good_for": ["float without weight", "guard what has sunk"], "suggests": ["depth", "mystery", "slowness"], "build": {"habitat": "water"}},
+{"id": "cave", "looks": "A dark cave with pointed stones that grow from the floor, and crystals that glow a little", "good_for": ["hide a treasure", "sleep through a long time"], "suggests": ["darkness", "waiting", "riches"], "build": {"habitat": "cave"}},
+{"id": "ruins", "looks": "Broken stone columns and old paving with grass between the stones, in warm light", "good_for": ["remember what has been lost", "guard an old place"], "suggests": ["memory", "time", "lost greatness"], "build": {"habitat": "ruins"}},
+{"id": "volcano", "looks": "Black rock with glowing lava between the plates, a burning mountain behind it and sparks in the air", "good_for": ["forge and destroy", "test who is strong enough"], "suggests": ["fire", "anger", "power"], "build": {"habitat": "volcano"}},
+{"id": "studio", "looks": "An empty, bright room with a plain light floor and nothing else in it", "good_for": ["let nothing distract from it", "stand outside of any place"], "suggests": ["nowhere", "clarity", "plainness"], "build": {"habitat": "studio"}}
+]

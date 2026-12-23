@@ -1,167 +1,111 @@
-"""The questions themselves: sources, owners, levels, budgets and the whole-creature comparison. Answers here are authored, not Jev's."""
+"""The five rounds, made from the library alone. The answers here are made up; no question leaves the house."""
 import json
-from pathlib import Path
 
 import pytest
 
-from backend import forge
-from backend.candidates import candidates, describe, differences, doubts, pick
-from backend.crosses import OWNERS, mentions, questions, resolve
-from backend.levels import settled, target
-from backend.migrations import migrate_genome
-from backend.schema import GENES, WAVES
-from backend.species import library
-from test_scopes import ProtocolEngine, protocol  # noqa: F401  (fixture)
-from test_semantics import collect
-
-CASES = json.loads((Path(__file__).parent / "question-prompts.json").read_text())["cases"]
-CONTRACT = {
-    "body_scheme": {"standing_on_legs", "upright_two_legs", "ring_of_arms", "long_limbless", "swimmer", "stacked_torso", "winged_two_legs"},
-    "cross_kind": {"none", "stacked", "swapped", "blended"}, "cross_seam": {"neck", "shoulders", "waist", "hips", "scattered"},
-    "feature": {"eyes", "mouth", "limbs", "skin", "silhouette", "crown", "tail", "wings"},
-    "wrongness": {"nothing", "too_many", "too_still", "wrong_place", "wrong_size", "missing_part", "wrong_material"},
-    "believable": {"face", "weight_and_joints", "skin", "movement", "proportions"}}
+from backend import library as L, questions as Q
+from backend.compile import compile, rows
 
 
-def test_the_agreed_genes_exist_with_their_agreed_options():
-    for gene, options in CONTRACT.items(): assert set(GENES[gene].options) == options, gene
-    for gene in ("move_walk", "move_swim", "move_crawl", "move_fly", "cross_spread"): assert GENES[gene].primitive == "score" and len(GENES[gene].scale) == 5
-    for gene in OWNERS: assert {"human", "mix", *library()} <= set(GENES[gene].options), gene
-    assert "common_octopus" in library() and "goliath_birdeater" in library() and "human" not in library()
+def answer(asked, says):
+    """What Jev would send back: the option a test wants, else a quiet one, else the first."""
+    out = {}
+    for k, row in asked.items():
+        if isinstance(says.get(k), dict): out[k] = {"probabilities": says[k]}; continue
+        options = list(row["options"]); want = says.get(k); quiet = [o for o in (Q.UNSAID, Q.NONE) if o in options]
+        if set(options) == {Q.YES, Q.NO}: out[k] = {"noul": .9 if (want or Q.YES) == Q.YES else .1}; continue
+        pick = want if want in options else quiet[0] if quiet else options[0]; rest = .1 / max(1, len(options) - 1)
+        out[k] = {"choice": pick, "probabilities": {o: .9 if o == pick else rest for o in options}}
+    return out
 
 
-@pytest.mark.parametrize("prompt,expected", [
-    ("a human crossed with a horse", {"human", "horse"}), ("a being that is part human, part horse", {"human", "horse"}),
-    ("an owl crossed with an octopus, made of wet stone", {"great_horned_owl", "common_octopus"}),
-    ("a woman whose lower half is a giant spider", {"human", "goliath_birdeater"}),
-    ("a lion, an eagle and a snake in one body", {"lion", "golden_eagle", "boa_constrictor"}), ("a mermaid", {"human", "atlantic_salmon"}), ("a griffin", {"lion", "golden_eagle"}),
-    ("a dog with elephant ears", {"domestic_dog"}), ("something that guards a drowned church", set())])
-def test_names_in_the_words_are_found_by_code(prompt, expected):
-    assert set(resolve(prompt)[0]) == expected
+def told(description, lib=None, upto=5, **says):
+    judged = Q.begin(description); rounds = {}
+    for level in range(1, upto + 1):
+        state, asked = Q.ask(level, judged, lib)
+        judged = Q.settle(level, judged, lib)
+        if asked: rounds[level] = (state, asked); judged = Q.add(judged, asked, answer(asked, says))
+    return judged, rounds
 
 
-def test_an_animal_that_is_only_met_is_never_a_source_without_jev():
-    prompt = "a creature that would frighten a shark but comfort a child"
-    assert not any(m["sure"] for m in mentions(prompt)) and resolve(prompt)[0] == []
-    asked = questions(prompt); assert {k for k in asked if k.startswith("source_")} == {"source_0", "source_1"}
-    assert resolve(prompt, {"source_0": {"noul": .9}, "source_1": {"noul": .1}})[0] == ["great_white_shark"]
+IDEA = dict(kind="idea", purpose="guard", feeling="respect")
+CHURCH = "something that guards a drowned church"
 
 
-def test_two_answers_must_agree_before_an_unnamed_creature_becomes_an_animal():
-    prompt = "a hunter from a world with no light"
-    pick_ = lambda p: {"is_real_animal": {"noul": .51}, "which_animal": {"choice": "stag_beetle", "probabilities": {"stag_beetle": p}}}
-    assert resolve(prompt, pick_(.31))[0] == [] and resolve(prompt, pick_(.8))[0] == ["stag_beetle"]
+def test_an_idea_takes_five_rounds_and_a_wolf_two():
+    assert list(told(CHURCH, **IDEA)[1]) == [1, 2, 3, 4, 5]
+    assert list(told("a grey wolf", kind="real", group_1="dogs")[1]) == [1, 2]
+    assert list(told("half owl, half bear", kind="mixture", group_1="owls", group_2="bears")[1]) == [1, 2, 3]
 
 
-def test_a_score_is_a_level_and_never_a_fraction():
-    assert settled({"0": .0, "1": .45, "2": .1, "3": .45}, 2.4) == 3                # tie: nearer the mean
-    assert settled({"0": .5, "4": .4, "2": .1}, 1.8) == 0                            # the mean 1.8 is a level nobody chose
-    assert target((.7, .85, 1, 1.2, 1.4), 2.6) == 1.2                                # older creatures snap to a designed target
+def test_each_round_sees_what_was_decided_before():
+    _, rounds = told(CHURCH, **IDEA); essence = {"it_is_there_to", "people_should_feel", "nobody_should_forget", "people_must_believe"}
+    assert set(rounds[1][0]) == {"description"} and set(rounds[2][0]["creature"]) == essence
+    assert {"how_it_stands", "how_it_moves", "how_it_notices_the_world"} <= set(rounds[3][0]["creature"]) and "its_body" in rounds[4][0]["creature"] and rounds[5][0]["creature"]["its_parts"]
 
 
-def test_a_stacked_cross_splits_ownership_at_the_waist(protocol):
-    protocol.overrides = {"cross_kind": "stacked", "owner_head": "human", "owner_torso": "human", "owner_front_limbs": "human", "owner_hind_limbs": "horse", "owner_skin": "horse", "cross_seam": "waist", "body_scheme": "stacked_torso"}
-    done = collect(forge.generate("a human crossed with a horse"))[-1]; g = done["genome"]
-    assert g["sources"] == ["human", "horse"] and g["body_scheme"] == "stacked_torso" and g["body_plan"] == "centauroid"
-    assert (g["owner_tail"], g["owner_posture"], g["leg_count"], g["arm_count"]) == ("horse", "horse", "four", "two")
-    asked = {k: q for c in protocol.calls for k, q in c["questions"].items()}
-    assert set(asked["owner_head"]["criteria"]) == {"human", "horse", "mix"} and "none" not in asked["cross_kind"]["criteria"] and "scattered" not in asked["cross_seam"]["criteria"]
-    assert not {"primary_color", "leg_count", "surface", "display"} & set(asked)      # facts of the horse and the person
+def test_only_bodies_that_stand_the_chosen_way_are_offered():
+    way = list(L.ways("stands"))[-1]; judged, rounds = told(CHURCH, **IDEA, stands=way); offered = rounds[3][1]["body"]["options"]
+    assert offered == L.bodies({way}) and 1 < len(offered) < len(L.bodies())
 
 
-def test_parts_given_in_words_are_locked(protocol):
-    protocol.overrides = {"cross_kind": "stacked"}
-    done = collect(forge.generate("a woman whose lower half is a giant spider"))[-1]; g = done["genome"]
-    assert g["owner_hind_limbs"] == "goliath_birdeater" and g["leg_count"] == "eight" and done["explicit_constraints"]["owner_hind_limbs"]["evidence"]
+def test_the_shape_is_asked_with_the_job_that_was_chosen():
+    job = next(iter(L.jobs("back"))); _, rounds = told(CHURCH, **IDEA, job_back=job); row = rounds[4][1]["shape_back"]
+    assert job in row["ask"] and all(k in {L.OWN} or job in L.load()["backs"][k]["good_for"] for k in row["options"])
 
 
-@pytest.mark.parametrize("case", [c for c in CASES], ids=lambda c: c["id"])
-def test_no_creature_needs_more_than_five_calls(protocol, case):
-    done = collect(forge.generate(case["prompt"]))[-1]
-    assert done["type"] == "done" and len(protocol.calls) <= 5
-    assert all(q.get("criteria") is None or not isinstance(q["criteria"], dict) or len(q["criteria"]) >= 2 for c in protocol.calls for q in c["questions"].values())
-    assert set(GENES) <= set(done["genome"]) and all(float(done["genome"][k]).is_integer() for k, g in GENES.items() if g.primitive == "score")
+def test_a_part_without_a_job_is_not_asked_about_again():
+    judged, rounds = told(CHURCH, **IDEA, job_back=L.WITHOUT); assert "shape_back" not in rounds[4][1] and "fits_back" not in rounds[5][1]
 
 
-def test_state_carries_the_words_and_only_what_the_questions_need(protocol):
-    collect(forge.generate("an owl crossed with an octopus"))
-    first, second = protocol.calls[0]["state"], protocol.calls[1]["state"]
-    assert set(first) == {"description"} and second["built_from"] == ["great horned owl", "common octopus"]
-    assert set(second) <= {"description", "built_from", "already_decided"}
+def test_what_the_words_settle_is_not_a_matter_of_taste():
+    judged, rounds = told("something with antlers that guards a drowned church", **IDEA, speaks_horns="yes", kind_crown="branching", speaks_tail="no", speaks_coat="yes", colour_coat="navy")
+    assert "kind_crown" in rounds[2][1] and not {"job_crown", "job_tail"} & set(rounds[3][1]) and not {"shape_crown", "shape_tail", "colour"} & set(rounds[4][1]) and "skin" in rounds[4][1]
 
 
-def test_candidates_are_valid_different_and_only_built_from_real_doubts(protocol):
-    done = collect(forge.generate("a stealthy orange forest predator"))[-1]; g = done["genome"]
-    sure = [{**d, "probabilities": {}} for d in done["decisions"]]
-    assert candidates(g, sure, {}) == []
-    unsure = [{**d, "origin": "inferred", "probabilities": {"none": .4, "stripes": .38}} if d["gene"] == "pattern" else d for d in sure]
-    for d in unsure:
-        if d["gene"] == "pattern": d.update(value="solid", probabilities={"solid": .5, "stripes": .45})
-    assert doubts(unsure) == [("pattern", "solid", "stripes")]
-    found = candidates({**g, "pattern": "solid"}, unsure, {}); assert [c["change"] for c in found] == [{}, {"pattern": "stripes"}]
-    assert len(differences([c["sheet"] for c in found])[0]) == 1                       # Jev sees only what differs
+def test_a_number_is_found_by_code_and_what_it_counts_by_jev():
+    judged, rounds = told("a watchman with eight eyes", **IDEA, number_1="eyes", speaks_eyes="yes")
+    assert judged["numbers"] == {"number_1": 8} and '"eight"' in rounds[1][1]["number_1"]["ask"] and {"eyes", "legs", Q.NONE} <= set(rounds[1][1]["number_1"]["options"]) and "count_eyes" not in rounds[2][1]
 
 
-def test_the_first_answer_stays_unless_a_rival_clearly_wins():
-    assert pick({"probabilities": {"candidate_1": .45, "candidate_2": .5}}) == 0
-    assert pick({"probabilities": {"candidate_1": .3, "candidate_2": .6}}) == 1
+def test_nothing_is_refused():
+    assert Q.kind_of(told("asdf qwer", kind="nothing", upto=1)[0]) == Q.IDEA
 
 
-def test_a_changed_body_scheme_brings_its_own_parts(protocol):
-    from backend.candidates import rebuild
-    protocol.overrides = {"body_scheme": "swimmer"}
-    done = collect(forge.generate("something that guards a drowned church"))[-1]
-    made = rebuild(done["genome"], {"body_scheme": "standing_on_legs"}, {})
-    assert done["genome"]["leg_count"] == "none" and made["leg_count"] == "four" and made["body_plan"] == "quadruped" and made["leg_length"] == 2.0
-    assert "four legs" == describe(made)["legs"]
+def test_a_new_entry_is_asked_about_without_new_code():
+    """One entry more in the data, and nothing else: its job is offered, and then the entry itself."""
+    lib = json.loads(json.dumps(L.load())); lib["backs"]["bell_tower"] = {"id": "bell_tower", "looks": "A small tower with a bell in it", "good_for": ["call people together"], "suggests": ["church"], "attaches": ["back"], "build": [{"do": "shell", "on": True}]}
+    _, rounds = told(CHURCH, lib, **IDEA, job_back="call people together"); assert "call people together" in rounds[3][1]["job_back"]["options"] and "bell_tower" in rounds[4][1]["shape_back"]["options"]
 
 
-def test_older_creatures_gain_owners_from_their_recorded_parts():
-    new, version = migrate_genome({"concept_type": "ordinary", "species_like": "lion", "head_like": "lion", "coat_like": "lion", "limb_like": "lion", "body_plan": "quadruped", "movement": "stalk", "has_tail": True, "role": "ambusher"}, 5)
-    assert version == 6 and new["sources"] == ["lion"] and new["owner_head"] == new["owner_tail"] == "lion" and new["move_walk"] == 4.0 and new["body_scheme"] == "standing_on_legs"
+def test_the_same_answers_lead_to_the_same_questions():
+    assert told(CHURCH, **IDEA) == told(CHURCH, **IDEA)
 
 
-def test_every_authored_option_says_something_and_no_question_mentions_a_gene():
-    for gene in GENES.values():
-        q = gene.question()
-        if gene.id in CONTRACT or gene.id in OWNERS: assert q["instructions"].count("?") == 1, gene.id
-    assert sum(len(genes) for _, _, genes in WAVES) == len(GENES)
+@pytest.mark.parametrize("says", [IDEA, dict(kind="being"), dict(kind="real", group_1="horses"), dict(kind="mixture", group_1="people", group_2="farm")])
+def test_every_question_can_be_sent(says):
+    for level, (state, asked) in told("a creature", **says)[1].items():
+        size = len(json.dumps([state, Q.wire(asked)])) // 4; assert size < 16_000, (level, size)
+        for k, row in Q.wire(asked).items(): assert row["instructions"].endswith("?") and (row["type"] == "noul" or 1 < len(row["criteria"]) <= 60), k
 
 
-@pytest.mark.parametrize("prompt,scheme,legs", [("a mermaid", "swimmer", "none"), ("a naga with four arms", "long_limbless", "none"), ("a human crossed with a horse", "stacked_torso", "four")])
-def test_the_lower_animal_decides_the_scheme_of_a_stacked_body(protocol, prompt, scheme, legs):
-    protocol.overrides = {"cross_kind": "stacked", "owner_hind_limbs": resolve(prompt)[0][1]}
-    done = collect(forge.generate(prompt))[-1]
-    assert (done["genome"]["body_scheme"], done["genome"]["leg_count"]) == (scheme, legs)
-    assert "body_scheme" not in {k for c in protocol.calls for k in c["questions"]}
+def test_a_question_with_one_answer_is_written_down_and_not_asked():
+    judged, rounds = told("half owl, half bat", kind="mixture", group_1="owls", group_2="bats"); only = judged["asked"]["animal_2"]
+    assert "animal_2" not in rounds[2][1] and only["only"] and judged["answers"]["animal_2"] == {next(iter(only["options"])): 1.0}
+    row = next(r for r in rows(judged) if r["id"] == "animal_2"); assert row["source"] == "code" and row["rule"]["name"] == "only"
 
 
-def test_a_size_said_in_words_counts_as_said(protocol):
-    protocol.overrides = {"size": 4}
-    done = collect(forge.generate("a giant wolf"))[-1]; row = next(d for d in done["decisions"] if d["gene"] == "size")
-    assert row["origin"] == "explicit" and row["value"] == 4.0 and "Jev" in row["evidence"]
+def test_each_animal_gives_the_part_it_is_known_by():
+    """A man crossed with a heron: Jev gives nearly everything to the man, but the heron has to be seen."""
+    mix = dict(kind="mixture", group_1="people", group_2="birds", animal_2="grey_heron", whose_head="human", whose_legs="human", whose_body="human", stands="Upright on two legs")
+    made = compile(told("a man crossed with a heron", **mix, known_1="arms", known_2="head")[0]); g = made["genome"]; assert g["owner_head"] == "grey_heron" and g["owner_front_limbs"] == g["owner_torso"] == "human"
+    row = {r["id"]: r for r in made["rows"]}; assert row["whose_head"]["source"] == "code" and row["whose_head"]["rule"]["was"] == "human"
+    both = {"known_1": {"head": .6, "body": .4}, "known_2": {"head": .8, "legs": .2}}; g = compile(told("a man crossed with a heron", **mix, **both)[0])["genome"]; assert g["owner_head"] == "grey_heron" and g["owner_torso"] == "human"
+    said = dict(speaks_head="yes", whose_head="first"); judged = told("a heron with the head of a man", kind="mixture", group_1="people", group_2="birds", animal_2="grey_heron", known_2="head", **said)[0]; assert compile(judged)["genome"]["owner_head"] == "human"
 
 
-def test_every_way_of_life_question_still_reaches_jev(protocol):
-    """A planner default once swallowed four of them without any other test noticing."""
-    from backend.schema import LIFE_GENE_IDS
-    collect(forge.generate("something patient"))
-    assert set(LIFE_GENE_IDS) <= set(protocol.calls[0]["questions"])
-
-
-@pytest.mark.parametrize("chance", [.1, .9])
-def test_the_worst_case_still_fits_in_five_calls(protocol, chance):
-    """Doubtful names, a detail in unusual words and near ties everywhere, all in one prompt."""
-    async def undecided(self, spec, model, real=ProtocolEngine.evaluate):
-        row = await real(self, spec, model)
-        for key, answer in row["response"]["answers"].items():
-            q = spec["questions"][key]
-            if key.startswith("source_"): answer["noul"] = chance
-            elif q["type"] == "choice" and key != "best":
-                a, b = list(q["criteria"])[:2]; answer.update(choice=a, probabilities={a: .5, b: .49})
-        return row
-    protocol.evaluate, original = undecided, protocol.evaluate
-    try: done = collect(forge.generate("a creature with a turquoise tail that would frighten a shark but comfort a child"))[-1]
-    finally: protocol.evaluate = original
-    assert done["type"] == "done" and len(protocol.calls) <= 5
-    assert not any(c["id"] == "wave-1-concept" for c in protocol.calls)          # everything about its life fits in the first call
+def test_another_early_answer_starts_the_later_rounds_again():
+    judged, _ = told(CHURCH, **IDEA); again, last = Q.back_to(judged, "purpose", "comfort")
+    assert last == 1 and {row["level"] for row in again["asked"].values()} == {1} and Q.won(again, "purpose") == "comfort"
+    state, _ = Q.ask(2, again); assert state["creature"]["it_is_there_to"] == L.load()["purposes"]["comfort"]["looks"]
+    with pytest.raises(KeyError): Q.back_to(judged, "purpose", "no such purpose")

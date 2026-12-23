@@ -1,0 +1,20 @@
+[
+ {"id": "guard", "looks": "Guard a place, a thing or someone"},
+ {"id": "hunt", "looks": "Hunt and catch others"},
+ {"id": "comfort", "looks": "Comfort someone who is sad, small or alone"},
+ {"id": "warn", "looks": "Warn of something that is coming"},
+ {"id": "guide", "looks": "Lead others along the right way"},
+ {"id": "carry", "looks": "Carry heavy loads or travellers"},
+ {"id": "gather", "looks": "Gather things and keep them"},
+ {"id": "tend", "looks": "Look after a place or a machine and keep it working"},
+ {"id": "grow", "looks": "Make things grow or heal"},
+ {"id": "play", "looks": "Play and make others laugh"},
+ {"id": "chase", "looks": "Drive others on and give them no rest"},
+ {"id": "burden", "looks": "Weigh on others and slow them down"},
+ {"id": "destroy", "looks": "Break or burn what stands in its way"},
+ {"id": "trick", "looks": "Deceive and confuse others"},
+ {"id": "wait", "looks": "Wait for something or someone, for a very long time"},
+ {"id": "seek", "looks": "Search for something it has lost"},
+ {"id": "remember", "looks": "Keep alive the memory of what is gone"},
+ {"id": "live", "looks": "Nothing special: it eats, rests and lives its own life"}
+]

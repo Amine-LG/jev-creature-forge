@@ -12,7 +12,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from backend.phenotype import build, linear, COLORS
-from backend.revise import PARTS, there, valid
+from backend.revise import beside, PARTS, there, valid
 from backend.special import WORDS
 
 HERE = Path(__file__).parent / "fixtures"
@@ -76,15 +76,17 @@ def part_at(path: tuple, before: dict, after: dict) -> str:
         if len(path) < 3 or len(before["plan"]["limbs"]) != len(after["plan"]["limbs"]): return "limbs"
         rows = [w["plan"]["limbs"][path[2]] for w in (before, after) if path[2] < len(w["plan"]["limbs"])]
         return "fin" if rows[0]["part"] == "flipper" else "arms" if rows[0]["role"] == "arm" else "feet" if path[-1] == "foot" else "legs"
-    if key == "tail": return "fin" if path[-1] == "fin" else "tail"
+    if key == "tail": return "fin" if path[-1] in {"fin", "fan"} else "tail"                                          # the fan at the end of a tail is a fin
     if key in {"nose", "tusks"}: return {"nose": "trunk"}.get(key, key)
     if key == "back" and {json.dumps(b, sort_keys=True) for b in before["plan"]["back"] if b["kind"] not in WORDS} == {json.dumps(b, sort_keys=True) for b in after["plan"]["back"] if b["kind"] not in WORDS}: return "shell"
     if key == "back": return "back" if any(b["kind"] != "sail" for w in (before, after) for b in w["plan"]["back"]) else "fin"
-    return {"ring": "legs", "stand": "legs", "relief": "coat"}[key]
+    return {"ring": "legs", "stand": "legs", "swims": "legs", "swim": "legs", "float": "legs", "fins": "fin", "relief": "coat"}[key]
 
 
 INSIDE = {"head": {"trunk", "tusks", "head", "muzzle", "eyes", "ears", "beak"}, "muzzle": {"muzzle", "beak"}, "neck": {"neck", "mane"}, "mane": {"mane", "neck"}, "body": {"body", "belly", "back", "shell"}, "legs": {"legs", "feet", "limbs"}, "arms": {"arms", "limbs"}, "feet": {"feet"}, "tail": {"tail"}, "beak": {"beak", "muzzle"}, "fin": {"fin", "limbs"}, "eyes": {"eyes"}}
 WIDER = {("body", "replace"): {"neck"}, ("feet", "replace"): {"legs", "limbs"}, ("body", "resize"): set(), ("belly", "resize"): {"body"}, ("tail", "remove"): {"fin"}, ("tail", "replace"): {"fin"}, ("neck", "replace"): {"body"}, ("trunk", "replace"): {"beak", "muzzle"}}      # a trunk takes the place of a beak
+CLOSEST = {("belly", "remove"): {"body"}, ("muzzle", "resize"): {"trunk"}, ("muzzle", "replace"): {"trunk"}, ("wings", "remove"): {"body", "neck"}, ("beak", "resize"): {"head"}, ("beak", "remove"): {"head", "ears"}, ("fin", "resize"): {"tail"}, **{("feet", a): {"arms"} for a in ACTIONS}}      # only together with a sentence that says it
+GROWN = {"trunk": {"beak", "muzzle"}, "feet": {"legs", "limbs", "fin"}, "legs": {"fin"}}                    # what comes along when a part grows that was not there
 
 
 def allowed(case: dict, before: dict) -> set[str]:
@@ -101,15 +103,19 @@ def test_an_order_changes_its_own_part_and_nothing_else(case):
         assert not changed and row["note"].strip().endswith((".", "?")) and len(row["note"]) < 160; return
     assert changed, "said it was done, but nothing is different"
     if part == "coat": return
-    fine = allowed(case, before); assert {part_at(p, before, after) for p in changed} <= fine, sorted((part_at(p, before, after), p) for p in changed if part_at(p, before, after) not in fine)[:8]
+    if part in {"legs", "feet"} and beside(before) and not beside(after): assert "side fins made room" in row["note"]              # what goes for it is said
+    fine = allowed(case, before) | (CLOSEST.get((part, case["action"]), set()) if row["note"] else set()) | (GROWN.get(part, set()) if not there(before, part) else set()); assert {part_at(p, before, after) for p in changed} <= fine, sorted((part_at(p, before, after), p) for p in changed if part_at(p, before, after) not in fine)[:8]
 
 
 @pytest.mark.parametrize("base", BASES)
 @pytest.mark.parametrize("part", PARTS)
-def test_a_part_that_is_there_takes_a_colour_a_material_and_a_covering(base, part):
+def test_every_part_takes_a_colour_a_material_and_a_covering_and_grows_when_it_is_missing(base, part):
     before, _ = creature(base)
     for action in ("recolour", "material", "covering"):
-        _, report = creature(base, order(part, action)[0]); assert report[-1]["done"] == there(before, part), (action, report[-1]["note"])
+        after, report = creature(base, order(part, action)[0]); row = report[-1]
+        if not row["done"] and part in {"trunk", "tusks"} and "face has no room" in row["note"]: continue                     # special.py: the face of a spider
+        if not row["done"] and part == "shell" and "back of this bird" in row["note"]: continue                               # special.py: the back of an owl
+        assert row["done"] and (there(after, part) or "tips of its arms" in row["note"]) and (there(before, part) or row["note"]), (action, row["note"])
 
 
 def dump(folder: Path) -> None:

@@ -7,7 +7,7 @@ Owner 0 is the lower or carrying animal, owner 1 the other one; the skin uses it
 from __future__ import annotations
 
 from .crosses import HUMAN, MIX, family
-from .species import library
+from .species import having, library
 from .levels import target
 
 NOBODY = {None, "none", MIX}
@@ -16,9 +16,9 @@ SPREAD = (.10, .16, .26, .42, .70)                    # how far one coat reaches
 RISE = {"equine": 1.42, "ungulate": 1.30, "feline": 1.34, "canine": 1.30, "bear": 1.46}         # an upper body whose shoulders suit the chest it grows from
 HARD = {"arachnid", "crustacean", "insect"}                       # animals that wear their skeleton outside
 MUZZLES = {"crocodilian": "crocodile", "serpent": "serpent", "squamate": "serpent"}                # families whose head is sculpted from code
-LEAPERS = {"red_kangaroo"}          # library animals that stand and travel on two long hind feet; a koala is a marsupial too, but climbs
-TRUNKED = {"african_elephant", "asian_elephant", "woolly_mammoth"}                                    # library animals with a trunk for a nose: rhinoceros and hippopotamus share the family, not the nose
-OWLS = {"barn_owl", "great_horned_owl", "snowy_owl"}
+LEAPERS = frozenset(having("stance"))                                       # animals that stand and travel on two long hind feet
+TRUNKED = frozenset(k for k, v in having("nose").items() if v == "trunk")
+OWLS = frozenset(having("figure"))                                          # birds whose head and folded body are sculpted in one piece
 
 
 def owner(a, part: str) -> str | None:
@@ -83,7 +83,7 @@ def hard_bodied(plan: dict, a, state: dict) -> None:
     old = [l for l in plan["limbs"] if l["role"] == "leg"]; trunk = plan["trunk"]; bulk = trunk.get("width", 1.0) if natural else a.factor("bulk") * a.factor("torso_width") ** .5; owner_ = old[0].get("owner", 0) if old else 0
     if mine or below in HARD:
         plan["limbs"] = [{"part": "fore_arthropod", "at": round(1 - i / max(1, pairs - 1), 3), "role": "leg", "length": round((1.0 if mine else .92) * a.factor("leg_length") * {"insect": .84, "crustacean": .92}.get(kind, 1.0) * (.86 if sting else 1), 3), "thick": round({"insect": .72, "crustacean": 1.25}.get(kind, 1.0) * a.factor("bulk") ** .5, 3), "foot": 1, "splay": 0.0, "spread": 1.0, "owner": owner_} for i in range(pairs)] + [l for l in plan["limbs"] if l["role"] != "leg" and not mine]
-    if (kin["front_limbs"] == "crustacean" or sting) and not rise: plan["limbs"].append({"part": "arm_pincer", "at": 1.0, "role": "arm", "length": round(1.0 * a.factor("arm_length"), 3), "thick": 1.9 if kind == "crustacean" else 1.0, "foot": 1, "spread": 1.0}); a.because("legs", "Two arms that end in pincers", "arm_count")
+    if (kin["front_limbs"] == "crustacean" or sting) and not rise: plan["limbs"].append({"part": "arm_pincer", "at": 1.0, "role": "arm", "length": round(1.0 * a.factor("arm_length"), 3), "thick": 1.35 if kind == "crustacean" else .92, "foot": 1, "spread": 1.0}); a.because("legs", "Two arms that end in pincers", "arm_count")
     if not mine and below in HARD and plan["trunk"]["part"].startswith("trunk_") and not rise:          # a warm body on hinged legs: its head stands up in front, or the legs are all one sees
         head = plan["heads"][0]; neck = trunk["neck"]; neck.update(pitch=round(max(neck.get("pitch", 0), .30), 3), length=round(neck.get("length", 1.0) * 1.1, 3))
         if head["part"] not in {"head_human", "head_woman"}: head["size"] = round(head.get("size", 1.0) * 1.28, 3)

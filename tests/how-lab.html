@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>How lab</title><meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="/static/ui/page.css"><link rel="stylesheet" href="/static/ui/tree/tree.css"><link rel="stylesheet" href="/static/ui/how/how.css">
+<style>body{display:block;padding:0;background:linear-gradient(var(--high),var(--low))}#start{position:fixed;left:30px;top:30px;min-height:48px;padding:0 18px;border-radius:16px;background:var(--wall);color:var(--text)}</style>
+<body><button id="start">How Jev made this</button><div id="tree"></div><div id="how"></div>
+<script type="module">
+import { mountHow } from '/static/ui/how/index.js'; import { mountTree } from '/static/ui/tree/index.js'; import { theme, css } from '/static/ui/accent.js';
+const log = [], data = await (await fetch('/tests/fixtures/rows.json')).json(), state = { ...data, change: null }, note = k => (...a) => { log.push([k, ...a]); };
+const how = mountHow(document.getElementById('how'), { onLight: note('light'), onUndo: note('undo'), onReplay: note('replay'), onSpace: note('space'), onClose: note('close'), onWhatIf: async o => { log.push(['whatif', o]); await new Promise(ok => setTimeout(ok, 120)); if (window.lab.fail) throw new Error('This one could not be built.'); } });
+document.getElementById('start').addEventListener('click', () => how.open(state)); const colour = (hue, chroma, light) => Object.entries(css(theme({ hue, chroma, light }))).forEach(([k, v]) => document.documentElement.style.setProperty(k, v)); colour(245, .11, .4);
+window.lab = { how, log, data, state, colour, tree: mountTree(document.getElementById('tree')) };
+</script></body></html>

@@ -1,0 +1,39 @@
+// What hangs from a head and is too thin for the skin itself: feelers, an angler's lure, the arms of a squid, the threads of a jellyfish.
+// Data in the plan: plan.heads[n].feelers = [{ kind, count, length, thick, curl, tip }]. Every one is a closed tapering limb with its own chain of bones,
+// rooted under the skin of whatever head it stands on.
+import { merge, REGION, Sheet, stalk } from './grown.js';
+import { outward } from './flesh.js';
+import { add, cross, dot, len, mix, mul, sub, unit } from './pose.js';
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+export function feelers(list, { m, h1, tip, eyes, F, U, bones, bone, tag, seed = 1 }) {
+  const out = [], X = unit(cross([0, 1, 0], F)), Y = [0, 1, 0], e = eyes[0] ? sub(eyes[0].at, h1) : [.06 * U, .03 * U, .06 * U], ex = Math.abs(dot(e, X)), at = (x, y, z) => add(add(add(h1, X, x), Y, y), F, z), ez = dot(e, F), ey = e[1], S = Math.max(.6, len(sub(tip, h1)) / (.25 * U));
+  const skin = (c, d) => { d = unit(d); return add(c, d, outward([m], c, d, 2)); }, make = (name, points, radius, K, extra = {}) => { const g = stalk({ points, radius, bones, parent: bone, name: name + tag, K, regions: ['bridge', 'forehead', 'tail_tip'], sides: 10, n: 34, ...extra }); g.kind = name.replace(/[#.].*/, ''); out.push(g); return g; };
+  for (const [k, D] of list.slice(0, 4).entries()) {
+    const L = (D.length ?? .3) * U, r = (D.thick ?? .010) * U, taper = t => { const w = r * (1 - t) ** .7 + .0016 * U; return [w, w]; };
+    if (D.kind === 'lure') {                                     // a rod on the forehead that carries a light before the mouth
+      const p = skin(at(0, ey, ez * .8), add(mul(F, .45), Y)), pts = [add(p, unit(sub(p, h1)), -.03 * U), p, add(add(p, Y, L * .38), F, L * .10), add(add(p, Y, L * .52), F, L * .52), add(add(p, Y, L * .26), F, L * .86)];
+      make(`lure#${k}`, pts, t => { const b = t > .84 ? Math.sin(Math.PI * clamp((t - .84) / .16, 0, 1)) ** .6 * .026 * U : 0, w = Math.max(r * (1 - .55 * t), b) * (t > .995 ? .3 : 1); return [w, w]; }, 6, { n: 60 });
+    } else if (D.kind === 'antenna') {                           // a pair in front of the eyes: up, out, and back in a long bow
+      for (const s of [1, -1]) { const p = skin(at(ex * .45, ey * .6, ez), add(mul(F, 1), Y, D.low ?? .2)), o = q => add(add(add(p, X, q[0] * L), Y, q[1] * L), F, q[2] * L), side = q => { const d = dot(sub(q, h1), X); return s > 0 ? q : add(q, X, -2 * d); }; make(`antenna#${k}${s > 0 ? '.L' : '.R'}`, [add(p, unit(sub(p, h1)), -.02 * U), p, o([.06, .10, .10]), o([.20, .28, .16]), o([.42, .42, .02]), o([.62, .44, -.26]), o([.76, .36, -.56])].map(side), taper, 7, { n: 44 }); }
+    } else if (D.kind === 'arms') {                              // arms round the mouth, two long ones with a club between them
+      const c = at(0, dot(sub(tip, h1), Y) * .8, len(sub(tip, h1)) * .55), n = D.count ?? 8, ring = Math.max(.018 * U, Math.min(ex * .72, outward([m], c, X) * .72)); for (let i = 0; i < n + (D.clubs ?? 0); i++) {
+        const club = i >= n, a = club ? (i - n ? Math.PI : 0) - .32 * (i - n ? -1 : 1) : (i + .5) / n * 2 * Math.PI, R = [Math.cos(a), Math.sin(a)], long = L * (club ? 1.75 : .92 + .10 * Math.sin(i * 2.4 + seed)), w = r * (club ? .62 : 1), o = (q, b) => add(add(add(c, X, R[0] * q), Y, R[1] * q - (D.hang ?? 0) * b * b / L), F, b), wav = .045 * L * Math.sin(i * 1.9 + seed), P = [o(ring * .7, -.02 * U), o(ring, .04 * U), o(ring * 1.35 + .02 * L, long * .30), o(ring * 1.5 + .05 * L + wav, long * .55), o(ring * 1.3 + .04 * L - wav, long * .80), o(ring * 1.1 + .10 * L + wav, long)];
+        const T = club ? t => { const v = w * (t < .74 ? 1 - .35 * t : .74 + 1.15 * Math.sin(Math.PI * clamp((t - .74) / .28, 0, 1)) ** .8) * (t > .97 ? Math.max(.1, (1 - t) / .03) : 1); return [v * (t > .74 ? 1.25 : 1), v]; } : t => { const v = w * ((1 - t) ** .85 + .05); return [v, v]; }; const g = make(`arms#${k}.${i}`, P, T, 7, { n: club ? 60 : 42, sides: 12, regions: ['bridge', 'muzzle', 'tail_tip'] }); cups(g, w, c, F, club, T, U);
+      }
+    } else if (D.kind === 'ribbons') {                           // soft frilled arms under a bell: flat bands that ripple, wide above and thin below
+      const n = D.count ?? 4, top = add(h1, Y, -.02 * U); for (let i = 0; i < n; i++) { const a = (i + .5) / n * 2 * Math.PI, u = [Math.cos(a), 0, Math.sin(a)], v = [-u[2], 0, u[0]], long = L * (.84 + .16 * Math.sin(i * 2.3 + 1)), P = Array.from({ length: 9 }, (_, j) => { const t = j / 8; return add(add(add(top, Y, -t * long), u, (.030 + .035 * Math.sin(t * 2.2)) * U + .014 * U * Math.sin(j * 2.1 + i)), v, .030 * U * Math.sin(j * 1.7 + i * 1.9) * t); }); make(`ribbons#${k}.${i}`, P, t => { const w = r * (1 - t) ** .6 * (1 + .30 * Math.sin(t * 62 + i)) + .002 * U; return [w, .0045 * U * (1 - .5 * t) + .002 * U * Math.abs(Math.cos(t * 62 + i))]; }, 7, { sides: 12, n: 84, first: u }); }
+    } else if (D.kind === 'threads') {                           // from the rim of a bell or the edge of a jaw, straight down and lightly waved
+      const n = D.count ?? 20, low = m.pos.reduce((v, y, i) => i % 3 === 1 && y < v ? y : v, 9), mid = [0, 0, 0]; let c = 0, y0 = D.low ?? null, big = 0; for (let i = 0; i < m.pos.length; i += 3) { if (m.pos[i + 1] < h1[1] - .02 * U && !eyes.length) continue; mid[0] += m.pos[i]; mid[2] += m.pos[i + 2]; c++; } mid[0] /= c || 1; mid[2] /= c || 1; void low; void y0; const edge = Array.from({ length: n }, () => null);
+      for (let i = 0; i < m.pos.length; i += 3) { const q = [m.pos[i] - mid[0], m.pos[i + 1], m.pos[i + 2] - mid[2]], d = Math.hypot(q[0], q[2]), j = Math.floor((Math.atan2(q[2], q[0]) / (2 * Math.PI) + 1) * n) % n; if (!edge[j] || d > edge[j].d) edge[j] = { d, y: q[1], a: Math.atan2(q[2], q[0]) }; big = Math.max(big, d); } void big;
+      edge.forEach((q, i) => { if (!q) return; const u = [Math.cos(q.a), 0, Math.sin(q.a)], v = [-u[2], 0, u[0]], long = L * (.72 + .28 * Math.abs(Math.sin(i * 2.7 + 1))), P = [0, .06, .3, .55, .8, 1].map((t, j) => add(add([mid[0] + u[0] * q.d * (.93 - .16 * t), q.y + .012 * U - t * long, mid[2] + u[2] * q.d * (.93 - .16 * t)], v, j > 1 ? .05 * L * Math.sin(j * 1.7 + i * 1.3) : 0), u, j > 1 ? .035 * L * Math.cos(j * 2.1 + i) : 0)); make(`threads#${k}.${i}`, P, t => { const w = r * (1 - .75 * t); return [w, w]; }, 5, { sides: 6, n: 22 }); });
+    }
+  }
+  return out;
+}
+// Suckers on the inner side of an arm: small cups in one row, or crowded on a club.
+function cups(g, w, c, F, club, T, U) {
+  const S = new Sheet(), n = g.path.length, K = g.ids.length; let t = club ? .76 : .10; while (t < .95) { const i = Math.min(n - 2, Math.round(t * (n - 1))), p = g.path[i], d = unit(sub(g.path[i + 1], p)), q = sub(p, c), axis = add(c, F, dot(q, F)), N0 = sub(axis, p), N = unit(sub(N0, mul(d, dot(N0, d)))), B = cross(d, N), R = T(t)[1], r = Math.max(.0016 * U, R * .42), o = add(p, N, R * .90), id = g.ids[Math.min(K - 1, Math.floor(t * K))]; if (!isFinite(N[0])) break;
+    const row = (rr, h) => Array.from({ length: 7 }, (_, j) => { const a = j / 7 * 2 * Math.PI; return S.point(add(add(add(o, d, Math.cos(a) * rr * r), B, Math.sin(a) * rr * r), N, h * r), { region: REGION.belly, region2: REGION.pad, mixr: .5, dir: d, ao: rr < .7 ? .5 : .95, bones: [[id, 1]] }); }), rows = [row(.8, -.3), row(1, .3), row(.6, .35)], mid = S.point(add(o, N, .05 * r), { region: REGION.belly, region2: REGION.pad, mixr: .7, dir: d, ao: .4, bones: [[id, 1]] });
+    for (let y = 1; y < 3; y++) for (let j = 0; j < 7; j++) { const a = rows[y - 1][j], b = rows[y - 1][(j + 1) % 7], e = rows[y][j], f = rows[y][(j + 1) % 7]; S.t.push(a, b, e, b, f, e); } for (let j = 0; j < 7; j++) S.t.push(rows[2][j], rows[2][(j + 1) % 7], mid); t += Math.max(.022, 2.3 * r / (n * len(sub(g.path[1], g.path[0])))); } if (S.v.length) g.mesh = merge([g.mesh, S.build()]);
+}
+void mix;

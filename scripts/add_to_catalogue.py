@@ -29,6 +29,35 @@ def has_key(value) -> bool:
     return isinstance(value, list) and any(map(has_key, value))
 
 
+def facts(line) -> dict | None:
+    """The one line of facts: which model, how many calls, how long, what it cost."""
+    if not isinstance(line, dict):
+        return None
+    return {"model": line["model"][:60] if isinstance(line.get("model"), str) else ""} | {k: line[k] if isinstance(line.get(k), (int, float)) else None for k in ("calls", "ms", "cost")}
+
+
+def branches(tree) -> list[dict]:
+    """Jev's questions and answers, only their known fields: rows as in ARCHITECTURE.md, and the older items."""
+    words = lambda v, n: v[:n] if isinstance(v, str) else ""
+    number = lambda v: v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+    key = lambda v: str(v)[:200] if isinstance(v, (str, int, float)) else ""
+
+    def option(o):
+        return o[:300] if isinstance(o, str) else {"key": key(o.get("key")), "text": words(o.get("text"), 300), "p": number(o.get("p"))}
+
+    def item(i: dict) -> dict:
+        row = {"id": words(i.get("id"), 60), "ask": words(i.get("ask"), 400), "options": [option(o) for o in i.get("options") or [] if isinstance(o, (str, dict))][:250],
+               "source": i.get("source") if i.get("source") in {"jev", "words", "tap", "code"} else "code"}
+        if "winner" in i:
+            return row | {"level": number(i.get("level")), "region": words(i.get("region"), 40) or None, "winner": key(i["winner"]), "second": key(i.get("second")) or None,
+                          "state": i.get("state") if i.get("state") in {"clear", "close", "flat"} else "clear", "did": words(i.get("did"), 400), "part": words(i.get("part"), 40) or None}
+        return row | {"more": number(i.get("more")) or 0, "value": words(i.get("value"), 200), "sure": number(i.get("sure")), "second": words(i.get("second"), 200) or None}
+
+    levels = [s for s in tree if isinstance(s, dict)][:12] if isinstance(tree, list) else []
+    return [{"level": number(s.get("level")), "stage": words(s.get("stage"), 40), "title": words(s.get("title"), 80),
+             "items": [item(i) for i in s.get("items") or [] if isinstance(i, dict)][:150]} for s in levels]
+
+
 def read(path: Path) -> dict:
     try:
         if path.stat().st_size > 10_000_000: raise Refused("The file is too large for one creature.")
@@ -39,7 +68,7 @@ def read(path: Path) -> dict:
     prompt, name = data.get("prompt"), data.get("name") or ""
     if not isinstance(prompt, str) or not 2 <= len(prompt.strip()) <= 1000 or not isinstance(name, str) or len(name) > 120: raise Refused("The creature has no usable prompt or name.")
     landed = [{"text": str(x["text"])[:300], "sure": x.get("sure")} for x in data.get("landed") or [] if isinstance(x, dict) and x.get("text") and isinstance(x.get("sure"), (int, float, type(None)))][:60]
-    return {"prompt": prompt, "name": name, "genome": data.get("genome"), "decisions": data.get("decisions") or [], "landed": landed, "picture": data.get("picture") or ""}
+    return {"prompt": prompt, "name": name, "genome": data.get("genome"), "decisions": data.get("decisions") or [], "landed": landed, "tree": branches(data.get("tree")), "facts": facts(data.get("facts")), "picture": data.get("picture") or ""}
 
 
 def built(row: dict) -> dict:
@@ -78,7 +107,7 @@ def add(path: Path, gallery: Path) -> str:
     else:
         while (gallery / f"{slug}.json").exists(): slug, n = f"{base}-{n}", n + 1
     entry = {"id": f"ready-{slug}", "file": f"{slug}.json", "prompt": row["prompt"], "name": row["name"], "picture": f"/static/gallery/{slug}-small.{kind}"}
-    (gallery / f"{slug}-small.{kind}").write_bytes(raw); (gallery / f"{slug}.json").write_text(json.dumps({"id": entry["id"], **{k: row[k] for k in ("prompt", "name", "genome", "decisions", "phenotype", "explain", "landed")}}, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    (gallery / f"{slug}-small.{kind}").write_bytes(raw); (gallery / f"{slug}.json").write_text(json.dumps({"id": entry["id"], **{k: row[k] for k in ("prompt", "name", "genome", "decisions", "phenotype", "explain", "landed", "tree", "facts")}}, ensure_ascii=False, separators=(",", ":")), "utf-8")
     write(gallery, [entry if r is old else r for r in rows] if old else [*rows, entry]); return f"{'Replaced' if old else 'Added'}: {row['name']} (\"{row['prompt'][:70]}\"). {len(rows) + (not old)} creatures are in the catalogue."
 
 

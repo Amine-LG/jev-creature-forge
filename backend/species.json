@@ -3895,7 +3895,14 @@
    "pupil": "horizontal"
   },
   "axes": {
-   "horns": "short"
+   "like": "equine:equine:ungulate",
+   "horns": "short",
+   "form": ":bovine",
+   "neck_length": 0.62,
+   "neck_thickness": 1.5,
+   "leg_length": 0.84,
+   "bulk": 1.3,
+   "head_size": 1.15
   },
   "regions": {},
   "ecology": {
@@ -3956,7 +3963,13 @@
    "pupil": "horizontal"
   },
   "axes": {
-   "horns": "cow"
+   "like": "equine:equine:ungulate",
+   "horns": "cow",
+   "form": ":bovine",
+   "neck_length": 0.72,
+   "neck_thickness": 1.28,
+   "leg_length": 0.9,
+   "bulk": 1.18
   },
   "regions": {},
   "ecology": {
@@ -4020,7 +4033,12 @@
    "pupil": "horizontal"
   },
   "axes": {
-   "horns": "cow"
+   "like": "equine:equine:ungulate",
+   "horns": "cow",
+   "form": ":bovine",
+   "neck_length": 0.75,
+   "neck_thickness": 1.15,
+   "bulk": 1.05
   },
   "regions": {},
   "ecology": {
@@ -4499,7 +4517,9 @@
    "iris": "1a100a",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "figure": "owl"
+  },
   "regions": {},
   "ecology": {
    "habitat": "grassland",
@@ -4558,7 +4578,8 @@
    "pupil": "round"
   },
   "axes": {
-   "ear_tuft": 1.0
+   "ear_tuft": 1.0,
+   "figure": "owl"
   },
   "regions": {},
   "ecology": {
@@ -4617,7 +4638,9 @@
    "iris": "e8c030",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "figure": "owl"
+  },
   "regions": {},
   "ecology": {
    "habitat": "tundra",
@@ -4737,7 +4760,8 @@
   "axes": {
    "beak": 1.25,
    "hook": 1.0,
-   "tail_length": 2.2
+   "tail_length": 2.2,
+   "bill": "e6dccb"
   },
   "regions": {},
   "ecology": {
@@ -4865,7 +4889,8 @@
    "leg_thickness": 0.6,
    "head_size": 0.75,
    "beak": 1.3,
-   "hook": 1.0
+   "hook": 1.0,
+   "bill": "e79a9a"
   },
   "regions": {},
   "ecology": {
@@ -5181,7 +5206,8 @@
    "leg_length": 0.7,
    "head_size": 0.75,
    "beak": 1.1,
-   "hook": 0.0
+   "hook": 0.0,
+   "bill": "dd6a26"
   },
   "regions": {},
   "ecology": {
@@ -5226,7 +5252,7 @@
     "d8d3ca",
     "e07a28",
     "1f5a3a",
-    "d8c040",
+    "24603e",
     "0",
     "e8e4dc",
     "17130f"
@@ -5245,7 +5271,9 @@
    "leg_length": 0.6,
    "head_size": 0.95,
    "beak": 1.3,
-   "hook": 0.0
+   "hook": 0.0,
+   "bill": "d9b13a",
+   "nose": "bill"
   },
   "regions": {},
   "ecology": {
@@ -5371,7 +5399,8 @@
   "axes": {
    "beak": 3.2,
    "hook": 0.4,
-   "head_size": 0.95
+   "head_size": 0.95,
+   "bill": "e8862a"
   },
   "regions": {},
   "ecology": {
@@ -5425,7 +5454,9 @@
    "iris": "5a3418",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": ":ape"
+  },
   "regions": {},
   "ecology": {
    "habitat": "forest",
@@ -5479,7 +5510,9 @@
    "iris": "4a2a14",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": ":ape"
+  },
   "regions": {},
   "ecology": {
    "habitat": "forest",
@@ -5533,7 +5566,9 @@
    "iris": "4a2a14",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": ":ape"
+  },
   "regions": {},
   "ecology": {
    "habitat": "forest",
@@ -5585,7 +5620,9 @@
    "iris": "3a2010",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": ":ape"
+  },
   "regions": {},
   "ecology": {
    "habitat": "forest",
@@ -5643,7 +5680,9 @@
    "iris": "8a5a28",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": ":ape"
+  },
   "regions": {},
   "ecology": {
    "habitat": "forest",
@@ -5701,7 +5740,9 @@
    "iris": "8a5a28",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": ":ape"
+  },
   "regions": {},
   "ecology": {
    "habitat": "forest",
@@ -5807,7 +5848,9 @@
    "iris": "2a1a10",
    "pupil": "horizontal"
   },
-  "axes": {},
+  "axes": {
+   "form": "dolphin"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",
@@ -5855,7 +5898,9 @@
    "iris": "2a1a10",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": "orca"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",
@@ -5902,7 +5947,9 @@
    "iris": "2a1a10",
    "pupil": "horizontal"
   },
-  "axes": {},
+  "axes": {
+   "form": "whale"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",
@@ -5950,7 +5997,9 @@
    "iris": "0a0a0c",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": "shark"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",
@@ -5997,7 +6046,9 @@
    "iris": "2a2a1a",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": "shark:hammerhead"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",
@@ -6045,7 +6096,9 @@
    "iris": "a8a060",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": "fish"
+  },
   "regions": {},
   "ecology": {
    "habitat": "river",
@@ -6091,7 +6144,9 @@
    "iris": "c8a040",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": "goldfish"
+  },
   "regions": {},
   "ecology": {
    "habitat": "lake",
@@ -7009,7 +7064,9 @@
    "iris": "14100e",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": "crab"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",
@@ -7207,7 +7264,10 @@
    "iris": "6a4a28",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "nose": "trunk",
+   "tusks": "elephant"
+  },
   "regions": {},
   "ecology": {
    "habitat": "savanna",
@@ -7261,7 +7321,9 @@
    "iris": "2a1a10",
    "pupil": "horizontal"
   },
-  "axes": {},
+  "axes": {
+   "horns": "rhino"
+  },
   "regions": {},
   "ecology": {
    "habitat": "savanna",
@@ -7313,7 +7375,9 @@
    "iris": "3a2010",
    "pupil": "horizontal"
   },
-  "axes": {},
+  "axes": {
+   "stance": "leaps"
+  },
   "regions": {},
   "ecology": {
    "habitat": "desert",
@@ -8099,7 +8163,9 @@
    "tail_length": 0.6,
    "tail_thickness": 0.4,
    "neck_length": 0.6,
-   "neck_thickness": 1.2
+   "neck_thickness": 1.2,
+   "tusks": "boar",
+   "form": ":pig"
   },
   "regions": {
    "nape": "1e1814"
@@ -8175,7 +8241,8 @@
    "leg_thickness": 0.95,
    "tail_thickness": 0.4,
    "neck_length": 0.55,
-   "neck_thickness": 1.3
+   "neck_thickness": 1.3,
+   "form": ":pig"
   },
   "regions": {},
   "ecology": {
@@ -8945,7 +9012,8 @@
    "head_size": 1.05,
    "leg_length": 0.38,
    "leg_thickness": 0.6,
-   "neck_length": 0.5
+   "neck_length": 0.5,
+   "load": "quills"
   },
   "regions": {},
   "ecology": {
@@ -9267,7 +9335,8 @@
    "muzzle_length": 1.05,
    "muzzle_width": 1.35,
    "head_size": 0.95,
-   "leg_thickness": 1.35
+   "leg_thickness": 1.35,
+   "load": "hump"
   },
   "regions": {},
   "ecology": {
@@ -9322,7 +9391,8 @@
    "like": "feline",
    "ear_length": 0.1,
    "ear_width": 0.1,
-   "muzzle_length": 0.8
+   "muzzle_length": 0.8,
+   "form": "seal"
   },
   "regions": {},
   "ecology": {
@@ -9377,7 +9447,9 @@
    "like": "bear",
    "ear_length": 0.1,
    "ear_width": 0.1,
-   "muzzle_width": 1.5
+   "muzzle_width": 1.5,
+   "form": "seal",
+   "tusks": "walrus"
   },
   "regions": {},
   "ecology": {
@@ -9449,7 +9521,8 @@
    "leg_thickness": 0.8,
    "tail_length": 1.6,
    "tail_thickness": 2.6,
-   "neck_length": 0.8
+   "neck_length": 0.8,
+   "nose": "snout"
   },
   "regions": {
    "throat": "14110f"
@@ -9586,7 +9659,8 @@
    "head_size": 0.75,
    "beak": 0.8,
    "hook": 0.2,
-   "tail_length": 1.3
+   "tail_length": 1.3,
+   "bill": "d9b060"
   },
   "regions": {},
   "ecology": {
@@ -9651,7 +9725,9 @@
   },
   "axes": {
    "ear_length": 0.35,
-   "ear_width": 0.35
+   "ear_width": 0.35,
+   "nose": "trunk",
+   "tusks": "elephant"
   },
   "regions": {},
   "ecology": {
@@ -9716,7 +9792,9 @@
   },
   "axes": {
    "ear_length": 0.55,
-   "ear_width": 0.55
+   "ear_width": 0.55,
+   "nose": "trunk",
+   "tusks": "elephant"
   },
   "regions": {},
   "ecology": {
@@ -9769,7 +9847,8 @@
    "pupil": "round"
   },
   "axes": {
-   "shell": 1.0
+   "shell": 1.0,
+   "load": "shell"
   },
   "regions": {},
   "ecology": {
@@ -9822,7 +9901,8 @@
    "pupil": "round"
   },
   "axes": {
-   "shell": 1.0
+   "shell": 1.0,
+   "load": "shell"
   },
   "regions": {},
   "ecology": {
@@ -9873,7 +9953,8 @@
    "pupil": "round"
   },
   "axes": {
-   "shell": 1.0
+   "shell": 1.0,
+   "load": "shell"
   },
   "regions": {},
   "ecology": {
@@ -9944,7 +10025,8 @@
    "neck_length": 0.45,
    "neck_thickness": 1.1,
    "tail_length": 1.1,
-   "tail_thickness": 2.2
+   "tail_thickness": 2.2,
+   "nose": "bill"
   },
   "regions": {},
   "ecology": {
@@ -10018,7 +10100,8 @@
    "leg_thickness": 0.85,
    "tail_length": 1.3,
    "tail_thickness": 1.6,
-   "neck_length": 0.7
+   "neck_length": 0.7,
+   "nose": "snout"
   },
   "regions": {},
   "ecology": {
@@ -10154,7 +10237,8 @@
    "leg_thickness": 0.65,
    "tail_length": 1.4,
    "tail_thickness": 0.9,
-   "neck_length": 0.5
+   "neck_length": 0.5,
+   "load": "shell"
   },
   "regions": {},
   "ecology": {
@@ -10222,7 +10306,8 @@
    "head_size": 1.05,
    "leg_length": 0.45,
    "leg_thickness": 0.75,
-   "neck_length": 0.5
+   "neck_length": 0.5,
+   "load": "quills"
   },
   "regions": {},
   "ecology": {
@@ -10271,7 +10356,10 @@
    "iris": "14100e",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": "orca",
+   "tusks": "narwhal"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",
@@ -10318,7 +10406,9 @@
    "iris": "14100e",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": "orca"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",
@@ -10366,7 +10456,9 @@
    "iris": "14100e",
    "pupil": "horizontal"
   },
-  "axes": {},
+  "axes": {
+   "form": "whale"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",
@@ -10436,7 +10528,9 @@
    "muzzle_length": 1.05,
    "muzzle_width": 1.35,
    "head_size": 0.95,
-   "leg_thickness": 1.35
+   "leg_thickness": 1.35,
+   "load": "hump",
+   "humps": 2.0
   },
   "regions": {},
   "ecology": {
@@ -10509,7 +10603,8 @@
    "leg_thickness": 0.85,
    "tail_length": 0.5,
    "neck_length": 0.7,
-   "neck_thickness": 1.2
+   "neck_thickness": 1.2,
+   "nose": "snout"
   },
   "regions": {},
   "ecology": {
@@ -10581,7 +10676,9 @@
    "tail_length": 0.9,
    "tail_thickness": 0.3,
    "neck_length": 0.55,
-   "neck_thickness": 1.15
+   "neck_thickness": 1.15,
+   "tusks": "boar",
+   "form": ":pig"
   },
   "regions": {
    "nape": "2a201a"
@@ -10776,7 +10873,9 @@
    "iris": "8a5a28",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "load": "plates"
+  },
   "regions": {},
   "ecology": {
    "habitat": "forest",
@@ -10837,7 +10936,8 @@
    "leg_length": 0.7,
    "head_size": 0.9,
    "beak": 2.6,
-   "hook": 0.25
+   "hook": 0.25,
+   "bill": "e6b450"
   },
   "regions": {},
   "ecology": {
@@ -10944,7 +11044,9 @@
    "iris": "0a0a0c",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": "manta"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",
@@ -10990,7 +11092,9 @@
    "iris": "b8a860",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": "ray"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",
@@ -11037,7 +11141,9 @@
    "iris": "c8b860",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": "eel"
+  },
   "regions": {},
   "ecology": {
    "habitat": "river",
@@ -11083,7 +11189,9 @@
    "iris": "5a8a9a",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": "angler"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",
@@ -11129,7 +11237,9 @@
    "iris": "c8a050",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": "seahorse"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",
@@ -11175,7 +11285,9 @@
    "iris": "d8c060",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": "puffer"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",
@@ -11221,7 +11333,9 @@
    "iris": "1a1a22",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": "jelly"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",
@@ -11268,7 +11382,9 @@
    "iris": "b8c0b0",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": "squid"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",
@@ -11315,7 +11431,9 @@
    "iris": "14100e",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": "crab"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",
@@ -11361,7 +11479,9 @@
    "iris": "0a0a0c",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "form": "lobster"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",
@@ -11600,7 +11720,9 @@
    "iris": "14100e",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "load": "snail"
+  },
   "regions": {},
   "ecology": {
    "habitat": "grassland",

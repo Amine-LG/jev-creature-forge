@@ -1,0 +1,19 @@
+[
+ {"id": "fur", "looks": "Short or thick fur", "suggests": ["warmth", "a wild animal"], "build": [{"do": "cover", "part": "coat", "value": "fur"}]},
+ {"id": "wool", "looks": "Dense curly wool", "suggests": ["softness", "comfort"], "build": [{"do": "cover", "part": "coat", "value": "wool"}]},
+ {"id": "feathers", "looks": "Feathers", "suggests": ["lightness", "air"], "build": [{"do": "cover", "part": "coat", "value": "feathers"}]},
+ {"id": "scales", "looks": "Dry overlapping scales", "suggests": ["cold", "patience"], "build": [{"do": "cover", "part": "coat", "value": "scales"}]},
+ {"id": "bare_skin", "looks": "Bare skin", "suggests": ["openness", "being vulnerable"], "build": [{"do": "cover", "part": "coat", "value": "skin"}]},
+ {"id": "chitin", "looks": "A hard shiny shell in plates, like a beetle", "suggests": ["defence", "something strange"], "build": [{"do": "cover", "part": "coat", "value": "chitin"}]},
+ {"id": "shell", "looks": "Thick grown shell", "suggests": ["shelter", "slowness"], "build": [{"do": "cover", "part": "coat", "value": "shell"}]},
+ {"id": "stone", "looks": "Old stone", "suggests": ["age", "stillness", "weight"], "build": [{"do": "cover", "part": "coat", "value": "stone"}]},
+ {"id": "bark", "looks": "Bark and wood", "suggests": ["growth", "forest", "age"], "build": [{"do": "cover", "part": "coat", "value": "bark"}]},
+ {"id": "metal", "looks": "Plain metal, riveted and scuffed", "suggests": ["work", "machines", "strength"], "build": [{"do": "cover", "part": "coat", "value": "metal"}]},
+ {"id": "gold", "looks": "Gold", "suggests": ["wealth", "pride", "holiness"], "build": [{"do": "cover", "part": "coat", "value": "gold"}]},
+ {"id": "glass", "looks": "Clear glass", "suggests": ["fragility", "honesty"], "build": [{"do": "cover", "part": "coat", "value": "glass"}]},
+ {"id": "crystal", "looks": "Cut crystal", "suggests": ["magic", "cold beauty"], "build": [{"do": "cover", "part": "coat", "value": "crystal"}]},
+ {"id": "ice", "looks": "Ice", "suggests": ["cold", "distance"], "build": [{"do": "cover", "part": "coat", "value": "ice"}]},
+ {"id": "slime", "looks": "Wet see-through slime", "suggests": ["disgust", "something without a shape"], "build": [{"do": "cover", "part": "coat", "value": "slime"}]},
+ {"id": "energy", "looks": "Glowing light, as if it had no body", "suggests": ["power", "spirit", "heat"], "build": [{"do": "cover", "part": "coat", "value": "energy"}]},
+ {"id": "smoke", "looks": "Drifting smoke", "suggests": ["memory", "fear", "something passing"], "build": [{"do": "cover", "part": "coat", "value": "smoke"}]}
+]

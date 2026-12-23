@@ -13,14 +13,11 @@ RATINGS = {
     "stare": ("Staring contests won", "How well would the creature in `description` do in a staring contest?", ("It looks away at once, or cannot see", "It gets distracted quickly", "It wins some", "It wins most", "It has never blinked")),
     "guest": ("Trouble as a house guest", "How much would the creature in `description` damage a tidy living room in one evening?", ("It would leave it tidier", "Some hair on the sofa", "A broken vase", "The furniture is gone", "There is no living room any more")),
 }
-ROOTS = ((r"moss|forest|tree|lea(?:f|ves)|wood|swamp|deer|frog|garden|bark", "Bramble Moss Fern Thistle Bog Acorn"), (r"snow|ic[ey]|frost|winter|arctic|polar|mammoth|penguin", "Frost Sleet Flurry Icicle Pine Drift"), (r"fire|volcano|lava|dragon|desert|sand|scorpion|phoenix|sun", "Ember Cinder Scorch Dune Saffron Spark"),
-         (r"sea|water|fish|shark|octopus|swim|lake|whale|mermaid|crab|turtle", "Brine Kelp Ripple Barnacle Tide Squish"), (r"night|dark|ghost|shadow|cave|owl|bat\b|moon|spider|wolf", "Dusk Gloom Hush Velvet Cobweb Umbra"), (r"church|guard|king|queen|lion|knight|ruin|castle|horse|eagle|griffin", "Vesper Bastion Regal Grim Thunder Marble"),
-         (r"metal|glass|stone|crystal|gold|robot|machine|junk|statue", "Clank Shimmer Pebble Facet Rivet Rust"), (r"sock|lunch|cat\b|mouse|rabbit|panda|kitten|puppy|small|tiny|baby|joy", "Muffin Crumb Noodle Button Biscuit Pudding"))
 PLAIN, SOFT, HARD, TITLES, EPITHETS = "Wobble Mumble Tumble Quill Snicker Fumble Gizmo Whisk".split(), "wick paws kin belly by whisker puff snout ling".split(), "fang grim jaw claw thorn gore maw spike".split(), "Captain Professor Old Baroness Doctor Uncle".split(), ("the Unhurried", "the Third", "the Mostly Harmless", "of the Quiet Hours", "the Unblinking", "the Slightly Damp", "the Magnificent", "who Knocks", "the Uninvited", "the Patient")
 
 
 def names(prompt: str) -> list[str]:
-    """Nine names of different character for these words, always the same nine for the same words."""
+    """Sixteen names of different character, from all themes of the library, always the same sixteen for the same words."""
     seed = int(hashlib.sha256(prompt.strip().lower().encode()).hexdigest(), 16); text = prompt.lower()
 
     def draw(pool):
@@ -30,8 +27,9 @@ def names(prompt: str) -> list[str]:
 
     def root():                                              # nine names from nine different words, as far as there are enough
         left = [w for w in roots if w not in spent] or PLAIN; w = draw(left); spent.add(w); return w
-    roots = [w for words, names in ROOTS if re.search(rf"\b(?:{words})", text) for w in names.split()] or PLAIN; out = []
-    for form in ("soft", "hard", "title", "epithet", "soft", "plain", "hard", "epithet", "double"):
+    from .library import load
+    roots = [w for theme in load()["names"].values() for w in dict.fromkeys(draw(theme["words"]) for _ in range(3))] + PLAIN[:2]; out = []      # some from every theme: which theme fits is Jev's to say
+    for form in ("soft", "hard", "title", "epithet", "soft", "plain", "hard", "epithet", "double", "title", "soft", "epithet", "hard", "epithet", "title", "soft"):
         for _ in range(12):
             p = draw(PLAIN); n = {"soft": lambda: root() + draw(SOFT), "hard": lambda: root() + draw(HARD), "title": lambda: f"{draw(TITLES)} {root()}", "epithet": lambda: f"{root()} {draw(EPITHETS)}", "plain": lambda: p + draw(SOFT), "double": lambda: f"{root()} {p}bottom"}[form]()
             if n not in out and not re.search(r"(.)\1\1", n.lower()): out.append(n); break
@@ -86,7 +84,7 @@ def dance(a, decisions: list[dict] | None) -> dict:
 
 def manner(a, ph: dict, mass: float | None) -> dict:
     """How it carries itself, each from 0 to 1, from Jev's answers about temper, menace, comfort, speed, wear and bearing."""
-    energy, pride, nerves, grace, menace, play = TEMPER.get(a["temperament"], TEMPER["curious"]); fright, comfort, quick, wear = (float(a[k]) for k in ("menace", "comfort", "quickness", "wear"))
+    energy, pride, nerves, grace, menace, play = [a.g["carriage"].get(k, .5) for k in ("energy", "pride", "nerves", "grace", "menace", "play")] if a.g.get("carriage") else TEMPER.get(a["temperament"], TEMPER["curious"]); fright, comfort, quick, wear = (float(a[k]) for k in ("menace", "comfort", "quickness", "wear"))
     energy += .14 * (quick - 2) - .10 * max(0, wear - 2); menace = .5 * menace + .5 * fright / 4; play += .08 * (comfort - 2); nerves -= .06 * (fright - 2); grace -= .08 * max(0, wear - 2)
     if a["bearing"] in {"high", "reared"}: pride += .22
     if a["bearing"] == "low": pride -= .15; nerves += .10 if fright < 2.5 else 0

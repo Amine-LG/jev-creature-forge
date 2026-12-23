@@ -9,6 +9,7 @@ from typesafe_sdk import AsyncTypeSafeClient
 import backend.app as server
 import backend.forge as forge
 import jev_lab.core as core
+from backend import config
 from backend.runtime_settings import clear_runtime_api_key
 
 
@@ -17,8 +18,8 @@ def transport_client(monkeypatch, tmp_path):
     clear_runtime_api_key()
     monkeypatch.setenv("TYPESAFE_API_KEY", "offline-terminal-key")
     monkeypatch.setattr(server, "LEDGER", tmp_path / "budget.sqlite3")
-    monkeypatch.setattr(forge, "LEDGER", tmp_path / "budget.sqlite3")
-    monkeypatch.setattr(forge, "ARTIFACTS", tmp_path)
+    monkeypatch.setattr(config, "LEDGER", tmp_path / "budget.sqlite3")
+    monkeypatch.setattr(config, "ARTIFACTS", tmp_path)
     requests = []
 
     def respond(request):
@@ -28,8 +29,8 @@ def transport_client(monkeypatch, tmp_path):
         payload = json.loads(request.content)
         answers = {}
         for name, question in payload["questions"].items():
-            if name == "is_creature_request":
-                answers[name] = {"type": "noul", "noul": 0.0}
+            if name == "request_kind":
+                answers[name] = {"type": "choice", "choice": "not_a_creature", "confidence": 1, "probabilities": {"not_a_creature": 1}}
             elif question["type"] == "noul":
                 answers[name] = {"type": "noul", "noul": 0.1}
             elif question["type"] == "score":
@@ -69,13 +70,12 @@ def test_settings_and_terminal_keys_reach_real_sdk(transport_client):
     assert "offline-session-key" not in receipts
 
 
-def test_mutation_uses_session_key_and_auth_failure_is_actionable(transport_client):
+def test_the_session_key_is_used_and_a_refused_one_is_explained(transport_client):
     client, requests, path = transport_client
     client.post("/api/settings/api-key", json={"api_key": "offline-rejected-key"})
     for route, body in [
         ("generate", {"prompt": "a creature"}),
-        ("mutate", {"prompt": "a creature", "genome": {"eye_color": "cobalt", "has_visible_eyes": True},
-                    "mode": "property", "property_id": "eye_color"}),
+        ("generate", {"prompt": "another creature"}),
     ]:
         response = client.post(f"/api/{route}", json=body)
         assert response.status_code == 200, response.text
@@ -98,18 +98,6 @@ def test_bad_pastes_are_rejected_without_echo(transport_client, value):
     assert not requests
 
 
-def test_valid_presence_genome_can_be_mutated(transport_client):
-    client, requests, _ = transport_client
-    response = client.post("/api/mutate", json={"prompt": "a creature",
-        "genome": {"eye_color": "cobalt", "has_visible_eyes": True},
-        "mode": "property", "property_id": "eye_color"})
-    assert response.status_code == 200
-    events = [json.loads(line) for line in response.text.splitlines()]
-    assert not any(event["type"] == "error" for event in events), events
-    assert any(event["type"] == "mutation" for event in events)
-    assert len(requests) == 1
-
-
 def test_blank_prompt_and_invalid_request_do_not_call_provider(transport_client):
     client, requests, _ = transport_client
     for body in [{"prompt": "   "}, {"prompt": "a wolf", "api_key": "offline-private-input"}]:
@@ -118,18 +106,6 @@ def test_blank_prompt_and_invalid_request_do_not_call_provider(transport_client)
         assert "input" not in response.json()["detail"][0]
         assert "offline-private-input" not in response.text
     assert not requests
-
-
-def test_invalid_mutation_is_readable_and_releases_lock(transport_client):
-    client, requests, _ = transport_client
-    response = client.post("/api/mutate", json={"prompt": "a creature",
-        "genome": {"eye_color": "cobalt"}, "mode": "property", "property_id": "missing"})
-    events = [json.loads(line) for line in response.text.splitlines()]
-    error = next(event for event in events if event["type"] == "error")
-    assert error["code"] == "invalid_operation"
-    assert "property" in error["message"].lower()
-    assert not requests
-    assert not server.run_lock.locked()
 
 
 def test_unwritable_ledger_has_safe_error(transport_client, monkeypatch):

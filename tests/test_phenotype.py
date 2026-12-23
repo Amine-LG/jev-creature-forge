@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from jev_stub import parts as modelled_parts
 from backend.edits import switch
 from backend.errors import InvalidOperation
 from backend.looks import decode_image, verdict
@@ -68,7 +69,7 @@ def test_no_finished_model_can_be_named_anywhere():
 
 
 def test_every_plan_uses_known_parts():
-    parts = {p.stem for p in (ROOT / "static/assets3d/parts").glob("*.glb")} | {"flipper", "stalk", "head_dinosaur"}
+    parts = modelled_parts()
     for role in GENES["role"].options:
         for medium in GENES["medium"].options:
             for legs in ("none", "two", "four", "six", "eight"):
@@ -163,8 +164,8 @@ def test_age_and_condition_are_visible():
 
 
 def test_real_animals_the_kit_cannot_build_say_so():
-    body = build(creature("red_king_crab"))
-    assert body["plan"] and "crab" in body["approx"] and build(creature())["approx"] is None
+    body = build(creature("malayan_tapir"))
+    assert body["plan"] and "tapir" in body["approx"] and build(creature("red_king_crab"))["approx"] is None and build(creature())["approx"] is None
     assert build({"species_like": NONE})["plan"]
 
 

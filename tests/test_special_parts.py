@@ -3,12 +3,10 @@ import re
 
 import pytest
 
-from backend.asked import MOST, counts, many, missing_things, number_notes, number_orders, have
-from backend.crosses import mentions
-from backend.firstwords import first as first_words, lent
+from backend.asked import MOST, have, many, number_notes
 from backend.phenotype import build
-from backend.revise import there, valid
-from backend.special import BACKS, NOSES, TUSKS, SPECIAL, details, marks
+from backend.revise import COUNTS, there, valid
+from backend.special import BACKS, NOSES, TUSKS, SPECIAL, marks
 from backend.species import library
 from tests.test_parts_matrix import BASES, creature
 
@@ -60,44 +58,17 @@ def test_an_animal_that_owns_no_part_of_a_cross_still_shows_what_it_is_known_for
     assert reasons or not set(marks(special)) & {"trunk", "tusks", "ears", "horns", "wings", "neck", "shell", "tail", "mane"}, marks(special)
 
 
-def said(prompt: str) -> tuple[list, list]:
-    rows, small = details([{**f, "accepted": True} for f in mentions(prompt)], prompt); rows, borrowed, _ = lent(rows); return rows, borrowed + small
-
-
-@pytest.mark.parametrize("prompt,want", (("a fox with the nose of an elephant", {"do": "trunk", "from": "african_elephant"}), ("a fox with an elephant's trunk", {"do": "trunk", "from": "african_elephant"}), ("a wolf with a trunk", {"do": "trunk", "kind": "trunk"}), ("a cat with walrus tusks", {"do": "tusks", "from": "walrus"}), ("a bear with a turtle shell", {"do": "shell", "from": "green_sea_turtle"}),
-    ("a frog with the shell of a snail", {"do": "shell", "kind": "snail"}), ("a pig with two humps", {"do": "shell", "kind": "hump", "n": 2}), ("a lion with porcupine quills", {"do": "shell", "from": "crested_porcupine"}), ("a dolphin with a narwhal's horn", {"do": "tusks", "from": "narwhal"}), ("a mouse with elephant ears", {"do": "ears", "from": "african_elephant"}),
-    ("a dog with a giraffe's neck", {"do": "neck", "from": "giraffe"}), ("a cat with rhino horns", {"do": "horns", "from": "white_rhinoceros"})))
-def test_the_first_sentence_brings_the_special_part(prompt, want):
-    rows, orders = said(prompt); assert want in orders and valid(orders), orders
-
-
-@pytest.mark.parametrize("prompt", ("a deer with legs like a tree trunk", "a wolf without a trunk", "an elephant", "a spirit with a trunk of old oak"))
-def test_a_trunk_is_not_always_a_nose(prompt): assert not [o for o in said(prompt)[1] if o["do"] == "trunk" and o.get("on") is not False] or "oak" in prompt
-
-
 NOUN = {"legs": "legs", "arms": "arms", "eyes": "eyes", "wings": "wings", "head": "heads", "tail": "tails", "horns": "horns", "ears": "ears", "tusks": "tusks", "hump": "humps"}
 
 
 @pytest.mark.parametrize("body", BODIES)
 @pytest.mark.parametrize("part", NOUN)
-@pytest.mark.parametrize("n", ("no", "one", "two", "three", "five", "a hundred"))
+@pytest.mark.parametrize("n", (0, 1, 2, 3, 5, 100))
 def test_a_number_is_met_or_a_sentence_says_what_there_is(body, part, n):
-    noun = NOUN[part][:-1] if n == "one" else NOUN[part]; prompt = f"it has {n} {noun}"; want = {"no": 0, "one": 1, "two": 2, "three": 3, "five": 5, "a hundred": 100}[n]; assert counts(prompt) == {part: want}
-    case = BASES[body]; orders = number_orders(prompt); assert valid(orders); ph = build({**case["genome"], "said": orders}, case["decisions"]); got = have(ph, part); notes = number_notes(prompt, ph)
-    assert (got == want) == (not notes) and got <= MOST[part]
+    want, prompt = n, {part: n}; case = BASES[body]; orders = [{"do": "shell", **({"kind": "hump", "n": min(2, n)} if n else {"on": False})}] if part == "hump" else [{"do": "count", "part": part, "n": n}] if part in COUNTS else [{"do": part, "on": n > 0}]
+    assert valid(orders); ph = build({**case["genome"], "said": orders}, case["decisions"]); got = have(ph, part); notes = number_notes(prompt, ph)
+    assert (got == want) == (not notes) and got <= max(MOST[part], 8 if part == "horns" else 0)
     if notes: assert len(notes) == 1 and re.search(r"\b(?:so it has|needs a head|could not take away)\b", notes[0]) and len(notes[0]) < 130, notes
-
-
-@pytest.mark.parametrize("prompt,want", (("a wolf with three eyes and no tail", {"eyes": 3, "tail": 0}), ("a five-legged cat", {"legs": 5}), ("a dragon with a hundred legs", {"legs": 100}), ("an owl with two pairs of ears", {"ears": 4}), ("a legless lizard with four arms", {"legs": 0, "arms": 4}), ("a horse with one horn", {"horns": 1}), ("a wingless eagle", {"wings": 0}), ("a cat with seven striped tails", {"tail": 7}), ("two dogs", {}), ("a fox with a tail", {})))
-def test_numbers_are_read_from_the_words(prompt, want): assert counts(prompt) == want
-
-
-@pytest.mark.parametrize("prompt,word", (("a fox with a lantern on its tail", "lantern"), ("a snail carrying a tiny house", "house"), ("a bear wearing a top hat and a scarf", "scarf"), ("half woman, half fish with a pearl necklace", "necklace"), ("a bird with a clock in its chest", "clock"), ("a wolf made of cheese", "cheese"), ("a shark with razor sharp teeth", "mouth")))
-def test_a_thing_that_cannot_be_made_is_named(prompt, word): assert word in " ".join(missing_things(prompt))
-
-
-@pytest.mark.parametrize("prompt", ("a goat with gold horns and a mossy back", "a being with glowing eyes, long claws and a crooked smile", "a cat with the patience of a saint", "a man with the legs and horns of a goat", "a griffin with a lion's body and an eagle's head", "a tiger with four arms standing upright", "a creature with nine tails, each tipped with flame", "a moss-covered bear", "a dragon made of black glass", "a nervous old badger"))
-def test_nothing_is_missed_where_nothing_is_missing(prompt): assert missing_things(prompt) == []
 
 
 AGAIN = "It already looks like that."
@@ -115,12 +86,12 @@ def test_a_changed_plan_never_says_that_nothing_changed_and_an_unchanged_one_doe
     assert seen(again) == seen(after) and not report[-1]["done"] and re.search(r"already|no .* to remove|has no", report[-1]["note"]), report[-1]
 
 
-@pytest.mark.parametrize("words,part", (("give it the nose of an elephant", "trunk"), ("give it walrus tusks", "tusks"), ("give it a turtle shell", "shell"), ("give it two humps", "shell"), ("give it elephant ears", "ears")))
-def test_a_borrowed_part_is_ordered_once_and_nobody_says_it_was_there(words, part):
-    """The whole way from the words, with Jev also naming the part it is taken for."""
-    from backend.edits import orders
-    case = BASES["wolf"]; ph, _ = creature("wolf"); asked_ = {f"do_{p}": {"probabilities": {"replace": .9, "none": .1}, "choice": "replace"} for p in ("muzzle", "ears" if part == "ears" else "head" if part == "trunk" else "back")}
-    got, _, notes = orders(words, asked_, ph, case["genome"]); mine = [o for o in got if o["do"] == part]; assert len(mine) == 1 and not [o for o in got if o["do"] == "muzzle"], got
+@pytest.mark.parametrize("asked,source,part", (("muzzle", "african_elephant", "trunk"), ("tusks", "walrus", "tusks"), ("shell", "green_sea_turtle", "shell"), ("ears", "african_elephant", "ears"), ("horns", "narwhal", "tusks")))
+def test_a_borrowed_part_is_ordered_once_and_nobody_says_it_was_there(asked, source, part):
+    """The whole way from Jev's answers, also when the part goes by the name of another one: the nose of an elephant is a trunk."""
+    from backend.edits import steps
+    ph, _ = creature("wolf"); sure = lambda v: {"probabilities": {v: 1.0}}
+    got, _, notes = steps({f"has_{asked}": sure("yes"), f"whose_{asked}": sure("first"), "first": sure(source), "first_fits": {"noul": .95}}, ph, BASES["wolf"]["genome"]); assert [o["do"] for o in got] == [part] and not notes, got
     _, report = creature("wolf", got); assert all(r.get("note") != AGAIN for r in report) and any(r["done"] for r in report)
 
 

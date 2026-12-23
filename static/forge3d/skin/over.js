@@ -4,18 +4,27 @@ import { clamp, fbm, mix, pn, random, smooth } from './noise.js';
 import { KIND } from './matter.js';
 import { TILE, tile } from './coat.js';
 export const OVER = { moss: [.062, .125, .020], frost: [.80, .90, .98], crystals: [.50, .30, .95], armour: [.50, .52, .56], flowers: [.055, .125, .028] };
-const lay = o => ({ kind: OVER[o.kind] ? o.kind : 'moss', amount: clamp(o.amount ?? .7, .05, 1), color: o.color || OVER[o.kind] || OVER.moss, own: !!o.color });
+const lay = o => ({ kind: OVER[o.kind] ? o.kind : 'moss', amount: clamp(o.amount ?? .7, .05, 1), color: o.color || OVER[o.kind] || OVER.moss, own: !!o.color, patches: (o.amount ?? .7) <= .5, edge: .84, low: 0, tall: 1 });
 export const layer = o => o && o.kind ? lay(o) : null;
 
+// Up to one half, the amount is a share of the skin: patches where rain and light arrive (back, shoulders, crown), with
+// clean skin between them. `level` finds the edge that gives exactly this share on this body. More than half covers it all.
+const lies = ({ kind, low, tall }, x, y, z, up) => .34 * (y - low) / tall + (kind === 'armour' ? .62 * up + .45 * fbm(x * 3 + 2, y * 3 + 2, z * 3 + 2) : .42 * up + 1.15 * fbm(x * 3.4 + 2, y * 3.4 + 2, z * 3.4 + 2) + .22 * pn(x * 19, y * 19, z * 19));
+export function level(L, P, N, free, area, U) {
+  const n = area.length, s = new Float32Array(n), at = []; let all = 0, lo = 9e9, hi = -9e9; for (let i = 1; i < P.length; i += 3) { lo = Math.min(lo, P[i]); hi = Math.max(hi, P[i]); } L.low = lo / U; L.tall = Math.max(.1, (hi - lo) / U); for (let i = 0; i < n; i++) { all += area[i]; if (free[i] < .5 || !area[i]) continue; s[i] = lies(L, P[i * 3] / U, P[i * 3 + 1] / U, P[i * 3 + 2] / U, N[i * 3 + 1]); at.push(i); }
+  at.sort((a, b) => s[b] - s[a]); let sum = 0; for (const i of at) { sum += area[i]; L.edge = s[i]; if (sum >= all * L.amount) break; }
+}
+
 // How much of it lies at this point. up: how much the skin looks at the sky. free: 0 at the eyes, nose and mouth.
-export function mask({ kind, amount }, x, y, z, up, free) {
+export function mask(L, x, y, z, up, free) {
+  const { kind, amount } = L; if (L.patches) { const e = kind === 'armour' ? .01 : .05; return smooth(lies(L, x, y, z, up), L.edge - e, L.edge + e) * (kind === 'armour' ? smooth(free, .45, .55) : free); }
   const big = fbm(x * 5 + 2, y * 5 + 2, z * 5 + 2), mid = pn(x * 17, y * 17, z * 17), t = 1.30 - .95 * amount - (kind === 'crystals' ? .25 : .95) * smooth(amount, .66, .82);          // "covered in" means everywhere; less than that leaves gaps
   if (kind === 'armour') return smooth(.80 + .25 * up + .2 * big, t - .02, t + .02) * smooth(free, .45, .55);
   const f = kind === 'frost' ? big * 1.1 + mid * .35 + .38 * up : kind === 'crystals' ? big * 1.2 + mid * .3 + .25 * up - .18 : kind === 'flowers' ? big * 1.2 + mid * .3 + .30 * up - .05 : big * 1.3 + mid * .25 + .30 * up + (up < -.5 ? .16 : 0);
   return smooth(f, t - .08, t + .08) * free;
 }
 // How far it stands off the skin, in units of the body.
-export const thick = ({ kind }, m, x, y, z) => kind === 'moss' ? m * (.006 + .034 * pn(x * 13, y * 13, z * 13)) : kind === 'armour' ? m * .013 : kind === 'frost' ? m * .004 : kind === 'flowers' ? m * .008 * pn(x * 20, y * 20, z * 20) : 0;
+export const thick = ({ kind, patches }, m, x, y, z) => (patches && kind !== 'armour' ? .45 : 1) * (kind === 'moss' ? m * (.006 + .034 * pn(x * 13, y * 13, z * 13)) : kind === 'armour' ? m * .013 : kind === 'frost' ? m * .004 : kind === 'flowers' ? m * .008 * pn(x * 20, y * 20, z * 20) : 0);
 
 // Paints it over colour c. Returns [height, stuff and tilt or 255, how much].
 const out = [0, 255, 0];
@@ -52,11 +61,11 @@ const PETALS = [[.86, .86, .80], [.90, .32, .48], [.95, .62, .10], [.55, .30, .8
 // host: { pos, normal, tri, joints, weights, light, part | partId }; m: how much lies at each corner; U: unit of the body.
 // here: which corners wear it at all, when it lies on one part only.
 export function grow(L, host, m, U, seed = 5, share = 1, here = null) {
-  const g = new Growth(), rnd = random(seed * 977 + 13), N = host.normal, { kind, amount, color: C } = L;
+  const g = new Growth(), rnd = random(seed * 977 + 13), N = host.normal, { kind, amount, color: C, patches } = L; if (patches) share *= kind === 'moss' ? .62 : .60;          // as dense as before, on less skin
   if (kind === 'moss') {
-    for (const { p, n: q, host: h } of spots(host, Math.round(2300 * (.35 + .65 * amount) * share), m, rnd)) { const [a, b] = frame(q, rnd), w = rnd() * 6.28, big = .6 + .9 * rnd() * rnd(), sun = .7 + .6 * rnd(), yellow = rnd() * .9; for (let k = 0; k < 3; k++) { const t = w + k * 2.1, s = [a[0] * Math.cos(t) + b[0] * Math.sin(t), a[1] * Math.cos(t) + b[1] * Math.sin(t), a[2] * Math.cos(t) + b[2] * Math.sin(t)], x = cross(q, s), d = unit(go(go(q, s, .75), [0, 1, 0], .15)), l = (.022 + .030 * rnd()) * U * big, r = .0085 * U * big, o = go(p, q, -.004 * U), i = g.v(go(o, x, r), q, tint(C, .42 * sun), h); g.v(go(o, x, -r), q, tint(C, .42 * sun), h); g.v(go(o, d, l), unit(go(q, d, .6)), [C[0] * (2.0 + yellow) * sun, C[1] * 2.1 * sun, C[2] * 1.6 * sun], h); g.i.push(i, i + 1, i + 2); } }
+    for (const { p, n: q, host: h } of spots(host, Math.round(2300 * (.35 + .65 * amount) * share), m, rnd)) { const [a, b] = frame(q, rnd), w = rnd() * 6.28, big = (.6 + .9 * rnd() * rnd()) * (patches ? .72 : 1), sun = .7 + .6 * rnd(), yellow = rnd() * .9; for (let k = 0; k < 3; k++) { const t = w + k * 2.1, s = [a[0] * Math.cos(t) + b[0] * Math.sin(t), a[1] * Math.cos(t) + b[1] * Math.sin(t), a[2] * Math.cos(t) + b[2] * Math.sin(t)], x = cross(q, s), d = unit(go(go(q, s, .75), [0, 1, 0], .15)), l = (.022 + .030 * rnd()) * U * big, r = .0085 * U * big, o = go(p, q, -.004 * U), i = g.v(go(o, x, r), q, tint(C, .42 * sun), h); g.v(go(o, x, -r), q, tint(C, .42 * sun), h); g.v(go(o, d, l), unit(go(q, d, .6)), [C[0] * (2.0 + yellow) * sun, C[1] * 2.1 * sun, C[2] * 1.6 * sun], h); g.i.push(i, i + 1, i + 2); } }
     // strands that hang from the belly, the jaw and the tail
-    const low = m.map((v, i) => v * smooth(-N[i * 3 + 1], .25, .75)); for (const { p, n: q, host: h } of spots(host, Math.round(260 * amount * share), low, rnd)) { const l = (.05 + .17 * rnd() * rnd()) * U, r = (.0035 + .004 * rnd()) * U, yaw = rnd() * 6.28, sun = .55 + .6 * rnd(), a = [Math.cos(yaw), 0, Math.sin(yaw)], sway = (rnd() - .5) * .3; let last = -1; for (let k = 0; k <= 4; k++) { const t = k / 4, o = go(go(p, q, .003 * U), [sway * Math.sin(t * 2.6), -1, sway * .4], l * t), w = r * (1 - .8 * t * t), c = tint(C, (.55 + 1.2 * t) * sun), i = g.v(go(o, a, w), q, c, h); g.v(go(o, a, -w), q, c, h); if (last >= 0) g.i.push(last, last + 1, i, last + 1, i + 1, i); last = i; } }
+    const low = m.map((v, i) => v * smooth(-N[i * 3 + 1], .25, .75)); for (const { p, n: q, host: h } of spots(host, Math.round((patches ? 60 : 260) * amount * share), low, rnd)) { const l = (.05 + .17 * rnd() * rnd()) * U, r = (.0035 + .004 * rnd()) * U, yaw = rnd() * 6.28, sun = .55 + .6 * rnd(), a = [Math.cos(yaw), 0, Math.sin(yaw)], sway = (rnd() - .5) * .3; let last = -1; for (let k = 0; k <= 4; k++) { const t = k / 4, o = go(go(p, q, .003 * U), [sway * Math.sin(t * 2.6), -1, sway * .4], l * t), w = r * (1 - .8 * t * t), c = tint(C, (.55 + 1.2 * t) * sun), i = g.v(go(o, a, w), q, c, h); g.v(go(o, a, -w), q, c, h); if (last >= 0) g.i.push(last, last + 1, i, last + 1, i + 1, i); last = i; } }
     return g.done('moss', host);
   }
   if (kind === 'flowers') {
@@ -71,6 +80,6 @@ export function grow(L, host, m, U, seed = 5, share = 1, here = null) {
     for (const { p, n: q, host: h } of spots(host, clumps, want, rnd)) { const [a, b] = frame(q, rnd), many = 3 + (rnd() * 4 | 0), size = .5 + .9 * rnd() * rnd() + .35 * amount; for (let k = 0; k < many; k++) { const t = k / many * 6.28 + rnd(), s = k ? .35 + .45 * rnd() : .12 * rnd(), d = unit(go(go(go(q, a, Math.cos(t) * s), b, Math.sin(t) * s), [0, 1, 0], .22)), l = (k ? .05 + .05 * rnd() : .115) * size * U, off = k ? .014 * U * size : 0; shard(g, go(go(go(p, a, Math.cos(t) * off), b, Math.sin(t) * off), q, -.006 * U), d, l, l * (.13 + .06 * rnd()), C, h, rnd, { shoulder: .62 + .15 * rnd() }); } }
     return g.done('crystals', host, { mat: KIND.crystal });
   }
-  if (kind === 'frost') { const low = m.map((v, i) => here && !here[i] ? 0 : (.2 + v) * smooth(-N[i * 3 + 1], .45, .85)); for (const { p, host: h } of spots(host, Math.round(90 * amount * share), low, rnd)) { const l = (.025 + .085 * rnd() * rnd()) * U; shard(g, go(p, [0, 1, 0], .006 * U), [0, -1, 0], l, l * .10 + .0025 * U, [.72, .88, 1], h, rnd, { sides: 5, shoulder: .12 }); } return g.done('icicles', host, { mat: KIND.ice }); }
+  if (kind === 'frost') { const low = m.map((v, i) => here && !here[i] ? 0 : (patches ? v > .02 ? 1 : 0 : .2 + v) * smooth(-N[i * 3 + 1], patches ? -.1 : .45, patches ? .4 : .85)); for (const { p, host: h } of spots(host, Math.round(90 * amount * share), low, rnd)) { const l = (.025 + .085 * rnd() * rnd()) * U; shard(g, go(p, [0, 1, 0], .006 * U), [0, -1, 0], l, l * .10 + .0025 * U, [.72, .88, 1], h, rnd, { sides: 5, shoulder: .12 }); } return g.done('icicles', host, { mat: KIND.ice }); }
   return null;
 }

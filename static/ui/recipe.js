@@ -1,6 +1,6 @@
 // Save and reopen a creature: its genome and Jev's answers in a small file. The server checks every value when it is opened.
 import { CURRENT_GENOME_VERSION, EXPORT_FORMAT, EXPORT_SCHEMA_VERSION } from '../genome.js';
-const SECRET = /^(api[_-]?key|authorization|secret)$/i, secret = v => !!v && typeof v === 'object' && Object.entries(v).some(([k, x]) => SECRET.test(k) || secret(x));
+const SECRET = /^(api[_-]?key|authorization|secret)$/i, secret = v => !!v && typeof v === 'object' && Object.entries(v).some(([k, x]) => SECRET.test(k) && typeof x === 'string' && x.length > 15 || secret(x));
 
 export function save(name, blob) { const url = URL.createObjectURL(blob), a = Object.assign(document.createElement('a'), { href: url, download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000); }
 export const fileName = title => (title || 'creature').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48).replace(/-$/, '') || 'creature';

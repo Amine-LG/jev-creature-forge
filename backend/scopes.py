@@ -264,45 +264,6 @@ def unresolved_requests(prompt: str, facts: list[dict]) -> list[dict]:
     return requests
 
 
-def unresolved_targets(prompt: str, facts: list[dict]) -> set[str]:
-    """Compatibility summary of :func:`unresolved_requests`."""
-    return {item["target"] for item in unresolved_requests(prompt, facts)}
-
-
-def local_semantic_evidence(prompt: str, facts: list[dict], binding: dict) -> str:
-    """Return prompt evidence scoped to one anatomical address.
-
-    This is physical state filtering, not an instruction asking Jev to ignore
-    unrelated modifiers. Side/axis-specific genes get only matching local
-    clauses when those clauses exist.
-    """
-    text = prompt.lower()
-    delimiters = list(re.finditer(r"[,;]|\b(?:and|with)\b", text))
-    chunks = []
-    for part in PART.finditer(text):
-        a = address(part)
-        if a["target"] != binding.get("target"):
-            continue
-        for dim in ("side", "axis", "index"):
-            wanted = binding.get(dim)
-            if wanted is not None and a.get(dim) != wanted:
-                break
-        else:
-            # A generic field should prefer generic wording. If there is no
-            # generic mention we fall back below rather than borrowing a single
-            # side's modifier as an all-region value.
-            if all(binding.get(dim) is None for dim in ("side", "axis", "index")) and any(a.get(dim) is not None for dim in ("side", "axis", "index")):
-                continue
-            start = max([0] + [m.end() for m in delimiters if m.end() <= part.start()])
-            end = min([len(text)] + [m.start() for m in delimiters if m.start() >= part.end()])
-            chunk = prompt[start:end].strip(" ,;")
-            if chunk and chunk not in chunks:
-                chunks.append(chunk)
-    if chunks:
-        return " ; ".join(chunks)
-    return semantic_evidence(prompt, facts, binding.get("target", "body"), binding.get("property"))
-
-
 def field_address(field: str) -> dict | None:
     for target, contract in SLOTS.items():
         for prop, name in contract["fields"].items():
@@ -324,57 +285,6 @@ def semantic_evidence(prompt: str, facts: list[dict], target="body", prop=None) 
         lo,hi = fact["token_span"]
         chars[lo:hi] = " "*(hi-lo)
     return re.sub(r"\s+", " ", "".join(chars)).strip()
-
-
-def resolved_address(fact: dict, genome: dict) -> dict:
-    result = dict(fact)
-    # In a four-legged vertebrate, colloquial arms address forelegs, not newly
-    # invented appendages. Pedipalps/actual arms remain arms on other topologies.
-    if fact["target"] in {"arm","hand"} and genome.get("body_plan")=="quadruped" and genome.get("arm_count") in {None,"none"}:
-        result.update(target="leg" if fact["target"]=="arm" else "foot",axis="front")
-        result["alias"] = fact["target"]
-    return result
-
-
-def attachment_questions(prompt, facts):
-    """Ambiguous literal attachments are bounded semantic choices, not body fallbacks.
-
-    These judgments are independent of routing and share its initial fan-out.
-    At most 16 ambiguous tokens are investigated; the rest remain unapplied.
-    """
-    addresses = [address(m) for m in PART.finditer(prompt.lower())]
-    questions = {}
-    for index, fact in enumerate(facts):
-        if fact["status"] != "unresolved" or len(questions) >= 16:
-            continue
-        candidates = {"unclear":"The modifier's anatomical target is not stated clearly"}
-        for a in addresses:
-            if a["target"] == "body" or not supported({**a,"property":fact["property"]}):
-                continue
-            key = ".".join(str(a[k]) for k in ("target","side","axis","index") if a[k] is not None)
-            candidates[key] = f"The {key} anatomical slot only"
-        if len(candidates)>1:
-            questions[f"attachment_{index}"] = {"type":"choice",
-                "instructions":f"In `description`, which anatomical slot does the literal {fact['property']} modifier `{fact['token']}` at character {fact['token_span'][0]} refer to?",
-                "criteria":candidates}
-    return questions
-
-
-def bind_attachments(prompt, facts, answers, request_id):
-    addresses = {".".join(str(a[k]) for k in ("target","side","axis","index") if a[k] is not None):a
-                 for a in (address(m) for m in PART.finditer(prompt.lower())) if a["target"]!="body"}
-    for key, answer in answers.items():
-        if not key.startswith("attachment_"):
-            continue
-        fact=facts[int(key.split("_")[1])]
-        choice=answer["choice"]
-        fact["binding"]={"origin":"inferred","probabilities":answer["probabilities"],"selected":choice,"request_id":request_id}
-        # ``unclear`` is the bounded abstention option. If Jev selects a concrete
-        # slot, that typed Choice is the decision; do not invent a second hidden
-        # probability threshold that can discard otherwise valid customization.
-        if choice in addresses:
-            fact.update(addresses[choice],status="supported")
-    return facts
 
 
 def validate_properties(facts):

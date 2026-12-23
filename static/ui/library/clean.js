@@ -20,11 +20,22 @@ export const picture = v => typeof v === 'string' && v.length <= LIMITS.thumb &&
 const told = v => (Array.isArray(v) ? v : []).filter(object).slice(0, 60).map(c => ({ part: text(c.part, 40), text: text(c.text, 300) })).filter(c => c.part || c.text);
 const landed = v => (Array.isArray(v) ? v : []).filter(object).slice(0, 60).map(c => ({ text: text(c.text, 300), sure: Number.isFinite(c.sure) ? c.sure : null })).filter(c => c.text);
 
+// Jev's questions and answers for this version, in the shape the tree shows them.
+// Rows as ARCHITECTURE.md describes them, and the older items whose options are only texts.
+const number = v => Number.isFinite(v) ? v : null, some = v => Array.isArray(v) ? v : [], key = v => typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean' ? String(v).slice(0, 200) : '', source = v => ['jev', 'words', 'tap', 'code'].includes(v) ? v : 'code';
+const options = v => some(v).slice(0, 250).map(o => typeof o === 'string' ? o.slice(0, 300) : object(o) ? { key: key(o.key), text: text(o.text, 300), p: number(o.p) } : null).filter(Boolean);
+export const items = v => some(v).filter(object).slice(0, 150).map(i => 'winner' in i ? { id: text(i.id, 60), level: number(i.level) ?? text(i.level, 40), region: text(i.region, 40) || null, ask: text(i.ask, 400), options: options(i.options), winner: key(i.winner), second: key(i.second) || null, state: ['clear', 'close', 'flat'].includes(i.state) ? i.state : 'clear', source: source(i.source), did: text(i.did, 400), part: text(i.part, 40) || null }
+  : { id: text(i.id, 60), ask: text(i.ask, 400), options: options(i.options), more: number(i.more) ?? 0, value: text(i.value, 200), sure: number(i.sure), second: text(i.second, 200) || null, source: source(i.source) }).filter(i => i.ask && (i.winner || i.value));
+export const tree = v => some(v).filter(object).slice(0, 12).map(s => ({ ...(Number.isFinite(s.level) ? { level: s.level } : {}), stage: text(s.stage, 40), title: text(s.title, 80), items: items(s.items) })).filter(s => s.items.length);
+// What an edit understood, changed and left alone; and the one line of facts. Null when there is none.
+export const change = c => object(c) ? { words: text(c.words, 1000), rows: items(c.rows), changes: some(c.changes).filter(object).slice(0, 60).map(x => ({ part: text(x.part, 40), text: text(x.text, 300) })).filter(x => x.text), stayed: some(c.stayed).filter(p => typeof p === 'string').slice(0, 40).map(p => p.slice(0, 40)), note: text(c.note, 600) } : null;
+export const facts = f => object(f) ? { model: text(f.model, 60), calls: number(f.calls), ms: number(f.ms), cost: number(f.cost) } : null;
+
 // One version, split in two: what the lists show, and what the creature is built from.
 export function version(raw) {
   if (!object(raw) || !object(raw.genome) || !Object.keys(raw.genome).length) return null;
   const head = { id: known(raw.id) || fresh(), parent: known(raw.parent) || null, words: text(raw.words, LIMITS.words), kind: KINDS.has(raw.kind) ? raw.kind : 'edit', note: text(raw.note, LIMITS.note), changes: told(raw.changes), thumb: picture(raw.thumb), at: time(raw.at) };
-  return { head, body: { id: head.id, genome: plain(raw.genome), decisions: Array.isArray(raw.decisions) ? plain(raw.decisions.slice(0, 2000)) : [], landed: landed(raw.landed) } };
+  return { head, body: { id: head.id, genome: plain(raw.genome), decisions: Array.isArray(raw.decisions) ? plain(raw.decisions.slice(0, 2000)) : [], landed: landed(raw.landed), tree: tree(raw.tree), change: change(raw.change), facts: facts(raw.facts) } };
 }
 // One creature with all its versions. A version whose origin is missing hangs on the first one, so nothing is lost and there is never a ring.
 export function creature(raw) {

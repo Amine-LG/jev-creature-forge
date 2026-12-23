@@ -80,8 +80,9 @@ def leaning(genome: dict, decisions: list[dict]) -> dict:
     if genome.get("owner_skin") == MIX and genome.get("cross_kind") == "blended": out["owner_skin"] = max(sources, key=lambda s: odds.get("owner_skin", {}).get(s, 0))
     fixed = {d.get("gene") for d in decisions if d.get("origin") in WORDS_ORIGIN}; torso = out.get("owner_torso", genome.get("owner_torso"))
     derived = {d.get("gene") for d in decisions if d.get("origin") == "derived"}                                # a likeness that only followed from the first animal follows the owner of that part
-    if HUMAN in sources and HUMAN not in {out.get(p, genome.get(p)) for p in ("owner_head", "owner_torso")}: torso = out["owner_torso"] = HUMAN      # arms alone do not read as a person
-    if torso == HUMAN and genome.get("body_scheme") == "standing_on_legs" and not fixed & {"leg_count", "arm_count", "body_scheme"}: out.update(body_scheme="upright_two_legs", leg_count="two", arm_count="two")      # half a person stands like one
+    asked = "request_kind" in genome                                                                            # since then Jev itself says whose chest it is and how the body stands
+    if not asked and HUMAN in sources and HUMAN not in {out.get(p, genome.get(p)) for p in ("owner_head", "owner_torso")}: torso = out["owner_torso"] = HUMAN      # arms alone do not read as a person
+    if not asked and torso == HUMAN and genome.get("body_scheme") == "standing_on_legs" and not fixed & {"leg_count", "arm_count", "body_scheme"}: out.update(body_scheme="upright_two_legs", leg_count="two", arm_count="two")      # half a person stands like one
     if genome.get("cross_kind") == "blended" and "owner_head" in out: out["ears_from"] = next((s for s in sources if s not in {out["owner_head"], HUMAN}), None)
     if out.get("owner_skin") not in {None, HUMAN} and "surface" not in fixed and not genome.get("unusual_material"): out["surface"] = anatomy_of(out["owner_skin"])["surface"]      # the coat that shows is the coat of the animal it leans to
     for likeness, part in (("head_like", "owner_head"), ("species_like", "owner_torso"), ("limb_like", "owner_hind_limbs"), ("coat_like", "owner_skin")):
@@ -220,7 +221,8 @@ def design(genome: dict, decisions: list[dict] | None = None) -> tuple[dict, Ans
     if head_from:
         own = HEADS.get(kit(head_from)) or trait.get("head")
         if own: want = [w + (o - w) * trust for w, o in zip(want, own)]
-    head_part = kit(head_from) if head_from and kit(head_from) in HEADS and a["owner_head"] not in {None, NONE, MIX} else nearest(HEADS, tuple(want)); size = a.factor("head_ratio"); axes = {k: 0.0 for k in ("muzzle_length", "muzzle_width", "cheek_width", "ear_length", "ear_width")}
+    own_head = trait.get("head") if "request_kind" in a.g and a["owner_head"] == a["head_like"] else None        # the head Jev gave to an animal is that animal's, whatever its mouth has to do
+    head_part = kit(head_from) if head_from and kit(head_from) in HEADS and a["owner_head"] not in {None, NONE, MIX} else nearest(HEADS, tuple(own_head or want)); size = a.factor("head_ratio"); axes = {k: 0.0 for k in ("muzzle_length", "muzzle_width", "cheek_width", "ear_length", "ear_width")}
     note("head", {"tear": "A tearing mouth: strong jaw, medium muzzle", "crush": "A crushing mouth: short broad jaw, heavy cheeks", "hook": "A hooked mouth for gripping and ripping", "graze": "A grazing mouth: long narrow face", "probe": "A probing mouth: long thin snout", "strain": "A straining mouth: wide jaw", "swallow": "A gulping mouth: wide gape"}[a["mouth"]], "mouth")
     if a["mouth"] == "crush": axes["cheek_width"] += .22
     if a["mouth"] == "probe": axes["muzzle_length"] += .35; axes["muzzle_width"] -= .25

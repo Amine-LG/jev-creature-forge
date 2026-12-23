@@ -46,5 +46,5 @@ test('a piece that floats free is tied to the rest, so nothing prints loose', ()
   const r = solid({ surfaces: [ball(1), ball(.4, [0, 1.6, 0]), ball(.4, [1.7, 0, 0])], longest: 40, grounded: false }), s = readStl(r.file ?? stl(r.pos, r.tri, 'x')); closed(s); assert.equal(r.linked, 2); assert.equal(s.shells, 1);
 });
 test('the saved creature is not the download, and both are named plainly', async () => {
-  const html = await readFile(new URL('static/index.html', root), 'utf8'), app = await readFile(new URL('static/app.js', root), 'utf8'); assert.match(html, /<button id="download"/); assert.match(html, />Save this creature</); assert.match(html, />Open a saved creature</); assert.doesNotMatch(html, />Export</); assert.match(app, /\.recipe\.json/);
+  const html = await readFile(new URL('static/index.html', root), 'utf8'), app = await readFile(new URL('static/app.js', root), 'utf8'); assert.match(html, /<button id="download"/); assert.match(html, />Save this creature</); const drawer = await readFile(new URL('static/ui/library/drawer.js', root), 'utf8'); assert.match(drawer, /'Import'/); assert.match(drawer, /'Export all'/); assert.match(html, /id="library"/); assert.doesNotMatch(html, />Export</); assert.match(app, /\.recipe\.json/);
 });

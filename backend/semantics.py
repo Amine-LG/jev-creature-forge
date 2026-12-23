@@ -84,27 +84,6 @@ def issues(genome: dict, constraints: dict) -> list[str]:
     return problems
 
 
-def structural_question(gene, constraints: dict, state: dict, question: dict) -> dict:
-    """Restrict structural impossibilities, never species-specific choices."""
-    if gene.primitive != "choice":
-        return question
-    options = dict(question["criteria"])
-    if gene.id == "body_scheme":                 # a stated number of legs rules out bodies that cannot carry them
-        legs = constraints.get("leg_count", {}).get("value")
-        impossible = {"none": {"standing_on_legs", "upright_two_legs", "stacked_torso", "winged_two_legs"}, "one": {"standing_on_legs"}, "two": {"standing_on_legs", "ring_of_arms", "long_limbless", "swimmer", "stacked_torso"}}.get(
-            legs, {"upright_two_legs", "winged_two_legs", "ring_of_arms", "long_limbless", "swimmer"} if legs else set())
-        if constraints.get("has_wings", {}).get("value") is False: impossible = impossible | {"winged_two_legs"}
-        options = {key: value for key, value in options.items() if key not in impossible}
-    if gene.id == "surface" and state.get("_made"):                # what the first answer all but ruled out is not offered again
-        kept = {key: value for key, value in options.items() if key not in {"stone", "bark", "metal", "glass", "crystal", "slime", "smoke"} or state["_made"].get(key, 0) >= .12}; options = kept or options
-    if gene.id in {"wing_count", "eye_count"} and state.get(PRESENCE[gene.id]):
-        options.pop("none", None)
-    if gene.id in PRESENCE and state.get(PRESENCE[gene.id]) not in (False, "none", None):
-        options.pop("none", None)
-    question = {**question, "criteria": options}
-    return question
-
-
 def descendants(target: str) -> set[str]:
     affected = {target}
     while True:

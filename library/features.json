@@ -1,0 +1,20 @@
+[
+ {"id": "eyes", "looks": "Its eyes and how it looks at people"},
+ {"id": "mouth", "looks": "Its mouth and what is in it"},
+ {"id": "headdress", "looks": "What rises from its head"},
+ {"id": "wings", "looks": "Its wings"},
+ {"id": "back", "looks": "What it carries on its back"},
+ {"id": "tail", "looks": "Its tail"},
+ {"id": "limbs", "looks": "Its arms or legs"},
+ {"id": "huge", "looks": "How huge it is"},
+ {"id": "tiny", "looks": "How small it is"},
+ {"id": "heavy", "looks": "How heavy and massive it is"},
+ {"id": "thin", "looks": "How thin and fragile it is"},
+ {"id": "soft", "looks": "How soft it is"},
+ {"id": "worn", "looks": "How old and worn it is"},
+ {"id": "its_material", "looks": "What it is made of"},
+ {"id": "its_colour", "looks": "Its colour"},
+ {"id": "light", "looks": "The light that comes from it"},
+ {"id": "still", "looks": "How still it is"},
+ {"id": "restless", "looks": "How it never stops moving"}
+]

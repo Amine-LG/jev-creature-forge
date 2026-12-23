@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Tree lab</title><meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="/static/ui/page.css"><link rel="stylesheet" href="/static/ui/tree/tree.css">
+<style>body{display:block;padding:0;background:linear-gradient(var(--high),var(--low))}#dock{position:fixed;left:50%;bottom:16px;translate:-50%;width:min(860px,100vw - 28px);height:72px;border-radius:26px;background:var(--paper);z-index:3}#body{position:fixed;left:50%;top:44%;translate:-50% -50%;width:300px;height:300px;border-radius:50%;background:var(--wall)}</style>
+<body><div id="body"></div><div id="tree"></div><div id="dock"></div>
+<script type="module">
+import { mountTree, fromDecisions } from '/static/ui/tree/index.js'; import { theme, css } from '/static/ui/accent.js';
+const lit = [], tree = mountTree(document.getElementById('tree'), { onLand: n => lit.push([performance.now(), n.win]) }), free = { top: 12, bottom: 100, left: 0, right: 0 };
+window.lab = { tree, lit, free, fromDecisions, colour: (hue, chroma, light) => Object.entries(css(theme({ hue, chroma, light }))).forEach(([k, v]) => document.documentElement.style.setProperty(k, v)) };
+</script></body></html>

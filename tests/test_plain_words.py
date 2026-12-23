@@ -4,7 +4,7 @@ import pytest
 from backend.card import DANCES
 from backend.phenotype import build
 from backend.plainly import plain
-from backend.schema import GATE_GENE_IDS, GENES
+from backend.schema import GENES
 from backend.species import library
 
 
@@ -22,7 +22,7 @@ def test_no_reason_of_any_real_animal_keeps_a_wrong_article():
 
 
 def test_the_dance_is_asked_with_the_temper_and_marked():
-    assert "dance" in GATE_GENE_IDS and set(GENES["dance"].options) == {"groovy", "robot", "stomp", "elegant", "chaotic"} == set(DANCES.values()) and set(DANCES) == set(GENES["temperament"].options)
+    assert set(GENES["dance"].options) == {"groovy", "robot", "stomp", "elegant", "chaotic", "moonwalk", "breakdance"} > set(DANCES.values()) and set(DANCES) == set(GENES["temperament"].options)
     old = build({"temperament": "noble"})["manner"]; assert (old["dance"], old["dance_from"], old["dance_sure"]) == ("elegant", "code", None)
     odds = {"stomp": .7, "groovy": .2, "robot": .1}; new = build({"temperament": "noble", "dance": "stomp"}, [{"gene": "dance", "value": "stomp", "origin": "inferred", "probabilities": odds}])["manner"]
     assert (new["dance"], new["dance_from"], new["dance_sure"], new["dance_odds"]) == ("stomp", "jev", .7, odds)

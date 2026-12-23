@@ -25,6 +25,9 @@ export const LEVELS = {
   },
 };
 export const ORDER = ['light', 'medium', 'high'];
-let level = 'light';
+let level = 'light', soft = 'light';
 export const current = () => level;
-export const use = name => { if (LEVELS[name]) level = name; return level; };
+// Whose numbers the processor draws with. While the graphics card has the picture the processor only keeps a Light creature
+// ready underneath: with High's numbers it would paint a shadow of four million points and scenery for a cinema, and the page would stand still.
+export const drawn = () => soft;
+export const use = name => { if (LEVELS[name]) { level = name; soft = LEVELS[name].renderer === 'soft' ? name : 'light'; } return level; };

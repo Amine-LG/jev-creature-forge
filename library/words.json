@@ -1,0 +1,9 @@
+[
+ {"id": "human", "looks": "People"},
+ {"id": "other_worlds", "looks": "From other worlds"},
+ {"id": "skin", "looks": "Bare skin"},
+ {"id": "chitin", "looks": "Hard shiny shell"},
+ {"id": "bark", "looks": "Wood"},
+ {"id": "energy", "looks": "Fire and light"},
+ {"id": "shell", "looks": "Turtle shell"}
+]

@@ -33,10 +33,12 @@ export function profile(pos, at, dir, slab, most = 9) {
   const soft = R.map((v, k) => (R[Math.max(0, k - 1)] + 2 * v + R[Math.min(BINS - 1, k + 1)]) / 4), mean = soft.reduce((s, v) => s + v, 0) / BINS; return { d, up, side, R: soft, mean, read: (x, u) => { const a = Math.atan2(Math.abs(x), u) / Math.PI * (BINS - 1), k = Math.min(BINS - 2, Math.floor(a)); return soft[k] + (soft[k + 1] - soft[k]) * (a - k); } };
 }
 // The skin of the trunk's neck moves out or in, by direction, until it runs into the ring `to`; shoulders and chest stay where they are.
-export function taper(mesh, joints, seam, from, to, girth, U) {
+// torso: the bones of the trunk itself. Arms that hang in front of a neck which points forward are not part of it.
+export function taper(mesh, joints, seam, from, to, girth, U, torso) {
   const axis = mix(joints[5], joints[6], clamp(dot(sub(seam, joints[5]), sub(joints[6], joints[5])) / (len(sub(joints[6], joints[5])) ** 2 || 1), -.5, 1.5)), off = sub(seam, axis), gap = Math.max(...from.R.map((v, k) => Math.abs(v - to.R[k]))), line = [seam]; for (let i = 5; i >= 1; i--) if (dot(sub(seam, joints[i]), sub(joints[Math.min(6, i + 1)], joints[i])) > 0) line.push(i > 3 ? add(joints[i], off, (i - 3) / 2 * .9) : joints[i]);
   const total = line.slice(1).reduce((s, p, i) => s + len(sub(p, line[i])), 0), zone = Math.min(total * .92, Math.max(len(sub(seam, joints[4])) * 1.05, gap * 1.7, .10 * U)), wide = Math.max(...from.R, ...to.R, girth * 1.15), P = mesh.pos;
   for (let i = 0; i < P.length; i += 3) {
+    if (torso && mesh.joints) { let w = 0; for (let j = 0; j < 4; j++) if (torso.has(mesh.joints[i / 3 * 4 + j])) w += mesh.weights[i / 3 * 4 + j]; if (w < .5) continue; }
     const p = [P[i], P[i + 1], P[i + 2]]; let best = 1e9, c = null, s = 0, run = 0, beyond = dot(sub(p, seam), from.d); if (beyond > 0) { c = add(seam, from.d, beyond); s = 0; } else for (let k = 0; k + 1 < line.length; k++) { const a = line[k], e = sub(line[k + 1], a), L = len(e) || 1, t = clamp(dot(sub(p, a), e) / L / L, 0, 1), q = add(a, e, t), m = len(sub(p, q)); if (m < best) { best = m; c = q; s = run + t * L; } run += L; }
     if (s >= zone) continue; const v = sub(p, c), r = len(v); if (r < 1e-6) continue; const u = dot(v, from.up), x = dot(v, from.side), a = from.read(x, u), b = to.read(x, u), e = ease(1 - s / zone) * (1 - ease((r - wide * 1.25) / (wide * 1.1))), under = beyond > 0 ? 1 - .4 * ease(beyond / (.07 * U)) : 1, k = (r <= a ? (b - a) * r / a : b - r) * e, back = (r + k) * (under - 1); for (let j = 0; j < 3; j++) P[i + j] += v[j] / r * (k + back);
   }

@@ -20,7 +20,14 @@ def wear(ph: dict, colour: str | None) -> None:
     """Remember the garment. It is drawn last, so nothing an edit does to the skin can take it off."""
     from .phenotype import COLORS, linear
     from .revise import person
-    if person(ph["plan"]): ph["clothes"] = {"color": [round(x, 5) for x in linear(COLORS.get(colour) or "59616b")]}
+    ph["clothes"] = {"color": [round(x, 5) for x in linear(COLORS.get(colour) or "59616b")]}
+
+
+def bare(ph: dict) -> bool:
+    """Whether a person's own skin or a woman's figure would show without the clothes. Those stay covered."""
+    from .revise import person
+    who = person(ph["plan"]); own = ph["second"] if who and who.get("owner") and ph["second"] else ph
+    return bool(who) and (not who.get("beast") or own["cover"] in {"skin", "wet"} or who["part"].endswith("_woman"))
 
 
 def dressed(ph: dict, named: bool, human_skin: bool) -> bool:
@@ -34,9 +41,10 @@ def drawn(ph: dict) -> dict:
     """Cloth over the trunk and thighs of every human body whose own bare skin would show there."""
     from .revise import person
     who, kept = person(ph["plan"]) if ph.get("plan") else None, ph.get("clothes")
-    if not who or not kept: return ph
+    if not kept: return ph
+    if not who: return shirt(ph)
     own = ph["second"]["coat"] if who.get("owner") and ph["second"] else ph["coat"]; bare = (ph["second"].get("cover") if own is not ph["coat"] else None) or ph["cover"]
-    if bare not in {"skin", "wet"} and not ph["material"] and bare not in {"stone", "metal", "bark"}: return ph
+    if bare not in {"skin", "wet"} and not ph["material"] and bare not in {"stone", "metal", "bark"}: return shirt(ph, own) if kept.get("always") else ph
     solid = ph["material"] or bare in {"stone", "metal", "bark"}; skin = {r: list(own[r]) for r in (*TOP, *LEGS, "paw", "pad")}; looks = ph.get("looks") or {}
     def cut(r):                                              # the cloth's colour here; none where the body itself was given another material
         part = {"flank": "body", "saddle": "back", "belly": "belly"}.get(r, "legs")
@@ -47,3 +55,9 @@ def drawn(ph: dict) -> dict:
     if ph.get("looks") is None: ph["looks"] = {}
     arms = ph["looks"].setdefault("arms", {}); arms["coat"] = {**{r: skin[r] for r in (*LEGS, "paw", "pad")}, **{r: new.get(r) or skin[r] for r in TOP}, **(arms.get("coat") or {})}
     own.update(new); return ph
+
+
+def shirt(ph: dict, own: dict | None = None) -> dict:
+    """A plain shirt: cloth over chest, back and belly, the creature's own coat everywhere else."""
+    own = own or (ph["second"]["coat"] if ph["plan"]["trunk"].get("owner") and ph["second"] else ph["coat"]); c = ph["clothes"]["color"]
+    own.update({r: [*(round(x, 5) for x in c), 0, *(round(x * .8, 5) for x in c), 0, *(round(x * .5, 5) for x in c), 0] for r in TOP}); return ph

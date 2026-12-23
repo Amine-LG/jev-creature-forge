@@ -1,0 +1,10 @@
+[
+ {"id": "serene", "looks": "Calm: nothing disturbs it", "suggests": [], "mood": {"energy": 0.25, "pride": 0.5, "nerves": 0.05, "grace": 0.75, "menace": 0.1, "play": 0.2}, "sets": {"temperament": "serene"}, "build": []},
+ {"id": "timid", "looks": "Shy and easily frightened", "suggests": [], "mood": {"energy": 0.5, "pride": 0.08, "nerves": 0.92, "grace": 0.5, "menace": 0.05, "play": 0.2}, "sets": {"temperament": "timid"}, "build": []},
+ {"id": "curious", "looks": "Curious about everything", "suggests": [], "mood": {"energy": 0.6, "pride": 0.4, "nerves": 0.35, "grace": 0.55, "menace": 0.2, "play": 0.5}, "sets": {"temperament": "curious"}, "build": []},
+ {"id": "playful", "looks": "Playful and full of nonsense", "suggests": [], "mood": {"energy": 0.9, "pride": 0.5, "nerves": 0.2, "grace": 0.5, "menace": 0.1, "play": 1.0}, "sets": {"temperament": "playful"}, "build": []},
+ {"id": "noble", "looks": "Proud and dignified", "suggests": [], "mood": {"energy": 0.35, "pride": 1.0, "nerves": 0.05, "grace": 0.8, "menace": 0.45, "play": 0.1}, "sets": {"temperament": "noble"}, "build": []},
+ {"id": "fierce", "looks": "Fierce and quick to attack", "suggests": [], "mood": {"energy": 0.75, "pride": 0.8, "nerves": 0.1, "grace": 0.45, "menace": 1.0, "play": 0.1}, "sets": {"temperament": "fierce"}, "build": []},
+ {"id": "cunning", "looks": "Clever and up to something", "suggests": [], "mood": {"energy": 0.5, "pride": 0.55, "nerves": 0.3, "grace": 0.85, "menace": 0.6, "play": 0.35}, "sets": {"temperament": "cunning"}, "build": []},
+ {"id": "eerie", "looks": "Strange and absent, as if it saw something else", "suggests": [], "mood": {"energy": 0.18, "pride": 0.5, "nerves": 0.1, "grace": 0.7, "menace": 0.85, "play": 0.05}, "sets": {"temperament": "eerie"}, "build": []}
+]

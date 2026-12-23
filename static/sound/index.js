@@ -3,20 +3,20 @@ import { clamp, dice, hiss, note, osc, room, rustle, shape, strike, thump } from
 import { PLAIN, call, step, voiceOf } from './voice.js';
 import { sixteenth } from './music.js';
 import { seedOf } from '../forge3d/score.js';
-const REST = { submit: .25, landed: .06, tap: .05, edit: .08, menu: .06, poke: .28, error: .3, step: .035 }, AIR = { forest: [[420, .5, .012]], swamp: [[230, .8, .014], [900, 3, .003]], desert: [[520, 1.1, .014]], snow: [[760, 1.6, .012]], water: [[190, .6, .03]], cave: [[150, 1.5, .016]], ruins: [[340, 1.2, .011]], studio: [] };
+const REST = { submit: .25, landed: .06, tap: .05, edit: .08, menu: .06, poke: .28, error: .3, step: .035 }, AIR = { forest: [[420, .5, .012]], swamp: [[230, .8, .014], [900, 3, .003]], desert: [[520, 1.1, .014]], snow: [[760, 1.6, .012]], water: [[190, .6, .03]], cave: [[150, 1.5, .016]], ruins: [[340, 1.2, .011]], volcano: [[58, 1.1, .05], [130, 1.4, .02], [2600, .7, .0012]], studio: [] };
 
 export class Sound {
-  constructor() { this.on = true; this.volume = .7; this.voice = PLAIN; this.last = {}; this.landing = 0; this.habitat = null; this.dance = null; }
-  get live() { return !!this.ctx && this.on; }
+  constructor() { this.on = true; this.volume = .7; this.voice = PLAIN; this.last = {}; this.landing = 0; this.habitat = null; this.dance = null; this.away = false; }
+  get live() { return !!this.ctx && this.on && !this.away; }
   start() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; } const AC = globalThis.AudioContext || globalThis.webkitAudioContext; if (!AC) return;
+    if (this.ctx) { if (this.ctx.state === 'suspended' && !this.away) this.ctx.resume(); return; } const AC = globalThis.AudioContext || globalThis.webkitAudioContext; if (!AC) return;
     try { this.wire(new AC({ latencyHint: 'interactive' })); this.ctx.resume?.(); } catch { this.ctx = null; return; } this.set({}); this.air(); if (this.dance) this.follow(this.dance);
   }
   // The same wiring for the page and for a test that records into memory.
   wire(ctx) {
     this.ctx = ctx; const soft = ctx.createBiquadFilter(), calm = ctx.createDynamicsCompressor(), wetness = ctx.createGain(); this.master = ctx.createGain(); soft.type = 'highshelf'; soft.frequency.value = 4200; soft.gain.value = -7; calm.threshold.value = -20; calm.ratio.value = 4; calm.attack.value = .004; calm.release.value = .18;
     const hall = room(ctx); wetness.gain.value = .5; hall.connect(wetness); wetness.connect(soft); soft.connect(calm); calm.connect(this.master); this.master.connect(ctx.destination); this.master.gain.value = .8;
-    const bus = gain => { const g = ctx.createGain(), w = ctx.createGain(); g.gain.value = gain; w.gain.value = gain; g.connect(soft); w.connect(hall); return { ctx, out: g, wet: w }; }; this.ui = bus(1.25); this.body = bus(1.05); this.feet = bus(1.05); this.place_ = bus(.8); this.band = bus(.8);
+    const bus = gain => { const g = ctx.createGain(), w = ctx.createGain(); g.gain.value = gain; w.gain.value = gain; g.connect(soft); w.connect(hall); return { ctx, out: g, wet: w }; }; this.ui = bus(1.25); this.body = bus(1.05); this.feet = bus(1.05); this.place_ = bus(.8); this.bus = bus; this.band = bus(.8);
   }
   set({ on = this.on, volume = this.volume } = {}) { this.on = !!on; this.volume = clamp(volume); if (this.master) this.master.gain.setTargetAtTime(this.on ? this.volume ** 1.5 * 1.1 : 0, this.ctx.currentTime, .03); }
   audio(ms) { return this.ctx.currentTime + (ms - performance.now()) / 1000; }                  // the page's clock on the audio clock
@@ -61,6 +61,8 @@ export class Sound {
     const S = this.place_, r = Math.random; switch (this.habitat) {
       case 'cave': strike(S, t, 900 + 500 * r(), .06, { length: .2, wet: 1 }); break; case 'water': for (let i = 0; i < 4; i++) osc(S, t + i * .09, 'sine', 320 + 90 * i, 520 + 130 * i, .1, shape(S, t + i * .09, .035, .01, .02, .05, { wet: .3 })); break;
       case 'forest': for (let i = 0; i < 3; i++) osc(S, t + i * .16, 'sine', 1750 + 300 * r(), 2150, .12, shape(S, t + i * .16, .02, .015, .03, .06, { wet: .7, pan: .5 })); break; case 'swamp': for (let i = 0; i < 2; i++) osc(S, t + i * .22, 'triangle', 105, 140, .16, shape(S, t + i * .22, .05, .01, .06, .07, { wet: .4, pan: -.4 })); break;
+      // Lava: fat slow bubbles, and now and then a crackle as something cools.
+      case 'volcano': for (let i = 0, d = 0; i < 2 + 2 * r(); i++, d += .3 + .4 * r()) { const f = 62 + 40 * r(); osc(S, t + d, 'sine', f, f * 2.1, .3, shape(S, t + d, .075, .03, .09, .12, { wet: .25, pan: r() - .5 }), .22); rustle(S, t + d + .18, .05, .012, { type: 'lowpass', from: 700, to: 300, wet: .2 }); } for (let i = 0; i < 4 + 5 * r(); i++) rustle(S, t + .3 + 3 * r(), .012 + .02 * r(), .02 + .02 * r(), { from: 1500 + 1800 * r(), q: 1.4, attack: .001, wet: .25, pan: r() - .5 }); break;
       case 'ruins': strike(S, t, 330, .03, { ring: 'metal', length: 1.2, wet: .9 }); break; }
   }
 
@@ -70,12 +72,19 @@ export class Sound {
     viewer.on?.('move', e => { if (e.playing === 'dance' && e.score) this.follow(e); else this.stop(); });
   }
   follow({ score, start }) {
-    const from = this.dance?.score && this.beats ? start : -1; if (from > performance.now() + 30) { clearTimeout(this.later); this.until = start; this.later = setTimeout(() => this.follow({ score, start: start }), Math.max(0, start - performance.now() - 40)); return; }      // another style: the old one plays to its bar line
-    this.stop(); this.dance = { score, start }; if (!this.ctx) return; const gap = 15000 / score.bpm; let k = Math.max(0, Math.ceil((performance.now() - start) / gap));
+    const from = this.dance?.score && this.beats ? start : -1; if (from > performance.now() + 30) { clearTimeout(this.later); this.until = start; this.coming = { score, start }; this.later = setTimeout(() => this.follow({ score, start: start }), Math.max(0, start - performance.now() - 40)); return; }      // another style: the old one plays to its bar line
+    this.stop(); this.coming = null; this.dance = { score, start }; if (!this.ctx || this.away) return; const gap = 15000 / score.bpm; let k = Math.max(0, Math.ceil((performance.now() - start) / gap));
     const tick = () => { if (!this.dance || this.dance.start !== start) return; const now = performance.now(); if (!this.live) { k = Math.max(k, Math.ceil((now - start) / gap)); return; } if ((now - start) / gap - k > 2) k = Math.ceil((now - start) / gap); for (let n = 0; n < 24 && start + k * gap < now + 160 && !(this.until > start && start + k * gap >= this.until - 5); n++, k++) sixteenth(this.band, score, k, start, this.voice, ms => this.audio(ms)); };
     tick(); this.beats = setInterval(tick, 40); this.beats.unref?.();
   }
-  stop() { clearInterval(this.beats); clearTimeout(this.later); this.beats = this.dance = this.until = null; }
+  // The music ends with the dance, at once: also the notes that are already on their way. The next dance gets a clean channel.
+  stop() { if (this.dance) this.silence(); this.dance = this.coming = null; }
+  silence() {
+    clearInterval(this.beats); clearTimeout(this.later); this.beats = this.until = null; const old = this.band, t = this.ctx?.currentTime; if (!old) return;
+    for (const g of [old.out, old.wet]) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .02); } setTimeout(() => { old.out.disconnect(); old.wet.disconnect(); }, 200).unref?.(); this.band = this.bus(.8);
+  }
+  // Another tab is in front, or the page is being left: nothing sounds. The dance goes on by the clock, so its music comes back in step.
+  hide(away) { if (this.away === away) return; this.away = away; if (away) { this.silence(); this.ctx?.suspend?.(); } else { this.ctx?.resume?.(); if (this.dance) this.follow(this.coming || this.dance); } }
 }
 import { noise as noiseOf } from './tones.js';
 export const sound = new Sound();

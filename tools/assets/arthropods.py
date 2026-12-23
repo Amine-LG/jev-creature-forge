@@ -102,5 +102,5 @@ def arm():
 
 
 if __name__ == "__main__":
-    want = [a for a in sys.argv[1:] if a in {"trunk", "barrel", "head", "leg", "arm"}] or ["trunk", "barrel", "head", "leg", "arm"]; cut_parts.OUT = sys.argv[-1].rstrip("/") + "/"
-    for k in want: dict(trunk=trunk, barrel=lambda: trunk("barrel_arachnid", .20), head=head, leg=leg, arm=arm)[k]()
+    want = [a for a in sys.argv[1:] if a in {"trunk", "barrel", "head", "leg", "arm"}] or ["trunk", "barrel", "head", "leg"]; cut_parts.OUT = sys.argv[-1].rstrip("/") + "/"
+    for k in want: dict(trunk=trunk, barrel=lambda: trunk("barrel_arachnid", .20), head=head, leg=leg, arm=arm)[k]()          # arm_pincer is now sculpted in waters.py (claw)

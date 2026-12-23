@@ -1,16 +1,5 @@
-"""Close species must stay apart: by measurements, by whole names, and by asking Jev when a longer name is unknown."""
-from backend.crosses import full_name, mentions, questions, resolve
-from backend.constraints import extract_constraints
+"""Close species must stay apart: by their measurements, and by what is left of each in a cross."""
 from backend.species import library
-
-
-def sources(words, answers=None): return resolve(words, answers)[0]
-
-
-def test_a_whole_name_beats_its_last_word():
-    assert sources("a red panda") == ["red_panda"] and sources("a giant panda") == ["giant_panda"] and sources("a panda") == ["giant_panda"]
-    assert sources("a siberian husky") == ["siberian_husky"] and sources("a grey wolf") == ["grey_wolf"] and sources("a dog") == ["domestic_dog"]
-    assert "primary_color" not in extract_constraints("a red panda")
 
 
 def test_look_alikes_differ_in_shape_and_not_only_in_colour():
@@ -19,24 +8,9 @@ def test_look_alikes_differ_in_shape_and_not_only_in_colour():
         assert lib[one]["axes"] != lib[other]["axes"] and lib[one]["coat"] != lib[other]["coat"], (one, other)
 
 
-def test_an_unknown_longer_name_is_a_question_and_a_description_is_not():
-    for words, name in (("a guinea pig", "guinea pig"), ("a tiger shark", "tiger shark"), ("a honey badger", "honey badger")):
-        assert name in [full_name(words, f) for f in mentions(words)] and any(k.startswith("full_") for k in questions(words)), words
-    for words in ("a proud lion", "a big red dog", "a sleeping bear", "a wolf", "a glass horse", "half owl half cat"):
-        assert not any(k.startswith("full_") for k in questions(words)), words
-
-
-def test_the_answer_to_the_longer_name_decides():
-    def say(key, choice, p=.9): return {key: {"choice": choice, "probabilities": {choice: p}}}
-    assert sources("a guinea pig", say("full_0", "capybara")) == ["capybara"] and sources("a guinea pig", say("full_0", "plain")) == ["domestic_pig"]
-    assert sources("a tiger shark", say("full_1", "plain")) == ["great_white_shark"] and set(sources("a tiger shark", say("full_1", "both"))) == {"tiger", "great_white_shark"}
-    assert sources("a guinea pig", say("full_0", "capybara", .3)) == ["domestic_pig"]
-
-
 def test_bats_and_dragons_bring_leather_wings():
     from backend.crosses import extras, wings
     assert extras("large_flying_fox") == "wings" and wings("large_flying_fox") == "bat" and wings("golden_eagle") == "feathered" and wings("monarch_butterfly") == "insect"
-    assert "large_flying_fox" in sources("a dragon") and sources("a fox crossed with a bat") == ["red_fox", "large_flying_fox"]
 
 
 def test_a_half_way_cross_still_shows_both_animals():

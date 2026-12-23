@@ -20,7 +20,7 @@ export function painted(model, most = 2400) {
   for (const e of model?.extras || []) { const c = e.color; if (!c?.length || !c.subarray) continue; const n = c.length / 3, step = Math.max(1, Math.floor(n / (most / 2))); for (let i = 0; i < n; i += step) out.push([0, 1, 2].map(k => toScreen(clamp(c[i * 3 + k], 0, 1)))); } return out;
 }
 // A grey creature lends the room the colour of its eyes, and if those are dark too, the colour of the place it lives in.
-const PLACE = { swamp: [128, .07], desert: [72, .09], forest: [142, .07], snow: [238, .06], water: [225, .09], cave: [292, .05], ruins: [62, .05], studio: [250, .04] };
+const PLACE = { swamp: [128, .07], desert: [72, .09], forest: [142, .07], snow: [238, .06], water: [225, .09], cave: [292, .05], ruins: [62, .05], volcano: [40, .09], studio: [250, .04] };
 // One hue for the whole creature: the one that most of its colour agrees on.
 export function character(colours, { eye, habitat } = {}) {
   const all = colours.map(oklch), bins = new Float64Array(36); let L = 0; for (const [l, c, h] of all) { L += l; bins[Math.floor(h / 10) % 36] += c * c * Math.min(1, l / .2); } L = all.length ? L / all.length : .5;

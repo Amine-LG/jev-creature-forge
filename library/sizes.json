@@ -1,0 +1,7 @@
+[
+ {"id": "hand", "looks": "Small enough to sit in a hand", "suggests": [], "metres": 0.08, "sets": {"size": 0}, "build": []},
+ {"id": "cat", "looks": "As big as a cat", "suggests": [], "metres": 0.3, "sets": {"size": 1}, "build": []},
+ {"id": "person", "looks": "As big as a person", "suggests": [], "metres": 1.2, "sets": {"size": 2}, "build": []},
+ {"id": "elephant", "looks": "As big as an elephant", "suggests": [], "metres": 3.2, "sets": {"size": 3}, "build": []},
+ {"id": "house", "looks": "As big as a house", "suggests": [], "metres": 9, "sets": {"size": 4}, "build": []}
+]

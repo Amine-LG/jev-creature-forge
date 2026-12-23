@@ -1,2 +1,3 @@
 // Other parts sculpted by rule: name -> maker. See registry.js for what a maker returns.
-export const others = {};
+const from = (what, kind) => () => import('./other.js').then(m => m[what](kind)), kinds = ['frog', 'chameleon', 'axolotl', 'snail'];
+export const others = { ...Object.fromEntries(kinds.flatMap(k => [[`head_${k}`, from('head', k)], [`trunk_${k}`, from('trunk', k)]])), ...Object.fromEntries(['bird', 'penguin', 'bat'].map(k => [`head_${k}`, from('head', k)])), leg_bird: from('leg', 'leg_bird'), leg_penguin: from('leg', 'leg_penguin'), leg_frog: from('leg', 'leg_frog'), leg_frogfore: from('leg', 'leg_frogfore'), leg_chameleon: from('leg', 'leg_chameleon'), leg_newt: from('leg', 'leg_newt'), tail_chameleon: from('tail', 'chameleon'), tail_axolotl: from('tail', 'axolotl') };

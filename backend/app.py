@@ -15,9 +15,11 @@ from . import visitors
 from .assets import Assets
 from .config import ROOT, MODEL, LEDGER, PASS_ID, PASS_SOFT_CAP
 from .card import valid as valid_card
+from .choices import choices
+from .compile import exchanged, sound
 from .told import explain
 from .edits import edit, switch
-from .forge import generate, mutate
+from .forge import by_levels, generate
 from .looks import decode_image, look
 from .migrations import migrate_genome
 from .phenotype import alternatives, build, without_jev
@@ -74,7 +76,7 @@ class GenomeBody(BaseModel):
     @field_validator("genome")
     @classmethod
     def genome_valid(cls, v):
-        if not v or set(v) - set(GENES) - {"scoped_properties", "likeness", "sources", "human_build", "edits", "card", "said"}:
+        if not v or set(v) - set(GENES) - {"scoped_properties", "likeness", "sources", "human_build", "edits", "card", "said", "built", "judged", "metres", "carriage"}:
             raise ValueError("Unknown or empty genome")
         if v.get("hands") == "hooves":                    # creatures forged before this was fixed must stay editable
             v = {**v, "hands": "human"}
@@ -98,7 +100,15 @@ class GenomeBody(BaseModel):
                 if not valid_card(value):
                     raise ValueError("Invalid card")
                 continue
-            if key in {"edits", "said"}:
+            if key == "judged":
+                if not sound(value):
+                    raise ValueError("Invalid answers")
+                continue
+            if key in {"metres", "carriage"}:
+                if not all(isinstance(x, (int, float)) and not isinstance(x, bool) and 0 <= x <= 100 for x in (value.values() if isinstance(value, dict) else [value])):
+                    raise ValueError(f"Invalid {key}")
+                continue
+            if key in {"edits", "said", "built"}:
                 if not valid_edits(value):
                     raise ValueError("Invalid edits")
                 continue
@@ -115,6 +125,23 @@ class GenomeBody(BaseModel):
         return v
 
 
+class WhatIfRequest(GenomeBody):
+    id: str = Field(min_length=1, max_length=80)
+    option: str = Field(min_length=1, max_length=300)
+    again: bool = False                                              # ask Jev the later rounds once more
+
+
+class ChoicesRequest(GenomeBody):
+    part: str
+
+    @field_validator("part")
+    @classmethod
+    def part_known(cls, v):
+        if v not in PARTS:
+            raise ValueError("Unknown part")
+        return v
+
+
 class PhenotypeRequest(GenomeBody):
     without_jev: bool = False
     habitat: str | None = None
@@ -124,18 +151,6 @@ class PhenotypeRequest(GenomeBody):
     def habitat_known(cls, v):
         if v is not None and v not in SETTINGS:
             raise ValueError("Invalid place")
-        return v
-
-
-class MutateRequest(PromptRequest, GenomeBody):
-    mode: str
-    property_id: str | None = None
-
-    @field_validator("mode")
-    @classmethod
-    def mode_valid(cls, v):
-        if v not in {"mutate", "stranger", "closer", "property"}:
-            raise ValueError("Unsupported mode")
         return v
 
 
@@ -309,17 +324,18 @@ async def begin(iterator, request: Request):
 
 @app.post("/api/generate")
 async def create(settings: GenerateRequest, request: Request):
-    return await begin(generate(settings.prompt.strip()), request)
-
-
-@app.post("/api/mutate")
-async def change(settings: MutateRequest, request: Request):
-    return await begin(mutate(settings.prompt.strip(), settings.genome, settings.history, settings.mode, settings.property_id), request)
+    return await begin((by_levels if os.environ.get("FORGE_FLOW") == "levels" else generate)(settings.prompt.strip()), request)      # the new flow by rounds, until it takes over
 
 
 @app.post("/api/edit")
 async def plain_edit(settings: EditRequest, request: Request):
     return await begin(edit(settings.prompt.strip(), settings.instruction.strip(), settings.genome, settings.history, settings.part), request)
+
+
+@app.post("/api/choices")
+def part_choices(settings: ChoicesRequest):
+    """Everything that is possible for one part, for the panel that opens on a tap. Pure code: no Jev call."""
+    return choices(settings.part, migrate_genome(settings.genome)[0], settings.history)
 
 
 @app.post("/api/phenotype")
@@ -343,6 +359,24 @@ async def runner_up(settings: SwitchRequest):
         raise HTTPException(409, str(error)) from None
     ph = build(genome, history)
     return {"genome": genome, "decisions": history, "phenotype": ph, "alternatives": alternatives(genome, history), "explain": explain(genome, history, ph, build)}
+
+
+@app.post("/api/whatif")
+async def what_if(settings: WhatIfRequest, request: Request):
+    """Another answer in place of the winner: the saved answers go through compile() again. No Jev call.
+    With `again` Jev is asked all later rounds once more, because they were asked with the old answer in mind. Same events as /api/generate."""
+    if settings.again:
+        from .questions import back_to
+        judged = settings.genome.get("judged") or {}
+        try: judged, last = back_to(judged, settings.id, settings.option)
+        except KeyError: raise HTTPException(409, "Jev did not weigh that answer, so nothing can be asked from there.") from None
+        return await begin(by_levels(judged["description"], judged, last), request)
+    try:
+        new = exchanged(settings.genome, settings.id, settings.option)
+    except InvalidOperation as error:
+        raise HTTPException(409, str(error)) from None
+    history = [*new["decisions"], *(d for d in settings.history if d.get("origin") == "edit")]; ph = build(new["genome"], history)
+    return {"genome": new["genome"], "decisions": history, "tree": new["rows"], "note": " ".join(new["notes"]) or None, "phenotype": ph}
 
 
 @app.post("/api/look")

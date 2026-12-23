@@ -85,15 +85,17 @@ def penguin():
     finish("trunk_penguin", S, d, B, lambda x, f, z: np.hstack([along(f, k, .05), np.zeros((len(f), 2))]), paint, dict(kind="trunk", donor="penguin", sockets=dict(fore=(.142, .235, .012), hind=(.080, -.300, -.050), tail=(0, -.37, .025), head=(0, .52, 0))))
 
 
-def elephant():
+def elephant(bare=False):
+    """bare: the same skull when its trunk has been taken away, closed by a broad blunt muzzle with nostrils and a mouth of its own."""
     S = Field((-.51, -.08, -.80), (.51, .66, .34), .0105); eye, er, gaze = np.array([.1180, .300, .035]), .0150, np.array([.90, .42, .02]); gaze /= np.linalg.norm(gaze)
     d = S.loft([(-.03, .155, -.150, .135), (.05, .165, -.150, .140), (.13, .215, -.145, .150), (.21, .235, -.125, .150), (.28, .200, -.105, .130), (.34, .120, -.110, .098), (.385, .030, -.110, .070)], 2.2)
     for c, r in (((.055, .19, .200), (.062, .080, .048)), ((.092, .215, -.050), (.062, .095, .080)), ((.070, .335, -.075), (.036, .050, .055))): d = sm(d, S.ball(c, r), .04)
-    path = [(.325, -.010, .088), (.385, -.090, .080), (.425, -.200, .068), (.440, -.330, .056), (.438, -.460, .047), (.440, -.580, .040), (.465, -.670, .034), (.520, -.722, .030), (.580, -.730, .026)]; run = 0
+    path = [(.325, -.010, .088), (.385, -.090, .080), (.425, -.200, .068), (.440, -.330, .056), (.438, -.460, .047), (.440, -.580, .040), (.465, -.670, .034), (.520, -.722, .030), (.580, -.730, .026)] if not bare else [(.300, -.010, .092), (.360, -.070, .088), (.405, -.105, .078), (.432, -.118, .070)]
     for (f0, z0, r0), (f1, z1, r1) in zip(path, path[1:]):
         for t0, t1 in ((0, .5), (.5, 1)): a = (0, f0 + (f1 - f0) * t0, z0 + (z1 - z0) * t0); b = (0, f0 + (f1 - f0) * t1, z0 + (z1 - z0) * t1); d = sm(d, S.rod(a, b, r0 + (r1 - r0) * t0, r0 + (r1 - r0) * t1), .012)
-    s = np.clip(-(S.z + .05) / .62, 0, 1); d = d + .0030 * np.sin(S.z * 155 + S.f * 70) * ss(.03, .12, s) * ss(.30, .36, S.f) * (1 - ss(.94, 1, s))                                  # the folds across the trunk
-    d = cutout(d, S.rod((.012, .575, -.733), (.012, .620, -.736), .009, .010), .006); d = sm(d, S.rod((0, .16, -.115), (0, .315, -.185), .062, .026), .035)                          # two holes at the tip, the jaw
+    s = np.clip(-(S.z + .05) / .62, 0, 1) * (not bare); d = d + .0030 * np.sin(S.z * 155 + S.f * 70) * ss(.03, .12, s) * ss(.30, .36, S.f) * (1 - ss(.94, 1, s))                                  # the folds across the trunk
+    d = cutout(d, S.rod((.012, .575, -.733), (.012, .620, -.736), .009, .010), .006) if not bare else cutout(d, S.rod((.030, .470, -.082), (.040, .520, -.066), .012, .016), .010); d = sm(d, S.rod((0, .16, -.115), (0, .315, -.185) if not bare else (0, .395, -.168), .062, .026 if not bare else .046), .035)                          # two holes at the tip, the jaw
+    if bare: zl = np.interp(S.f, [.24, .33, .50], [-.176, -.158, -.150]); d = d - .004 * np.exp(-((np.abs(S.z - zl) - .008) / .008) ** 2) * ss(.26, .31, S.f); d = cutout(d, np.maximum(np.maximum(np.abs(S.z - zl) - .0045, .27 - S.f), -(d + .022)), .005)          # the line of the mouth
     e1, e2 = (np.cos(.36), -np.sin(.36), -.06), (np.sin(.36), np.cos(.36), 0); ear = plate(S, (.290, .165, .000), .185, .235, .0165, e1, e2); d = sm(d, ear, .018)
     d = sm(d, tilted(S, (.135, .150, .060), (.060, .030, .110), e1, e2), .03); d = sm(d, S.ring(eye + gaze * er * .2, gaze, er * 1.1, .0060), .009); d = np.maximum(d, er * .975 - np.sqrt((S.ax - eye[0]) ** 2 + (S.f - eye[1]) ** 2 + (S.z - eye[2]) ** 2))
     knots = [(.36, -.05), (.425, -.20), (.440, -.35), (.439, -.50), (.460, -.65), (.590, -.730)]; B = [("neck2", -1, (0, 0, 0), (0, .10, .02)), ("head", 0, (0, .10, .02), (0, .36, -.02)), ("ear.L", 1, (.140, .150, .03), (.42, -.04, -.02)), ("ear.R", 1, (-.140, .150, .03), (-.42, -.04, -.02))] + [(f"nose{i + 1}", 1 if not i else 3 + i, (0, *a), (0, *b)) for i, (a, b) in enumerate(zip(knots, knots[1:]))]; K = np.array(knots); cum = np.r_[0, np.cumsum(np.linalg.norm(np.diff(K, axis=0), axis=1))]
@@ -102,12 +104,13 @@ def elephant():
         for i, (a, b) in enumerate(zip(K, K[1:])): u = b - a; t = np.clip(((f - a[0]) * u[0] + (z - a[1]) * u[1]) / (u @ u), 0, 1); q = np.sqrt(x ** 2 + (f - a[0] - u[0] * t) ** 2 + (z - a[1] - u[1] * t) ** 2); m = q < best; best = np.where(m, q, best); at = np.where(m, cum[i] + t * np.linalg.norm(u), at)
         return best, at
     def weigh(x, f, z):
-        W = np.zeros((len(f), 9)); W[:, 1] = ss(.03, .13, f); W[:, 0] = 1 - W[:, 1]; best, at = reach(x, f, z); on = ss(.02, .10, at) * (1 - ss(.085, .110, best)) * ss(.31, .36, f); T = along(at, list(cum), .035); fl = ss(.165, .225, x) * (1 - on); W[:, :2] *= (1 - on - fl).clip(0)[:, None]; W[:, 2] = fl; W[:, 4:] = T * on[:, None]; return W                                      # finish() mirrors the ear below
+        W = np.zeros((len(f), 9)); W[:, 1] = ss(.03, .13, f); W[:, 0] = 1 - W[:, 1]; best, at = reach(x, f, z); on = ss(.02, .10, at) * (1 - ss(.085, .110, best)) * ss(.31, .36, f) * (not bare); T = along(at, list(cum), .035); fl = ss(.165, .225, x) * (1 - on); W[:, :2] *= (1 - on - fl).clip(0)[:, None]; W[:, 2] = fl; W[:, 4:] = T * on[:, None]; return W                                      # finish() mirrors the ear below
     def paint(x, f, z, n):
-        hd = ss(.05, .13, f); best, at = reach(x, f, z); on = ss(.02, .08, at) * (1 - ss(.085, .11, best)) * ss(.31, .36, f); fl = ss(.165, .20, x) * (1 - on); ed = np.linalg.norm(np.stack([x, f, z], 1) - eye, axis=1); lid = (1 - ss(er * 1.2, er * 1.8, ed)); ring = (1 - ss(er * 1.8, er * 2.8, ed)) * (1 - lid); rest = (hd - on - fl - lid - ring).clip(0); up = ss(.3, .8, n[:, 2]); low = rest * ss(.09, .14, -z) * (1 - up); neck = (1 - hd) * (1 - fl); front = ss(.0, .4, n[:, 1])
-        return dict(ear_in=fl * front, ear_out=fl * (1 - front), lid=lid, eyering=ring, bridge=on * .5, muzzle=on * .5, forehead=(rest - low) * ss(.06, .12, z), cheek=(rest - low) * (1 - ss(.06, .12, z)), chin=low, nape=neck * up, throat=neck * (1 - up) * ss(0, .1, -z), ruff=neck * (1 - up) * (1 - ss(0, .1, -z)))
+        hd = ss(.05, .13, f); best, at = reach(x, f, z); on = ss(.02, .08, at) * (1 - ss(.085, .11, best)) * ss(.31, .36, f) * (not bare); snout = bare * ss(.36, .42, f); fl = ss(.165, .20, x) * (1 - on); ed = np.linalg.norm(np.stack([x, f, z], 1) - eye, axis=1); lid = (1 - ss(er * 1.2, er * 1.8, ed)); ring = (1 - ss(er * 1.8, er * 2.8, ed)) * (1 - lid); rest = (hd - on - fl - lid - ring).clip(0); up = ss(.3, .8, n[:, 2]); low = rest * ss(.09, .14, -z) * (1 - up); neck = (1 - hd) * (1 - fl); front = ss(.0, .4, n[:, 1])
+        lip = bare * hd * ss(.28, .32, f) * (1 - ss(.012, .020, np.abs(z - np.interp(f, [.24, .33, .50], [-.176, -.158, -.150])))); nostril = bare * (1 - ss(.018, .028, np.sqrt((x - .032) ** 2 + (f - .485) ** 2 + (z + .078) ** 2))); rest = rest * (1 - lip) * (1 - nostril) * (1 - snout); low = low * (1 - lip) * (1 - snout); on = on + snout * (1 - lip) * (1 - nostril)
+        return dict(lip=lip, nose=nostril, ear_in=fl * front, ear_out=fl * (1 - front), lid=lid, eyering=ring, bridge=on * .5, muzzle=on * .5, forehead=(rest - low) * ss(.06, .12, z), cheek=(rest - low) * (1 - ss(.06, .12, z)), chin=low, nape=neck * up, throat=neck * (1 - up) * ss(0, .1, -z), ruff=neck * (1 - up) * (1 - ss(0, .1, -z)))
     tusk = [((.066, .335, -.105), (.090, .560, -.175), .0200, [0, .020, .075], 1, True)]
-    finish("head_elephant", S, d, B, weigh, paint, dict(kind="head", donor="elephant", height=.75, eye=eye, eyeRadius=er, gaze=gaze, squint=.0, horn=(.05, .20, .235)), tusk, soft=.6, ivory=True)
+    finish("head_elephant_bare" if bare else "head_elephant", S, d, B, weigh, paint, dict(kind="head", donor="elephant", height=.75, eye=eye, eyeRadius=er, gaze=gaze, squint=.0, horn=(.05, .20, .235)), tusk, soft=.6, ivory=True)
 
 
 def nose(name, path, joints, folds, tip, slit=None):
@@ -153,5 +156,5 @@ def great_ear():
 
 
 if __name__ == "__main__":
-    KIND = dict(serpent=serpent, crocodile=crocodile, turtle=turtle, snake=snake, elephant=elephant, shell=turtle_body, penguin=penguin, trunk=trunk_nose, snout=snout, dome=dome, ear=great_ear); want = [a for a in sys.argv[1:] if a in KIND] or list(KIND); cut_parts.OUT = sys.argv[-1].rstrip("/") + "/"
+    KIND = dict(serpent=serpent, crocodile=crocodile, turtle=turtle, snake=snake, elephant=elephant, bare=lambda: elephant(True), shell=turtle_body, penguin=penguin, trunk=trunk_nose, snout=snout, dome=dome, ear=great_ear); want = [a for a in sys.argv[1:] if a in KIND] or list(KIND); cut_parts.OUT = sys.argv[-1].rstrip("/") + "/"
     for k in want: KIND[k]()

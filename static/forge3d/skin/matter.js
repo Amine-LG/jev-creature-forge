@@ -49,9 +49,10 @@ export function veins(c, glow, x, y, z, w) {
 // solid it is, and how much of the creature's shade counts. x to the right, y up, seen from the front.
 export const BALL = 64, TILT = [0, .030, .030, .07, .50, .20, .16, 0, 0];
 const lamp = (x, y, z, L, a, b) => smooth(x * L[0] + y * L[1] + z * L[2], a, b), KEY = [.45, .66, .60], SIDE = [-.80, .30, .52], G = 1 / 2.2;
-export function balls(air = {}) {
+// only: one stuff. All eight take half a second, and most creatures have none of them.
+export function balls(air = {}, only = 0) {
   const sky = air.sky || [.80, .90, 1.0], ground = air.ground || [.34, .31, .28], out = [];
-  for (let kind = 1; kind <= 8; kind++) {
+  for (let kind = only || 1; kind <= (only || 8); kind++) {
     const B = new Float32Array(BALL * BALL * 6);
     for (let v = 0, i = 0; v < BALL; v++) for (let u = 0; u < BALL; u++, i += 6) {
       let x = (u + .5) / BALL * 2 - 1, y = 1 - (v + .5) / BALL * 2, l = Math.hypot(x, y); if (l > .999) { x *= .999 / l; y *= .999 / l; l = .999; }

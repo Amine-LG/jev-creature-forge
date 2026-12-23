@@ -1,92 +1,33 @@
-"""Recursive Jev orchestration for semantic genome construction and mutation."""
+"""One sentence becomes a creature: Jev answers the questions of tree.py, and the answers become genes and a body."""
 from __future__ import annotations
 
 import json
-import re
 import time
 import uuid
 from typing import AsyncIterator
 
 from jev_lab.core import BudgetLedger, JevRequestError, SemanticEngine, utc_now
-from .asked import missing_things, number_notes, number_orders
-from .special import details
-from .firstwords import first as first_words, lent as lent_parts
-from .told import explain, landed
-from .clothes import figure
-from .card import card, questions as card_questions
-from .candidates import candidates, pick, question as candidate_question
-from .config import ARTIFACTS, LEDGER, MODEL, PASS_ID, PASS_SOFT_CAP
 
-from .constraints import CREATIVE_GENES, constraint_support, constraint_warnings, extract_constraints, resolve_constraint_support
-from .schema import GATE_GENE_IDS, GENE_DEPENDENCIES, LIKENESS_GENE_IDS, GENES, MUTABLE_GENE_IDS, PRESENCE_GENE_IDS, VALIDITY, WAVES, Gene
-from .crosses import a as a_or_an, borrowed_only, locks as owner_locks, name as source_name, mentions, questions as source_questions, resolve as resolve_sources, strangers
-from .levels import settled
-from .semantics import PRESENCE, derivation_inputs, descendants, inactive_value, issues, state_issues, structural_question
+from . import bodies, tree
+from .asked import number_notes
+from .card import card, questions as card_questions
+from .config import MODEL
+from .crosses import HUMAN, a as a_or_an, name as source_name
 from .families import specialize
-from .anatomy_contract import resolve_anatomy, validate_anatomy
-from .migrations import CURRENT_GENOME_VERSION, migrate_genome
-from .planning import FORCEABLE, IMAGINED, force_semantic_question
+from .levels import settled
+from .migrations import CURRENT_GENOME_VERSION
 from .phenotype import alternatives, build as build_phenotype
-from .runtime_settings import get_api_key
-from .errors import InvalidOperation
-from .scopes import extract_properties, field_address, semantic_evidence, local_semantic_evidence, attachment_questions, bind_attachments, unresolved_requests
+from .schema import GENE_DEPENDENCIES, GENES, LIKENESS_GENE_IDS, WAVES, Gene
+from .semantics import PRESENCE, derivation_inputs, inactive_value
+from .species import NONE
+from .told import explain, landed
+from .visitors import folder, get_api_key, ledger as open_ledger
 
 INPUT_PRICE_PER_MILLION_USD = 0.042
-COMPARE_WHOLE_CREATURES = False      # a whole extra round trip for a choice few people would see; kept for experiments with the questions
 
 
 def dependency_values(gene_id: str, genome: dict) -> dict:
     return {key: genome[key] for key in GENE_DEPENDENCIES.get(gene_id, ()) if key in genome}
-
-
-def question_with_scope(gene: Gene, constraints: dict, genome: dict | None = None) -> dict:
-    """Tell a question about a named detail which physically filtered state field is its evidence."""
-    question = gene.question()
-    if force_semantic_question(gene.id, genome or {}):
-        question["instructions"] += (
-            f" Use `regional_evidence.{gene.id}` as the local phrase evidence for this anatomical slot; "
-            "modifiers scoped to other slots are not evidence for this answer."
-        )
-    return question
-
-
-def color_contexts(prompt: str, constraints: dict, genes: list[Gene]) -> dict:
-    contexts = {}
-    for gene in genes:
-        if not gene.id.endswith("_color"):
-            continue
-        scoped = list(prompt)
-        for key, entry in constraints.items():
-            if key != gene.id and key.endswith("_color") and key not in {"primary_color", "secondary_color"}:
-                span = entry.get("color_span")
-                if span:
-                    scoped[span[0]:span[1]] = " " * (span[1] - span[0])
-        contexts[gene.id] = re.sub(r"\s+", " ", "".join(scoped)).strip()
-    return contexts
-
-
-def semantic_state(prompt: str, genome: dict, constraints: dict | None = None,
-                   active_genes: list[Gene] | None = None) -> dict:
-    """The user's words and the settled decisions these questions depend on. Nothing else: extra context costs accuracy."""
-    constraints = constraints or {}
-    known = {**genome, **{key: entry["value"] for key, entry in constraints.items()}}
-    active = active_genes or []
-    needed = {key for gene in active for key in GENE_DEPENDENCIES.get(gene.id, ())}
-    facts = genome.get("scoped_properties", extract_properties(prompt))
-    state = {"description": semantic_evidence(prompt, facts)}
-    if len(genome.get("sources") or []) > 1 and "cross_kind" in needed:
-        state["built_from"] = [source_name(source) for source in genome["sources"]]
-    settled_now = {key: known[key] for key in GENES if key in needed and key in known and known[key] not in {"none", "unspecified", "inherit", False}}
-    if settled_now:
-        state["already_decided"] = {GENES[key].label.lower(): (GENES[key].options or {}).get(value, value).split(". ")[0] if isinstance(value, str) else value for key, value in settled_now.items()}
-    scoped = {}
-    for gene in active:
-        binding = field_address(gene.id)
-        if gene.id in FORCEABLE and binding and binding.get("target") != "body" and force_semantic_question(gene.id, genome):
-            scoped[gene.id] = local_semantic_evidence(prompt, facts, binding)
-    if scoped:
-        state["regional_evidence"] = scoped
-    return state
 
 
 def public_receipt(row: dict) -> dict:
@@ -118,88 +59,12 @@ def decode(gene: Gene, answer: dict, genome: dict | None = None) -> tuple[object
     return float(settled(answer["probabilities"], answer["score"])), answer["probabilities"]      # a designed level, never a fraction
 
 
-def event_for(gene: Gene, answer: dict, wave_id: str, wave_label: str, index: int,
-              receipt: dict, genome: dict, origin: str | None = None) -> tuple[dict, dict]:
-    value, probabilities = decode(gene, answer, genome)
-    said = gene.id in {"size", "bulk"} and genome.get("sources") and not genome.get("_unsure") and value != 2         # that question asks what the words say, so a departure is the user's own
-    decision = {
-        "index": index, "gene": gene.id, "label": gene.label, "primitive": gene.primitive,
-        "value": value, "probabilities": probabilities, "confidence": answer.get("confidence"),
-        "wave": wave_id, "wave_label": wave_label,
-        "origin": origin or ("explicit" if said else "creative" if gene.id in CREATIVE_GENES and genome.get("concept_type") in {"invented", "hybrid"} else "inferred"),
-        "evidence": "The words, as Jev read them" if said else None, "jev_value": answer.get("choice", value), **({"score_mean": round(float(answer["score"]), 3)} if gene.primitive == "score" else {}),
-        "renderer_rule_id": f"geometry:{gene.id}",
-        "depends_on": list(dependency_values(gene.id, genome)),
-        "dependency_values": dependency_values(gene.id, genome),
-        "request_id": receipt.get("request_id") if receipt else None,
-    }
-    event = {"type": "gene", **decision, "receipt": receipt}
-    return decision, event
-
-
-def compiled_question(gene: Gene, constraints: dict, genome: dict) -> dict:
-    return specialize(gene, genome, structural_question(gene, constraints, genome, question_with_scope(gene, constraints, genome)))
-
-
-def derived_values(genes, state: dict, constraints: dict) -> dict:
-    """Resolve deterministic/inactive siblings in authored order for fan-out pruning."""
-    resolved, context = {}, dict(state)
-    for gene in genes:
-        if gene.id in constraints:
-            context[gene.id] = constraints[gene.id]["value"]
-            continue
-        value = inactive_value(gene.id, context)
-        if value is not None:
-            resolved[gene.id] = value
-            context[gene.id] = value
-    return resolved
-
-
 def remember_likeness(genome: dict, gene_id: str, probabilities: dict) -> None:
     """Keep the whole answer for likeness genes: the phenotype blends with it and needs no new call."""
     if gene_id in LIKENESS_GENE_IDS:
         stored = dict(genome.get("likeness") or {})
         stored[gene_id] = {k: round(float(p), 4) for k, p in sorted(probabilities.items(), key=lambda kv: -kv[1]) if p >= .01}
         genome["likeness"] = stored
-
-
-def changeable(key: str, genome: dict) -> bool:
-    """A person may ask for any look of a part that is there, even one the planner left neutral. Facts of the body are not up for a vote."""
-    parent = PRESENCE.get(key)
-    if parent and genome.get(parent) in (False, "none"): return False
-    return key in FORCEABLE | IMAGINED or inactive_value(key, genome) is None
-
-
-def settle(genes, context: dict, constraints: dict, answers: dict, before: dict | None = None) -> dict:
-    """What code decides for this batch once Jev's answers are in. A settled fact replaces a question asked ahead of need."""
-    derived, known = {}, dict(context)
-    for gene in genes:
-        if gene.id in constraints: known[gene.id] = constraints[gene.id]["value"]; continue
-        value = inactive_value(gene.id, known)
-        if value is None and gene.id not in answers: value = (before or {}).get(gene.id)         # settled ahead of the call and never asked
-        if value is None and gene.id in answers: known[gene.id] = decode(gene, answers[gene.id], known)[0]
-        elif value is not None: known[gene.id] = derived[gene.id] = value
-    return derived
-
-
-def human_build(found: list[dict]) -> str:
-    """The word the user chose for the person: a woman is sculpted as a woman; every other word keeps the plain figure."""
-    return "woman" if any(f.get("accepted") and f.get("word") in {"woman", "women", "lady", "girl"} for f in found) else "human"
-
-
-def possible_sources(prompt: str) -> tuple[list[str], bool]:
-    """Every living thing the words might be built from, and whether any of it is still in doubt."""
-    found, unknown = mentions(prompt), strangers(prompt)
-    accepted = [{**f, "accepted": True} for f in found]
-    return list(dict.fromkeys([f["id"] for f in found if f["owns"] or not f["given"]] + unknown))[:3], bool(unknown) or not found or any(not f["sure"] for f in found) or borrowed_only(accepted)
-
-
-def missing(prompt: str, found: list[dict]) -> str | None:
-    """One sentence about every name the words crossed that no measured animal stands for."""
-    plain = {f["id"] for f in found if f.get("accepted") and f.get("word") not in strangers(prompt)}; used = {f.get("word"): f["id"] for f in found if f.get("accepted") and f["id"] not in plain}; gone = [w for w in strangers(prompt) if w not in used]; near = [(w, used[w]) for w in strangers(prompt) if w in used and used[w] != "human" and w not in source_name(used[w]).lower()]
-    said = [f"I have never measured {a_or_an(w)}, so the closest animal Jev knows stands in: {a_or_an(source_name(i))}." for w, i in near]
-    if gone: said.append(f"I have never measured {' or '.join(a_or_an(w) for w in gone)}, so that part is missing.")
-    return " ".join(said) or None
 
 
 def totals(receipts: list[dict], ledger: BudgetLedger, run_id: str) -> dict:
@@ -213,334 +78,173 @@ def totals(receipts: list[dict], ledger: BudgetLedger, run_id: str) -> dict:
     }
 
 
+def neutral(gene: Gene):
+    """The value of a question nobody had to ask."""
+    if gene.primitive == "score": return 2.0
+    if gene.primitive == "noul": return False
+    options = gene.options or {}; return next((k for k in ("none", "unspecified", "inherit", NONE, "unspecific") if k in options), next(iter(options)))
+
+
+def write_down(genome: dict, locks: dict, answers: dict, follows: dict, receipts: dict) -> list[dict]:
+    """Every gene in order: what the words lock, what Jev answered, what follows from the kind of body, and what is a fact of the parts."""
+    decisions, known = [], {**genome, **{k: v["value"] for k, v in locks.items()}, "_semantic_requests": [], "_lent": False}
+    for wave_id, wave_label, genes in WAVES:
+        for gene in genes:
+            row = {"index": len(decisions) + 1, "gene": gene.id, "label": gene.label, "primitive": gene.primitive, "wave": wave_id, "wave_label": wave_label, "renderer_rule_id": f"geometry:{gene.id}",
+                   "depends_on": list(dependency_values(gene.id, known)), "dependency_values": dependency_values(gene.id, known), "node_id": f"decision-{len(decisions) + 1}"}
+            if gene.id in locks: lock = locks[gene.id]; row.update(value=lock["value"], origin="explicit", evidence=lock["evidence"], probabilities={}, sure=max(lock.get("probabilities", {}).values(), default=None), jev_value=lock["value"], confidence=None)
+            elif gene.id in follows: row.update(value=follows[gene.id][0], origin="inferred", evidence=follows[gene.id][1], probabilities={}, jev_value=follows[gene.id][0], confidence=None)
+            elif gene.id in answers and inactive(gene.id, known) is None:
+                value, odds = decode(gene, answers[gene.id]); row.update(value=value, origin="inferred", evidence=None, probabilities=odds, jev_value=answers[gene.id].get("choice", value), confidence=answers[gene.id].get("confidence"), request_id=receipts.get(gene.id))
+            else:
+                value = inactive_value(gene.id, known); causes = derivation_inputs(gene.id, known)
+                row.update(value=neutral(gene) if value is None else value, origin="derived", probabilities={}, evidence=f"Anatomical rule: {json.dumps(causes)}", depends_on=list(causes), dependency_values=causes)
+            genome[gene.id] = known[gene.id] = row["value"]; remember_likeness(genome, gene.id, row["probabilities"]); decisions.append(row)
+    return decisions
+
+
+def inactive(key: str, known: dict):
+    """A part that is not there needs no answer. Everything else Jev was asked keeps Jev's answer."""
+    parent = PRESENCE.get(key); return inactive_value(key, known) if parent and known.get(parent) in (False, "none") else None
+
+
 async def generate(prompt: str) -> AsyncIterator[dict]:
     api_key = get_api_key()
     if not api_key:
         raise RuntimeError("A TypeSafe API key is not configured")
     run_id = "forge-" + time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:8]
-    output = ARTIFACTS / run_id
+    output = folder(run_id)
     output.mkdir(parents=True, exist_ok=False)
-    ledger = BudgetLedger(LEDGER, pass_id=PASS_ID, pass_cap=PASS_SOFT_CAP)
-    engine = SemanticEngine(ledger=ledger, run_id=run_id, cap=10, output=output,
-                            api_key=api_key, concurrency=1)
-    genome: dict[str, object] = {}
-    decisions: list[dict] = []
-    receipts: list[dict] = []
-    constraints = extract_constraints(prompt)
-    warnings = constraint_warnings(prompt, constraints)
-    support = constraint_support(prompt, constraints)
-    properties = extract_properties(prompt)
-    for fact in properties:
-        if fact["status"] != "supported":
-            support.append({"field":None,"phrase":fact["evidence"],"status":"unsupported",
-                            "reason":"Property attachment or renderer support is unresolved; it is not applied to the body."})
-    genome["scoped_properties"] = properties
-    branch_trace = []; told: set[str] = set()
+    ledger = open_ledger()
+    engine = SemanticEngine(ledger=ledger, run_id=run_id, cap=10, output=output, api_key=api_key, concurrency=1)
+    receipts: list[dict] = []; answers: dict[str, dict] = {}; by: dict[str, str] = {}; told: set[str] = set(); tree_rows: list[dict] = []
+
+    async def ask(name: str, questions: dict, **state) -> dict:
+        row = await engine.evaluate({"id": name, "group": "forge-generation", "state": {"description": prompt, **state}, "questions": questions}, MODEL)
+        if row.get("status") != "ok": raise JevRequestError(row)
+        receipts.append(public_receipt(row)); got = row["response"]["answers"]; answers.update(got); by.update(dict.fromkeys(got, receipts[-1]["request_id"])); return got
+
+    def show(stage: str, questions: dict, keys) -> dict:
+        items = tree.shown([(k, questions[k], answers[k]) for k in keys if k in questions and k in answers]); tree_rows.append({"stage": stage, "title": tree.STAGES[stage], "items": items}); return {"type": "decisions", **tree_rows[-1]}
+
     yield {"type": "stage", "stage": "understanding"}
-    yield {"type": "start", "run_id": run_id, "prompt": prompt, "model": MODEL,
-           "wave_count": len(WAVES), "timestamp": utc_now(), "budget_before": ledger.counts(run_id)}
+    yield {"type": "start", "run_id": run_id, "prompt": prompt, "model": MODEL, "timestamp": utc_now(), "budget_before": ledger.counts(run_id)}
     try:
-        # Names code is sure of settle many questions before the first call; doubtful names leave them open.
-        possible, unsure = possible_sources(prompt)
-        before = {"sources": possible, "_lent": unsure}
-        open_question = lambda key: inactive_value(key, before) is None or unsure and inactive_value(key, {"sources": []}) is None      # a doubtful name may turn out to be nobody
-        gate = [key for key in GATE_GENE_IDS if key not in constraints and open_question(key)]
-        if (unsure or len(possible) < 2) and "body_scheme" not in constraints and open_question("body_scheme"): gate.append("body_scheme")      # needs nothing but the words, so it does not cost a round of its own
-        validity_spec = {
-            "id": "creature-validity", "group": "forge-validity",
-            "state": {"description": prompt},             # never a guess about the sources: naming them here made Jev agree with the guess
-            "questions": {VALIDITY.id: VALIDITY.question(), **source_questions(prompt),
-                          **{key: specialize(GENES[key], {} if unsure else before, GENES[key].question()) for key in gate},
-                          **attachment_questions(prompt,properties), **card_questions(prompt)},
-        }
-        row = await engine.evaluate(validity_spec, MODEL)
-        if row.get("status") != "ok":
-            raise JevRequestError(row)
-        validity_receipt = public_receipt(row)
-        receipts.append(validity_receipt)
-        validity_answer = row["response"]["answers"][VALIDITY.id]
-        validity_probability = float(validity_answer["noul"])
-        validity_distribution = {"true": validity_probability, "false": 1-validity_probability}
-        accepted = validity_probability >= .55
-        contested = .35 < validity_probability < .65
-        validity = {"accepted": accepted, "probability": validity_probability,
-                    "distribution": validity_distribution, "contested": contested,
-                    "primitive": "noul"}
-        yield {"type": "validity", "validity": validity, "receipt": validity_receipt}
-        if accepted: yield {"type": "stage", "stage": "choosing"}
+        # 1. What is asked for, which animals it is made of, and what the words say about each part.
+        q = tree.first(prompt); await ask("request", q)
+        kinds = tree.odds(answers, "request_kind"); kind = answers["request_kind"]["choice"]; probability = 1 - kinds.get("not_a_creature", 0); accepted = probability >= .5
+        sources, found = tree.who(answers) if accepted else ([], [])
+        yield show("request", q, ["request_kind", *(f"source_{i + 1}" for i in range(len(sources)))])
+        yield {"type": "validity", "validity": {"accepted": accepted, "probability": probability, "distribution": kinds}}
         if not accepted:
-            summary = {"run_id": run_id, "prompt": prompt, "rejected": True,
-                       "reason": "Jev found no creature in those words. Try an animal, a mix of two, or something nobody has seen yet.",
-                       "validity": validity, "model": MODEL,
+            summary = {"run_id": run_id, "prompt": prompt, "rejected": True, "reason": "Jev found no creature in those words. Try an animal, a mix of two, or something nobody has seen yet.", "model": MODEL,
                        "totals": totals(receipts, ledger, run_id), "completed_at": utc_now()}
-            (output / "rejection-summary.json").write_text(
-                json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            yield {"type": "rejected", **summary, "budget_after": ledger.counts(run_id)}
-            return
+            (output / "rejection-summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            yield {"type": "rejected", **summary, "budget_after": ledger.counts(run_id)}; return
+        yield {"type": "stage", "stage": "choosing"}
+        words = [k for k in q if k.startswith(("colour_", "made_", "size_", "count_", "say_", "covering")) and k != "made_of" and (tree.true(answers, k) if q[k]["type"] == "noul" else tree.pick(answers, k))]
+        if words: yield show("words", q, words)
 
-        properties=bind_attachments(prompt,properties,row["response"]["answers"],validity_receipt["request_id"])
-        genome["scoped_properties"]=properties
-        semantic_requests = unresolved_requests(prompt, properties)
-        constraints=extract_constraints(prompt,properties)
-        support=constraint_support(prompt,constraints)+[
-            {"field":None,"phrase":f["evidence"],"status":"unsupported","reason":"Anatomical attachment or renderer support is unresolved; not applied to body."}
-            for f in properties if f["status"]!="supported"]
-        gate_all = row["response"]["answers"]
-        sources, found = resolve_sources(prompt, gate_all); found, small = details(found, prompt); found, borrowed, sorry = lent_parts(found); borrowed = borrowed + small; still = {f["id"] for f in found if f["accepted"]}; sources = [s for s in sources if s in still]
-        genome["sources"] = sources; genome["card"] = card(gate_all); said = borrowed + number_orders(prompt) + first_words(prompt); genome.update({"said": said} if said else {}); lent = borrowed_only(found); genome["human_build"] = figure(prompt) or human_build(found)
-        for key, lock in owner_locks(found).items(): constraints.setdefault(key, lock)
-        support += [{"field": key, "phrase": constraints[key]["evidence"], "status": "supported"} for key in owner_locks(found)]
-        yield {"type": "constraints", "constraints": constraints, "warnings": warnings,
-               "support": support}
-        yield {"type": "sources", "sources": sources, "found": [{k: f.get(k) for k in ("id", "word", "accepted", "by", "p", "given")} for f in found]}
-        if len(sources) > 1 and gate_all.get("cross_kind", {}).get("choice") == "none":          # Jev confirmed several animals, so "not combined" is settled
-            left = {k: v for k, v in gate_all["cross_kind"]["probabilities"].items() if k != "none"}
-            gate_all["cross_kind"] = {**gate_all["cross_kind"], "choice": max(left, key=left.get)}
-        first = [{"gene": k, "value": decode(GENES[k], v)[0], "probabilities": decode(GENES[k], v)[1], "origin": "inferred"} for k, v in gate_all.items() if k in GENES and k not in constraints]
-        for event in landed(first, told, 5): yield event
-        for wave_index, (wave_id, wave_label, genes) in enumerate(WAVES, 1):
-            yield {"type": "wave_start", "wave": wave_id, "wave_label": wave_label,
-                   "wave_index": wave_index}
-            # Freeze the causal inputs for this Jev call. Inferred sibling answers
-            # from the same batched response must not masquerade as prerequisites.
-            wave_context = {**genome, **{key: entry["value"] for key, entry in constraints.items()},
-                            "_semantic_requests": semantic_requests, "_lent": lent, "_unsure": unsure, "_made": (gate_all.get("made_of") or {}).get("probabilities"), "_lent_only": lent and len(sources) > 1}
-            derived = derived_values(genes, wave_context, constraints)
-            gate_answers = {gene.id: gate_all[gene.id] for gene in genes if gene.id in gate_all and gene.id not in constraints}
-            unlocked = [gene for gene in genes if gene.id not in constraints and gene.id not in derived and gene.id not in gate_answers
-                        and not (gene.id == "body_scheme" and wave_context.get("cross_kind") == "stacked")]          # the lower animal decides it
-            answers = dict(gate_answers)
-            receipt = validity_receipt if gate_answers else None
-            state = semantic_state(prompt, wave_context, constraints, unlocked)
-            if unlocked:
-                questions = {gene.id: compiled_question(gene, constraints, {**wave_context, **derived}) for gene in unlocked}
-                spec = {"id": f"wave-{wave_index}-{wave_id}", "group": "forge-generation",
-                        "state": state, "questions": questions}
-                row = await engine.evaluate(spec, MODEL)
-                if row.get("status") != "ok":
-                    raise JevRequestError(row)
-                receipt = public_receipt(row)
-                receipts.append(receipt)
-                answers.update(row["response"]["answers"])
-            source_receipt = receipt
-            derived = settle(genes, wave_context, constraints, answers, derived)
-            wave_updates = {}
-            attached_receipt = False
-            for gene in genes:
-                if gene.id in constraints:
-                    locked = constraints[gene.id]
-                    decision = {"index": len(decisions) + 1, "gene": gene.id, "label": gene.label,
-                                "primitive": gene.primitive, "value": locked["value"],
-                                "probabilities": {}, "confidence": None,
-                                "wave": wave_id, "wave_label": wave_label, "origin": "explicit",
-                                "evidence": locked["evidence"], "jev_value": None,
-                                "renderer_rule_id": f"geometry:{gene.id}",
-                                "depends_on": list(dependency_values(gene.id, wave_context)),
-                                "dependency_values": dependency_values(gene.id, wave_context)}
-                    event = {"type": "gene", **decision, "receipt": None}
-                elif gene.id in derived:
-                    causes = derivation_inputs(gene.id, {**wave_context, **genome})
-                    decision = {"index": len(decisions) + 1, "gene": gene.id, "label": gene.label,
-                                "primitive": gene.primitive, "value": derived[gene.id], "probabilities": {},
-                                "wave": wave_id, "wave_label": wave_label, "origin": "derived",
-                                "evidence": f"Anatomical rule: {json.dumps(causes)}",
-                                "renderer_rule_id": f"geometry:{gene.id}",
-                                "depends_on": list(causes), "dependency_values": causes}
-                    event = {"type": "gene", **decision, "receipt": None}
-                else:
-                    decision, event = event_for(gene, answers[gene.id], wave_id, wave_label,
-                                                len(decisions) + 1, validity_receipt if gene.id in gate_answers else source_receipt, wave_context)
-                    event["receipt"] = receipt
-                decision["node_id"] = f"decision-{len(decisions) + 1}"
-                decision["renderer_rule_id"] = f"geometry:{gene.id}"
-                decision["parent_nodes"] = [d["node_id"] for d in decisions if d["gene"] in decision.get("depends_on", [])]
-                event.update(node_id=decision["node_id"], parent_nodes=decision["parent_nodes"])
-                genome[gene.id] = decision["value"]
-                remember_likeness(genome, gene.id, decision["probabilities"])
-                wave_updates[gene.id] = decision["value"]
-                decisions.append(decision)
-                # The shared request receipt is attached only to the first gene to keep the stream compact.
-                if event["receipt"] is not None and attached_receipt:
-                    event["receipt"] = None
-                elif event["receipt"] is not None:
-                    attached_receipt = True
-                yield event
-            yield {"type": "wave_complete", "wave": wave_id, "wave_label": wave_label,
-                   "updates": wave_updates, "genome": dict(genome)}
-            if unlocked:
-                for event in landed([d for d in decisions if d["gene"] in {g.id for g in unlocked}], told, 3): yield event
+        # 2. Whose head, chest, limbs, skin and tail; or, for a being nobody has seen, which kind of body.
+        free = kind in {"invented", "idea"} or not sources; q = tree.body_questions(sources, free)
+        if free: q |= tree.free_questions(sources, kind)
+        if len(sources) > 1: q |= {k: specialize(GENES[k], {"sources": sources, "cross_kind": answers["cross_kind"]["choice"]}, GENES[k].question()) for k in (*tree.REGIONS, "cross_seam", "cross_spread")}
+        portrait = tree.portrait; person = lambda: {"garment": GENES["garment"].question(), "mark": specialize(GENES["mark"], {"sources": sources}, GENES["mark"].question())}
+        early = {"sources": sources, "temperament": answers["temperament"]["choice"], "made_of": answers["made_of"]["choice"]}
+        if not free and len(sources) == 1: q |= {**tree.last_questions(early), **card_questions(prompt), **(person() if sources == [HUMAN] else {})}; await ask("body", q, **portrait(early))
+        else: await ask("body", q, **({"built_from": [source_name(s) for s in sources]} if len(sources) > 1 else {}))
+        if free and any(tree.true(answers, f"mostly_{i}") for i in range(len(sources))): free = False               # "a stone lion": its body is an animal's after all
+        everyone = sources; sources, lent = tree.lenders({}, answers, sources, free) if len(sources) > 1 or free else (sources, [])
+        if free: sources = []
+        idea = answers["body_idea"]["choice"] if free else None
+        yield show("body", q, [*(k for k in q if k.startswith("mostly_")), "body_idea", *(["head_like"] if "scheme" in bodies.built(idea) else [])] if free else [k for k in ("body_scheme", *tree.REGIONS) if k in q and len(everyone) > 1])
+        read = tree.read(answers, everyone); locks, orders = read["locks"], tree.merge(read["orders"], lent)
 
-        rivals = candidates(genome, decisions, constraints) if COMPARE_WHOLE_CREATURES else []
-        if rivals and len(receipts) < 5:                                                      # Jev was nearly undecided: compare whole creatures instead of guessing part by part
-            row = await engine.evaluate({"id": "whole-creature", "group": "forge-candidates", "state": {"description": prompt},
-                                         "questions": {"best": candidate_question([c["sheet"] for c in rivals])}}, MODEL)
-            if row.get("status") != "ok":
-                raise JevRequestError(row)
-            receipt = public_receipt(row); receipts.append(receipt)
-            answer = row["response"]["answers"]["best"]; picked = pick(answer)
-            branch_trace.append({"type": "candidates", "candidates": [{"change": c["change"], "description": c["sheet"]} for c in rivals], "picked": picked, "probabilities": answer["probabilities"]})
-            if picked:
-                before, genome = genome, rivals[picked]["genome"]
-                for d in decisions:
-                    if genome.get(d["gene"]) != before.get(d["gene"]):
-                        d["value"] = genome[d["gene"]]
-                        if d["gene"] in rivals[picked]["change"]: d.update(selection_method="whole_creature", request_id=receipt["request_id"])
-            yield {**branch_trace[-1], "genome": dict(genome), "phenotype": build_phenotype(genome, decisions), "receipt": receipt}
+        # 3. What covers an imagined being, and for everybody: how it dances, what it sounds like, where it is at home.
+        after = {**early, "sources": sources, "body_idea": idea, **{r: answers[r]["choice"] for r in tree.REGIONS if r in answers and len(sources) > 1}}; own = bodies.built(idea)
+        dreamt = free or kind == "invented" and len(sources) == 1                       # a unicorn has the body of a horse, but nobody has seen its colour
+        if "dance" not in answers or dreamt:
+            q = {**(tree.surface_questions(free and "like" not in own, bool(own.get("wings"))) if dreamt else {}), **tree.last_questions(after), **card_questions(prompt), **(person() if HUMAN in sources else {"garment": GENES["garment"].question()} if idea == "person" else {})}
+            await ask("person", q, **portrait(after))
+            if dreamt: yield show("surface", q, [k for k in ("surface", "primary_color", "secondary_color", "size", *tree.SHOWS, "wing_style") if k in q])
+        yield show("person", {**q, "temperament": GENES["temperament"].question()}, ["temperament", "dance", "voice", "home"])
 
-        resolved_anatomy = resolve_anatomy(genome)
-        anatomy_issues = validate_anatomy(genome, resolved_anatomy)
-        support = resolve_constraint_support(support, genome)
-        phenotype = build_phenotype(genome, decisions); note = " ".join(x for x in (missing(prompt, found), sorry, *number_notes(prompt, phenotype), *missing_things(prompt, phenotype), phenotype.get("approx")) if x) or None
-        if (genome.get("card") or {}).get("name"): yield {"type": "landed", "text": f"Jev names it {genome['card']['name']}", "sure": gate_all["name"]["probabilities"].get(genome["card"]["name"])}
-        summary = {"run_id": run_id, "prompt": prompt, "explicit_constraints": constraints,
-                   "constraint_support": support,
-                   "genome": genome, "decisions": decisions, "sources": found,
-                   "resolved_anatomy": resolved_anatomy,
-                   "phenotype": phenotype, "note": note, "alternatives": alternatives(genome, decisions), "explain": explain(genome, decisions, phenotype, build_phenotype),
-                   "branches": branch_trace, "warnings": warnings,
-                   "structural_issues": state_issues(genome, decisions, constraints) + anatomy_issues,
-                   "model": MODEL, "genome_schema_version": CURRENT_GENOME_VERSION,
-                   "provenance": {"model": MODEL, "route": "typesafe-direct", "genome_schema_version": CURRENT_GENOME_VERSION},
-                   "totals": totals(receipts, ledger, run_id),
-                   "completed_at": utc_now()}
+        # From here on it is arithmetic: every answer becomes a gene, and every gene a part of the body.
+        genome: dict[str, object] = {"sources": sources or ([own["like"]] if "like" in own else []), "human_build": read["figure"], "card": card(answers)}
+        if orders: genome["said"] = orders
+        follows = {"cross_kind": (tree.joined(answers) if len(sources) > 1 else "none", None)}; reason = "Follows from the kind of body Jev chose"
+        if own.get("scheme"): follows |= {"body_scheme": (own["scheme"], reason), "leg_count": (own["legs"], reason), "has_wings": (bool(own.get("wings")) or own["scheme"] == "winged_two_legs", reason)}
+        if "like" in own: follows["concept_type"] = ("modified", reason)
+        if not free: follows["body_idea"] = ("none", None)
+        if answers["made_of"]["choice"] != "flesh": follows["unusual_material"] = (True, None)
+        asked = {k: v for k, v in answers.items() if k in GENES and not (k in {*tree.REGIONS, "body_scheme", "cross_seam", "cross_spread"} and len(sources) < 2) and not (k == "head_like" and "scheme" not in own)}
+        decisions = write_down(genome, locks, asked, follows, by)
+        for event in landed(decisions, told, 6): yield event
+        yield {"type": "sources", "sources": sources, "found": found}
+        phenotype = build_phenotype(genome, decisions); note = " ".join(dict.fromkeys(x for x in (*honest(answers, everyone, free, idea, genome), *read["notes"], *phenotype.pop("missed", []), *number_notes({k: v for k, v in read["counts"].items() if v or k not in {"legs", "arms"}}, phenotype), phenotype.get("approx")) if x)) or None
+        if (genome.get("card") or {}).get("name"): yield {"type": "landed", "text": f"Jev names it {genome['card']['name']}", "sure": answers["name"]["probabilities"].get(genome["card"]["name"])}
+        summary = {"run_id": run_id, "prompt": prompt, "genome": genome, "decisions": decisions, "tree": tree_rows, "sources": found, "phenotype": phenotype, "note": note,
+                   "alternatives": alternatives(genome, decisions), "explain": explain(genome, decisions, phenotype, build_phenotype), "model": MODEL, "genome_schema_version": CURRENT_GENOME_VERSION,
+                   "provenance": {"model": MODEL, "route": "typesafe-direct", "genome_schema_version": CURRENT_GENOME_VERSION}, "totals": totals(receipts, ledger, run_id), "completed_at": utc_now()}
         yield {"type": "done", **summary, "budget_after": ledger.counts(run_id)}
         (output / "forge-summary.json").write_text(json.dumps(summary, ensure_ascii=False) + "\n", encoding="utf-8")      # evidence is written once the creature is on its way
     finally:
         await engine.close()
 
 
-def mutation_question(gene: Gene, mode: str) -> dict:
-    question = gene.question()
-    framing = {
-        "mutate": "For this field only, prefer a coherent alternative to `value_being_replaced` when another value fits. ",
-        "stranger": "For this field only, prefer a less ordinary value compatible with `already_decided`. ",
-        "closer": "For this field only, judge the value directly from `description`. ",
-        "property": "For this field only, judge the value from `description` and `already_decided`. ",
-    }[mode]
-    question["instructions"] = framing + question["instructions"]
-    return question
-
-
-async def mutate(prompt: str, genome: dict, history: list[dict], mode: str,
-                 property_id: str | None = None) -> AsyncIterator[dict]:
-    genome, _ = migrate_genome(genome)
-    constraints = extract_constraints(prompt, genome.get("scoped_properties"))
-    genome = {**genome, **{key: entry["value"] for key, entry in constraints.items()}}
+async def by_levels(prompt: str, judged: dict | None = None, after: int = 0) -> AsyncIterator[dict]:
+    """The rounds of ARCHITECTURE.md. Each round asks all its questions at once and sees what the rounds before it decided.
+    Jev's answers are kept in one object, `judged`; compile() alone turns them into a creature.
+    With a `judged` that already holds the rounds up to `after` (see questions.back_to), only the later rounds are asked again."""
+    from . import compile, questions as Q
+    from .rules import note_flat
     api_key = get_api_key()
-    if not api_key:
-        raise RuntimeError("A TypeSafe API key is not configured")
-    run_id = "mutation-" + time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:8]
-    output = ARTIFACTS / run_id
-    output.mkdir(parents=True, exist_ok=False)
-    ledger = BudgetLedger(LEDGER, pass_id=PASS_ID, pass_cap=PASS_SOFT_CAP)
-    engine = SemanticEngine(ledger=ledger, run_id=run_id, cap=len(WAVES) + 6, output=output,
-                            api_key=api_key, concurrency=1)
-    receipts: list[dict] = []
-    decisions = [d for d in history if d.get("gene") in GENES]
-    constraints = extract_constraints(prompt, genome.get("scoped_properties"))
+    if not api_key: raise RuntimeError("A TypeSafe API key is not configured")
+    run_id = "forge-" + time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:8]; output = folder(run_id); output.mkdir(parents=True, exist_ok=False)
+    ledger = open_ledger(); engine = SemanticEngine(ledger=ledger, run_id=run_id, cap=10, output=output, api_key=api_key, concurrency=1); receipts: list[dict] = []; raw: list[dict] = []; tree_rows: list[dict] = []
+    yield {"type": "stage", "stage": "understanding"}
+    yield {"type": "start", "run_id": run_id, "prompt": prompt, "model": MODEL, "timestamp": utc_now(), "budget_before": ledger.counts(run_id)}
     try:
-        target = property_id
-        semantic_requests = unresolved_requests(prompt, genome.get("scoped_properties") or [])
-        planning_genome = {**genome, "_semantic_requests": semantic_requests}
-        if mode != "property":
-            candidates = [gid for gid in MUTABLE_GENE_IDS if gid not in constraints and changeable(gid, planning_genome)]
-            selector = {
-                "property": {"type": "choice", "instructions": {
-                    "mutate": "Choose the single genome property whose mutation would create the most interesting coherent variation.",
-                    "stranger": "Choose the single genome property with the most potential to make this creature visibly stranger and more surprising.",
-                    "closer": "Choose the single genome property currently most in need of correction to match the user's prompt literally.",
-                }[mode], "criteria": {gid: GENES[gid].label for gid in candidates}}
-            }
-            selection_state = semantic_state(prompt, genome, constraints)
-            selection_state["current_genome"] = {key: genome.get(key) for key in candidates}
-            selection_state["operation"] = mode
-            spec = {"id": f"select-{mode}-property", "group": "forge-mutation-selector",
-                    "state": selection_state,
-                    "questions": selector}
-            row = await engine.evaluate(spec, MODEL)
-            if row.get("status") != "ok":
-                raise JevRequestError(row)
-            receipts.append(public_receipt(row))
-            answer = row["response"]["answers"]["property"]
-            target = answer["choice"]
-            yield {"type": "mutation_target", "mode": mode, "gene": target,
-                   "label": GENES[target].label, "probabilities": answer["probabilities"],
-                   "receipt": receipts[-1]}
-        if target not in GENES or target not in MUTABLE_GENE_IDS:
-            raise InvalidOperation("Choose a supported, mutable genome property.")
-        if target in constraints:
-            raise InvalidOperation(f"{GENES[target].label} is locked by the explicit prompt and cannot be mutated.")
-        if not changeable(target, planning_genome):
-            raise InvalidOperation("This property follows from the kind of body, or its part is absent; change the body scheme or the owner of that part instead.")
-
-        gene = GENES[target]
-        state = semantic_state(prompt, genome, constraints, [gene])
-        state["value_being_replaced"] = genome.get(target)
-        question = compiled_question(gene, constraints, genome)
-        question["instructions"] = mutation_question(gene, mode)["instructions"] + " " + question["instructions"]
-        spec = {"id": f"{mode}-{target}", "group": "forge-mutation",
-                "state": state, "questions": {target: question}}
-        row = await engine.evaluate(spec, MODEL)
-        if row.get("status") != "ok":
-            raise JevRequestError(row)
-        receipts.append(public_receipt(row))
-        decision, event = event_for(gene, row["response"]["answers"][target],
-                                    "mutation", mode.title(), len(decisions) + 1, receipts[-1], genome)
-        updated = dict(genome)
-        updated[target] = decision["value"]
-        remember_likeness(updated, target, decision["probabilities"])
-        event.update(type="mutation", mode=mode, previous=genome.get(target), genome=dict(updated))
-        yield event
-        decisions.append(decision)
-        changes = [decision]
-        # Recompile affected descendants in dependency order; locked values stay
-        # facts. Unrelated properties retain their original decisions.
-        affected = descendants(target) if updated[target] != genome.get(target) else set()
-        # Stale semantic descendants are absent while their stage is recomputed.
-        # Explicit locks are immediately restored and never enter a Jev question.
-        for stale in affected - set(constraints):
-            updated.pop(stale, None)
-        updated.update({key: entry["value"] for key, entry in constraints.items()})
-        for wave_id, label, genes in WAVES:
-            selected = [g for g in genes if g.id in affected and g.id not in constraints]
-            if not selected:
-                continue
-            before = {**updated, "_semantic_requests": semantic_requests}
-            derived = derived_values(selected, before, constraints)
-            questions = {g.id: compiled_question(g, constraints, before) for g in selected if g.id not in derived}
-            receipt = None
-            answers = {}
-            if questions:
-                spec = {"id": f"cascade-{wave_id}", "group": "forge-mutation",
-                        "state": semantic_state(prompt, before, constraints, selected),
-                        "questions": questions}
-                row = await engine.evaluate(spec, MODEL)
-                if row.get("status") != "ok":
-                    raise JevRequestError(row)
-                receipt = public_receipt(row)
-                receipts.append(receipt)
-                answers = row["response"]["answers"]
-            derived = settle(selected, before, constraints, answers, derived)
-            for g in selected:
-                if g.id in derived:
-                    d = {"index": len(decisions)+1, "gene": g.id, "label": g.label, "primitive": g.primitive,
-                         "value": derived[g.id], "origin": "derived", "probabilities": {}, "wave": wave_id, "wave_label": label,
-                         "evidence": "Deterministic anatomical contract or inactive part", "depends_on": list(derivation_inputs(g.id, before)),
-                         "dependency_values": derivation_inputs(g.id, before), "renderer_rule_id": f"geometry:{g.id}"}
-                    e = {"receipt": None, **d}
-                else:
-                    d, e = event_for(g, answers[g.id], wave_id, label, len(decisions)+1, receipt, before)
-                updated[g.id] = d["value"]
-                remember_likeness(updated, g.id, d.get("probabilities") or {})
-                decisions.append(d)
-                changes.append(d)
-                yield {**e, "type": "mutation", "mode": mode, "previous": before.get(g.id), "genome": dict(updated), "cascade_from": target}
-        summary = {"run_id": run_id, "prompt": prompt, "mode": mode, "target": target,
-                   "genome": updated, "decision": decision, "model": MODEL,
-                   "changes": changes, "phenotype": build_phenotype(updated, decisions), "alternatives": alternatives(updated, decisions), "structural_issues": issues(updated, constraints),
-                   "totals": totals(receipts, ledger, run_id), "completed_at": utc_now()}
-        (output / "mutation-summary.json").write_text(
-            json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        judged = judged or Q.begin(prompt)
+        for level in range(1, after + 1):
+            if items := compile.rows(judged, level): tree_rows.append({"level": level, "title": Q.TITLES[level], "items": items}); yield {"type": "decisions", **tree_rows[-1]}
+        for level in range(after + 1, len(Q.ROUNDS) + 1):
+            state, asked = Q.ask(level, judged); judged = Q.settle(level, judged)
+            if not asked: continue
+            began = time.monotonic(); request = {"state": state, "questions": Q.wire(asked)}
+            row = await engine.evaluate({"id": f"round-{level}", "group": "forge-generation", **request}, MODEL)
+            if row.get("status") != "ok": raise JevRequestError(row)
+            receipts.append(public_receipt(row)); judged = Q.add(judged, asked, row["response"]["answers"])
+            raw.append({"name": f"Round {level}", "ms": round((time.monotonic() - began) * 1000), **{k: receipts[-1].get(k) for k in ("input_tokens", "output_tokens")}, "cost_usd": receipts[-1]["reported_cost_usd"] or receipts[-1]["estimated_cost_usd"], "request": request, "response": row["response"]["answers"]})
+            items = compile.rows(judged, level); note_flat(folder(run_id).parent, items); tree_rows.append({"level": level, "title": Q.TITLES[level], "items": items}); yield {"type": "decisions", **tree_rows[-1]}
+            if level == 1: yield {"type": "stage", "stage": "choosing"}
+        made = compile.compile(judged); genome = made["genome"]; genome["card"] = card_of(judged); rows, decisions = made["rows"], made["decisions"]; phenotype = build_phenotype(genome, decisions)
+        tree_rows = [{"level": level, "title": Q.TITLES[level], "items": [r for r in rows if r["level"] == level]} for level in Q.ROUNDS if any(r["level"] == level for r in rows)]
+        sums = totals(receipts, ledger, run_id) | {"ms": sum(r["ms"] for r in raw)}
+        summary = {"run_id": run_id, "prompt": prompt, "genome": genome, "decisions": decisions, "tree": tree_rows, "sources": [{"id": s} for s in genome.get("sources") or []], "phenotype": phenotype, "note": " ".join(dict.fromkeys(made["notes"])) or None,
+                   "alternatives": [], "explain": {}, "raw": capped(raw), "model": MODEL, "genome_schema_version": CURRENT_GENOME_VERSION, "provenance": {"model": MODEL, "route": "typesafe-direct", "genome_schema_version": CURRENT_GENOME_VERSION}, "totals": sums, "completed_at": utc_now()}
         yield {"type": "done", **summary, "budget_after": ledger.counts(run_id)}
+        (output / "forge-summary.json").write_text(json.dumps(summary, ensure_ascii=False) + "\n", encoding="utf-8")
     finally:
         await engine.close()
+
+
+def card_of(judged: dict) -> dict:
+    """The name Jev picked and the next two, and the five steps of its card, kept with the creature."""
+    ranked = sorted((judged["answers"].get("name") or {}).items(), key=lambda kv: (-kv[1], kv[0])); best = {k[5:]: max(p.items(), key=lambda kv: (kv[1], kv[0])) for k, p in judged["answers"].items() if k.startswith("rate_") and p}
+    return {"ratings": {k: [int(step) * 25, round(p, 3)] for k, (step, p) in best.items()}, **({"name": ranked[0][0], "names": [n for n, _ in ranked[:3]]} if ranked else {})}
+
+
+def capped(raw: list[dict], most: int = 200_000) -> list[dict]:
+    """Requests and answers for the developer view. Long ones lose their questions' options first, and say so."""
+    if len(json.dumps(raw)) <= most: return raw
+    return [{**r, "cut": True, "request": {"state": r["request"]["state"], "questions": {k: q["instructions"] for k, q in r["request"]["questions"].items()}}} for r in raw]
+
+
+def honest(answers: dict, sources: list[str], free: bool, idea: str | None, genome: dict) -> list[str]:
+    """One sentence for each place where nothing on offer really fitted and the closest was built."""
+    out = []; far = [source_name(s) for i, s in enumerate(sources) if answers["request_kind"]["choice"] in {"real", "cross"} and s != HUMAN and f"same_{i}" in answers and not tree.true(answers, f"same_{i}", .4)]
+    if far: out.append(f"I have not measured every animal you named, so the closest one stands in: {' and '.join(a_or_an(n) for n in far)}.")
+    if free and "body_fits" in answers and not tree.true(answers, "body_fits", .35): out.append("None of the bodies I can build is quite right for it, so this is the closest one.")
+    if "home_fits" in answers and not tree.true(answers, "home_fits", .35): out.append("I have no place that is really its home, so it stands in the closest one.")
+    return out

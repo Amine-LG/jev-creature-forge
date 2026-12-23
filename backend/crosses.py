@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 
+from .bodies_water import SMOOTH, form
 from .species import NONE, library, plan_of
 
 HUMAN, MIX, LIMIT = "human", "mix", 3
@@ -43,9 +44,10 @@ BODY = {
     "crocodilian": ("standing_on_legs", "four", "none", "armored", "scales"), "squamate": ("standing_on_legs", "four", "none", "whip", "scales"), "generalized": ("standing_on_legs", "four", "none", "none", "skin"), "amphibian": ("standing_on_legs", "four", "none", "none", "skin"), "insect": ("standing_on_legs", "six", "none", "none", "chitin"),
     "arachnid": ("standing_on_legs", "eight", "none", "none", "chitin"), "crustacean": ("standing_on_legs", "eight", "two", "none", "shell"), "feline": ("standing_on_legs", "four", "none", "whip", "fur"), "canine": ("standing_on_legs", "four", "none", "fluffy", "fur"),
     "proboscidean": ("standing_on_legs", "four", "none", "short", "skin"), "equine": ("standing_on_legs", "four", "none", "fluffy", "fur"), "bovine": ("standing_on_legs", "four", "none", "whip", "fur"),
+    "jelly": ("ring_of_arms", "none", "eight", "none", "skin"), "gastropod": ("long_limbless", "none", "none", "none", "skin"),
 }
 EXCEPTIONS = {"ground_pangolin": ("standing_on_legs", "four", "none", "armored", "scales"), "triceratops": ("standing_on_legs", "four", "none", "whip", "scales"), "emperor_scorpion": ("standing_on_legs", "eight", "two", "scorpion", "chitin"), "axolotl": ("standing_on_legs", "four", "none", "fish", "skin"), "goliath_birdeater": ("standing_on_legs", "eight", "none", "none", "fur"), "komodo_dragon": ("standing_on_legs", "four", "none", "whip", "scales"), "large_flying_fox": ("winged_two_legs", "two", "none", "none", "fur"), "harbour_seal": ("swimmer", "none", "none", "flukes", "fur"), "walrus": ("swimmer", "none", "none", "flukes", "skin"), "koala": ("standing_on_legs", "four", "none", "none", "fur")}
-FLIERS, FLIGHTLESS, LEATHER = {"avian", "insect"}, {"stag_beetle", "praying_mantis"}, {"large_flying_fox"}
+FLIERS, FLIGHTLESS, LEATHER = {"avian", "insect"}, {"stag_beetle", "praying_mantis", "red_wood_ant"}, {"large_flying_fox"}
 EARS = {"canine", "feline", "bear", "ungulate", "equine", "bovine", "small_mammal", "marsupial", "hyena", "proboscidean", "ape", "tailed_primate", "human"}
 
 
@@ -55,7 +57,7 @@ def family(source: str) -> str:
 
 def body(source: str) -> dict:
     row = EXCEPTIONS.get(source) or BODY.get(family(source), ("standing_on_legs", "four", "none", "short", "fur"))
-    return dict(zip(("scheme", "legs", "arms", "tail", "surface"), row))
+    known = dict(zip(("scheme", "legs", "arms", "tail", "surface"), row)); return {**known, "surface": "skin"} if form(source) in SMOOTH else known
 
 
 # What people know an animal by when its measurements alone would not tell: parts it can lend, most telling first.
@@ -175,80 +177,3 @@ def strangers(prompt: str) -> list[str]:
 def animals(ids=None) -> dict[str, str]:
     rows = {k: name(k).capitalize() for k in (ids or library())}
     return rows if ids else {**rows, HUMAN: "A human being"}
-
-
-def questions(prompt: str) -> dict:
-    """What code could not settle about the sources, one judgment each. Empty when every name is plain."""
-    found, out = mentions(prompt), {}
-    for i, f in enumerate(found[:6]):
-        who = a("human being" if f["id"] == HUMAN else f["word"])
-        if not f["sure"]:
-            out[f"source_{i}"] = {"type": "noul", "instructions": f"Is the creature asked for in `description` itself {who}, or partly {who}?",
-                                  "criteria": {"true": f"Its own body is {who} or has parts of {who}", "false": f"The {f['word']} is only something it meets, hunts, eats, guards, frightens, comforts, protects or lives near"}}
-        if full := full_name(prompt, f):
-            first = full.split()[0]; pair = first in vocabulary()
-            out[f"full_{i}"] = {"type": "choice", "instructions": f"Which animal does \"{full}\" name in `description`?",
-                                "criteria": {"plain": f"An ordinary {f['word']}" + ("" if pair else f": the word {first} only describes it"), **({"both": f"No single animal: it is {a(first)} and {a(f['word'])} in one body"} if pair else {}), **{k: v if v.lower() == full else f"{v}, or an animal built like it" for k, v in animals().items() if k not in {f["id"], HUMAN}}}}
-        if f["kinds"]:
-            out[f"kind_{i}"] = {"type": "choice", "instructions": f"Which particular kind of {f['word']} does `description` point to?",
-                                "criteria": {"plain": f"No particular kind: `description` only says {f['word']}, or gives no clue such as snow, desert or colour", **animals(f["kinds"][1:])}}
-    for i, word in enumerate(strangers(prompt)):
-        out[f"like_{i}"] = {"type": "choice", "instructions": f"Which of these animals has a body most like the body of {a(word)}?", "criteria": {**{k: v for k, v in animals().items() if word not in re.split(r"[ -]", v.lower())}, NONE: f"A {word} is not a living thing, or none of these is close"}}
-    if not found and not strangers(prompt):
-        out["is_real_animal"] = {"type": "noul", "instructions": "Does `description` say outright which real kind of animal the creature is, or that it is a human being?",
-                                 "criteria": {"true": "It names a real species or kind of animal, or calls the creature a person or gives it a human job", "false": "It only describes traits, a role, a place or a feeling, or names an invented or mythical creature"}}
-        out["which_animal"] = {"type": "choice", "instructions": "Which of these is the creature in `description`, or has the closest body to it?", "criteria": {**animals(), NONE: "None of these is close"}}
-    return out
-
-
-def named_being(prompt: str) -> bool:
-    """A job with a world around it, "the baker of a village on the moon": somebody, but nobody says a human being. Its place, its element
-    and its temper make the body. A job alone, "a tired nurse", is a person, and so is everybody the words call a man or a woman."""
-    from .clothes import PERSON
-    return not re.search(rf"\b(?:{PERSON})\b", prompt.lower()) and bool(re.search(r"\b(?:of|who|that|which|whose|from|in|under|on|at|for|beneath|behind|inside|between|beyond|where)\b", prompt.lower()))
-
-
-def resolve(prompt: str, answers: dict | None = None) -> tuple[list[str], list[dict]]:
-    """The final sources, at most three, and who settled each: the words or Jev."""
-    answers, rows = answers or {}, []; found = mentions(prompt)[:6]; fulls = {}
-    for i, f in enumerate(found):
-        full = answers.get(f"full_{i}")
-        if not full or full["probabilities"].get(full["choice"], 0) < .5: continue
-        for g in found:                                             # "tiger shark" is one animal, so the tiger is only half of its name
-            if g is f or not (g["span"] and f["span"] and 0 < f["span"][0] - g["span"][1] <= 1): continue
-            if full["choice"] == "both": g["sure"] = f["sure"] = True
-            else: fulls[id(g)] = None
-        if full["choice"] not in {"plain", "both"}: fulls[id(f)] = full
-    for i, f in enumerate(found):
-        if id(f) in fulls and fulls[id(f)] is None: rows.append({**f, "accepted": False, "by": "jev", "p": None}); continue
-        p = answers.get(f"source_{i}", {}).get("noul"); kind = answers.get(f"kind_{i}"); source = f["id"]
-        if not f["sure"] and (p is None or p < .5): rows.append({**f, "accepted": False, "by": "jev" if p is not None else "code", "p": p}); continue
-        chosen = kind and kind["choice"] != "plain"
-        if chosen: source = kind["choice"]
-        if named := fulls.get(id(f)): source, kind, chosen = named["choice"], named, True
-        rows.append({**f, "id": source, "accepted": True, "by": "jev" if chosen or not f["sure"] else "words", "p": p if p is not None else kind["probabilities"].get(kind["choice"]) if chosen else None})
-    for i, word in enumerate(strangers(prompt)):
-        like = answers.get(f"like_{i}")
-        if like and like["choice"] != NONE: rows.append({"id": like["choice"], "word": word, "span": None, "accepted": True, "by": "jev", "p": like["probabilities"].get(like["choice"]), "owns": [], "given": None})
-    pick = answers.get("which_animal")
-    if pick and pick["choice"] == HUMAN and named_being(prompt): pick = None
-    # Two answers must agree: that a real being was named, and clearly which one. "A hunter from a dark world" passes the first by a hair.
-    if pick and answers["is_real_animal"]["noul"] >= .5 and pick["choice"] != NONE and pick["probabilities"].get(pick["choice"], 0) >= .5:
-        rows.append({"id": pick["choice"], "word": None, "span": None, "accepted": True, "by": "jev", "p": pick["probabilities"].get(pick["choice"]), "owns": [], "given": None})
-    sources = list(dict.fromkeys(r["id"] for r in rows if r["accepted"] and (r["owns"] or not r["given"])))[:LIMIT]
-    return sources, rows
-
-
-def borrowed_only(rows: list[dict]) -> bool:
-    """Every accepted animal only lends a named part, so the body itself has no owner: "a creature with eagle wings"."""
-    kept = [r for r in rows if r["accepted"] and (r["owns"] or not r["given"])]
-    return bool(kept) and all(r["given"] and not re.search(r"\b(?:half|waist|hips|lower|upper)\b", r["given"], re.I) for r in kept)
-
-
-def locks(rows: list[dict]) -> dict[str, dict]:
-    """Parts the user gave to an animal in so many words. These are facts, never questions."""
-    out = {}; kept = [r for r in rows if r["accepted"]]
-    if len({r["id"] for r in kept}) < 2 and not borrowed_only(rows): return out
-    for r in kept:
-        for owner in r["owns"]: out.setdefault(owner, {"value": r["id"], "evidence": r["given"], "origin": "explicit"})
-    return out

@@ -19,7 +19,10 @@ export const PLACES = {
   studio: { colours: [[196, 200, 200], [214, 210, 202], [170, 166, 158]], sun: [2.55, 2.38, 2.08], rim: [.85, 1.05, 1.35], gain: .56, fogc: [198, 194, 186], high: [176, 180, 182], fog: [.045, 0, 2.5, 1], shaft: [0, 1, 1, 0], ground: [null, 1, [1, 1, 1], 0], soil: [206, 201, 192], grow: [], speck: null },
 };
 export const known = h => typeof h === 'string' && h in PLACES;
-const kept = new Map(), once = (key, make) => { if (!kept.has(key)) { const p = make(); kept.set(key, p); p.catch(() => kept.delete(key)); } return kept.get(key); };
+const MOST = 14, kept = new Map(), once = (key, make) => { if (!kept.has(key)) { const p = make(); kept.set(key, p); p.catch(() => kept.delete(key)); if (kept.size > MOST) free(kept.keys().next().value); } return kept.get(key); };
+const free = key => { const p = kept.get(key); kept.delete(key); p?.then(t => t?.dispose?.()).catch(() => {}); };          // still in use somewhere? Then it is simply sent to the card once more
+// Photographs and skies are large; they go when High is left.
+export const release = () => { for (const key of [...kept.keys()]) free(key); };
 const photo = name => once('g' + name, () => new THREE.TextureLoader().loadAsync(`${ASSETS}ground/${name}.jpg`).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; }));
 // The photographed sky, with its sun turned down (a lamp stands in for it) and its brightness evened.
 const heaven = name => once('s' + name, async () => {

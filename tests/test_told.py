@@ -7,7 +7,6 @@ from fastapi.testclient import TestClient
 
 from backend import card, told
 from backend.app import app
-from backend.forge import missing
 from backend.phenotype import build
 from backend.revise import PARTS, SETTINGS, there
 from backend.schema import GENES
@@ -20,7 +19,7 @@ client = TestClient(app, headers={"X-Creature-Forge": "1"})
 
 def test_nine_names_and_always_the_same_nine():
     for words in ("a grey wolf", "the thing that eats lost socks", "a frost dragon made of glass", "Monday morning"):
-        got = card.names(words); assert len(got) == len(set(got)) == 9 and got == card.names(words) and card.valid({"name": got[0], "names": got[:3]})
+        got = card.names(words); assert len(got) == len(set(got)) == 16 and got == card.names(words) and card.valid({"name": got[0], "names": got[:3]})
     assert card.names("a snow fox") != card.names("a fire fox")
 
 
@@ -68,8 +67,3 @@ def test_a_place_from_the_menu_is_an_edit(place):
     c = creature(SAVED[0]); got = client.post("/api/phenotype", json={"genome": c["genome"], "history": history(c), "habitat": place}).json()
     assert got["phenotype"]["habitat"] == place and build(got["genome"], history(c))["habitat"] == place
     assert client.post("/api/phenotype", json={"genome": c["genome"], "history": history(c), "habitat": "moon"}).status_code == 422
-
-
-def test_a_name_nobody_measured_is_said():
-    wolf = {"id": "grey_wolf", "word": "wolf", "accepted": True}
-    assert "toaster" in missing("a wolf crossed with a toaster", [wolf]) and missing("a wolf crossed with a fox", [wolf, {"id": "red_fox", "word": "fox", "accepted": True}]) is None

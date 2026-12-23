@@ -299,16 +299,6 @@ def _legacy_constraints(prompt: str) -> dict[str, dict]:
     return locked
 
 
-def constraint_warnings(prompt: str, locked: dict) -> list[str]:
-    """Disclose exact requests outside the renderer's vocabulary, never clamp them."""
-    warnings = []
-    for m in re.finditer(r"\b(\d+)[ -](legs?|arms?|wings?|eyes?|tentacles?)\b", prompt.lower()):
-        if int(m.group(1)) > 12:
-            warnings.append(f"Exact request '{m.group()}' exceeds the supported count range 0–12.")
-    if re.search(r"\b(?:four|five|six|seven|eight|nine|ten|eleven|twelve|many|[4-9]|\d\d+)[ -]head(?:s|ed)\b", prompt.lower()): warnings.append("Three heads are the most that fit on one body.")
-    return warnings
-
-
 def constraint_support(prompt: str, locked: dict) -> list[dict]:
     """Report representation status without pretending unsupported text succeeded."""
     records = [{"field": key, "phrase": value["evidence"], "status": "supported"}

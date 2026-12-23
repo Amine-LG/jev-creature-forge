@@ -1,0 +1,113 @@
+"""From answers to a creature: pure, complete, and every decision says what became of it. No call anywhere."""
+import copy, json, random
+
+import pytest
+
+from fastapi.testclient import TestClient
+
+from backend import library
+from backend.app import app
+from backend.compile import blend, compile, exchanged, rows
+from backend.errors import InvalidOperation
+from backend.phenotype import build
+from backend.revise import there
+
+LIB = library.load()
+
+
+def judged(level: int = 3, **answers) -> dict:
+    """Answers as Jev gives them; a plain word is a sure answer."""
+    odds = {k: {v: 1.0} if isinstance(v, str) else v for k, v in answers.items()}
+    return {"library": library.version(), "description": "words", "answers": odds, "asked": {k: {"level": level, "region": k.split("_", 1)[1] if "_" in k else None, "ask": f"{k}?", "options": {o: f"text of {o}" for o in v}} for k, v in odds.items()}}
+
+
+def made(**answers): r = compile(judged(**answers)); return r, build(r["genome"], r["decisions"]), {row["id"]: row for row in r["rows"]}
+
+
+def test_the_same_answers_give_the_same_creature_byte_for_byte():
+    j = judged(body={"grey_mountain": .4, "tall_neck": .35}, shape_head="round_watcher", shape_tail="fluke", shape_back="bare_wings", colour_eyes="crimson"); texts = set()
+    for seed in range(4):
+        mixed = copy.deepcopy(j); random.Random(seed).shuffle(order := list(mixed["answers"]["body"])); mixed["answers"]["body"] = {k: j["answers"]["body"][k] for k in order}
+        r = compile(mixed); r["genome"]["judged"] = None; texts.add(json.dumps([r["genome"], r["rows"], build(r["genome"], r["decisions"])], sort_keys=True))
+    assert len(texts) == 1
+
+
+@pytest.mark.parametrize("name", LIB["bodies"])
+def test_every_body_carries_every_shape_that_attaches(name):
+    body = LIB["bodies"][name]; plain = made(body=name)[1]
+    for region in library.regions(body):
+        for n, key in enumerate(library.attachable(region, body)):
+            if (n + list(LIB["bodies"]).index(name)) % 6: continue                                        # all 3,692 pairs take a minute; every shape meets six bodies here
+            r, ph, row = made(body=name, **{f"shape_{region}": key}); did = row[f"shape_{region}"]
+            assert did["did"] and did["source"] == "jev" and not r["notes"], (name, key)
+            if {k: v for k, v in ph.items() if k != "why"} == {k: v for k, v in plain.items() if k != "why"}: assert (body.get("own") or {}).get(region), (name, region, key)      # only what the body has by nature changes nothing
+
+
+def test_without_and_own():
+    r, ph, row = made(body="round_perch", shape_back="without", shape_tail="own"); assert not there(ph, "wings") and "nothing on its back" in row["shape_back"]["did"] and "by nature" in row["shape_tail"]["did"]
+
+
+def test_only_the_weakest_part_is_exchanged_and_only_once():
+    r, ph, row = made(body="grey_mountain", shape_head="round_watcher", shape_tail="fluke", fits_head={"yes": .3, "no": .7}, better_head="lantern_jaw", fits_tail={"yes": .4, "no": .6}, better_tail="own")
+    assert ph["plan"]["heads"][0]["part"] == made(body="grey_mountain", shape_head="lantern_jaw")[1]["plan"]["heads"][0]["part"] and row["shape_head"]["rule"]["name"] == "once" and row["shape_head"]["source"] == "code" and "rule" not in row["shape_tail"]
+    fine = made(body="grey_mountain", shape_head="round_watcher", fits_head={"yes": .8, "no": .2}, better_head="lantern_jaw"); assert "rule" not in fine[2]["shape_head"] and "Not needed" in fine[2]["better_head"]["did"]
+
+
+def test_words_win_over_taste():
+    r, ph, row = made(body="grey_mountain", shape_tail="fluke", colour="black", whose_tail="lion", colour_tail="crimson", count_eyes="four")
+    assert ph["plan"]["eyes"]["count"] == 4 and row["whose_tail"]["source"] == row["count_eyes"]["source"] == "words" and [o["id"] for o in r["genome"]["built"]][-1] in {"count_eyes", "colour_tail"}
+    assert all(w["kind"] == "words" for w in ph["why"]["eyes"][-1:])
+
+
+def test_close_colours_are_mixed_and_close_shapes_are_not():
+    if "colours" not in LIB: pytest.skip("colours are on their way")
+    r, ph, row = made(body="grey_mountain", colour={"crimson": .5, "gold": .45}); one = made(body="grey_mountain", colour="crimson")[1]
+    assert row["colour"]["state"] == "close" and "between" in row["colour"]["did"] and ph["coat"]["flank"] != one["coat"]["flank"]
+
+
+def test_blend():
+    paint = lambda v: [{"do": "paint", "part": "coat", "value": v}]; assert blend(paint("gold"), paint("teal"), .4) == [{"do": "paint", "part": "coat", "value": "gold", "and": "teal", "by": .4}]
+    assert blend([{"do": "scale", "part": "eyes", "by": 1.0}], [{"do": "scale", "part": "eyes", "by": 4.0}], .5) == [{"do": "scale", "part": "eyes", "by": 2.0}] and blend(paint("gold"), [{"do": "scars"}], .5) is None
+
+
+def test_what_if_needs_no_call_and_keeps_what_was_done_by_hand():
+    r = compile(judged(body="grey_mountain", shape_head={"round_watcher": .7, "lantern_jaw": .3})); r["genome"]["edits"] = [{"do": "paint", "part": "tail", "value": "gold"}]
+    new = exchanged(r["genome"], "shape_head", "lantern_jaw"); row = next(x for x in new["rows"] if x["id"] == "shape_head")
+    assert row["source"] == "tap" and row["winner"] == "lantern_jaw" and row["second"] == "round_watcher" and new["genome"]["edits"] == r["genome"]["edits"] and [o["p"] for o in row["options"]] == [.7, .3]
+    back = exchanged(new["genome"], "shape_head", "round_watcher"); assert back["genome"]["built"] == [{**o, "who": "you"} if o["id"] == "shape_head" else o for o in r["genome"]["built"]]
+    with pytest.raises(InvalidOperation): exchanged(r["genome"], "shape_head", "a_head_nobody_weighed")
+
+
+def test_people_stay_dressed():
+    r, ph, row = made(animal_1="human"); assert ph["clothes"]
+    r, ph, row = made(body="person", skin="bare_skin") if "skins" in LIB else made(body="person", made_coat="skin"); assert ph["clothes"] and row["decent"]["source"] == "code"
+
+
+def test_half_the_answers_already_give_rows():
+    j = judged(level=1, purpose={"guard": .7, "hunt": .2}, feeling="calm", speaks_tail={"yes": .1, "unsaid": .9}, speaks_head="yes"); got = rows(j, 1)
+    assert [r["id"] for r in got] == ["purpose", "feeling", "speaks_head"] and got[0]["options"][0] == {"key": "guard", "text": "text of guard", "p": .7} and got[0]["second"] == "hunt" and got[2]["source"] == "words"
+
+
+def test_nothing_to_stand_on_is_said():
+    with pytest.raises(InvalidOperation): compile(judged(purpose="guard"))
+
+
+def test_what_if_over_the_wire():
+    """The page sends the creature back as it came. Anything that is not a creature or an answer that was weighed is turned away."""
+    r = compile(judged(body="grey_mountain", size="house", temper="noble", shape_head={"round_watcher": .7, "lantern_jaw": .3})); page = TestClient(app, base_url="http://127.0.0.1", headers={"x-creature-forge": "1"}); send = {"genome": r["genome"], "history": r["decisions"]}
+    got = page.post("/api/whatif", json={**send, "id": "shape_head", "option": "lantern_jaw"}); assert got.status_code == 200, got.text
+    new = got.json(); same = page.post("/api/phenotype", json={"genome": new["genome"], "history": new["decisions"]}).json()
+    assert next(x for x in new["tree"] if x["id"] == "shape_head")["source"] == "tap" and same["phenotype"] == new["phenotype"] != build(r["genome"], r["decisions"])
+    assert page.post("/api/whatif", json={**send, "id": "shape_head", "option": "nobody"}).status_code == 409
+    for wrong in ({"answers": {"x": 3}}, {"answers": {"x": {"a": 7}}}, {"spy": 1}, {"instead": {"a": 1}}): assert page.post("/api/whatif", json={"genome": {**r["genome"], "judged": wrong}, "id": "x", "option": "a"}).status_code == 422
+
+
+def test_how_a_mixture_stands_is_jevs_answer():
+    """A goat man and a centaur are both half person, half hoofed animal."""
+    who = dict(animal_1="human", animal_2="horse", whose_body="first", whose_arms="first", whose_legs="second")
+    legs = lambda ph: sum(2 for l in ph["plan"]["limbs"] if l["role"] == "leg"); assert legs(made(**who, stands="Upright on two legs")[1]) == 2 and legs(made(**who, stands="On four legs, its back level")[1]) == 4
+
+
+def test_words_about_one_part():
+    r, ph, row = made(animal_1="grey_wolf", speaks_tail="no", speaks_wings="yes", colour_wings="gold", made_back="moss", usual_size="very_large")
+    assert not there(ph, "tail") and there(ph, "wings") and ph["looks"]["back"]["over"]["kind"] == "moss" and row["speaks_tail"]["did"] == "No tail." and ph["height_m"] > made(animal_1="grey_wolf")[1]["height_m"] * 2 and row["speaks_wings"]["source"] == "words"

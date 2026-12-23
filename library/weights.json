@@ -1,0 +1,7 @@
+[
+ {"id": "spindly", "looks": "Nearly nothing on its bones: thin and spindly", "suggests": [], "build": [{"do": "scale", "part": "weight", "by": 0.6}]},
+ {"id": "lean", "looks": "Lean and light", "suggests": [], "build": [{"do": "scale", "part": "weight", "by": 0.8}]},
+ {"id": "medium", "looks": "Neither light nor heavy", "suggests": [], "build": []},
+ {"id": "heavy", "looks": "Heavy and broad", "suggests": [], "build": [{"do": "scale", "part": "weight", "by": 1.32}]},
+ {"id": "massive", "looks": "Massive: more weight than it can easily move", "suggests": [], "build": [{"do": "scale", "part": "weight", "by": 1.7}]}
+]

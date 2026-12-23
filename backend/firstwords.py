@@ -16,7 +16,7 @@ WHOLE = {"body", "coat"}
 SOFT = {"mane", "tail", "coat", "belly", "back", "ears", "eyes", "neck"}                       # golden here is a colour, not a metal
 COLOURED = ("beak", "mane", "neck", "fin", "belly", "back", "feet", "ears", "trunk", "tusks", "shell")                                                       # the other colours are read by the constraints
 GROUP = lambda table: "|".join(f"(?P<{k}>{w})" for k, w in table.items())
-NOUNS = {p: rf"(?:{w})" for p, (_, _, w) in PARTS.items() if p not in WHOLE}
+NOUNS = {p: rf"(?:{w})" for p, (_, _, _, w) in PARTS.items() if p not in WHOLE}
 
 
 def orders(prompt: str) -> list[dict]:

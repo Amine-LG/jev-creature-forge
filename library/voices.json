@@ -1,0 +1,13 @@
+[
+{"id": "growl", "looks": "A low, rough growl that shakes in the throat", "good_for": ["warn others to stay away"], "suggests": ["danger", "temper", "strength"], "build": {"manner": {"voice": "growl"}}},
+{"id": "roar", "looks": "One long, loud roar with an open mouth, which falls at the end", "good_for": ["be heard from far away", "show who rules here"], "suggests": ["power", "size", "courage"], "build": {"manner": {"voice": "roar"}}},
+{"id": "purr", "looks": "A quiet, even purr that goes on for a long time", "good_for": ["calm whoever is close"], "suggests": ["comfort", "warmth", "trust"], "build": {"manner": {"voice": "purr"}}},
+{"id": "squeak", "looks": "A short, high squeak that jumps upwards", "good_for": ["make people smile", "call for help"], "suggests": ["smallness", "youth", "surprise"], "build": {"manner": {"voice": "squeak"}}},
+{"id": "chirp", "looks": "A few clear whistled notes, like a bird in the morning", "good_for": ["greet others cheerfully", "sing"], "suggests": ["morning", "joy", "lightness"], "build": {"manner": {"voice": "chirp"}}},
+{"id": "hiss", "looks": "Air pressed out sharply, a long s without any tone", "good_for": ["give a last warning before it strikes"], "suggests": ["poison", "distrust", "cold"], "build": {"manner": {"voice": "hiss"}}},
+{"id": "croak", "looks": "Two short, rattling croaks, one after the other", "good_for": ["call through mist and over water"], "suggests": ["wetness", "age", "oddness"], "build": {"manner": {"voice": "croak"}}},
+{"id": "click", "looks": "A quick row of dry clicks, like small pieces of wood knocked together", "good_for": ["find its way in the dark", "signal without being understood"], "suggests": ["insects", "alertness", "strangeness"], "build": {"manner": {"voice": "click"}}},
+{"id": "chime", "looks": "Clear ringing notes that fade slowly, like small glass bells", "good_for": ["draw others closer", "comfort without words"], "suggests": ["magic", "purity", "stars"], "build": {"manner": {"voice": "chime"}}},
+{"id": "rumble", "looks": "A deep rumble with grinding in it, like heavy stones that move against each other", "good_for": ["speak rarely and be obeyed", "be felt in the ground before it is heard"], "suggests": ["mountains", "great age", "patience"], "build": {"manner": {"voice": "rumble"}}},
+{"id": "whisper", "looks": "Hardly more than a breath, soft and without a clear tone", "good_for": ["share a secret", "pass by almost unnoticed"], "suggests": ["ghosts", "loneliness", "gentleness"], "build": {"manner": {"voice": "whisper"}}}
+]

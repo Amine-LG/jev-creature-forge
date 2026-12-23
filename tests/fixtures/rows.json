@@ -1,0 +1,852 @@
+{
+ "note": "MADE UP for tests, in the shape of ARCHITECTURE.md. Jev never gave these answers.",
+ "words": "the last train home",
+ "tree": [
+  {
+   "level": 1,
+   "items": [
+    {
+     "id": "kind",
+     "level": 1,
+     "region": null,
+     "ask": "What does `description` ask for?",
+     "options": [
+      {
+       "key": "idea",
+       "text": "an idea, a feeling, a thing or a place as a creature",
+       "p": 0.97
+      },
+      {
+       "key": "invented",
+       "text": "an invented being",
+       "p": 0.02
+      },
+      {
+       "key": "animal",
+       "text": "a real animal or person",
+       "p": 0.01
+      },
+      {
+       "key": "mixture",
+       "text": "a mixture of animals or people",
+       "p": 0.0
+      }
+     ],
+     "winner": "idea",
+     "second": null,
+     "state": "clear",
+     "source": "jev",
+     "did": "No animal was looked up. The body is chosen step by step.",
+     "part": null
+    },
+    {
+     "id": "purpose",
+     "level": 1,
+     "region": null,
+     "ask": "What is the creature in `description` there to do?",
+     "options": [
+      {
+       "key": "carry",
+       "text": "carry the tired home",
+       "p": 0.71
+      },
+      {
+       "key": "wait",
+       "text": "wait for somebody",
+       "p": 0.2
+      },
+      {
+       "key": "guard",
+       "text": "guard a threshold",
+       "p": 0.06
+      },
+      {
+       "key": "warn",
+       "text": "warn of danger",
+       "p": 0.03
+      }
+     ],
+     "winner": "carry",
+     "second": "wait",
+     "state": "clear",
+     "source": "jev",
+     "did": "",
+     "part": null
+    },
+    {
+     "id": "feeling",
+     "level": 1,
+     "region": null,
+     "ask": "How should people feel when they meet the creature in `description`?",
+     "options": [
+      {
+       "key": "safe",
+       "text": "safe, and a little sad",
+       "p": 0.46
+      },
+      {
+       "key": "small",
+       "text": "small and quiet",
+       "p": 0.41
+      },
+      {
+       "key": "curious",
+       "text": "curious",
+       "p": 0.08
+      },
+      {
+       "key": "afraid",
+       "text": "afraid",
+       "p": 0.05
+      }
+     ],
+     "winner": "safe",
+     "second": "small",
+     "state": "close",
+     "source": "jev",
+     "did": "",
+     "part": null
+    },
+    {
+     "id": "feature",
+     "level": 1,
+     "region": null,
+     "ask": "What about the creature in `description` should nobody forget?",
+     "options": [
+      {
+       "key": "light",
+       "text": "one warm light in the dark",
+       "p": 0.83
+      },
+      {
+       "key": "size",
+       "text": "its size",
+       "p": 0.1
+      },
+      {
+       "key": "sound",
+       "text": "the sound it makes",
+       "p": 0.07
+      }
+     ],
+     "winner": "light",
+     "second": null,
+     "state": "clear",
+     "source": "jev",
+     "did": "",
+     "part": null
+    },
+    {
+     "id": "believable",
+     "level": 1,
+     "region": null,
+     "ask": "What must stay believable about the creature in `description`?",
+     "options": [
+      {
+       "key": "weight",
+       "text": "its weight on the ground",
+       "p": 0.27
+      },
+      {
+       "key": "skin",
+       "text": "its skin",
+       "p": 0.26
+      },
+      {
+       "key": "eyes",
+       "text": "its eyes",
+       "p": 0.24
+      },
+      {
+       "key": "gait",
+       "text": "the way it walks",
+       "p": 0.23
+      }
+     ],
+     "winner": "weight",
+     "second": "skin",
+     "state": "flat",
+     "source": "jev",
+     "did": "",
+     "part": null
+    }
+   ]
+  },
+  {
+   "level": 2,
+   "items": [
+    {
+     "id": "stands",
+     "level": 2,
+     "region": null,
+     "ask": "How does a creature that is there to carry the tired home hold itself up?",
+     "options": [
+      {
+       "key": "many",
+       "text": "On many short legs in a row",
+       "p": 0.64
+      },
+      {
+       "key": "four",
+       "text": "On four strong legs",
+       "p": 0.31
+      },
+      {
+       "key": "belly",
+       "text": "On its belly",
+       "p": 0.05
+      }
+     ],
+     "winner": "many",
+     "second": "four",
+     "state": "clear",
+     "source": "jev",
+     "did": "",
+     "part": null
+    },
+    {
+     "id": "moves",
+     "level": 2,
+     "region": null,
+     "ask": "How does it get from place to place?",
+     "options": [
+      {
+       "key": "steady",
+       "text": "walk slowly and never stop",
+       "p": 0.9
+      },
+      {
+       "key": "glide",
+       "text": "glide close to the ground",
+       "p": 0.1
+      }
+     ],
+     "winner": "steady",
+     "second": null,
+     "state": "clear",
+     "source": "jev",
+     "did": "",
+     "part": null
+    },
+    {
+     "id": "senses",
+     "level": 2,
+     "region": null,
+     "ask": "How does it notice the world?",
+     "options": [
+      {
+       "key": "eyes",
+       "text": "With its eyes, in the dark",
+       "p": 0.58
+      },
+      {
+       "key": "ground",
+       "text": "Through the ground, with its feet",
+       "p": 0.39
+      },
+      {
+       "key": "smell",
+       "text": "By smell",
+       "p": 0.03
+      }
+     ],
+     "winner": "eyes",
+     "second": "ground",
+     "state": "close",
+     "source": "jev",
+     "did": "",
+     "part": null
+    }
+   ]
+  },
+  {
+   "level": 3,
+   "items": [
+    {
+     "id": "body",
+     "level": 3,
+     "region": "body",
+     "ask": "Which of these bodies suits this creature best?",
+     "options": [
+      {
+       "key": "long",
+       "text": "a long low body on many pairs of short legs",
+       "p": 0.78
+      },
+      {
+       "key": "dome",
+       "text": "a slow body on short legs under a heavy dome",
+       "p": 0.16
+      },
+      {
+       "key": "barrel",
+       "text": "a barrel of a body on four pillars",
+       "p": 0.06
+      }
+     ],
+     "winner": "long",
+     "second": "dome",
+     "state": "clear",
+     "source": "jev",
+     "did": "Six pairs of legs, because the body is that long.",
+     "part": "body"
+    },
+    {
+     "id": "job_head",
+     "level": 3,
+     "region": "head",
+     "ask": "What is the head of this creature there to do?",
+     "options": [
+      {
+       "key": "light",
+       "text": "light the way ahead",
+       "p": 0.74
+      },
+      {
+       "key": "watch",
+       "text": "watch in darkness",
+       "p": 0.2
+      },
+      {
+       "key": "listen",
+       "text": "listen for the smallest sound",
+       "p": 0.06
+      }
+     ],
+     "winner": "light",
+     "second": "watch",
+     "state": "clear",
+     "source": "jev",
+     "did": "",
+     "part": "head"
+    },
+    {
+     "id": "job_back",
+     "level": 3,
+     "region": "back",
+     "ask": "What is the back of this creature there to do?",
+     "options": [
+      {
+       "key": "carry",
+       "text": "carry somebody",
+       "p": 0.88
+      },
+      {
+       "key": "protect",
+       "text": "protect what is soft",
+       "p": 0.12
+      }
+     ],
+     "winner": "carry",
+     "second": null,
+     "state": "clear",
+     "source": "jev",
+     "did": "",
+     "part": "back"
+    },
+    {
+     "id": "job_tail",
+     "level": 3,
+     "region": "tail",
+     "ask": "What is the tail of this creature there to do?",
+     "options": [
+      {
+       "key": "none",
+       "text": "Nothing: it needs no tail",
+       "p": 0.52
+      },
+      {
+       "key": "balance",
+       "text": "keep its balance",
+       "p": 0.48
+      }
+     ],
+     "winner": "none",
+     "second": "balance",
+     "state": "close",
+     "source": "jev",
+     "did": "",
+     "part": "tail"
+    }
+   ]
+  },
+  {
+   "level": 4,
+   "items": [
+    {
+     "id": "shape_head",
+     "level": 4,
+     "region": "head",
+     "ask": "This creature's head is there to light the way ahead. Which of these does that best?",
+     "options": [
+      {
+       "key": "lantern_jaw",
+       "text": "A round dark head that is nearly all mouth, with needle teeth and a small light on a stalk",
+       "p": 0.44
+      },
+      {
+       "key": "round_watcher",
+       "text": "A round flat face with two enormous eyes that look straight ahead, and a small hooked beak",
+       "p": 0.39
+      },
+      {
+       "key": "blunt",
+       "text": "A broad blunt head with small eyes",
+       "p": 0.17
+      }
+     ],
+     "winner": "lantern_jaw",
+     "second": "round_watcher",
+     "state": "close",
+     "source": "jev",
+     "did": "The head grew to the width of the neck.",
+     "part": "head"
+    },
+    {
+     "id": "shape_back",
+     "level": 4,
+     "region": "back",
+     "ask": "This creature's back is there to carry somebody. Which of these does that best?",
+     "options": [
+      {
+       "key": "saddle",
+       "text": "A broad flat back with a soft hollow in the middle",
+       "p": 0.81
+      },
+      {
+       "key": "hump",
+       "text": "Two humps with a seat between them",
+       "p": 0.19
+      }
+     ],
+     "winner": "saddle",
+     "second": "hump",
+     "state": "clear",
+     "source": "jev",
+     "did": "The hollow lies over the middle pair of legs, where it is steady.",
+     "part": "back"
+    },
+    {
+     "id": "skin",
+     "level": 4,
+     "region": "skin",
+     "ask": "What covers it?",
+     "options": [
+      {
+       "key": "fur",
+       "text": "Short thick fur, worn smooth where hands have been",
+       "p": 0.62
+      },
+      {
+       "key": "stone",
+       "text": "Dark wet stone",
+       "p": 0.3
+      },
+      {
+       "key": "scales",
+       "text": "Small flat scales",
+       "p": 0.08
+      }
+     ],
+     "winner": "fur",
+     "second": "stone",
+     "state": "clear",
+     "source": "jev",
+     "did": "",
+     "part": "coat"
+    },
+    {
+     "id": "colour",
+     "level": 4,
+     "region": "skin",
+     "ask": "Which colour says most about it?",
+     "options": [
+      {
+       "key": "midnight",
+       "text": "midnight blue",
+       "p": 0.55
+      },
+      {
+       "key": "soot",
+       "text": "soot black",
+       "p": 0.4
+      },
+      {
+       "key": "rust",
+       "text": "rust red",
+       "p": 0.05
+      }
+     ],
+     "winner": "midnight",
+     "second": "soot",
+     "state": "close",
+     "source": "jev",
+     "did": "Blended: mostly midnight blue, with soot black on the back.",
+     "part": "coat"
+    },
+    {
+     "id": "temper",
+     "level": 4,
+     "region": null,
+     "ask": "Which temper fits it best?",
+     "options": [
+      {
+       "key": "patient",
+       "text": "Patient and calm",
+       "p": 0.93
+      },
+      {
+       "key": "proud",
+       "text": "Proud and menacing",
+       "p": 0.07
+      }
+     ],
+     "winner": "patient",
+     "second": null,
+     "state": "clear",
+     "source": "jev",
+     "did": "",
+     "part": null
+    },
+    {
+     "id": "voice",
+     "level": 4,
+     "region": null,
+     "ask": "What does it sound like?",
+     "options": [
+      {
+       "key": "rumble",
+       "text": "A deep slow rumble",
+       "p": 0.7
+      },
+      {
+       "key": "hum",
+       "text": "A warm hum",
+       "p": 0.3
+      }
+     ],
+     "winner": "rumble",
+     "second": "hum",
+     "state": "clear",
+     "source": "jev",
+     "did": "",
+     "part": null
+    },
+    {
+     "id": "habitat",
+     "level": 4,
+     "region": "place",
+     "ask": "Where does it belong?",
+     "options": [
+      {
+       "key": "ruins",
+       "text": "Ruins, an old building or a city",
+       "p": 0.5
+      },
+      {
+       "key": "forest",
+       "text": "A forest at night",
+       "p": 0.33
+      },
+      {
+       "key": "snow",
+       "text": "Snow and ice",
+       "p": 0.17
+      }
+     ],
+     "winner": "ruins",
+     "second": "forest",
+     "state": "clear",
+     "source": "jev",
+     "did": "",
+     "part": "place"
+    },
+    {
+     "id": "size",
+     "level": 4,
+     "region": null,
+     "ask": "How big is it?",
+     "options": [],
+     "winner": "As big as an elephant",
+     "second": null,
+     "state": "clear",
+     "source": "code",
+     "did": "It has to carry a person, so it is at least as big as a horse.",
+     "part": null
+    }
+   ]
+  },
+  {
+   "level": 5,
+   "items": [
+    {
+     "id": "fits_head",
+     "level": 5,
+     "region": "head",
+     "ask": "People should feel safe, and it is there to carry the tired home. Does a head that is nearly all mouth suit such a creature?",
+     "options": [
+      {
+       "key": "no",
+       "text": "no",
+       "p": 0.69
+      },
+      {
+       "key": "yes",
+       "text": "yes",
+       "p": 0.31
+      }
+     ],
+     "winner": "no",
+     "second": "yes",
+     "state": "clear",
+     "source": "jev",
+     "did": "This was the weakest part, so it was exchanged once.",
+     "part": "head"
+    },
+    {
+     "id": "better_head",
+     "level": 5,
+     "region": "head",
+     "ask": "If its head had to change, which of these would suit it better?",
+     "options": [
+      {
+       "key": "round_watcher",
+       "text": "A round flat face with two enormous eyes that look straight ahead, and a small hooked beak",
+       "p": 0.77
+      },
+      {
+       "key": "blunt",
+       "text": "A broad blunt head with small eyes",
+       "p": 0.23
+      }
+     ],
+     "winner": "round_watcher",
+     "second": "blunt",
+     "state": "clear",
+     "source": "jev",
+     "did": "Its head became a round flat face with two enormous eyes.",
+     "part": "head"
+    }
+   ]
+  }
+ ],
+ "edit": {
+  "words": "much bigger eyes",
+  "rows": [
+   {
+    "id": "touch_eyes",
+    "level": 1,
+    "region": "eyes",
+    "ask": "Does `request` speak of the eyes?",
+    "options": [
+     {
+      "key": "yes",
+      "text": "yes",
+      "p": 0.96
+     },
+     {
+      "key": "no",
+      "text": "no",
+      "p": 0.04
+     }
+    ],
+    "winner": "yes",
+    "second": null,
+    "state": "clear",
+    "source": "jev",
+    "did": "Only the eyes were asked about further.",
+    "part": "eyes"
+   },
+   {
+    "id": "size_eyes",
+    "level": 2,
+    "region": "eyes",
+    "ask": "How big should the eyes be afterwards?",
+    "options": [],
+    "winner": "Much bigger",
+    "second": null,
+    "state": "clear",
+    "source": "words",
+    "did": "The eyes grew by a half, until they touch the rim of the face.",
+    "part": "eyes"
+   },
+   {
+    "id": "colour_eyes",
+    "level": 2,
+    "region": "eyes",
+    "ask": "Which colour should the eyes have afterwards?",
+    "options": [
+     {
+      "key": "amber",
+      "text": "amber",
+      "p": 0.6
+     },
+     {
+      "key": "white",
+      "text": "white",
+      "p": 0.4
+     }
+    ],
+    "winner": "white",
+    "second": "amber",
+    "state": "close",
+    "source": "tap",
+    "did": "",
+    "part": "eyes"
+   }
+  ],
+  "changes": [
+   {
+    "part": "eyes",
+    "text": "Eyes half as big again"
+   }
+  ],
+  "stayed": [
+   "head",
+   "body",
+   "back",
+   "legs",
+   "coat"
+  ]
+ },
+ "raw": [
+  {
+   "name": "round 1",
+   "ms": 612,
+   "input_tokens": 1840,
+   "output_tokens": 61,
+   "cost_usd": 0.00081,
+   "request": {
+    "state": {
+     "description": "the last train home"
+    },
+    "questions": [
+     "What does `description` ask for?",
+     "What is the creature in `description` there to do?",
+     "How should people feel when they meet the creature in `description`?",
+     "What about the creature in `description` should nobody forget?",
+     "What must stay believable about the creature in `description`?"
+    ]
+   },
+   "response": {
+    "answers": {
+     "kind": "idea",
+     "purpose": "carry",
+     "feeling": "safe",
+     "feature": "light",
+     "believable": "weight"
+    }
+   }
+  },
+  {
+   "name": "round 2",
+   "ms": 540,
+   "input_tokens": 1210,
+   "output_tokens": 44,
+   "cost_usd": 0.00055,
+   "request": {
+    "state": {
+     "description": "the last train home"
+    },
+    "questions": [
+     "How does a creature that is there to carry the tired home hold itself up?",
+     "How does it get from place to place?",
+     "How does it notice the world?"
+    ]
+   },
+   "response": {
+    "answers": {
+     "stands": "many",
+     "moves": "steady",
+     "senses": "eyes"
+    }
+   }
+  },
+  {
+   "name": "round 3",
+   "ms": 655,
+   "input_tokens": 2100,
+   "output_tokens": 58,
+   "cost_usd": 0.0009,
+   "request": {
+    "state": {
+     "description": "the last train home"
+    },
+    "questions": [
+     "Which of these bodies suits this creature best?",
+     "What is the head of this creature there to do?",
+     "What is the back of this creature there to do?",
+     "What is the tail of this creature there to do?"
+    ]
+   },
+   "response": {
+    "answers": {
+     "body": "long",
+     "job_head": "light",
+     "job_back": "carry",
+     "job_tail": "none"
+    }
+   }
+  },
+  {
+   "name": "round 4",
+   "ms": 701,
+   "input_tokens": 3920,
+   "output_tokens": 122,
+   "cost_usd": 0.0017,
+   "request": {
+    "state": {
+     "description": "the last train home"
+    },
+    "questions": [
+     "This creature's head is there to light the way ahead. Which of these does that best?",
+     "This creature's back is there to carry somebody. Which of these does that best?",
+     "What covers it?",
+     "Which colour says most about it?",
+     "Which temper fits it best?",
+     "What does it sound like?",
+     "Where does it belong?",
+     "How big is it?"
+    ]
+   },
+   "response": {
+    "answers": {
+     "shape_head": "lantern_jaw",
+     "shape_back": "saddle",
+     "skin": "fur",
+     "colour": "midnight",
+     "temper": "patient",
+     "voice": "rumble",
+     "habitat": "ruins",
+     "size": "As big as an elephant"
+    }
+   }
+  },
+  {
+   "name": "round 5",
+   "ms": 498,
+   "input_tokens": 1100,
+   "output_tokens": 30,
+   "cost_usd": 0.00048,
+   "request": {
+    "state": {
+     "description": "the last train home"
+    },
+    "questions": [
+     "People should feel safe, and it is there to carry the tired home. Does a head that is nearly all mouth suit such a creature?",
+     "If its head had to change, which of these would suit it better?"
+    ]
+   },
+   "response": {
+    "answers": {
+     "fits_head": "no",
+     "better_head": "round_watcher"
+    }
+   }
+  }
+ ],
+ "model": "jev-1",
+ "calls": 5,
+ "ms": 3006,
+ "cost": 0.00444
+}

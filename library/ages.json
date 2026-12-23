@@ -1,0 +1,6 @@
+[
+ {"id": "young", "looks": "Young, with a big head and soft shapes", "suggests": ["beginnings", "needing care"], "sets": {"life_stage": "young", "wear": 0}, "build": []},
+ {"id": "grown", "looks": "Grown up and in full strength", "suggests": ["strength"], "sets": {"wear": 1}, "build": []},
+ {"id": "old", "looks": "Old, gray and thin", "suggests": ["experience", "tiredness"], "sets": {"life_stage": "old", "wear": 3}, "build": []},
+ {"id": "ancient", "looks": "Ancient: cracked and worn by hundreds of years", "suggests": ["ruins", "patience"], "sets": {"wear": 4}, "build": []}
+]

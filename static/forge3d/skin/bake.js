@@ -3,9 +3,9 @@
 // out here once, so drawing it later costs almost nothing. Pure and synchronous: runs in a worker and in Node.
 import { BLOCK, clamp, fbm, mix, pn, smooth } from './noise.js';
 import { FLAT, unwrap } from './atlas.js';
-import { COVERS, PART_NAMES, W, covering, drape, looksOf, wears, woven, paint, patterned, scarred, scars } from './coat.js';
+import { COVERS, PART_NAMES, W, REGIONS, covering, drape, looksOf, wears, woven, paint, patterned, scarred, scars } from './coat.js';
 import { KIND, NATURAL, PAINT, PLAIN, SEE, kindOf, matter, veins, warm } from './matter.js';
-import { cover as lay, grow, layer, mask, thick } from './over.js';
+import { cover as lay, grow, layer, level, mask, thick } from './over.js';
 import { SUN, Shade, lit, mood } from './light.js';
 import { hair, hairMap, trim } from './hair.js';
 export { PART_NAMES };
@@ -40,7 +40,7 @@ export function bake(body0, ph, extras0 = [], { size = 1024, hairs = 3000, deep 
   // What a graphics card can use and a painter cannot: how the coat lies and how long it is, what covers each corner, how sheltered it is.
   function deepen() {
     const n = body.count, U = body.unit, head = coverH === null ? null : headOf(body0), cover = new Uint8Array(n), moist = new Float32Array(n), fur = new Float32Array(n), groom = new Float32Array(n * 4);
-    for (let i = 0; i < n; i++) { const other = coat.blend && coat.blend[i] > 0, row = other ? coat.other : coat.one, l = looks.list[look[i]], c = l.cover ?? (head && head[i] > .5 ? coverH : other ? coverB : coverA); cover[i] = c; moist[i] = row[i * W + 11]; if (coat.worn?.cloth[i] > 0) { cover[i] = 1; moist[i] = 0; continue; } fur[i] = c === 0 && Math.abs(body.claw[i]) < .4 && !(body.grown?.[i] === 3 || body.grown?.[i] === 4) ? (len ? len[i] : row[i * W + 9]) * (laid ? 1 - laid.amount[i] : 1) : 0; }
+    for (let i = 0; i < n; i++) { const other = coat.blend && coat.blend[i] > 0, row = other ? coat.other : coat.one, l = looks.list[look[i]], c = l.cover ?? (head && head[i] > .5 ? coverH : other ? coverB : coverA); cover[i] = c === 3 && body.grown?.[i] === 2 ? 2 : c; moist[i] = row[i * W + 11]; if (coat.worn?.cloth[i] > 0) { cover[i] = 1; moist[i] = 0; continue; } fur[i] = c === 0 && Math.abs(body.claw[i]) < .4 && !(body.grown?.[i] === 3 || body.grown?.[i] === 4) ? (len ? len[i] : row[i * W + 9]) * (laid ? 1 - laid.amount[i] : 1) : 0; }
     trim(body, fur, U); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) groom[i * 4 + k] = body.dir[i * 3 + k]; groom[i * 4 + 3] = fur[i] * (1 - smooth(moist[i], .12, .45)); } return { groom: take(groom, 4), cover: take(cover, 1), moist: take(moist, 1), claw: take(body.claw, 1), ao: take(body.ao, 1, Float32Array) };
   }
   const cards = furry ? hair(body, coat, light, ph, vane, hairs, len, looks.list.some(l => l.color) ? i => looks.list[look[i]].color : null, looks.list.some(l => l.pattern !== undefined) ? i => looks.list[look[i]] : null) : null; lap('hair');
@@ -48,20 +48,28 @@ export function bake(body0, ph, extras0 = [], { size = 1024, hairs = 3000, deep 
   for (const e of extras) e.light = lightOf({ pos: e.pos, normal: e.normal, count: e.pos.length / 3 }, shade, M, null, e.twoSided);
   if (laid) for (const l of laid.list) { const g = grow(l.L, { ...body, light, part: coat.part }, l.m, body.unit, 5, 1, l.here); if (g) extras.push(g); }
   for (const e of [...extras]) if (e.over) { const g = laden(e, body.unit); if (g) extras.push(g); delete e.over; }
-  lap('extras'); return { skin, map: { size, color, ...(kinds ? { kind: kinds } : {}), ...height }, hair: cards, hairMap: cards ? hairMap(vane) : null, eyes: body.eyes, eye: gaze(ph), glow: base.cover === PAINT.lava ? [1, .36, .07] : base.cover === PAINT.energy ? (c => c.map(v => .6 * v / Math.max(...c, .01)))((base.color || ph.coat.flank).slice(0, 3)) : null, extras: extras.map(e => PART_NAMES.includes(e.part || e.name) ? { part: e.name, ...e } : e), ms, charts: map.charts, box };
+  lap('extras'); return { skin, map: { size, color, ...(kinds ? { kind: kinds } : {}), ...height }, hair: cards, hairMap: cards ? hairMap(vane) : null, eyes: body.eyes, eye: gaze(ph, body.eyes.length > 0 && body.eyes.every(e => e.facets)), glow: base.cover === PAINT.lava ? [1, .36, .07] : base.cover === PAINT.energy ? (c => c.map(v => .6 * v / Math.max(...c, .01)))((base.color || ph.coat.flank).slice(0, 3)) : null, extras: extras.map(e => /^(feelers|gills|lamp|crest)$/.test(e.name) && !PART_NAMES.includes(e.name) ? { ...e, part: 'head' } : e.name === 'fan' ? { ...e, part: 'tail' } : PART_NAMES.includes(e.part || e.name) ? { part: e.name, ...e } : e), ms, charts: map.charts, box };
 }
 // Eyes of gold, glass or stone: the ball itself is made of it.
 // Glowing eyes glow in their own colour.
-function gaze(ph) { const M = ph.looks?.eyes?.material; if (!M || PAINT[M] === undefined) return ph.eye; const iris = ph.eye?.iris, c = ph.looks.eyes.color || (KIND[M] === KIND.energy && iris ? iris.map(v => Math.min(1, v * 1.5)) : NATURAL[M]) || [.3, .3, .3]; return { ...ph.eye, mat: KIND[M] || 0, made: c }; }
+function gaze(ph, facets) {
+  if (facets) ph = { ...ph, eye: { ...ph.eye, pupil: [.001, .001], size: 3.3, facets: true } };          // many small eyes in one: no pupil and no white
+  const M = ph.looks?.eyes?.material; if (!M || PAINT[M] === undefined) return ph.eye; const iris = ph.eye?.iris, c = ph.looks.eyes.color || (KIND[M] === KIND.energy && iris ? iris.map(v => Math.min(1, v * 1.5)) : NATURAL[M]) || [.3, .3, .3]; return { ...ph.eye, mat: KIND[M] || 0, made: c }; }
 // Finer pictures can bear more light and shade: less light from everywhere, more from the sun and along the edges.
 const shaped = M => ({ ...M, sun: M.sun.map(v => v * 1.08), sky: M.sky.map(v => v * .84), ground: M.ground.map(v => v * .84), rim: M.rim.map(v => v * 1.5) });
 // The look each corner mostly has.
 function belongs({ shares, K }, n) { const o = new Uint8Array(n); if (shares) for (let i = 0; i < n; i++) { let b = -1; for (let k = 0; k < K; k++) if (shares[i * K + k] > b) { b = shares[i * K + k]; o[i] = k; } } return o; }
 // Coverings: how much lies at each corner, and the skin raised by it. It thins out where the covered part ends.
-function layers(body, looks, look, ph, { shares, K }) {
+function layers(body, looks, look, ph, { shares, K, part }) {
   const n = body.count, U = body.unit, P = body.pos, N = body.normal, amount = new Float32Array(n), free = new Float32Array(n).fill(1), pos = P.slice(), list = looks.list.map(l => l.over && { L: l.over, m: new Float32Array(n), here: new Uint8Array(n) });
   for (const e of body.eyes) for (let i = 0; i < n; i++) { const d = Math.hypot(P[i * 3] - e.at[0], P[i * 3 + 1] - e.at[1], P[i * 3 + 2] - e.at[2]) / e.r; if (d < 1.8) free[i] = Math.min(free[i], smooth(d, 1.05, 1.6)); }
   const lids = ph.looks?.eyes?.over ? looks.of[PART_NAMES.indexOf('eyes')] : -1; if (lids > 0) for (let i = 0; i < n; i++) if (look[i] === lids) free[i] = 1;          // moss on the eyes themselves was asked for
+  const thin = list.filter(l => l?.L.patches); if (thin.length) {          // patches leave the whole face alone, and come out as large as they should be
+    for (const e of body.eyes) { const r = Math.max(e.r * 2.6, .035 * U); for (let i = 0; i < n; i++) { const d = Math.hypot(P[i * 3] - e.at[0], P[i * 3 + 1] - e.at[1], P[i * 3 + 2] - e.at[2]) / r; if (d < 1.2 && look[i] !== lids) free[i] = Math.min(free[i], smooth(d, .75, 1.15)); } }
+    const area = new Float32Array(n), I = body.tri; for (let i = 0; i < n; i++) { const R = i * 24, r = body.regions; let f = clamp((r[R + 2] + r[R + 4] + r[R + 5] + r[R + 6] + r[R + 7] + r[R + 9] + r[R + 10]) * 1.5); if (part && part[i] < 3) f = Math.max(f, part[i] ? 1 : smooth(N[i * 3 + 2], .05, .5), smooth(-N[i * 3 + 1], .1, .5)); if (look[i] !== lids) free[i] *= (1 - f) * smooth(body.ao[i], .22, .45); }
+    for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2], s = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 6; area[I[t]] += s; area[I[t + 1]] += s; area[I[t + 2]] += s; }
+    for (const L of new Set(thin.map(l => l.L))) level(L, P, N, free, area.map((v, i) => list[look[i]]?.L === L ? v : 0), U);
+  }
   for (let i = 0; i < n; i++) { const R = i * 24; if (look[i] !== lids) free[i] *= (1 - clamp((body.regions[R + 2] + body.regions[R + 4]) * 1.4) * .95) * (1 - .6 * clamp(body.regions[R + 3])); if (shares && list[look[i]]) { let s = 0; for (let k = 0; k < K; k++) if (list[k]) s += shares[i * K + k]; free[i] *= smooth(s, .35, .85); } const l = list[look[i]]; if (!l) continue; l.here[i] = 1; const x = P[i * 3] / U, y = P[i * 3 + 1] / U, z = P[i * 3 + 2] / U, m = l.m[i] = amount[i] = mask(l.L, x, y, z, N[i * 3 + 1], free[i]), h = thick(l.L, m, x, y, z) * U * (.35 + .65 * clamp(body.ao[i])); for (let k = 0; k < 3; k++) pos[i * 3 + k] += N[i * 3 + k] * h; }
   return { amount, free, list: list.filter(Boolean), shape: { pos, normal: normals(pos, body.tri) } };
 }
@@ -73,7 +81,7 @@ function normals(P, I) { const N = new Float32Array(P.length); for (let t = 0; t
 // Wings, horns, a sting, a beak or fins in their own material. Without one they are made of what the whole creature is made of.
 const THROUGH = { 4: 'stone', 7: 'bark', 9: 'metal' };
 function dress(e, ph, base) {
-  const P = ph.parts?.[e.name] || ph.parts?.[e.part] || {}, own = PAINT[P.material], whole = base.cover ?? (THROUGH[COVERS[ph.cover]] ? COVERS[ph.cover] : null), cover = (own ?? whole) === PAINT.energy && warm(P.color || base.color || ph.coat?.flank) ? PAINT.lava : own ?? whole, over = layer(P.over) || (ph.looks?.all?.over || ph.state?.moss > .05 ? base.over : null), kind = kindOf(cover); if (over) e = { ...e, color: e.color.slice(), over }; if (cover === null || !kind && cover !== 4 && cover !== 7 && cover !== 5) return e;
+  const P = ph.parts?.[e.name] || ph.parts?.[e.part] || {}, own = PAINT[P.material], whole = base.cover ?? (THROUGH[COVERS[ph.cover]] ? COVERS[ph.cover] : null), cover = (own ?? whole) === PAINT.energy && warm(P.color || base.color || ph.coat?.flank) ? PAINT.lava : own ?? whole, given = layer(P.over), over = given && !(given.patches && base.over?.patches && base.over.kind === given.kind) ? given : (given || ph.looks?.all?.over || ph.state?.moss > .05 ? base.over : null), kind = kindOf(cover); if (over) e = { ...e, color: e.color.slice(), over }; if (cover === null || !kind && cover !== 4 && cover !== 7 && cover !== 5) return e;
   const n = e.color.length / 3, U = 1 / (ph.plan?.unit || .75), color = new Float32Array(n * 3), mine = P.color || (own !== undefined ? null : base.color || (ph.coat?.flank || NATURAL[THROUGH[cover]] || [.5, .5, .5]).slice(0, 3)), c = [0, 0, 0], tip = [0, 0, 0]; let mean = 0; for (let i = 0; i < n; i++) mean += .3 * e.color[i * 3] + .55 * e.color[i * 3 + 1] + .15 * e.color[i * 3 + 2]; mean = mean / n || 1;
   for (let i = 0; i < n; i++) { const o = i * 3, x = e.pos[o] * U, y = e.pos[o + 1] * U, z = e.pos[o + 2] * U, l = (.3 * e.color[o] + .55 * e.color[o + 1] + .15 * e.color[o + 2]) / mean, k = SEE[kind] ? .85 + .15 * Math.min(2, l) : .6 + .4 * Math.min(2, l); for (let q = 0; q < 3; q++) tip[q] = c[q] = mine ? mine[q] * k : e.color[o + q]; if (SEE[kind] && !mine) { const most = Math.max(c[0], c[1], c[2]), s = 1 - Math.min(c[0], c[1], c[2]) / (most || 1), p = 1 + 1.8 * smooth(s, .10, .35); for (let q = 0; q < 3; q++) c[q] = most * Math.pow(c[q] / (most || 1), p); } if (kind) { matter(cover, c, x, y, z, .5, e.normal[o + 1], 0); if (kind === KIND.ice && e.twoSided) { const f = .20 + .55 * smooth(pn(x * 11, y * 11, z * 11) * .6 + pn(x * 47, y * 47, z * 47) * .4, .36, .60); c[0] = mix(c[0], .80, f); c[1] = mix(c[1], .92, f); c[2] = mix(c[2], 1, f); } } else covering(cover, c, tip, x, y, z, [0, 0, 1], [1, 0, 0], pn(x * 9, y * 9, z * 9), 0, e.normal[o + 1], 1, 0, 0, 92); color.set(c, o); }
   return { ...e, color, gloss: kind ? 0 : cover === 5 ? .6 : .08, ...(kind ? { mat: kind } : {}) };
@@ -90,6 +98,7 @@ function smoothLight(L, tri) { const n = L.length / 3, s = new Float32Array(L.le
 
 function texture(body, ph, map, coat, { size, coverA, coverB, coverH, wet, moss, scale, looks, laid, deep }, lap) {
   const { shares, K } = coat, LL = looks.list, glows = LL.some(l => l.glow) ? LL.flatMap((l, k) => l.glow ? [k] : []) : null, special = LL.some(l => l.glow || kindOf(l.cover) || l.over?.kind === 'armour') || [coverA, coverB, coverH].some(kindOf), kinds = special ? new Uint8Array(size * size).fill(PLAIN) : null;
+  const domed = ph.plan?.trunk?.part === 'trunk_turtle' || (ph.plan?.back || []).some(b => b.kind === 'shell'), SADDLE = REGIONS.indexOf('saddle');
   const { uv, source, tri, face, scale: ppu } = map, P = body.pos, N = body.normal, D = body.dir, U = body.unit, area = size * size, T = tri.length / 3, own = scratch('own', Int32Array, area, -1), BU = scratch('u', Float32Array, area), BV = scratch('v', Float32Array, area);
   // 1. Which triangle, and where in it, each texel shows.
   for (let t = 0; t < T; t++) {
@@ -120,7 +129,7 @@ function texture(body, ph, map, coat, { size, coverA, coverB, coverH, wet, moss,
     } else {
       let tx = D[A] * q + D[B] * u + D[E] * w, ty = D[A + 1] * q + D[B + 1] * u + D[E + 1] * w, tz = D[A + 2] * q + D[B + 2] * u + D[E + 2] * w, l = Math.hypot(tx, ty, tz) || 1; tx /= l; ty /= l; tz /= l; const nx = N[A] * q + N[B] * u + N[E] * w, ny = N[A + 1] * q + N[B + 1] * u + N[E + 1] * w, nz = N[A + 2] * q + N[B + 2] * u + N[E + 2] * w; Tn[0] = tx; Tn[1] = ty; Tn[2] = tz; Sn[0] = ty * nz - tz * ny; Sn[1] = tz * nx - tx * nz; Sn[2] = tx * ny - ty * nx; tip[0] = v[3]; tip[1] = v[4]; tip[2] = v[5];
       if (stuff) { const g = matter(cover, c, x, y, z, B0, ny, wet); h = g[0]; tilt = g[1]; if (g[2]) stuff = 0; } else {
-      const smoothSkin = v[11] > .3 && cover !== 4 && cover !== 7 && cover !== 6 ? 1 : cover; h = covering(smoothSkin, c, tip, x, y, z, Tn, Sn, B0, coat.part[a] < 3 ? 1 : 0, ny, o, wet, moss, scale, fine ? fine[i] : .5); c[0] *= 1 + .18 * tn; c[1] *= 1 + .16 * tn; c[2] *= 1 + .12 * tn; }
+      const smoothSkin = v[11] > .3 && cover !== 4 && cover !== 7 && cover !== 6 ? 1 : cover; h = covering(smoothSkin, c, tip, x, y, z, Tn, Sn, B0, domed && (body.grown?.[a] === 3 || body.regions[a * 24 + SADDLE] > .5) ? -1 : coat.part[a] < 3 ? 1 : 0, ny, o, wet, moss, scale, fine ? fine[i] : .5); c[0] *= 1 + .18 * tn; c[1] *= 1 + .16 * tn; c[2] *= 1 + .12 * tn; }
     }
     if (scar) { const k = scar * .7, s = .8 + .4 * pn(x * 160, y * 160, z * 160); c[0] = mix(c[0], (cover === 4 ? .16 : .42) * s, k); c[1] = mix(c[1], (cover === 4 ? .15 : .20) * s, k); c[2] = mix(c[2], (cover === 4 ? .14 : .17) * s, k); h -= .002 * scar; }
     if (cl > .05 && !look.color && !(body.grown?.[a] === 3 || body.grown?.[a] === 4) && cover !== 4 && cover !== 7 && !stuff) { const k = smooth(cl, .25, .6), s = .75 + .5 * pn(x * 22, y * 90, z * 22); for (let j = 0; j < 3; j++) c[j] = mix(c[j], CLAW[j] * s, k); h *= 1 - k; }

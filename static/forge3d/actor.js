@@ -8,8 +8,9 @@ export const partOf = (e, i) => e.parts ? PART_NAMES[e.parts[i]] : ArrayBuffer.i
 
 export class Actor {
   constructor(soft) { this.soft = soft; this.model = null; this.meshes = []; this.eyes = []; }
-  load(model) {
-    const s = this.soft; this.model = model; this.born = this.air = null; s.load(model); this.motion = new Motion(model); this.lit = null; const take = (e, kind) => { const m = { e, kind, tri: e.tri, pos: e.pos, normal: e.normal, joints: e.joints, weights: e.weights, out: new Float32Array(e.pos.length), outN: kind === 'hair' ? null : new Float32Array(e.pos.length) }; e.pos = m.out; if (m.outN) e.normal = m.outN; return m; };
+  // motion: goes on in the movement of the same creature in another quality.
+  load(model, motion = null) {
+    const s = this.soft; this.model = model; this.born = this.air = null; s.load(model); this.motion = motion || new Motion(model); this.lit = null; const take = (e, kind) => { const m = { e, kind, tri: e.tri, pos: e.pos, normal: e.normal, joints: e.joints, weights: e.weights, out: new Float32Array(e.pos.length), outN: kind === 'hair' ? null : new Float32Array(e.pos.length) }; e.pos = m.out; if (m.outN) e.normal = m.outN; return m; };
     this.meshes = [take(s.skin, 'skin'), ...(s.hair ? [take(s.hair, 'hair')] : []), ...s.extras.map(e => take(e, 'extra'))]; this.skin = this.meshes[0]; this.eyes = s.eyes.map((e, i) => ({ e, bone: model.eyes[i]?.bone ?? 0, at: [...e.at], r: e.r, X: e.X, Y: e.Y, Z: e.Z, lids: this.lidsOf(e) })); this.pose(0); return this;
   }
   // Skin round each eye that slides over it in a blink: which corners, how far each goes, and how far shut is.

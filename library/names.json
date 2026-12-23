@@ -1,0 +1,10 @@
+[
+ {"id": "woods", "looks": "Names from the woods", "words": ["Bramble", "Moss", "Fern", "Thistle", "Bog", "Acorn"]},
+ {"id": "winter", "looks": "Names from the snow", "words": ["Frost", "Sleet", "Flurry", "Icicle", "Pine", "Drift"]},
+ {"id": "fire", "looks": "Names from fire and sand", "words": ["Ember", "Cinder", "Scorch", "Dune", "Saffron", "Spark"]},
+ {"id": "sea", "looks": "Names from the sea", "words": ["Brine", "Kelp", "Ripple", "Barnacle", "Tide", "Squish"]},
+ {"id": "dark", "looks": "Names from the night", "words": ["Dusk", "Gloom", "Hush", "Velvet", "Cobweb", "Umbra"]},
+ {"id": "proud", "looks": "Names for the proud", "words": ["Vesper", "Bastion", "Regal", "Grim", "Thunder", "Marble"]},
+ {"id": "workshop", "looks": "Names from the workshop", "words": ["Clank", "Shimmer", "Pebble", "Facet", "Rivet", "Rust"]},
+ {"id": "kitchen", "looks": "Names from the kitchen", "words": ["Muffin", "Crumb", "Noodle", "Button", "Biscuit", "Pudding"]}
+]

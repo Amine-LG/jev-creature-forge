@@ -162,6 +162,9 @@ def planned_default(key, genome):
     if "sources" not in genome: return None                 # a bare fragment of a genome settles nothing
     where = situation(genome); sources = genome["sources"]; gene = GENES[key]
     if key == "cross_kind": return None if where == "cross" else "none"
+    if key == "request_kind": return {"cross": "cross", "one": "real", "none": "invented"}[where]
+    if key == "body_idea": return "none"
+    if key == "voice": return None
     if key == "unusual_material" or key in {"habitat", "climate", "life_stage", "condition", "feature", "wrongness", "believable", "made_of", "growth", "home", "temperament", "head_count", "tail_count", "dance"}: return None
     if key in {"accent", "marking"}: return None if where == "none" else "none"
     if key == "garment": return None if HUMAN in (genome.get("sources") or []) else "none"

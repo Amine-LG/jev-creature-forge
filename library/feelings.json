@@ -1,0 +1,19 @@
+[
+ {"id": "safe", "looks": "Safe and protected"},
+ {"id": "afraid", "looks": "Afraid: they want to run away"},
+ {"id": "uneasy", "looks": "Uneasy: something is wrong, but they cannot say what"},
+ {"id": "awe", "looks": "Very small, in front of something great"},
+ {"id": "respect", "looks": "Respectful: they fall silent and keep their distance"},
+ {"id": "tender", "looks": "Tender: they want to look after it"},
+ {"id": "amused", "looks": "Amused: they have to laugh"},
+ {"id": "joyful", "looks": "Full of joy and energy"},
+ {"id": "calm", "looks": "Calm and at rest"},
+ {"id": "hopeful", "looks": "Hopeful"},
+ {"id": "curious", "looks": "Curious: they want to come closer"},
+ {"id": "charmed", "looks": "Charmed by how beautiful it is"},
+ {"id": "sad", "looks": "Sad, as after a loss"},
+ {"id": "lonely", "looks": "Alone and far from everyone"},
+ {"id": "tired", "looks": "Tired and without strength"},
+ {"id": "hurried", "looks": "Nervous and pressed for time"},
+ {"id": "disgusted", "looks": "Disgusted"}
+]

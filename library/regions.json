@@ -1,0 +1,9 @@
+[
+ {"id": "head",  "file": "heads",  "looks": "head", "called": "head", "main": true},
+ {"id": "eyes",  "file": "eyes",   "looks": "eyes", "called": "eyes", "many": true, "without": "No eyes at all"},
+ {"id": "crown", "file": "crowns", "looks": "horns, ears or feelers on its head", "called": "top of its head", "parts": ["horns", "ears"], "many": true, "without": "Nothing: a bare smooth head"},
+ {"id": "arms",  "file": "arms",   "looks": "arms or front limbs", "called": "front limbs", "many": true, "main": true, "without": "No arms: only what it stands on"},
+ {"id": "legs",  "file": "legs",   "looks": "legs", "called": "legs", "many": true, "main": true},
+ {"id": "tail",  "file": "tails",  "looks": "tail", "called": "tail", "without": "No tail"},
+ {"id": "back",  "file": "backs",  "looks": "wings, shell or spines on its back", "called": "back", "parts": ["wings", "shell", "back", "fin"], "main": true, "without": "Nothing: a plain back"}
+]

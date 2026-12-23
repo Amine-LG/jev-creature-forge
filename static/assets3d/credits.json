@@ -116,6 +116,5 @@
   "tentacle",
   "flipper",
   "stalk",
-  "head_dinosaur", "trunk_arachnid", "barrel_arachnid", "head_arachnid", "fore_arthropod", "arm_pincer", "head_serpent", "head_crocodile", "head_turtle", "head_elephant", "trunk_serpent", "trunk_turtle", "trunk_penguin", "arm_trunk", "arm_snout", "arm_ear", "trunk_shell"
- ]
+  "head_dinosaur", "trunk_arachnid", "barrel_arachnid", "head_arachnid", "fore_arthropod", "arm_pincer", "head_serpent", "head_crocodile", "head_turtle", "head_elephant", "trunk_serpent", "trunk_turtle", "trunk_penguin", "arm_trunk", "arm_snout", "arm_ear", "trunk_shell", "head_angler", "head_crab", "head_dolphin", "head_eel", "head_elephant_bare", "head_fish", "head_hammerhead", "head_jelly", "head_lobster", "head_manta", "head_orca", "head_puffer", "head_ray", "head_seahorse", "head_seal", "head_shark", "head_squid", "head_whale", "tail_lobster", "trunk_angler", "trunk_crab", "trunk_dolphin", "trunk_eel", "trunk_fish", "trunk_goldfish", "trunk_jelly", "trunk_lobster", "trunk_puffer", "trunk_ray", "trunk_seahorse", "trunk_shark", "trunk_squid", "trunk_whale", "head_ape", "head_bovine", "head_pig"]
 }

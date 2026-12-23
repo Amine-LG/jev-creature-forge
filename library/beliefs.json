@@ -1,0 +1,15 @@
+[
+ {"id": "wild", "looks": "That it is a living animal and could be met in the wild"},
+ {"id": "solid", "looks": "That it is heavy and the ground really carries it"},
+ {"id": "light", "looks": "That it weighs almost nothing"},
+ {"id": "strong", "looks": "That it is strong enough for what it does"},
+ {"id": "thinks", "looks": "That it thinks and understands"},
+ {"id": "feels", "looks": "That it has feelings of its own"},
+ {"id": "danger", "looks": "That it could really hurt someone"},
+ {"id": "gentle", "looks": "That it would never hurt anyone"},
+ {"id": "old", "looks": "That it has been there for a very long time"},
+ {"id": "place", "looks": "That it belongs to the place where it lives"},
+ {"id": "real_stuff", "looks": "That it is really made of what it seems to be made of"},
+ {"id": "person", "looks": "That there is a person inside it"},
+ {"id": "dream", "looks": "Nothing: it may look like something out of a dream"}
+]
