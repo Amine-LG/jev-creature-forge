@@ -142,10 +142,22 @@ def test_a_part_that_goes_against_the_rest_is_chosen_once_more():
     assert row["shape_head"]["rule"]["name"] == "clash" and row["shape_head"]["winner"] == other and "took its place" in row["again_shape_head"]["did"] and sound(judged)
 
 
+def test_a_being_from_legends_starts_from_the_closest_animal():
+    """A dragon: half a being, half a mixture, and its animals split between two groups. It is a reptile with wings, not an invented bear."""
+    judged, _ = told("a dragon", kind={"being": .5, "mixture": .5}, meant="yes", group_1={"reptiles": .5, "none": .33, "dinosaurs": .17}, group_2="none", group_3="none", animal_1="komodo_dragon", animal_1_same="no", lacks_1="skin_wings"); done = compile(judged)
+    assert Q.kind_of(judged) == Q.REAL and done["genome"]["sources"] == ["komodo_dragon"] and "wings" in json.dumps(done["genome"]["built"]) and done["notes"] == ["Only tales tell of it, so it starts from the closest animal I have measured: a komodo dragon."]
+
+
+def test_the_two_halves_of_a_centaur_and_of_a_satyr():
+    judged, _ = told("a centaur", kind="mixture", meant="yes", group_1={"horses": .63, "people": .37}, group_2={"horses": .67, "people": .29, "none": .04}, group_3="none", rest="none"); assert sorted(compile(judged)["genome"]["sources"]) == ["horse", "human"]
+    goat = dict(kind="mixture", meant="yes", group_1="people", group_2="farm", group_3="none", animal_1="human", animal_2="domestic_goat", animal_1_same="no", animal_2_same="no", rest="none", joined="stacked", whose_legs="domestic_goat", whose_horns="domestic_goat")
+    done = compile(told("a satyr", **goat, whose_head={"domestic_goat": .68, "human": .32}, whose_body={"human": .88, "domestic_goat": .12})[0]); assert done["genome"]["owner_head"] == done["genome"]["owner_torso"] == "human" and done["genome"]["owner_hind_limbs"] == "domestic_goat" and not done["notes"]          # no unknown animal: a satyr
+
+
 def test_an_invented_being_takes_nothing_from_an_animal_that_is_not_meant():
     """An alien that speaks by changing its colours: an octopus came to mind at .53, and it was not one."""
     judged, rounds = told("an alien that speaks by changing its colours", kind="being", group_1={"soft_sea": .53, "none": .45}); assert "animal_1" not in rounds[2][1] and "animal_1" not in judged["asked"]
-    judged, _ = told("an alien", kind="being", group_1="soft_sea", animal_1="common_octopus", animal_1_same="no", speaks_arms="yes", whose_arms="first"); done = compile(judged); assert not done["notes"] and "common_octopus" not in json.dumps(done["genome"].get("built"))
+    judged, _ = told("an alien", kind="being", meant="no", group_1="soft_sea", animal_1="common_octopus", animal_1_same="no", speaks_arms="yes", whose_arms="first"); done = compile(judged); assert not done["notes"] and "common_octopus" not in json.dumps(done["genome"].get("built"))
 
 
 def test_another_early_answer_starts_the_later_rounds_again():

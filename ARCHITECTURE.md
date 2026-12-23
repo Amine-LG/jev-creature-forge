@@ -113,6 +113,8 @@ When `rest` is clear and the words say which parts come from the other animal, n
 | worn_(place), tint_(place) | Head, face, neck, back or waist, and hand, each judged by itself: what would it wear or hold so that one sees who it is, and in which colour? | nothing, or the things of `worn.json`. For an invented creature they are asked in round 5, where there is room |
 | names_(place) | Do the words themselves name a thing of this kind? Then "nothing" is no answer any more | yes or no |
 | beyond, on_it | Which word names an object nobody here can build, and is it on the creature? Both sure: the app says "I cannot make a guitar yet". Words the library uses itself are struck out by code before the question | the words of the sentence, or nothing; yes or no |
+| closest | Which thing we have is most like that object, so that people would still see what is meant? | the things of `worn.json`, or nothing. A clear answer is put on, and the app says so: "I cannot make a knife yet, so it has a sword instead, the closest thing I can make" |
+| in_place | Does the object stand where a part of the body would be, as wheels instead of legs? Asked only when the words speak of a part | the parts spoken of, or nothing. The part stays, and the app says "I cannot make wheels yet, so it keeps its own legs" |
 | hair, beard, hair_colour | Whoever may end up with a human head | `hair.json` |
 | name, ratings | the card; a rating is one of five steps in words | |
 

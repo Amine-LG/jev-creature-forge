@@ -30,7 +30,28 @@ export function unwrap(pos, normal, tri, size) {
     // A hidden sliver is not worth a cut.
     const many = new Int32Array(count); for (let t = 0; t < T; t++) many[next[t]]++; let kept = 0; for (let t = 0; t < T; t++) if (under[t]) { if (many[next[t]] < 12) key[t] = face[t]; else kept++; } if (!kept) { count = before; break; } count = join(tri, n, key, next, keys, chart); chart.set(next);
   }
+  for (let round = 0; round < 3; round++) {
+    const under = laps(pos, tri, face, chart, count, extent / 420); if (!under) break;
+    const key = new Uint8Array(T), next = new Int32Array(T); for (let t = 0; t < T; t++) key[t] = face[t] + under[t] * 6; count = join(tri, n, key, next, 12, chart); chart.set(next);
+  }
   return pack(pos, tri, face, chart, count, size, extent);
+}
+// The look above goes by the middle of each triangle, and large ones slip through. This one fills them in: which triangles still lie under
+// another of the same piece that is not their neighbour? Two folds of skin on one spot of the picture would paint over each other.
+function laps(pos, tri, face, chart, count, grid) {
+  const T = face.length, box = boxes(pos, tri, face, chart, count), at = new Int32Array(count + 1), wide = c => Math.ceil((box[c * 4 + 2] - box[c * 4]) / grid) + 2; for (let c = 0; c < count; c++) at[c + 1] = at[c] + wide(c) * (Math.ceil((box[c * 4 + 3] - box[c * 4 + 1]) / grid) + 2);
+  const top = new Int32Array(at[count]).fill(-1), high = new Float32Array(at[count]), under = new Uint8Array(T); let found = 0;
+  const near = (s, t) => { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (tri[s * 3 + i] === tri[t * 3 + j]) return true; return false; };
+  for (let t = 0; t < T; t++) {
+    const d = face[t], F = FLAT[d >> 1], sign = d & 1 ? -1 : 1, c = chart[t], W = wide(c), q = [0, 1, 2].map(j => { const p = tri[t * 3 + j] * 3; return [(pos[p + F[0]] - box[c * 4]) / grid, (pos[p + F[1]] - box[c * 4 + 1]) / grid, pos[p + F[2]] * sign]; }), [a, b, e] = q, area = (b[0] - a[0]) * (e[1] - a[1]) - (b[1] - a[1]) * (e[0] - a[0]); if (Math.abs(area) < 1e-6) continue;
+    const x1 = Math.ceil(Math.max(a[0], b[0], e[0])), y1 = Math.ceil(Math.max(a[1], b[1], e[1]));
+    for (let y = Math.floor(Math.min(a[1], b[1], e[1])); y <= y1; y++) for (let x = Math.floor(Math.min(a[0], b[0], e[0])); x <= x1; x++) {
+      const u = ((x - a[0]) * (e[1] - a[1]) - (y - a[1]) * (e[0] - a[0])) / area, v = ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])) / area; if (u < 0 || v < 0 || u + v > 1) continue;
+      const i = at[c] + y * W + x, h = a[2] + (b[2] - a[2]) * u + (e[2] - a[2]) * v, s = top[i]; if (s < 0) { top[i] = t; high[i] = h; continue; } if (near(s, t)) { if (h > high[i]) { top[i] = t; high[i] = h; } continue; }
+      if (h > high[i]) { under[s] = 1; top[i] = t; high[i] = h; } else under[t] = 1; found++;
+    }
+  }
+  return found ? under : null;
 }
 const pick = (x, y, z) => { const a = Math.abs(x), b = Math.abs(y), c = Math.abs(z); return a >= b && a >= c ? (x < 0 ? 1 : 0) : b >= c ? (y < 0 ? 3 : 2) : (z < 0 ? 5 : 4); };
 const along = (fn, t, d) => fn[t * 3 + (d >> 1)] * (d & 1 ? -1 : 1);

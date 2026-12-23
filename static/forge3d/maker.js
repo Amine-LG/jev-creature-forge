@@ -23,7 +23,7 @@ const keep = (key, m) => { models.delete(key); models.set(key, m); for (const le
 export function make(ph, { signal, onStage, level = drawn(), spare = false } = {}) {
   const { detail, texture: size, hairs } = LEVELS[level] || LEVELS.light;
   if (signal?.aborted) return Promise.reject(stopped()); if (ph.habitat) prepare(ph.habitat);          // its place is made ready meanwhile
-  const key = JSON.stringify([ph.plan, ph.coat, ph.second, ph.cover, ph.material, ph.pattern, ph.ink, ph.eye, ph.parts, ph.state, ph.scene, ph.looks, ph.head_cover, ph.glass, ph.worn, ph.clothes, ph.hair, ph.beard, level]), kept = models.get(key); onStage?.('body');
+  const key = JSON.stringify([ph.plan, ph.coat, ph.second, ph.cover, ph.material, ph.pattern, ph.flow, ph.ink, ph.eye, ph.parts, ph.state, ph.scene, ph.looks, ph.head_cover, ph.glass, ph.worn, ph.clothes, ph.hair, ph.beard, level]), kept = models.get(key); onStage?.('body');
   if (kept) { keep(key, kept); onStage?.('skin'); return Promise.resolve(dressed(kept, ph)); }
   if (spare && job) return Promise.reject(stopped());
   // Work that nobody waits for any more is dropped, not finished: the worker is replaced. What is just being made ahead of time is taken over.

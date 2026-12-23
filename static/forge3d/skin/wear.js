@@ -363,7 +363,10 @@ function neckline(M) {
   const shown = (high, wide) => {
     let p = surface(.3, 0), jaw = 1e9; for (const i of M.skull) { const q = at(i); if (dot(sub(q, p), F) > -.1 * W && Math.abs(dot(sub(q, p), X)) < Math.max(.4 * W, wide * .6)) jaw = Math.min(jaw, q[1]); }
     jaw = Math.min(jaw, M.covered(p, wide)); const y = Math.max(jaw - 1.02 * high, p[1] - 1.6 * W, a[1] - .35 * chest); if (y < p[1]) { const q = [p[0], y, p[2]], f = M.front(q, Math.max(.15 * W, high * .6), j => trunk[dom[j]]); if (f !== null) p = add(q, F, f - dot(q, F)); }
-    const f = M.fore(p, wide * .7, high); return f === null ? p : add(p, F, Math.max(0, f - dot(p, F)));
+    const ahead = q => { const f = M.fore(q, wide * .7, high); return f === null ? 0 : Math.max(0, f - dot(q, F)); };
+    // Over a shirt it is tied at the collar: right under a snout that hangs before the throat it would float in the air.
+    if (M.clothed && M.fore(p, .1 * W) === null) for (let k = 1; k < 10; k++) { const q = add(p, UP, -.2 * k * W), f = M.fore(q, .1 * W); if (q[1] < a[1] - .35 * chest) break; if (f !== null) { p = add(q, F, f - dot(q, F)); break; } }
+    return add(p, F, ahead(p));
   };
   // The band a tie hangs on: round the neck and down to the knot in front. Under a collar it is not seen, so there is none.
   const size0 = size, band = (mesh, knot, thick, colour) => { if (M.clothed) return; const l = loop(.36, .02 * size0), drop = sub(knot, l[0]); tube(mesh, l.map((p, i) => { const w = Math.max(0, Math.cos(i / 48 * TAU)) ** 2; return M.clear(add(p, UP, drop[1] * w), .02 * size0); }), thick, colour, { up: d, sides: 8 }); };
@@ -394,7 +397,7 @@ function hand(M, prefer) {
 export function wearables(body, list, others, make) {
   const M = measure(body, others.filter(Boolean)), out = [];          // a body without a head leaves gaps in the list
   for (const item of list || []) {
-    const build = SHAPES[item.shape]; if (!build) continue;
+    const build = SHAPES[item.shape]; if (!build) continue; M.held = item.at === 'hand';
     for (const q of build(M, item.color || INK, item.trim || GOLD, make)) {
       if (!q.mesh.count) continue;
       const bone = q.joint ?? M.head, e = q.mesh.done(`worn_${item.shape}${q.name ? '_' + q.name : ''}`, bone, q.gloss || 0, !!q.two);

@@ -59,23 +59,24 @@ def don(ph: dict, o: dict) -> tuple[str, str | None]:
         if len(left) == len(worn): raise Cannot("It wears no such thing.")
         ph["worn"] = left; return "Nothing worn" if what == "all" else f"No {name(what)}", None
     row = things[what]
-    mouth = row["at"] == "hand" and not there(ph, "arms")                              # no hands: it carries things as a dog does
+    at = "hand" if row.get("mouth") and row["at"] in UPRIGHT and not upright(ph) and not there(ph, "arms") and there(ph, "muzzle") else row["at"]          # nothing to hang it on: it goes where a dog carries things
+    mouth = at == "hand" and not there(ph, "arms")                                     # no hands: it carries things as a dog does
     if mouth and not there(ph, "muzzle"): raise Cannot(f"It has no hand to hold {an(name(what))}.")
-    if row["at"] in UPRIGHT and not upright(ph): raise Cannot(f"Only a body that stands upright can wear {an(name(what))}.")
+    if at in UPRIGHT and not upright(ph): raise Cannot(f"Only a body that stands upright can wear {an(name(what))}.")
     if row["at"] != "hand" and not ph["plan"]["heads"]: raise Cannot(f"It has no head to carry {an(name(what))}.")
     had = next((w for w in worn if w["id"] == what), None)
     if had and (not colour or had["colour"] == colour): raise Cannot(f"It already has {an(name(what))}.")
     colour = colour or (had or {}).get("colour") or row["colour"]
-    thing = {"id": what, "shape": row["shape"], "at": row["at"], "colour": colour, "color": [round(x, 5) for x in linear(COLORS[colour])], "trim": [round(x, 5) for x in linear(COLORS[row["trim"]])]}
+    thing = {"id": what, "shape": row["shape"], "at": at, "colour": colour, "color": [round(x, 5) for x in linear(COLORS[colour])], "trim": [round(x, 5) for x in linear(COLORS[row["trim"]])]}
     if had: ph["worn"] = [thing if w["id"] == what else w for w in worn]; return f"Its {name(what)} is {colour.replace('_', ' ')} now", None
     # Only what sits where the new thing goes comes off: nothing is lost that nobody asked to lose. Where that would make five
     # things (both on the face, and one each elsewhere), the other thing on the face makes way, or a thing has to be taken off first.
-    gone = [w for w in worn if w["at"] == row["at"]]
+    gone = [w for w in worn if w["at"] == at]
     if len(worn) - len(gone) >= WORN_EVER:
         gone = [w for w in worn if w["at"] in PLACES["face"][0] and row["at"] in PLACES["face"][0]]
         if not gone: raise Cannot("It wears four things already. One has to come off first.")
     ph["worn"] = [w for w in worn if w not in gone] + [thing]
-    return f"It wears {an(name(what))}" if row["at"] != "hand" else f"It holds {an(name(what))}{(' with its trunk' if there(ph, 'trunk') else ' in its mouth') if mouth else ''}", " ".join(f"The {name(w['id'])} came off." for w in gone) or None
+    return f"It wears {an(name(what))}" if at != "hand" else f"It holds {an(name(what))}{(' with its trunk' if there(ph, 'trunk') else ' in its mouth') if mouth else ''}", " ".join(f"The {name(w['id'])} came off." for w in gone) or None
 
 
 # Two colours nearer than this (as the eye tells them apart: 0 the same, 1 black and white) and one is lost on the other.

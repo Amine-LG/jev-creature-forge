@@ -219,6 +219,17 @@ def test_what_cannot_be_made_is_said_by_its_own_word():
     assert "guitar" in offered and "armour" not in offered                                                       # the library knows armour, so nobody is asked about it
 
 
+def test_what_cannot_be_made_gets_the_closest_thing_or_keeps_its_part():
+    import json
+    from test_questions import told
+    from backend.compile import compile
+    made = lambda words, **says: compile(told(words, kind="real", meant="yes", group_2="none", group_3="none", on_it="yes", **says)[0])
+    goose = made("a goose with a knife", group_1="water_birds" if "water_birds" in library.load()["groups"] else "birds", beyond="knife", closest="sword"); assert "I cannot make a knife yet, so it has a sword instead, the closest thing I can make." in goose["notes"] and '"sword"' in json.dumps(goose["genome"]["built"])
+    cat = made("a cat with wheels instead of legs", group_1="cats", speaks_legs="no", beyond="wheels", closest="walking_stick", in_place="legs"); assert "I cannot make wheels yet, so it keeps its own legs." in cat["notes"] and '"legs"' not in json.dumps(cat["genome"].get("built")) and "walking_stick" not in json.dumps(cat["genome"].get("built"))
+    owl = made("an owl with a clock for a face", group_1="owls", speaks_head="yes", beyond="nothing", closest="alarm_clock", in_place="head"); assert "I cannot make its head out of an alarm clock yet, so it carries one." in owl["notes"]
+    bare = made("a snake without legs", group_1="cats", speaks_legs="no", beyond="nothing", closest="nothing", in_place="nothing"); assert '"legs"' in json.dumps(bare["genome"].get("built"))          # nothing takes their place, so they go
+
+
 def test_an_animal_that_can_be_made_is_never_missing():
     from backend.questions import can_be_made
     assert all(map(can_be_made, ("butterfly", "butterflies", "owl", "owls", "octopus", "shark", "penguin", "wings", "armour"))) and not any(map(can_be_made, ("guitar", "wheels", "submarine", "horseshoe", "shield", "hammer", "drums", "fan")))
@@ -330,3 +341,11 @@ def test_what_grows_all_over_a_body_needs_more_than_half():
     most = lambda ph: (ph.get("growth"), json.dumps(ph.get("over")), json.dumps(ph.get("state")), json.dumps(ph.get("looks")))
     bare, sure, split = (made(body="grey_mountain", growth=g) for g in ("clean", {"moss": .7, "clean": .3}, {"moss": .45, "clean": .3, "scars": .25}))
     assert most(split[1]) == most(bare[1]) != most(sure[1]); assert "stays clean" in split[2]["growth"]["did"] and "This grows" not in split[2]["growth"]["did"]
+
+
+def test_only_a_creature_without_a_colour_of_its_own_flows_through_the_whole_rainbow():
+    from backend.compile import one_family
+    from types import SimpleNamespace as S
+    assert one_family(S(all={"colour": {"ember": .5, "orange": .3, "blue": .2}}))
+    assert not one_family(S(all={"colour": {"ember": .3, "blue": .4, "green": .3}}))
+    assert not one_family(S(all={"colour": {"black": .9, "orange": .1}})) and not one_family(S(all={"colour": {}}))

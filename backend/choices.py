@@ -66,8 +66,8 @@ def shape(ph: dict, part: str):
     if part == "eyes": return tuple(round(x * 4) for x in ph["eye"]["iris"]), str(ph["eye"].get("pupil"))
     if part in {"coat", "mane"}: return ph["cover"], ph["material"], ph["pattern"], tone(ph, ("saddle", "flank", "belly") if part == "coat" else ("ruff", "nape"))
     if part in {"head", "muzzle", "ears", "beak"}:
-        if part == "ears": return rough([h["part"], h.get("ears"), {k: v for k, v in axes.items() if k.startswith("ear")}])
-        return rough([h["part"], axes, h.get("beak"), {k: (parts.get(k) or {}).get("kind") for k in ("trunk", "tusks", "whiskers")}, plan["eyes"].get("size")])
+        if part == "ears": return rough([h.get("part"), h.get("ears"), {k: v for k, v in axes.items() if k.startswith("ear")}])
+        return rough([h.get("part"), axes, h.get("beak"), {k: (parts.get(k) or {}).get("kind") for k in ("trunk", "tusks", "whiskers")}, plan["eyes"].get("size")])
     if part in {"legs", "feet", "arms"}: return rough([plan.get("ring"), [{k: l.get(k) for k in ("part", "role", "length", "thick", "foot")} for l in plan.get("limbs") or []]])
     if part == "tail": return rough([plan.get("tail"), parts.get("tail")])
     if part in {"wings", "horns", "trunk", "tusks", "shell"}: return rough([{k: v for k, v in (parts.get(part) or {}).items() if k != "scale"}])

@@ -8,8 +8,8 @@ const lay = o => ({ kind: OVER[o.kind] ? o.kind : 'moss', amount: clamp(o.amount
 export const layer = o => o && o.kind ? lay(o) : null;
 
 // Up to one half, the amount is a share of the skin: patches where rain and light arrive (back, shoulders, crown), with
-// clean skin between them. `level` finds the edge that gives exactly this share on this body. More than half covers it all.
-const lies = ({ kind, low, tall }, x, y, z, up) => .34 * (y - low) / tall + (kind === 'armour' ? .62 * up + .45 * fbm(x * 3 + 2, y * 3 + 2, z * 3 + 2) : .42 * up + 1.15 * fbm(x * 3.4 + 2, y * 3.4 + 2, z * 3.4 + 2) + .22 * pn(x * 19, y * 19, z * 19));
+// clean skin between them. Plates of armour lie from the top down to one line: a bare patch among them looks like a hole. `level` finds the edge that gives exactly this share on this body. More than half covers it all.
+const lies = ({ kind, low, tall }, x, y, z, up) => (kind === 'armour' ? 1.1 : .34) * (y - low) / tall + (kind === 'armour' ? .16 * up + .10 * fbm(x * 3 + 2, y * 3 + 2, z * 3 + 2) : .42 * up + 1.15 * fbm(x * 3.4 + 2, y * 3.4 + 2, z * 3.4 + 2) + .22 * pn(x * 19, y * 19, z * 19));
 export function level(L, P, N, free, area, U) {
   const n = area.length, s = new Float32Array(n), at = []; let all = 0, lo = 9e9, hi = -9e9; for (let i = 1; i < P.length; i += 3) { lo = Math.min(lo, P[i]); hi = Math.max(hi, P[i]); } L.low = lo / U; L.tall = Math.max(.1, (hi - lo) / U); for (let i = 0; i < n; i++) { all += area[i]; if (free[i] < .5 || !area[i]) continue; s[i] = lies(L, P[i * 3] / U, P[i * 3 + 1] / U, P[i * 3 + 2] / U, N[i * 3 + 1]); at.push(i); }
   at.sort((a, b) => s[b] - s[a]); let sum = 0; for (const i of at) { sum += area[i]; L.edge = s[i]; if (sum >= all * L.amount) break; }

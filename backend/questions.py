@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 
 from .hair import WORDS as HAIR_WORDS, styles as hair_styles
-from .clothes import NOTHING, PLACES, STUFFS, TINTED, choices, shelf_of_things
+from .clothes import NOTHING, PLACES, STUFFS, TINTED, choices, shelf_of_things, what_it_is
 from . import library as L
 from .rules import policy
 
@@ -101,6 +101,7 @@ def kind_of(judged: dict) -> str:
     """Nothing is refused: what is no creature is shown as an idea. A real animal or a mixture needs animals."""
     p = {own: 1.0} if (own := (judged.get("instead") or {}).get("kind")) else dict(judged["answers"].get("kind") or {}); p[IDEA] = p.get(IDEA, 0) + p.pop(NOTHING, 0); kind = max(p, key=p.get); n = len(named(judged, "group"))
     three = (p.get(REAL, 0) + p.get(MIXTURE, 0), (judged["answers"].get("meant") or {}).get(YES, 0), max((v for k, v in (judged["answers"].get("group_1") or {}).items() if k != NONE), default=0) if n else 0)          # three questions about one thing: is it an animal?
+    if not own and kind in {BEING, MIXTURE} and p.get(BEING, 0) >= .25 and n == 1 and 1 - (judged["answers"].get("group_1") or {}).get(NONE, 0) >= .6 and won(judged, "meant") == YES and sure(judged, "meant"): return REAL                 # a dragon, a phoenix: a kind of animal everybody knows, though only tales tell of it. The closest measured one stands in and gets what it lacks
     if not own and kind in {REAL, MIXTURE} and "meant" in judged["answers"] and sum(three) <= 2 and (won(judged, "meant") == NO or not sure(judged, "meant") or p.get(REAL, 0) + p.get(MIXTURE, 0) <= p.get(BEING, 0) + p[IDEA]): return BEING if p.get(BEING, 0) > p[IDEA] else IDEA
     if not own and kind in {ROLE, BEING} and p.get(BEING, 0) >= .25 and n == 1 and people(judged, L.load()) and won(judged, "meant") == YES and sure(judged, "meant"): return REAL                  # a dwarf, a vampire: a person, though only tales tell of one
     if kind == ROLE and n and sure(judged, "group_1") and not people(judged, L.load()) and won(judged, "meant") == YES and sure(judged, "meant"): return REAL                 # a bee with a job is still a bee
@@ -475,6 +476,10 @@ def worn(level: int, judged: dict) -> dict:
                           {NOTHING: "None: everything it should have can be made, or the words only tell what it is, does, feels, likes or where it lives", **{w: f'"{w}"' for w in words}})
         out["on_it"] = yes_no(level, "Does `description` itself say that an object is on the creature: that it wears it, holds it, carries it, plays or uses it, rides on it, or has it in place of a part of its body?",
                               "Yes: the object is on the creature, as in a robe, a lamp in its hand, or keys for teeth", "No: `description` names no object, or only one that it wants, waits for, makes, takes, guards, sees, uses at its work, or is")
+        out["closest"] = q(level, "If `description` gives the creature an object that is not in this list, which thing of the list is most like that object and used for the same, so that people would still see what is meant?",
+                           {NOTHING: "Nothing in this list is like it", **{k: what_it_is(k, L.load()["worn"]).capitalize() for k in L.load()["worn"]}})
+        if parts := [p for p in L.load()["parts"] if won(judged, f"speaks_{p}") in {YES, NO}]:
+            out["in_place"] = q(level, "Is there an object in `description` that takes the place of a part of the creature's body? Of which part?", {NOTHING: "No: no object stands in place of a part", **{p: f"In place of its {L.load()['parts'][p]['looks']}" for p in parts}})
     for place, what in TINTED.items():
         out[f"tint_{place}"] = q(level, f"If `creature` had a {what}, which colour would it be?", {"usual": "The usual colour of such a thing", **L.texts("colours")})
     return out

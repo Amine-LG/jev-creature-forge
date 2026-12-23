@@ -128,6 +128,12 @@ export function gear(T) {
       return [{ mesh: cloth, gloss: .35, two: true, part: 'body', joint: index(M, 'spine1') }];
     },
     sword(M, c, t, make) {
+      if (M.held) {          // no waist to hang it on: drawn, and carried across the mouth
+        const h = hand(M, -1); if (!h) return []; const S = h.size, dir = h.away ? M.X : M.F, flat = h.away || UP, blade = make(), metal = make(), grip = make(), at = k => add(add(h.at, dir, k * S), flat, .025 * S);
+        tube(blade, each(15, i => at(.09 + .66 * i / 14)), u => [.036 * S * (u > .82 ? (1 - u) / .18 * .95 + .05 : 1), .007 * S], STEEL, { sides: 8, up: UP });
+        tube(metal, [add(at(.085), UP, -.085 * S), add(at(.085), UP, .085 * S)], .014 * S, t, { sides: 8 }); ball(metal, at(-.125), .024 * S, t); tube(grip, [at(-.11), at(.08)], .017 * S, dark(c, .3), { sides: 8 });
+        return [{ mesh: blade, mat: 1, part: 'muzzle', joint: h.bone }, { name: 'brass', mesh: metal, mat: 2, part: 'muzzle', joint: h.bone }, { name: 'grip', mesh: grip, gloss: .25, part: 'muzzle', joint: h.bone }];
+      }
       const y = waistline(M), H = M.body.height, belt = make(), sheath = make(), metal = make(), grip = make(), l = girdle(M, y, .01 * H); if (!l) return [];
       tube(belt, l.loop, [.016 * H, .007 * H], dark(t, .75), { sides: 8, up: UP });
       lathe(metal, frame(l.at(Math.PI / 2), unit(sub(l.at(Math.PI / 2), l.mid)), M.X), [[.026 * H, .002 * H], [.022 * H, .012 * H], [.012 * H, .014 * H]], t, { sides: 4 });
@@ -163,8 +169,8 @@ export function gear(T) {
       lathe(bag, f, [[.55, -high], [.9, -high * .9], [1, -high * .5], [1, high * .4], [.86, high * .8], [.45, high]], c, { sides: 48, sx: wide, sz: deep, n: 4 });
       lathe(bag, frame(add(add(o, M.F, -deep * .85), UP, -high * .35), UP, M.X), [[.6, -high * .42], [1, -high * .3], [1, high * .22], [.6, high * .34]], dark(c, .22), { sides: 36, sx: wide * .75, sz: deep * .42, n: 4 });
       tube(bag, curve([add(add(o, M.X, -wide * .35), UP, high * .9), add(o, UP, high * 1.22), add(add(o, M.X, wide * .35), UP, high * .9)], 12), .008 * H, dark(c, .4), { sides: 6 });
-      for (const s of [1, -1]) { const x = s * wide * .75, at = (yy, ahead) => { const g = girdle(M, yy, .012 * H) || l; const a = ahead ? Math.acos(clamp(x / (len(sub(g.at(0), g.mid)) || 1), -.9, .9)) : -Math.acos(clamp(x / (len(sub(g.at(0), g.mid)) || 1), -.9, .9)); return g.at(a); };
-        const pts = [add(add(o, M.X, x), UP, high * .75), at(neck - .025 * H, false), M.clear(add(add([l.mid[0], neck + .005 * H, l.mid[2]], M.X, x), M.F, 0), .012 * H), at(neck - .035 * H, true), at(chest + .1 * (neck - chest), true), at(chest - .04 * H, true), add(add(o, M.X, x), UP, -high * .7)];
+      for (const s of [1, -1]) { const x = s * wide * .75, at = (yy, ahead) => { const g = girdle(M, yy, .012 * H) || l; const a = Math.acos(clamp(x / (len(sub(g.at(0), g.mid)) || 1), -.9, .9)), side = s > 0 ? 0 : Math.PI; return g.at(side + (a - side) * ahead); };     // 1 in front, 0 at the side, -1 behind
+        const pts = [add(add(o, M.X, x), UP, high * .75), at(neck - .025 * H, -1), M.clear(add(add([l.mid[0], neck + .005 * H, l.mid[2]], M.X, x), M.F, 0), .012 * H), at(neck - .035 * H, 1), at(chest + .1 * (neck - chest), 1), at(chest - .045 * H, .7), at(chest - .065 * H, 0), at(chest - .075 * H, -.6), add(add(o, M.X, x), UP, -high * .7)];
         tube(straps, curve(pts, 48).map(p => M.clear(p, .007 * H)), [.014 * H, .005 * H], dark(c, .35), { sides: 8, up: M.X }); }
       return [{ mesh: bag, gloss: .18, part: 'body', joint: index(M, 'chest') }, { name: 'straps', mesh: straps, gloss: .2, part: 'body', joint: index(M, 'chest') }];
     },

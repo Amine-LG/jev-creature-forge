@@ -24,10 +24,10 @@ export const turned = (q, v) => { const [x, y, z, w] = q, a = 2 * (y * v[2] - z 
 // Wings and a scorpion's tail arrive fixed to one bone. They get a short chain of their own, so they can flap and curl.
 export function joint(model, { pairs = 1 } = {}) {
   const bones = model.bones.map(b => ({ name: b.name, parent: b.parent, head: [...b.head], tail: [...b.tail] })), rig = model.rig = { ...model.rig, wings: [...(model.rig?.wings || [])], sting: model.rig?.sting || null };
-  const hung = new Set();
+  const hung = new Set(), grown = [], bent = [];
   for (const e of model.extras || []) {
     if (e.drape) { if (!hung.has(e.drape.id)) { hung.add(e.drape.id); (rig.drapes ||= []).push(hang(model.extras.filter(o => o.drape?.id === e.drape.id), bones)); } continue; }
-    const n = e.pos.length / 3, P = e.pos, J = e.joints, W = e.weights, base = J[0]; if (n < 12) continue; let one = true; for (let i = 0; i < n && one; i++) if (W[i * 4] < .999 || J[i * 4] !== base) one = false; if (!one) continue;
+    const n = e.pos.length / 3, P = e.pos, J = e.joints, W = e.weights, base = J[0]; if (n < 12) continue; let one = true; for (let i = 0; i < n && one; i++) if (W[i * 4] < .999 || J[i * 4] !== base) one = false; if (!one) continue; if (/^(moss|flowers|crystals|icicles)$/.test(e.name)) { grown.push([e, base]); continue; } if (/wing|tail|sting/.test(e.name) || e.name === 'feelers') bent.push([e, base]);
     const at = i => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], chain = (name, pts) => pts.slice(0, -1).map((p, k) => { bones.push({ name: `${name}.${k}`, parent: k ? bones.length - 1 : base, head: p, tail: pts[k + 1] }); return bones.length - 1; });
     // half-way between two joints a corner follows both
     const tie = (i, ids, f) => { const k = clamp(Math.floor(f), 0, ids.length - 1), r = f - k, o = i * 4; let b = k, w = 1; if (r > .75 && k < ids.length - 1) { b = k + 1; w = 1 - (r - .75) * 2; } else if (r < .25 && k > 0) { b = k - 1; w = .5 + r * 2; } J[o] = ids[k]; W[o] = w; J[o + 1] = w < 1 ? ids[b] : 0; W[o + 1] = 1 - w; J[o + 2] = J[o + 3] = 0; W[o + 2] = W[o + 3] = 0; };
@@ -40,6 +40,8 @@ export function joint(model, { pairs = 1 } = {}) {
       const half = n >> 1, K = 4; for (const side of [0, 1]) { const from = side * half, root = at(from), far = i => len(...sub(at(i), root)); let long = 0; for (let i = from; i < from + half; i++) long = Math.max(long, far(i)); const pts = Array.from({ length: K + 1 }, (_, k) => { const c = [0, 0, 0]; let m = 0; for (let i = from; i < from + half; i++) if (Math.abs(far(i) / long - k / K) < .05) { m++; for (let j = 0; j < 3; j++) c[j] += P[i * 3 + j]; } return m ? c.map(v => v / m) : root; }), s = Math.sign(pts[K][0]) || 1, ids = chain(`feeler.${s > 0 ? 'L' : 'R'}`, pts); for (let i = from; i < from + half; i++) tie(i, ids, far(i) / long * K); (rig.feelers ||= []).push({ side: s, bones: ids }); }
     } else if (/tail|sting/.test(e.name)) { const K = 6, pts = Array.from({ length: K + 1 }, (_, k) => { const a = clamp(Math.round((k / K - .02) * n), 0, n - 1), b = Math.min(n, Math.max(a + 1, Math.round((k / K + .02) * n))), c = [0, 0, 0]; for (let i = a; i < b; i++) for (let j = 0; j < 3; j++) c[j] += P[i * 3 + j] / (b - a); return c; }), ids = chain('sting', pts); for (let i = 0; i < n; i++) tie(i, ids, i / n * K); rig.sting = ids; }
   }
+  // What grows on a wing or a tail bends with the place it grows on, or its leaves would hang in the air when the tail curls.
+  for (const [e, base] of grown) for (const [on, b] of bent) { if (b !== base) continue; const m = on.pos.length / 3, step = Math.max(1, m >> 11), P = e.pos, Q = on.pos; for (let i = 0; i < P.length / 3; i++) { let near = (.05 * model.unit) ** 2, k = -1; for (let j = 0; j < m; j += step) { const d = (P[i * 3] - Q[j * 3]) ** 2 + (P[i * 3 + 1] - Q[j * 3 + 1]) ** 2 + (P[i * 3 + 2] - Q[j * 3 + 2]) ** 2; if (d < near) { near = d; k = j; } } if (k >= 0) for (let c = 0; c < 4; c++) { e.joints[i * 4 + c] = on.joints[k * 4 + c]; e.weights[i * 4 + c] = on.weights[k * 4 + c]; } } }
   ribs(model, bones, rig); model.bones = bones; return model;
 }
 
@@ -188,7 +190,7 @@ export class Motion {
     for (const D of this.drapes) {
       const p = D.root, [x, y, z, w] = this.R[p], back = [-x, -y, -z, w], seen = i => plus(this.H[p], turned(back, sub(this.P[i], this.P[p])));
       const angles = swung(D, D.legs.map(l => l.bones.map(seen)));
-      D.sides.forEach((s, k) => { this.R[s.bone] = times(this.R[p], about([-s.out[2], 0, s.out[0]], angles[k])); this.P[s.bone] = plus(turned(this.R[p], sub(s.head, this.H[p])), this.P[p]); });
+      D.sides.forEach((s, k) => { const out = [-s.out[2], 0, s.out[0]], hinge = this.P[s.bone] = plus(turned(this.R[p], sub(s.head, this.H[p])), this.P[p]); this.R[s.bone] = times(this.R[p], about(out, angles[k].up)); this.R[s.low] = times(this.R[p], about(out, angles[k].low)); this.P[s.low] = plus(turned(this.R[s.bone], sub(s.knee, s.head)), hinge); });
     }
   }
   spin(a) { const q = about([0, 1, 0], a), c = [this.centre[0], 0, this.centre[1]]; for (let i = 0; i < this.n; i++) { this.R[i] = times(q, this.R[i]); this.P[i] = plus(turned(q, sub(this.P[i], c)), c); } }

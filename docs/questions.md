@@ -260,6 +260,18 @@ Options: "None: everything it should have can be made, or the words only tell wh
 
 Options: "Yes: the object is on the creature, as in a robe, a lamp in its hand, or keys for teeth" / "No: `description` names no object, or only one that it wants, waits for, makes, takes, guards, sees, uses at its work, or is".
 
+**`closest`** · 1 wording
+
+> If `description` gives the creature an object that is not in this list, which thing of the list is most like that object and used for the same, so that people would still see what is meant?
+
+Options: "Nothing in this list is like it" / "Knight's helmet" / "Top hat" / "Bowler" / "Flat cap" / "Crown" / "Party hat" / "Wizard's hat" / "Chef's hat" / "Hard hat" / "Headphones" / "Dark glasses" / "Round glasses" / "Monocle" / "Moustache" / "Bow tie" / "Tie" / "Scarf" / "Medal" / "Walking stick" / "Umbrella" / "Lantern" / "Briefcase" / "Eye patch" / "Three-cornered hat" / "Bandana" / "Beret" / "Headset" / "Space helmet" / "Judge's wig" / "Stethoscope" / "Sash" / "Sword" / "Cape" / "Backpack" / "Magnifying glass" / "Bucket" / "Book" / "Alarm clock" / "Phone" / "Cup" / "Letter" / "Balloon" / "Bunch of flowers".
+
+**`in_place`** · 1 wording
+
+> Is there an object in `description` that takes the place of a part of the creature's body? Of which part?
+
+Options: "No: no object stands in place of a part" / "In place of its head or face" / "In place of its snout, mouth or nose" / "In place of its beak" / "In place of its trunk, the long nose of an elephant" / "In place of its tusks" / "In place of its eyes" / "In place of its ears" / "In place of its horns or antlers" / "In place of its mane or the hair on its head" / "In place of its neck or throat" / "In place of its body, from chest to hips" / "In place of its belly" / "In place of its arms, hands or tentacles, or the claws and pincers it grips with" / "In place of its legs" / "In place of its feet, paws, hooves or a bird's talons: what it stands on" / "In place of its tail, or the sting at its end" / "In place of its wings" / "In place of its shell, hump or quills on its back" / "In place of its fins, flippers or a sail on its back" / "In place of its spikes, spines or plates along its back" / "In place of its fur, feathers or skin all over, or its colour or material as a whole" / "In place of its clothes".
+
 **`tint_head` … one each for: head, neck, hand** · 1 wording
 
 > If `creature` had a *thing*, which colour would it be?
@@ -532,6 +544,18 @@ Options: "None: everything it should have can be made, or the words only tell wh
 > Does `description` itself say that an object is on the creature: that it wears it, holds it, carries it, plays or uses it, rides on it, or has it in place of a part of its body?
 
 Options: "Yes: the object is on the creature, as in a robe, a lamp in its hand, or keys for teeth" / "No: `description` names no object, or only one that it wants, waits for, makes, takes, guards, sees, uses at its work, or is".
+
+**`closest`** · 1 wording
+
+> If `description` gives the creature an object that is not in this list, which thing of the list is most like that object and used for the same, so that people would still see what is meant?
+
+Options: "Nothing in this list is like it" / "Knight's helmet" / "Top hat" / "Bowler" / "Flat cap" / "Crown" / "Party hat" / "Wizard's hat" / "Chef's hat" / "Hard hat" / "Headphones" / "Dark glasses" / "Round glasses" / "Monocle" / "Moustache" / "Bow tie" / "Tie" / "Scarf" / "Medal" / "Walking stick" / "Umbrella" / "Lantern" / "Briefcase" / "Eye patch" / "Three-cornered hat" / "Bandana" / "Beret" / "Headset" / "Space helmet" / "Judge's wig" / "Stethoscope" / "Sash" / "Sword" / "Cape" / "Backpack" / "Magnifying glass" / "Bucket" / "Book" / "Alarm clock" / "Phone" / "Cup" / "Letter" / "Balloon" / "Bunch of flowers".
+
+**`in_place`** · 1 wording
+
+> Is there an object in `description` that takes the place of a part of the creature's body? Of which part?
+
+Options: "No: no object stands in place of a part" / "In place of its head or face" / "In place of its tail, or the sting at its end".
 
 **`tint_head` … one each for: head, neck, hand** · 1 wording
 
@@ -837,11 +861,23 @@ Options: "None: everything it should have can be made, or the words only tell wh
 
 Options: "Yes: the object is on the creature, as in a robe, a lamp in its hand, or keys for teeth" / "No: `description` names no object, or only one that it wants, waits for, makes, takes, guards, sees, uses at its work, or is".
 
+**`closest`** · 1 wording
+
+> If `description` gives the creature an object that is not in this list, which thing of the list is most like that object and used for the same, so that people would still see what is meant?
+
+Options: "Nothing in this list is like it" / "Knight's helmet" / "Top hat" / "Bowler" / "Flat cap" / "Crown" / "Party hat" / "Wizard's hat" / "Chef's hat" / "Hard hat" / "Headphones" / "Dark glasses" / "Round glasses" / "Monocle" / "Moustache" / "Bow tie" / "Tie" / "Scarf" / "Medal" / "Walking stick" / "Umbrella" / "Lantern" / "Briefcase" / "Eye patch" / "Three-cornered hat" / "Bandana" / "Beret" / "Headset" / "Space helmet" / "Judge's wig" / "Stethoscope" / "Sash" / "Sword" / "Cape" / "Backpack" / "Magnifying glass" / "Bucket" / "Book" / "Alarm clock" / "Phone" / "Cup" / "Letter" / "Balloon" / "Bunch of flowers".
+
 **`tint_head` … one each for: head, neck, hand** · 1 wording
 
 > If `creature` had a *thing*, which colour would it be?
 
 Options: "The usual colour of such a thing" / entries of `library/colours.json`
+
+**`in_place`** · 1 wording
+
+> Is there an object in `description` that takes the place of a part of the creature's body? Of which part?
+
+Options: "No: no object stands in place of a part" / "In place of its head or face" / "In place of its snout, mouth or nose" / "In place of its beak" / "In place of its trunk, the long nose of an elephant" / "In place of its tusks" / "In place of its eyes" / "In place of its ears" / "In place of its horns or antlers" / "In place of its mane or the hair on its head" / "In place of its neck or throat" / "In place of its body, from chest to hips" / "In place of its belly" / "In place of its arms, hands or tentacles, or the claws and pincers it grips with" / "In place of its legs" / "In place of its feet, paws, hooves or a bird's talons: what it stands on" / "In place of its tail, or the sting at its end" / "In place of its wings" / "In place of its shell, hump or quills on its back" / "In place of its fins, flippers or a sail on its back" / "In place of its spikes, spines or plates along its back" / "In place of its fur, feathers or skin all over, or its colour or material as a whole" / "In place of its clothes".
 
 
 ## Round 6: Does it hold together?

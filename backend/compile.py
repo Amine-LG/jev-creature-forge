@@ -171,6 +171,7 @@ def base(j: Judged) -> tuple[list[dict], str]:
 def halves(j: Judged, owners: dict) -> None:
     """What "one half on top of another" and "it has no legs" mean for the body: the upper half has one owner, and what stands instead of legs belongs to the tail."""
     top, sure = owners["head"], lambda id: j.pick(id) and j.policy(id)["state"] == "clear"
+    if j.pick("joined") == "stacked" and sure("joined") and top == owners["hind_limbs"] != (chest := owners["torso"]) and max((j.all.get("whose_body") or {}).values(), default=0) > max((j.all.get("whose_head") or {}).values(), default=0): top = owners["head"] = chest; j.rule["whose_head"] = ("halves", owners["hind_limbs"], chest); j.did["whose_head"] = []          # a satyr: the head goes with the half it sits on
     if j.pick("joined") == "stacked" and sure("joined") and top != owners["hind_limbs"]:
         for region in ("body", "arms"):
             if (was := owners[OWNER[region]]) != top and not sure(f"whose_{region}"): owners[OWNER[region]] = top; j.rule[f"whose_{region}"] = ("halves", was, top); j.did[f"whose_{region}"] = []
@@ -273,6 +274,17 @@ def designed(j: Judged, site: Site) -> None:
     for x in marks: j.did[f"against_{x}"] = ["Nothing had to change." if j.pick(f"against_{x}") is None else "So this part was chosen once more." if x == k else "That counted against this design."]
 
 
+def one_family(j: Judged) -> bool:
+    """Do the colours Jev thought of lie close together, as ember, orange and crimson do? Weighed by how sure it was of each."""
+    from colorsys import rgb_to_hsv
+    from .phenotype import COLORS
+    odds = {k: v for k, v in (j.all.get("colour") or {}).items() if k in COLORS}; main = max(odds, key=odds.get, default=None)
+    hue = lambda k: rgb_to_hsv(*(int(COLORS[k][i:i + 2], 16) / 255 for i in (0, 2, 4)))[:2]
+    if not main or hue(main)[1] < .25: return False                                  # black, white and grey have no family
+    near = sum(v for k, v in odds.items() if hue(k)[1] >= .25 and min(d := abs(hue(k)[0] - hue(main)[0]), 1 - d) < .12)
+    return near >= .6 * sum((j.all.get("colour") or {}).values())
+
+
 def surface(j: Judged, site: Site) -> None:
     for id in ("skin", "colour", "second_colour", "pattern", "growth", "size", "weight", "age"):
         first, second, share = j.pair(id); rows = j.lib.get(LISTS[id]) or {}
@@ -285,6 +297,7 @@ def surface(j: Judged, site: Site) -> None:
         if id == "second_colour": orders = [{**o, "part": "belly"} if o.get("part") == "coat" else o for o in orders]                    # the second colour is the one below
         ink = next((o["value"] for o in (j.lib.get("colours") or {}).get(j.pick("second_colour"), {}).get("build", []) if o["do"] == "paint"), None)
         if id == "pattern" and ink: orders = [{**o, "color": ink} if o["do"] == "pattern" and o["value"] != "none" else o for o in orders]
+        if id == "pattern" and one_family(j): orders = [{**o, "near": True} if o["do"] == "pattern" and o["value"] == "flowing" else o for o in orders]          # a phoenix flows from red to gold; only what has no colour of its own takes them all
         site.do(id, orders, did=did)
     if (x := j.pick("usual_size")) in GROWN: by = GROWN[x]; site.do("usual_size", [{"do": "scale", "part": "size", "by": by}, *lean(by)], did="Smaller than others of its kind, with a larger head on lighter legs." if by < 1 else "Bigger than others of its kind, with a smaller head on heavier legs.")
     if (x := j.pick("usual_weight")) in WIDER: site.do("usual_weight", [{"do": "scale", "part": "weight", "by": WIDER[x]}], did=f"It is {'thinner' if WIDER[x] < 1 else 'heavier'} than others of its kind.")
@@ -380,6 +393,7 @@ def words(j: Judged, site: Site) -> None:
         if not parts: continue
         if x == "clothes":
             if says == "no" or (says or j.pick("colour_clothes")) and not site.ph.get("clothes"): site.do("speaks_clothes", [{"do": "dress", **({"on": False} if says == "no" else {})}], "words")
+        elif says == "no" and x == j.pick("in_place") and missing(j): j.did[id] = ["What should take its place cannot be made, so it stays."]
         elif says == "no" or n == "none" and says != "yes": gone.add(x); site.do(id, [{"do": p, "on": False} for p in parts if there(site.ph, p)] or [{"do": parts[0], "on": False}], "words")
         elif who and not (mixture and x in OWNER and not (x == "tail" and other_tail(site.ph, who))): site.do(f"whose_{x}", [{"do": really(parts[0], who), "from": who}], "words")
         elif kind and x in lib["regions"]:
@@ -453,13 +467,30 @@ def locks(j: Judged, site: Site) -> None:
     if "hair_colour" in j.all: j.did["hair_colour"] = ["The colour of its hair." if site.ph.get("hair") or site.ph.get("beard") else "No hair to colour."]
 
 
-def beyond(j: Judged) -> None:
-    """What the words ask for and nobody here can build is said by its own word."""
-    what = j.pick("beyond")
+def missing(j: Judged) -> str | None:
+    """The word for an object that has to be on the creature and that nobody here can build."""
+    what = j.pick("beyond"); return what if what not in {None, NOTHING} and j.pick("on_it") == "yes" else None
+
+
+def beyond(j: Judged, site: Site | None = None) -> None:
+    """What the words ask for and nobody here can build is said by its own word. The closest thing there is takes its place; a part it should have replaced stays."""
+    what = j.pick("beyond"); near, part = j.pick("closest"), j.pick("in_place")
+    if "closest" in j.all: j.did["closest"] = ["Nothing had to be replaced."]
+    if "in_place" in j.all: j.did["in_place"] = ["No part had to make way."]
     if "on_it" in j.all: j.did["on_it"] = ["So it has to be there, or I say that I cannot make it." if j.pick("on_it") == "yes" else "So nothing of the kind is missing."]
-    if what in {None, NOTHING}: j.did["beyond"] = ["Everything the words name can be made."]
+    if what in {None, NOTHING}:
+        j.did["beyond"] = ["Everything the words name can be made."]
+        if site and part not in {None, NOTHING} and near in (j.lib.get("worn") or {}) and j.pick("on_it") == "yes" and j.policy("closest")["state"] == "clear":          # "a clock for a face": the thing is here, but no part can be made of it
+            thing = some(what_it_is(near, j.lib["worn"])); has = any(w["id"] == near for w in site.ph.get("worn") or []) or site.do("closest", [{"do": "don", "value": near}], did="So it has this thing.")
+            j.did["in_place"] = [f"I cannot make its {part} out of {thing} yet, so {'it carries one' if has else f'it keeps its own {part}'}."]; j.notes += j.did["in_place"]
     elif j.pick("on_it") != "yes": j.did["beyond"] = ["Your words do not say that it is on the creature."]
-    else: j.did["beyond"] = [f"I cannot make {some(what)} yet, so your creature has none."]; j.notes += j.did["beyond"]
+    else:
+        kept = part if part not in {None, NOTHING} and site and there(site.ph, places(part, site.ph, j.lib)[0]) else None; row = j.lib["worn"].get(near) if j.lib and site and not kept else None
+        held = {w["at"] for w in site.ph.get("worn") or []} if row else set()
+        if row and (row["at"] not in held or any(w["id"] == near for w in site.ph["worn"])) and (any(w["id"] == near for w in site.ph.get("worn") or []) or site.do("closest", [{"do": "don", "value": near}], did="So this takes its place.")): then = f"so it has {some(what_it_is(near, j.lib['worn']))} instead, the closest thing I can make"
+        elif kept: then = f"so it keeps its own {part}"; j.did["in_place"] = ["So this part stays as it is."]
+        else: then = "so your creature has none"
+        j.did["beyond"] = [f"I cannot make {some(what)} yet, {then}."]; j.notes += j.did["beyond"]
 
 
 HIGH = {"snail": "it carries its house", "hump": "it has a hump", "plates": "tall plates stand", "quills": "needles grow"}                  # what stands so high that nothing hangs flat over it
@@ -523,12 +554,14 @@ def compile(judged: dict, lib: dict | None = None) -> dict:
         if (j.pick("body") or not counts(j, n)) and j.pick(f"animal_{n}_same") == "no": j.did[f"animal_{n}_same"] = ["So nothing was taken from this animal."]; continue
         if (x := animal(j, j.pick(f"animal_{n}"))) and x in animals() and j.pick(f"animal_{n}_same") == "no":
             if called(x).lower() in str(judged.get("description") or "").lower(): j.did[f"animal_{n}_same"] = [f"There are many kinds of {called(x)}. I took the one I have measured."]; continue
-            j.did[f"animal_{n}_same"] = [f"I do not know that animal well, so the closest one I have measured stands in: {an(called(x))}"]; j.notes.append(f"{j.did[f'animal_{n}_same'][0]}.")
+            if len(named(j)) > 1 and all(j.pick(f"animal_{i}_same") == "no" for i, _ in enumerate(named(j), 1)): j.did[f"animal_{n}_same"] = [f"Only tales tell of it, so this half comes from {an(called(x))}."]; continue          # a griffin is no unknown eagle
+            legend = (j.all.get("kind") or {}).get("being", 0) >= .25
+            j.did[f"animal_{n}_same"] = [f"Only tales tell of it, so it starts from the closest animal I have measured: {an(called(x))}" if legend else f"I do not know that animal well, so the closest one I have measured stands in: {an(called(x))}"]; j.notes.append(f"{j.did[f'animal_{n}_same'][0]}.")
     site.do(by, rest); j.did[by] = ["Everything else sits on this body." if by == "body" else "It starts from the measured body."]; j.part[by] = "body"
     shapes(j, site); surface(j, site); lacking(j, site)
     for n, part in known(j).items():                                 # a trunk, a beak or a shell is no region of its own: it is put on the finished body
         if part not in OWNER and part not in {"wings", "horns"} and n <= len(named(j)): site.do(f"known_{n}", [{"do": part, "from": named(j)[n - 1]}], did="So this part comes from it.")
-    words(j, site); marks(j, site); decent(j, site); outfit(j, site); locks(j, site); things(j, site); beyond(j); look(j, site); nearly(j)
+    words(j, site); marks(j, site); decent(j, site); outfit(j, site); locks(j, site); things(j, site); beyond(j, site); look(j, site); nearly(j)
     if not site.ph["plan"].get("heads"):                             # the words took the head off after its shapes had been chosen
         for id, q in j.asked.items():
             if id.startswith(("shape_", "again_shape_")) and q.get("region") in {"head", "crown"}: j.did[id] = ["It has no head, so this is not to be seen."]; j.part.pop(id, None)

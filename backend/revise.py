@@ -1267,7 +1267,8 @@ def pattern(ph: dict, o: dict) -> tuple[str, str | None]:
     from .phenotype import COLORS, linear
     ink = [round(x * .95, 5) for x in linear(COLORS[o["color"]])] if o.get("color") else None
     if ph["pattern"] == o["value"] and (ink is None or ink == ph["ink"]): raise Cannot(f"It already has {o['value']}." if o["value"] != "none" else "It has no pattern to remove.")
-    ph["pattern"] = o["value"]
+    ph["pattern"] = o["value"]; ph.pop("flow", None)
+    if o.get("near") and o["value"] == "flowing": ph["flow"] = "near"
     if o["value"] != "none": ph["ink"] = ink or [x * .9 for x in linear("1c130d")]
     return f"{(called_shade(o['color']) + ' ' + o['value']).capitalize() if ink else o['value'].capitalize()} around the body" if o["value"] != "none" else "One plain coat without a pattern", None
 
