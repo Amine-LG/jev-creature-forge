@@ -174,8 +174,8 @@ The answers are carried out on the creature that stands there with the functions
 
 Every decision is one row: `{id, level, region, ask, options: [{key, text, p}], winner, second, state: clear|close|flat, source: jev|words|tap|code, did, part}`. `did` is what code did with it, in plain words, written by the function that did it. The rows are saved with the creature.
 
-- While forging, rows arrive level by level.
-- "How Jev made this": a summary made of the real rows, then the whole tree. A row lights up its part; a part shows its rows.
+- While forging, rows arrive level by level, as a tree that fills the screen (`ui/tree`). It follows the newest decision; whoever scrolls keeps their place, and "Latest" goes on following. A creature that is ready waits for a reader.
+- "How Jev made it": the same tree from the saved rows, for every creature and every version, without a call. "All options" in it opens a summary made of the real rows and then every row with all its options (`ui/how`). A row lights up its part; a part shows its rows.
 - "What if?": the saved answers with one winner exchanged go through `compile` again. No call. Later answers stay as they were, and the page says so.
 - One line of facts: model, calls, time, cost. The raw requests and answers are behind the developer view.
 - The cost is the tokens of Jev's answers times the published price of that day (`backend/price.json`, both prices with their dates and source). A choice by hand makes no call and says Free; Settings keeps the session's total.

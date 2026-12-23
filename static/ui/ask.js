@@ -16,21 +16,24 @@ export class Ask {
     $('ask').addEventListener('keydown', e => { if (e.key === 'Enter' && e.repeat && !(e.target === field && e.shiftKey)) e.preventDefault(); else if (e.key === 'Enter' && e.target === field && !e.shiftKey && !e.isComposing) send(e); });
     field.addEventListener('keydown', e => this.arrow(e)); field.addEventListener('input', () => { if (!this.filling) this.history.leave(); this.wiped = !this.filling && !field.value; if (!this.filling && this.hand === 'history' && !field.value) { this.hand = null; this.mode = 'new'; } this.sync(); });
     $('clear').addEventListener('click', () => { this.clear(); field.focus(); });
-    $('choice').addEventListener('click', e => { if (e.target.name !== 'mode') return; this.hand = 'switch'; this.choose(e.target.value); field.focus(); if (field.value.trim() === this.last) field.select(); });      // words that were already used are marked, so the next ones replace them
+    $('choice').addEventListener('click', e => { if (e.target.name !== 'mode') return; this.hand = 'switch'; this.choose(e.target.value); this.open(); if (field.value.trim() === this.last) field.select(); });      // words that were already used are marked, so the next ones replace them
     $('examples').addEventListener('click', e => { const b = e.target.closest('button'); if (b && this.mode === 'edit') submit(b.textContent, 'edit', e.timeStamp); else if (b) make(b.textContent, e.timeStamp); });
     const make = (text, at) => { this.write(text, 'new'); submit(text, 'new', at); }; $('ideas').addEventListener('click', e => { const b = e.target.closest('button'); if (b && e.detail < 2) make(b.textContent, e.timeStamp); });
     $('ideas').replaceChildren(...ideas(8, 2).map(t => Object.assign(document.createElement('button'), { type: 'button', textContent: t })));
-    $('about').addEventListener('click', () => { this.about(null); field.focus(); }); this.sync();
+    $('about').addEventListener('click', () => { this.about(null); this.open(); }); field.addEventListener('focus', () => this.grow(true)); addEventListener('pointerdown', e => { if (!e.target.closest?.('#ask')) this.grow(false); }); this.sync();
   }
   // New is always the choice, before and after every creature. "Change it" is on only when you press it, for the one change you send then.
   // The words of that change leave the box: sent once more, as New, they would make a creature of their own. The up arrow brings them back.
+  // On a phone the box is one line of two buttons until you write; page.css draws both forms from this one mark.
+  grow(yes) { document.body.toggleAttribute('data-typing', yes); }
+  open() { this.grow(true); this.field.focus(); }
   creature(exists) { this.exists = exists; this.wiped = false; if (this.hand !== 'switch') { this.mode = 'new'; if (this.was === 'edit' && this.field.value.trim() === this.last) this.fill(''); } this.sync(); }
   choose(mode) { this.mode = this.exists ? mode : 'new'; this.sync(); }
   // Words put in the box by the page. Your own unsent ones are kept in the history first.
   write(text, mode) { this.hand = null; const mine = this.field.value.trim(); if (mine && mine !== text) this.history.add(mine, this.mode); this.choose(mode); this.fill(text); }
   // A creature was opened: its own words stand in the box, as if you had just sent them. What you were writing is kept in the history.
   shows(text) { text = String(text || '').trim(); const mine = this.field.value.trim(); if (mine && mine !== text && mine !== this.last) this.history.add(mine, this.mode); this.hand = null; this.last = text; this.was = 'new'; this.choose('new'); this.fill(text); }
-  sent(text, mode) { this.hand = null; if (this.field.value.trim() !== text) return; this.last = text; this.was = mode; this.history.add(text, mode); }
+  sent(text, mode) { this.hand = null; this.grow(false); if (this.field.value.trim() !== text) return; this.last = text; this.was = mode; this.history.add(text, mode); }
   // Ctrl+Z is for your typing while there is something typed or just wiped; right after sending it is for the creature.
   get typing() { const t = this.field.value.trim(); return t ? t !== this.last : !!this.wiped; }
   // As if typed, so the browser's own undo brings the text back.
@@ -48,7 +51,7 @@ export class Ask {
   // left: how many can still be made today without a key of your own, or null when that does not matter
   key(has, left = null) { this.locked = !has; this.left = left; this.sync(); }
   // The next words are about one part of it, until they are sent or you take the part away again.
-  about(part, name = '') { this.part = part; $('about').textContent = name; if (part) { this.choose('edit'); this.hand = 'switch'; this.field.focus(); this.field.select(); } else this.sync(); }
+  about(part, name = '') { this.part = part; $('about').textContent = name; if (part) { this.choose('edit'); this.hand = 'switch'; this.open(); this.field.select(); } else this.sync(); }
   // The switch, the label, the example and the button are all drawn from the one mode, here and nowhere else.
   sync() {
     const w = WORDS[this.mode], again = this.mode === 'new' && this.exists; $('choice').hidden = !this.exists || !!this.locked; $('nokey').hidden = !this.locked; $('chips').hidden = $('ideas').hidden = !!this.locked; for (const r of document.getElementsByName('mode')) r.checked = r.value === this.mode;

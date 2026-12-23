@@ -1,4 +1,4 @@
-// The rows of "How Jev made this", read from the saved answers. Nothing is made up here: every word in a sentence is an answer, every number is Jev's.
+// The rows of "How Jev made it", read from the saved answers. Nothing is made up here: every word in a sentence is an answer, every number is Jev's.
 // No browser needed.
 //
 //   levels(tree)              → [{ level, title, says, rows }] in order, from `done.tree`, from one flat list of rows, or from the older items

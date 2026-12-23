@@ -1,4 +1,4 @@
-// "How Jev made this": a short summary, then every decision with its options, what code did with it, and the part it shaped.
+// "How Jev made it": a short summary, then every decision with its options, what code did with it, and the part it shaped.
 //
 //   const how = mountHow(el, { onLight, onWhatIf, onUndo, onReplay, onSpace, onClose })
 //   how.open(state, { part, row })     state: { tree, words, change, model, calls, ms, cost, raw }. part: only what made this part. row: opened at once.
@@ -81,7 +81,7 @@ export function mountHow(el, { onLight = () => {}, onWhatIf, onUndo, onReplay, o
       stayed && make('h4', { text: 'What stayed as it was' }), stayed && make('p', { text: list(c.stayed.map((p, i) => i ? called(p).toLowerCase() : called(p))) + '.' }));
   }
   function draw() {
-    const at = body.scrollTop, mine = state.change ? flat(state.change.rows) : [], own = new Set(mine.map(r => r.id)); el.dataset.view = only ? 'part' : 'all'; title.textContent = only ? `${called(only)}: how Jev decided` : 'How Jev made this';
+    const at = body.scrollTop, mine = state.change ? flat(state.change.rows) : [], own = new Set(mine.map(r => r.id)); el.dataset.view = only ? 'part' : 'all'; title.textContent = only ? `${called(only)}: how Jev decided` : 'How Jev made it';
     const part = only && forPart(rows, only), page = only ? [part.length ? make('ol', { class: 'hw-rows' }, ...part.map(entry)) : make('p', { class: 'hw-none', text: 'No decision was only about this part. It follows from the rest of the body.' }), make('button', { class: 'hw-all', onclick: () => { only = null; open.clear(); onLight(null); draw(); body.scrollTop = 0; title.focus({ preventScroll: true }); }, text: 'Show how all of it was made' })]
       : [tale(), make('p', { class: 'hw-facts', text: facts(state, rows) }), state.change && change(state.change, mine), ...levels(rows.filter(r => !own.has(r.id))).map(l => make('section', { 'data-level': l.level }, make('h3', { text: l.title }), make('p', { class: 'hw-says', text: l.says }), make('ol', { class: 'hw-rows' }, ...l.rows.map(entry)))), !rows.length && make('p', { class: 'hw-none', text: 'This creature was kept without its decisions.' })];
     body.replaceChildren(...page.filter(Boolean)); body.scrollTop = at; foot.replaceChildren(...[onVersus && state.versus && make('button', { class: 'hw-versus', onclick: onVersus }, make('span', { text: 'Why Jev?' })), onReplay && rows.length > 0 && make('button', { onclick: () => { close(); onReplay(); } }, icon('grow'), make('span', { text: 'Watch it grow' })), state.raw && make('button', { class: 'hw-dev', onclick: raw }, icon('code'), make('span', { text: 'For developers' }))].filter(Boolean)); foot.hidden = !foot.childNodes.length;

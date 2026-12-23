@@ -2,9 +2,6 @@
 .cost { margin: 10px 0 0; font-size: 15px; opacity: .8; font-variant-numeric: tabular-nums; }
 
 /* "Why Jev?": two creatures side by side, one title, one line. */
-#versus { display: block; margin-top: 8px; min-height: 44px; padding: 0 18px; border-radius: 16px; background: var(--spark); color: var(--ink); font-weight: 750; }
-#versus:disabled { opacity: .5; }
-#versus[hidden] { display: none; }
 #versus-dialog { width: min(1100px, calc(100vw - 24px)); }
 .vs-line { font-size: 19px; }
 .vs-line q { font-weight: 750; }
@@ -21,4 +18,3 @@
 .vs-pair figure[data-side="with"] > div::after { content: ""; position: absolute; inset: 0; border: 5px solid var(--spark); border-radius: 22px; }
 @media (max-width: 699px) { .vs-pair { grid-template-columns: 1fr; gap: 10px; } .vs-pair figure > div { aspect-ratio: 4 / 3; max-height: calc((100dvh - 250px) / 2); } .vs-pair figcaption b { display: inline; font-size: 20px; margin-right: 6px; } .vs-line { font-size: 17px; } .vs-alike { font-size: 16px; } #versus-dialog:has(.vs-alike:not([hidden])) .vs-pair figure > div { max-height: calc((100dvh - 450px) / 2); } }
 @media (min-width: 700px) { #versus-dialog:has(.vs-alike:not([hidden])) .vs-pair figure > div { max-height: calc(100dvh - 370px); } }
-@media (max-width: 899px) { .who #versus { grid-area: 3 / 2; margin: 0; justify-self: end; } .who .cost { grid-area: 3 / 1; margin: 0; } }

@@ -8,7 +8,7 @@
 //        picture: a function that makes one, such as () => viewer.picture({ width: 480, height: 480 }); it is called later, when the page is idle.
 //   at(c)                                      the creature that stands now: what onOpen gave you, once it is really on screen; at(null) for the empty scene.
 //   back()                                     on Undo: the version before the last change stands again. The undone version is kept.
-//   mountTimeline(el, { onOpen })              the strip of versions; hidden while there is only one.
+//   mountTimeline(el, { onOpen, onWhy, onDraw })  the strip of versions; hidden while there is only one.
 //   mountLibrary(el, { onOpen, onClose, onShow }) → { show('mine' | 'ready'), close() }      the drawer.
 //        onOpen(c): c = { id, version, prompt, words, name, genome, decisions, landed, tree, change, facts, phenotype, thumb, ready }. Put c.prompt into the input, build it, then at(c).
 //   catalogue()                                → the ready-made creatures: [{ id, file, prompt, name, picture }]
@@ -52,6 +52,8 @@ export async function load(id, version) {
   const c = await store.head(id), v = c?.versions.find(v => v.id === (version || c.now)) || c?.versions.at(-1); if (!v) return null; const b = await store.body(v.id); if (!b) return null;
   return { id: c.id, version: v.id, prompt: c.prompt, name: c.name, words: v.words, kind: v.kind, note: v.note, changes: v.changes, thumb: v.thumb, genome: b.genome, decisions: b.decisions, landed: b.landed || [], tree: b.tree || [], change: b.change || null, facts: b.facts || null, phenotype: b.phenotype || null, ready: false };
 }
+// All versions of the creature that stands here, the oldest first, without opening any of them.
+export async function versions() { const c = here?.id && !here.ready ? await store.head(here.id) : null; return (c?.versions || []).map(v => ({ id: v.id, from: c.id, parent: v.parent, words: v.words, kind: v.kind, now: v.id === here.version })); }
 export function back() { const b = here?.before; if (!b) return null; here = b; store.stand(b.id, b.version).then(tell); return { id: b.id, version: b.version }; }
 let ready = null;
 export function catalogue() { return ready ??= fetch('/static/gallery/index.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(l => l.map(c => ({ ...c, ready: true }))).catch(() => { ready = null; return []; }); }

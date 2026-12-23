@@ -1,6 +1,6 @@
 // What the tree shows, read from the answers themselves. Nothing is made up: a question, its options, the winner, and how sure Jev was.
 // No browser needed.
-// Answers that decided nothing one can see on the creature: they are in "How Jev made this", the growing tree leaves them out.
+// Answers that decided nothing one can see on the creature: they are in "How Jev made it", the growing tree leaves them out.
 const ASIDE = /^(rate_|usual_|speaks_|names_|beyond$|on_it$|known_|rest$|group_|habitat_fits$)|_same$/;
 const QUIET = /^(none|nothing|unspecified|not mentioned|no|false|neither|plain|ordinary)\b/i, upper = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 // Which branch a question belongs to, and with it the part of the body the branch grows into.
