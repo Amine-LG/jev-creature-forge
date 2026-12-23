@@ -176,7 +176,7 @@ export function gear(T) {
     },
     bucket(M, c, t, make) {
       const h = hand(M, -1); if (!h) return []; const S = h.size, pail = make(), iron = make(), R = .075 * S, H = .12 * S;
-      let O = add(h.at, h.out, h.wide * .3 + R * .7); O = [O[0], Math.max(.01 * S, h.at[1] - .07 * S - H), O[2]];
+      if (h.rest) h.at = add(h.at, UP, H + .07 * S); let O = add(h.at, h.out, h.rest ? 0 : h.wide * .3 + R * .7); O = [O[0], Math.max(.01 * S, h.at[1] - .07 * S - H), O[2]];
       for (let k = 0; k < 14; k++) { if (![[-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const p = add(add(add(O, h.out, a * R), M.F, b * R), UP, H * .7); return len(sub(M.clear(p, .004 * S), p)) > 1e-5; })) break; O = add(O, h.out, .012 * S); }
       const f = frame(O);
       lathe(pail, f, [[R * .1, .006 * S], [R * .7, 0], [R * .74, .004 * S], [R, H], [R * .93, H], [R * .7, .02 * S], [R * .1, .022 * S]], c, { sides: 40, closed: true });

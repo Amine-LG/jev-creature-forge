@@ -4,6 +4,7 @@
 sentences is in tests/edits40/answers.json. The creatures are real ones the forge made.
 """
 import asyncio
+import copy
 import json
 import sys
 from pathlib import Path
@@ -14,6 +15,7 @@ from jev_stub import parts as modelled_parts
 from backend.edits import ELSEWHERE, ESSENCE, NO_SIGN, NOT, apply_answers, edit, end_questions, exchanged, later_questions, state_of
 from backend.errors import InvalidOperation
 from backend.phenotype import COLORS, REGIONS, build
+from backend import revise as revising
 from backend.revise import add, measure, there, valid
 
 HERE = Path(__file__).parent / "fixtures/edits"; ROOT = Path(__file__).resolve().parents[1]
@@ -308,3 +310,17 @@ def test_a_wish_that_would_show_nothing_asks_what_people_would_see():
     pick = "shape_crown__" + next(k for k in asked["shape_crown"]["criteria"] if k != "own")
     r = apply_answers(c["genome"], {**wish, **own, "show": {"probabilities": {pick: .8, "nothing": .2}}, "show_again": {"probabilities": {pick: .6, "nothing": .4}}}, history=c["decisions"], instruction="it just got promoted")
     assert [x["id"] for x in r["changes"]] == ["edit1.show"] and r["phenotype"] != build(c["genome"], c["decisions"]) and any(t["id"] == "edit1.show" for t in r["rows"])
+
+
+def test_a_golden_coat_on_a_golden_skin_stays_gold():
+    from backend.clothes import apart, distinct
+    gold = [.65, .42, .06]; shade, way = distinct(gold, [gold]); assert way and shade[0] > 1.25 * shade[1] > 1.5 * shade[2]          # another shade of gold, never white
+    brown = [.145, .07, .03]; shade, way = distinct(brown, [[.35, .26, .15], [.029, .028, .027]], enough=.18); assert shade[0] > 1.6 * shade[1] > 2 * shade[2]          # brown or tan, not grey
+
+
+def test_every_order_on_a_body_without_a_head_is_done_or_refused_in_words(caplog):
+    """A body without a head can get a shell and a person's body. Nothing stops in the middle."""
+    ph = json.loads((Path(__file__).parent / "fixtures/hard/headless-bucket.json").read_text())
+    for part in revising.PARTS:
+        for o in ({"do": part, "from": "human"}, {"do": part, "from": "garden_snail"}, {"do": part, "on": True}, {"do": part, "on": False}, {"do": "scale", "part": part, "by": 1.7}, {"do": "paint", "part": part, "value": "gold"}): revising.revise(copy.deepcopy(ph), [o])
+    assert not [r for r in caplog.records if r.exc_info]

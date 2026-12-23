@@ -201,6 +201,30 @@ def test_what_cannot_be_made_is_said_by_its_own_word():
     assert "guitar" in offered and "armour" not in offered                                                       # the library knows armour, so nobody is asked about it
 
 
+def test_an_animal_that_can_be_made_is_never_missing():
+    from backend.questions import can_be_made
+    assert all(map(can_be_made, ("butterfly", "butterflies", "owl", "owls", "octopus", "shark", "penguin", "wings", "armour"))) and not any(map(can_be_made, ("guitar", "wheels", "submarine", "horseshoe")))
+
+
+def test_the_name_of_an_animal_says_nothing_about_its_parts():
+    from backend.compile import Judged, only_a_name
+    from backend import library as L
+    say = lambda text, animal: only_a_name(Judged({"description": text, "answers": {"kind": {"real": 1}, "group_1": {"owls": 1}, "animal_1": {animal: 1}, "animal_1_same": {"yes": 1}}, "asked": {"group_1": {"options": {}, "level": 1}, "animal_1": {"options": {}, "level": 2}}}, L.load()))
+    assert say("a great horned owl", "great_horned_owl") and say("Great Horned Owl!", "great_horned_owl")
+    assert not say("a great horned owl with horns", "great_horned_owl") and not say("a horned owl", "barn_owl")
+
+
+def test_a_backpack_needs_a_flat_back_unless_the_words_name_it():
+    from types import SimpleNamespace as N
+    from backend.compile import Judged, things
+    from backend import library as L
+    def put(back, names):
+        j = Judged({"description": "x", "answers": {"worn_body": {"backpack": .9, "nothing": .1}, "names_body": {"yes": names, "no": 1 - names}}, "asked": {}}, L.load()); done = []
+        things(j, N(ph={"plan": {"back": back}}, do=lambda key, orders, did="": done.append(orders[0]["value"]) or True)); return done, j.did["worn_body"] if "worn_body" in j.did else None
+    assert put([], .1)[0] == ["backpack"] == put([{"kind": "snail"}], .9)[0]
+    assert put([{"kind": "snail"}], .1) == ([], ["There is no room for it: it carries its house on its back."])
+
+
 def test_what_the_words_name_is_put_on():
     from backend.compile import Judged
     row = {"nothing": .9, "top_hat": .1}
@@ -220,3 +244,48 @@ def test_two_animals_of_a_mixture_stay_two():
 def test_a_person_rises_from_the_body_of_another(name, legs):
     r = compile(json.loads((Path(__file__).parent / f"fixtures/judged/{name}.json").read_text())); plan = build(r["genome"], r["decisions"])["plan"]
     assert plan.get("rise") and sum(l["role"] == "leg" for l in plan["limbs"]) == legs and plan["tail"]["length"] < 1.8          # a mermaid's tail is not made longer twice
+
+
+def test_a_colour_the_words_name_tints_what_it_is_made_of():
+    """Glass is surer than its colour, but "green glass" names both."""
+    def coat(text):
+        j = judged(body="grey_mountain", has_coat="yes", made_coat="glass", colour_coat={"emerald": .8, "ivory": .2}); j["description"] = text; r = compile(j)
+        return build(r["genome"], r["decisions"]), {row["id"]: row for row in r["rows"]}["colour_coat"]
+    green, clear = coat("a cat made entirely of green glass"), coat("a cat made entirely of glass"); assert green[0]["glass"] and clear[0]["glass"] and green[0]["coat"] != clear[0]["coat"]
+
+
+def test_whose_part_it_is_says_more_than_what_it_is_like():
+    """The head of a crocodile stays one, whatever other shape comes near it."""
+    r, ph, rows = made(body="grey_mountain", has_head="yes", whose_head="gharial", kind_head="strong_jaws")
+    assert ph["plan"]["heads"][0]["part"] == "head_crocodile"
+
+
+def test_an_octopus_has_the_head_of_an_octopus_and_eight_arms():
+    from backend.revise import donor, revise
+    ph = donor("common_octopus"); assert ph["plan"]["heads"][0]["part"] == "head_octopus" and ph["plan"]["ring"]["count"] == 8 and not ph["plan"]["limbs"]
+    got = revise(donor("grey_wolf"), [{"do": "head", "from": "common_octopus"}]); got = got[0] if isinstance(got, tuple) else got; assert got["plan"]["heads"][0]["part"] == "head_octopus" and "ring" not in got["plan"]
+
+
+def test_only_animals_with_outer_ears_have_ears_to_lend():
+    from backend.revise import EARS, donor, family, there
+    from backend.species import library as animals
+    assert not [s for s in animals() if there(donor(s), "ears") != (family(s) in EARS)]
+
+
+def test_a_named_tail_grows_on_a_bird_too():
+    """A bird's own fan hid the tail that the words gave to it."""
+    from backend.defaults import creature
+    for name, tail in (("puffin_with_a_chameleon_tail", "tail_chameleon"), ("pelican_and_red_panda", "tail_feline")):
+        assert creature(json.loads((Path(__file__).parent / "fixtures" / "tails" / f"{name}.json").read_text()))["phenotype"]["plan"]["tail"]["part"] == tail
+
+
+def test_a_coloured_giraffe_has_coloured_patches():
+    from backend.revise import donor, revise
+    plain = donor("giraffe"); got = revise(plain, [{"do": "paint", "part": "coat", "value": "cyan"}]); got = got[0] if isinstance(got, tuple) else got
+    assert got["pattern"] == plain["pattern"] and got["ink"][2] > got["ink"][0]
+
+
+def test_three_questions_together_say_whether_an_animal_is_meant():
+    from backend.questions import IDEA, REAL, kind_of
+    def said(real, meant, group): return kind_of({"answers": {"kind": {"real": real, "idea": 1 - real}, "meant": {"yes": meant, "no": 1 - meant}, "group_1": {"fish": group, "none": 1 - group}}, "asked": {k: {"options": dict.fromkeys(o, "")} for k, o in {"kind": ("real", "idea"), "meant": ("yes", "no"), "group_1": ("fish", "none")}.items()}})
+    assert said(.94, .42, .96) == REAL and said(.7, .05, .6) == IDEA

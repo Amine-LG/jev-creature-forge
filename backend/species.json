@@ -9185,7 +9185,9 @@
    "iris": "b89a5a",
    "pupil": "horizontal"
   },
-  "axes": {},
+  "axes": {
+   "form": "octopus"
+  },
   "regions": {},
   "ecology": {
    "habitat": "ocean",

@@ -111,6 +111,8 @@ When `rest` is clear and the words say which parts come from the other animal, n
 | dressed | A character with a story only: would it wear clothes? | yes or no |
 | outfit, outfit_stuff, garment | When a body may wear clothes: which, of what, in which colour? | garments; stuffs; colours |
 | worn_(place), tint_(place) | Head, face, neck, back or waist, and hand, each judged by itself: what would it wear or hold so that one sees who it is, and in which colour? | nothing, or the things of `worn.json`. For an invented creature they are asked in round 5, where there is room |
+| names_(place) | Do the words themselves name a thing of this kind? Then "nothing" is no answer any more | yes or no |
+| beyond, on_it | Which word names an object nobody here can build, and is it on the creature? Both sure: the app says "I cannot make a guitar yet". Words the library uses itself are struck out by code before the question | the words of the sentence, or nothing; yes or no |
 | hair, beard, hair_colour | Whoever may end up with a human head | `hair.json` |
 | name, ratings | the card; a rating is one of five steps in words | |
 
@@ -177,7 +179,7 @@ Every decision is one row: `{id, level, region, ask, options: [{key, text, p}], 
 - "What if?": the saved answers with one winner exchanged go through `compile` again. No call. Later answers stay as they were, and the page says so.
 - One line of facts: model, calls, time, cost. The raw requests and answers are behind the developer view.
 - The cost is the tokens of Jev's answers times the published price of that day (`backend/price.json`, both prices with their dates and source). A choice by hand makes no call and says Free; Settings keeps the session's total.
-- "Why Jev?" shows the same sentence through the same code twice: from what code alone finds in the words (`backend/words_only.py`: names of animals, colours, materials, sizes, numbers, parts and worn things; a plain default for every question no word answers) and from Jev's saved answers. No call. When both look alike it says so. `words_only.py` makes no creature. Only for creatures that kept their answers.
+- "Why Jev?" shows the same sentence through the same code twice: from what code alone finds in the words (`backend/words_only.py`: names of animals and people, colours, materials, sizes, numbers, parts and worn things; a plain default for every question no word answers) and from Jev's saved answers. No call. When both look alike it says so. `words_only.py` makes no creature. Only for creatures that kept their answers.
 - Download: the finished creature as one `.glb` with its skeleton, coat, eyes, three movements and the credits of the sculptures, written in the browser (`static/forge3d/glb.js`).
 
 ## Where I left the order of the plan

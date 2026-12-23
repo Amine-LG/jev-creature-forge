@@ -39,7 +39,9 @@ def shape(plan: dict, a, state: dict) -> None:
     if form(whose("skin")) in SMOOTH and a["surface"] == "scales" and not a.said("surface"): a.g["surface"] = "skin"; a.why["coat"] = []; a.because("coat", "Bare smooth skin: this kind of fish shows no scales", "species_like" if natural else "owner_skin")
     if first["part"] == "head_jelly" and not a.said("eye_count"): plan["eyes"]["count"] = 0; a.why["eyes"] = []; a.because("eyes", "No eyes: only light-sensing dots along the rim", "species_like" if natural else "owner_head")
     body, tail = form(whose("torso")), form(whose("tail"))
-    if body and not FORMS.get(body, {}).get("legs") and plan.get("ring") and not a.said("leg_count"): plan.pop("ring"); plan["limbs"] = []             # a squid carries its arms at its mouth, not under its body
+    if body and FORMS.get(body, {}).get("ring") and plan.get("ring") and not plan.get("rise") and plan["trunk"]["part"].split("_")[0] == "trunk":
+        F = FORMS[body]; plan["trunk"].update(part=f"trunk_{F['trunk']}", pitch=0.0, arch=0.0, neck={"length": round(a.factor("neck_length"), 3), "girth": 1.0, "pitch": 0.0}); plan["ring"].update(length=round(plan["ring"]["length"] * F["reach"], 3), thick=round(plan["ring"]["thick"] * F["reach"] ** .5, 3)); a.why["body"] = []; a.because("body", F["text"], "species_like" if natural else "owner_torso")          # it stands on its arms, with nothing between them and its head
+    if body and not FORMS.get(body, {}).get("legs") and not FORMS.get(body, {}).get("ring") and plan.get("ring") and not a.said("leg_count"): plan.pop("ring"); plan["limbs"] = []             # a squid carries its arms at its mouth, not under its body
     upper = plan.get("rise") or plan.get("ring") or plan["trunk"]["part"].split("_")[0] == "bust"
     if tail and tail != body and (t := FORMS[tail].get("tail")) and t.get("fin") and plan.get("tail") and plan["tail"].get("fin"): plan["tail"].update(fin=t["fin"], fan=round(1.15 * t.get("fan", .8), 3))
     if not body or upper: hang(first); return
@@ -48,6 +50,7 @@ def shape(plan: dict, a, state: dict) -> None:
     own = first["part"] in {f"head_{F['head']}", f"head_{form(whose('torso'), 1)}"}; girth = F.get("girth", 1.0)
     plan["trunk"] = {"part": f"trunk_{F['trunk']}", "length": round(a.factor("torso_length") * F.get("short", 1), 3), "width": round(bulk * F.get("wide", 1), 3), "depth": round(bulk ** .8 * F.get("deep", 1), 3), "chest": 1.0, "hips": 1.0, "arch": 0.0, "pitch": F.get("pitch", 0.0), "neck": {"length": round(max(1.0, a.factor("neck_length")), 3), "girth": girth, "pitch": 0.0, "own": True}, **({"owner": trunk["owner"]} if trunk.get("owner") else {})}
     if own: first["size"] = round(a.factor("head_ratio"), 3); first.update({"pitch": F["nod"]} if F.get("nod") else {})
+    if F["head"] == "squid" and not own and form(whose("hind_limbs")) == "squid" and not first.get("feelers"): first["feelers"] = [dict(f) for f in FORMS["squid"]["feelers"]]          # its arms are what it has for legs: another head carries them at its mouth
     if F["head"] == "jelly" and not own: plan["bell"] = {"part": "head_jelly", "size": 1.0}; hang(plan["bell"])          # the bell is what a jellyfish has for a head and a body: another head grows on it, not instead of it
     plan["back"] = [dict(b) for b in F.get("back", [])] + [b for b in plan["back"] if b["kind"] in {"shell", "snail", "hump", "quills", "plates"}]
     for part, text in (("body", F["text"]), ("neck", "No neck: the back runs straight into the head")): a.why[part] = []; a.because(part, text, gene)

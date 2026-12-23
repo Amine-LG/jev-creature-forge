@@ -20,7 +20,7 @@ WORN = ("trunk", "tusks", "ears", "horns", "wings", "neck", "shell", "tail", "ma
 LONG = {"ears": ("ear_length", 1.5), "neck": ("neck_length", 1.5), "tail": ("tail_length", 1.2)}
 
 
-def elephant(ph: dict) -> bool: return ph["plan"]["heads"][0]["part"] == "head_elephant"
+def elephant(ph: dict) -> bool: return any(h["part"] == "head_elephant" for h in ph["plan"]["heads"][:1])
 
 
 def marks(source: str) -> tuple[str, ...]:
@@ -38,7 +38,7 @@ def marks(source: str) -> tuple[str, ...]:
 
 def put(part: str, lenders: dict, plain: str, colour: str | None):
     def do(ph: dict, o: dict) -> tuple[str, str | None]:
-        source, parts, plan = o.get("from"), ph["parts"], ph["plan"]; h = plan["heads"][0]; own = part in OWN and elephant(ph)
+        source, parts, plan = o.get("from"), ph["parts"], ph["plan"]; h = (plan["heads"] or [{}])[0]; own = part in OWN and elephant(ph)          # a body without a head can still have a shell
         if o.get("on") is False:
             need(ph, part, "remove")
             if part == "shell" and plan["trunk"]["part"] == "trunk_turtle":

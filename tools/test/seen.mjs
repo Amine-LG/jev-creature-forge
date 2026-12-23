@@ -75,9 +75,10 @@ export function asked(ph) {
 
 // What is worn, on the painted creature. Its own pixels are counted from the front (what hangs on the back: from the best side), and along its
 // outline each pixel is held against the one a little further out: the share of the outline where the two differ clearly (OKLab, .10) is its
-// contrast. A growth such as moss counts; single hairs, which are drawn as thin cards, do not. The light of the page is not part of it.
+// contrast. A growth such as moss counts; single hairs, which are drawn as thin cards, do not. Against empty space
+// an outline is always clear. The light of the page is not part of it.
 const CLEAR = .10, OUTLINE = .4, AWAY = 4, lab = ([r, g, b]) => { const l = Math.cbrt(.4122 * r + .5363 * g + .0515 * b), m = Math.cbrt(.2119 * r + .6807 * g + .1074 * b), s = Math.cbrt(.0883 * r + .2817 * g + .6300 * b); return [.2105 * l + .7936 * m - .0041 * s, 1.978 * l - 2.4286 * m + .4506 * s, .0259 * l + .7828 * m - .8087 * s]; };
-const EMPTY = lab([.22, .22, .24]), light = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+const light = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
 export async function wearing(ph) {
   const list = ph.worn || []; if (!list.length) return [];
   const m = await modelOf(ph, { size: 512 }), tris = [], of = [], paint = [], { pos, tri, uv } = m.skin, C = m.map.color, W = m.map.size, names = list.map(w => w.shape || w.id);
@@ -88,7 +89,7 @@ export async function wearing(ph) {
     for (let i = 0; i < e.tri.length; i += 3) { const [a, b, c] = [e.tri[i], e.tri[i + 1], e.tri[i + 2]]; add(e.pos, a, b, c, who, [0, 1, 2].map(k => (e.color[a * 3 + k] + e.color[b * 3 + k] + e.color[c * 3 + k]) / 3)); }
   }
   const frame = frameOf(tris), look = v => { const { ids } = draw(tris, v, frame); return list.map((_, w) => { let n = 0, edge = 0, clear = 0; const own = i => ids[i] >= 0 && of[ids[i]] === w;
-    for (let y = AWAY; y < RES - AWAY; y++) for (let x = AWAY; x < RES - AWAY; x++) { const i = y * RES + x; if (!own(i)) continue; n++; for (const s of [1, -1, RES, -RES]) { if (own(i + s)) continue; const o = i + s * AWAY; if (own(o)) continue; const p = paint[ids[i]], q = ids[o] < 0 ? EMPTY : paint[ids[o]]; edge++; if (Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) >= CLEAR) clear++; } }
+    for (let y = AWAY; y < RES - AWAY; y++) for (let x = AWAY; x < RES - AWAY; x++) { const i = y * RES + x; if (!own(i)) continue; n++; for (const s of [1, -1, RES, -RES]) { if (own(i + s)) continue; const o = i + s * AWAY; if (own(o)) continue; edge++; if (ids[o] < 0) { clear++; continue; } const p = paint[ids[i]], q = paint[ids[o]]; if (Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) >= CLEAR) clear++; } }
     return { pixels: n, contrast: edge ? clear / edge : 0 }; }); }, front = look(VIEWS.front), rest = list.some(w => w.at === 'back') ? ['quarter', 'side', 'behind'].map(k => look(VIEWS[k])) : [];
   return list.map((w, i) => { const r = w.at === 'back' ? [front, ...rest].map(v => v[i]).sort((a, b) => b.pixels - a.pixels)[0] : front[i]; return { name: names[i], pixels: r.pixels, contrast: Math.round(r.contrast * 100) / 100, seen: r.pixels >= LEAST.worn && r.contrast >= OUTLINE }; });
 }

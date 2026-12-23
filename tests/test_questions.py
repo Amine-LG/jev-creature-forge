@@ -219,3 +219,11 @@ def test_front_legs_become_arms_when_an_animal_stands_up():
     from backend.phenotype import build
     tiger = dict(kind="real", meant="yes", group_1="cats", animal_1="tiger", stance="Upright on two legs"); made = compile(told("a tiger standing upright", **tiger)[0]); plan = build(made["genome"], made["decisions"])["plan"]
     assert plan["trunk"]["part"].startswith("bust_") and [l["role"] for l in plan["limbs"]].count("leg") == 1 and plan["trunk"].get("arms")
+
+
+def test_legs_that_the_words_name_are_not_dressed_away():
+    from backend import library as L
+    from backend.questions import garment
+    offered = lambda said: set(garment(3, True, {"description": "x", "answers": {"speaks_legs": {said: 1}}, "asked": {"speaks_legs": {"options": {}, "level": 1}}}, L.load())["outfit"]["options"])
+    assert offered("yes") & {"robe", "gown", "long_coat"} == set() and "vest" in offered("yes") and "tee" in offered("yes")
+    assert {"robe", "gown", "long_coat", "tee"} <= offered("unsaid") and "vest" not in offered("unsaid")

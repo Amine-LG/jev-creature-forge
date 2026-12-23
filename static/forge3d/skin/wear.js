@@ -77,6 +77,8 @@ function seat(M, k, { sink = .4, min = .84 } = {}) {
   let R = clamp(pct(round, .985) * 1.04, min * W, k * 1.3 * W);
   if (M.others.some(e => e.locks)) R *= 1.05;                    // over the hair as well
   if (high.length) { R = Math.min(R, k * .66 * W); mid = add(mid, F, Math.min(0, Math.min(...high.map(e => dot(sub(e.at, mid), F) - e.r * .6)) - R * sz * .95)); }
+  // Behind the eyes, but never further back than the head goes: most of the hat rests on it.
+  if (high.length) { const rear = pct(skull.map(at).filter(p => p[1] > top - 1.1 * W).map(p => dot(sub(p, mid), F)), .02); mid = add(mid, F, Math.max(0, rear + .8 * R * sz)); }
   const block = p => { const q = rel(p); if (q.y > top - .25 * W) R = Math.min(R, Math.max(min * W, Math.hypot(q.x, q.z / sz) * .92)); };
   for (const e of M.others) if (e.pos && !e.locks && /horn|antler|crest|feeler|lamp|head/.test(e.part || e.name || '')) for (let i = 0; i < e.pos.length; i += 9) block([e.pos[i], e.pos[i + 1], e.pos[i + 2]]);
   // Tipped as the head slopes under its edge.
@@ -249,7 +251,7 @@ const SHAPES = {
     return [{ mesh: cloth, gloss: .45, two: true, part: 'arms', joint: h.bone }, { name: 'frame', mesh: metal, mat: 1, part: 'arms', joint: h.bone }, { name: 'grip', mesh: wood, gloss: .5, part: 'arms', joint: h.bone }];
   },
   lantern(M, c, t, make) {
-    const h = hand(M, 1); if (!h) return []; const S = h.size, w = .045 * S, H = .085 * S, iron = make(), glow = make(), O = add(h.at, h.away || h.out, h.away ? w : h.wide * .5 + w * .8), y = Math.max(H + .06 * S, h.at[1] - .06 * S), mid = [O[0], y - H * .55, O[2]], f = frame(mid, UP, M.X);
+    const h = hand(M, 1); if (!h) return []; const S = h.size, w = .045 * S, H = .085 * S, iron = make(), glow = make(); if (h.rest) h.at = add(h.at, UP, 1.1 * H + .06 * S); const O = add(h.at, h.away || h.out, h.rest ? 0 : h.away ? w : h.wide * .5 + w * .8), y = Math.max(H + .06 * S, h.at[1] - .06 * S), mid = [O[0], y - H * .55, O[2]], f = frame(mid, UP, M.X);
     tube(iron, each(21, i => add(add([mid[0], h.at[1] - .012 * S, mid[2]], M.X, Math.cos(i / 20 * TAU) * .016 * S), UP, Math.sin(i / 20 * TAU) * .022 * S)), .004 * S, c, { sides: 7 });
     tube(iron, [[mid[0], h.at[1] - .03 * S, mid[2]], [mid[0], mid[1] + H * .8, mid[2]]], .004 * S, c, { sides: 7 });
     lathe(iron, f, [[w * .25, H * .86], [w * .4, H * .8], [w * 1.25, H * .54], [w * 1.25, H * .48], [w * .9, H * .48]], c, { sides: 6 }); lathe(iron, f, [[w * 1.15, -H * .5], [w * 1.2, -H * .4], [w * .9, -H * .34]], c, { sides: 6 });
@@ -259,8 +261,8 @@ const SHAPES = {
   },
   briefcase(M, c, t, make) {
     const h = hand(M, -1); if (!h) return []; const S = h.size, wide = .1 * S, high = .072 * S, thin = .027 * S, leather = make(), brass = make();
-    let O = add(h.at, h.out, h.wide * .3); O = [O[0], Math.max(high + .004 * S, h.at[1] - .05 * S - high), O[2]];
-    for (let k = 0; k < 14; k++) { const hit = [-1, 0, 1].some(a => [-1, 0, 1].some(b => { const p = add(add(add(O, M.F, a * wide * .85), UP, b * high * .8), h.out, -thin); return len(sub(M.clear(p, .002 * S), p)) > 1e-5; })); if (!hit) break; O = add(O, h.away || h.out, .012 * S); }
+    let O = add(h.at, h.out, h.wide * .3); O = [O[0], h.rest ? h.rest + .97 * high : Math.max(high + .004 * S, h.at[1] - .05 * S - high), O[2]];
+    for (let k = 0; k < 14; k++) { const hit = [-1, 0, 1].some(a => [-1, 0, 1].some(b => { const p = add(add(add(O, M.F, a * wide * .85), UP, b * high * .8), h.out, -thin); return len(sub(M.clear(p, .002 * S), p)) > 1e-5; })); if (!hit || h.rest) break; O = add(O, h.away || h.out, .012 * S); }
     const f = frame(O, h.out, M.F);
     lathe(leather, f, [[.86, -thin], [.97, -thin * .7], [1, -thin * .3], [1, thin * .3], [.97, thin * .7], [.86, thin]], c, { sides: 56, sx: wide, sz: high, n: 7 });
     for (const y of [-.02, .02]) tube(leather, each(57, i => ring(f, 1.005, y * thin * 12, i / 56 * TAU, wide, high, 7)), .0024 * S, dark(c, .45), { sides: 5, up: h.out });
@@ -339,13 +341,13 @@ function neckline(M) {
   };
   const outward = u => unit(add(mul(front, Math.cos(u)), side, Math.sin(u))), reach = (s, u) => { const f = ((u / TAU) % 1 + 1) % 1 * BINS, k = Math.floor(f) % BINS; return s.rad[k] + (s.rad[(k + 1) % BINS] - s.rad[k]) * (f - Math.floor(f)); };
   const surface = (t, u) => { const s = section(t); return add(s.p0, outward(u), reach(s, u)); };
-  const girth = section(.3).mid, size = clamp(girth * .85, .3 * W, .6 * W), trunk = M.named(/^(neck\d|chest|spine\d|pelvis|scapula\.[LR])$/);
+  const girth = section(.3).mid, size = clamp(girth * .85, .3 * W, .6 * W), trunk = M.named(M.body.scheme === 'ring' ? /^(neck\d|chest|spine\d|pelvis|scapula\.[LR]|arm#\d+\.[0-4])$/ : /^(neck\d|chest|spine\d|pelvis|scapula\.[LR])$/);          // the roots of arms in a ring are its lap
   // Down the front of the body from `p`, never inside it; where the body draws back the thing hangs straight.
   // Under a neck that is carried forward (four legs) the breast lies behind the throat: there it lies on the neck, mane and breast, and ends with them.
   const c1 = B('chest') || B('spine2'), p1 = B('pelvis') || B('spine1'), level = !!c1 && !!p1 && c1 !== p1 && unit(sub(c1.tail, p1.head))[1] < .6;
   const hang = (p, long, gap) => { let z = dot(p, F); if (level) { let n = 12; while (n > 5 && M.front(add(p, UP, -long * n / 12), Math.max(.18 * W, long / 18), j => trunk[dom[j]]) === null) n--; long *= n / 12; } const back = level ? .1 : .02; return each(13, i => { const y = Math.max(.02, p[1] - long * i / 12), q = add(p, UP, y - p[1]), r = Math.max(.18 * W, long / 18), f = Math.max(M.front(q, r, j => trunk[dom[j]]) ?? -1e9, M.fore(q, r) ?? -1e9); z = Math.max(f + gap, z - long * back); return i ? add(q, F, z - dot(q, F)) : p; }); };
   // A closed line round the neck that lies on the skin: where the slice is wider than the neck under it, it is drawn in.
-  const loop = (t, gap) => { const s = section(t), pts = each(48, i => { const u = i / 48 * TAU; let r = reach(s, u) + gap; for (let k = 0; k < 24; k++) { const p = add(s.p0, outward(u), r * .965), q = M.clear(p, gap * .8); if (len(sub(q, p)) > 1e-5 || !M.nearest(p, 2)) break; r *= .965; } return add(s.p0, outward(u), r); }); const l = smoothed(pts, 3); return [...l, l[0]]; };
+  const loop = (t, gap) => { const s = section(M.body.scheme === 'ring' ? .4 + t * .5 : t), pts = each(48, i => { const u = i / 48 * TAU; let r = reach(s, u) + gap; for (let k = 0; k < 24; k++) { const p = add(s.p0, outward(u), r * .965), q = M.clear(p, gap * .8); if (len(sub(q, p)) > 1e-5 || !M.nearest(p, 2)) break; r *= .965; } return add(s.p0, outward(u), r); }); const l = smoothed(pts, 3); return [...l, l[0]]; };
   const c0 = B('chest') || B('spine2'), p0 = B('pelvis') || B('spine1'), chest = c0 && p0 ? Math.max(.1 * body.height, len(sub(a, p0.head))) : W * 3;
   // Where something under the chin is seen: on the front of the neck, or below the jaw, the beak or the snout that hangs before it, and
   // always outside a beard and a collar. high and wide: how far the thing reaches up and to each side.
@@ -368,7 +370,11 @@ function mouth(M) {
 }
 // The hand that holds things: its place, the way away from the body, and the bone it moves with.
 function hand(M, prefer) {
-  const arms = M.body.arms || [], a = arms.find(q => !q.soft && q.side === prefer) || arms.find(q => q.side === prefer) || arms[0]; if (!a) return mouth(M);
+  const arms = M.body.arms || [], a = arms.find(q => !q.soft && q.side === prefer) || arms.find(q => q.side === prefer) || arms[0];
+  if (!a && M.body.scheme === 'ring') {          // of arms in a ring the front one on that side holds it, close to the body
+    const front = (M.body.legs || []).filter(q => q.soft && q.front && q.side === prefer).sort((p, q) => q.at - p.at)[0]; if (front) { const bone = front.bones[Math.floor(front.bones.length * .55)], b = M.body.bones[bone], out = unit([b.head[0] - M.body.bones[0].head[0], 0, b.head[2] - M.body.bones[0].head[2]]); let rest = -1e9; for (let i = 0; i < M.body.count; i++) if (M.dom[i] === bone) rest = Math.max(rest, M.at(i)[1]); if (rest > -1e9) return { at: [b.head[0], rest, b.head[2]], rest, bone, out, away: UP, wide: 0, size: .8 * M.body.height }; }
+  }
+  if (!a) return mouth(M);
   const bone = a.bones[a.bones.length - 1], b = M.body.bones[bone]; let c = [0, 0, 0], n = 0; for (let i = 0; i < M.body.count; i++) if (M.dom[i] === bone) { c = add(c, M.at(i)); n++; }
   c = n > 8 ? mul(c, 1 / n) : mix(b.head, b.tail, .5); let wide = 0; for (let i = 0; i < M.body.count; i += 3) if (M.dom[i] === bone) wide = Math.max(wide, Math.abs(dot(sub(M.at(i), c), M.X)));
   const out = mul(M.X, Math.sign(dot(sub(c, M.body.bones[0].head), M.X)) || prefer);
@@ -377,7 +383,7 @@ function hand(M, prefer) {
 
 // list: [{ shape, color, trim }]. others: the parts grown on the body, to stay outside of. make(): an empty mesh.
 export function wearables(body, list, others, make) {
-  const M = measure(body, others), out = [];
+  const M = measure(body, others.filter(Boolean)), out = [];          // a body without a head leaves gaps in the list
   for (const item of list || []) {
     const build = SHAPES[item.shape]; if (!build) continue;
     for (const q of build(M, item.color || INK, item.trim || GOLD, make)) {

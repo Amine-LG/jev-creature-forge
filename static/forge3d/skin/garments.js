@@ -36,8 +36,9 @@ export function garments(body, ph, make) {
   const collar = p => who ? .30 * neckLong - dot(throat, sub(p, neck.head)) : dot(spine, sub(neck.head, p)) + .1 * neckLong;
   const hipline = p => dot(spine, sub(p, hips.head));
   // --- the upper piece -------------------------------------------------------------------------------------------------
+  const out = !(plan.back || []).some(b => b.kind === 'shell');          // a snail's house, plates and needles come out through the cloth; it lies over a flat shell
   const top = i => {
-    const p = at(i); if (tail[i] > .4) return -1;
+    const p = at(i); if (tail[i] > .4 || out && body.grown?.[i] === 3) return -1;
     for (const q of arms) if (q.on[i] > .5) { if (!cloth.sleeve) return (.5 - q.on[i]) * .2 * k; const s = along(q.pts, p), up_ = len(sub(q.pts[1], q.pts[0])), wrist = up_ + len(sub(q.pts[2], q.pts[1])); return Math.min(collar(p), (cloth.sleeve < .5 ? up_ * cloth.sleeve * 2 : up_ + (wrist - up_) * (cloth.sleeve * 2 - 1) * .93) - s); }
     if (head[i] > .5) return Math.min(-.001, collar(p));
     let v = Math.min(collar(p), hipline(p) + (who ? (cloth.plates ? -.05 : .012) : -.01) * k);
@@ -101,8 +102,9 @@ export function garments(body, ph, make) {
     for (let j = 0; j < (cloth.buttons || 0); j++) { const y = chest - .035 * H - (chest - .035 * H - waist) * j / cloth.buttons, z = front(y, middle[0]); if (z !== null) knob(buttons, [middle[0], y, z + t + .002 * H], .0065 * H, cloth.collar ? [.85, .6, .2] : shade(main, .35)); }
     const b = piece('buttons', buttons, 'body', { gloss: .7, mat: cloth.collar ? 2 : 0 }); if (b) bindTo(b, solid);
     if (cloth.apron) {
-      const from = chest - .075 * H, to = Math.max(foot + .1 * H, waist - (waist - foot) * .5), wide = Math.abs((round(waist, 48, .02 * H)[0] || .08 * H)) * .9, rows = [], col = worn.trim || [.55, .5, .4]; let held = -9;
-      for (let l = 0; l <= 16; l++) { const u = l / 16, y = from + (to - from) * u, half = y > waist ? wide * .55 : wide * (1 + .15 * smooth(0, 1, (waist - y) / (waist - to))); const zs = each(13, i => front(y, middle[0] + (i / 6 - 1) * half)); const most = Math.max(...zs.filter(z => z !== null), held - .004 * H); held = most;
+      const from = chest - .075 * H, to = Math.max(foot + .1 * H, waist - (waist - foot) * .5), wide = Math.abs((round(waist, 48, .02 * H)[0] || .08 * H)) * .9, rows = [], col = worn.trim || [.55, .5, .4]; const at = each(17, l => { const y = from + (to - from) * l / 16, half = y > waist ? wide * .55 : wide * (1 + .15 * smooth(0, 1, (waist - y) / (waist - to))); return { y, half, zs: each(13, i => front(y, middle[0] + (i / 6 - 1) * half)) }; }), first = at.map(q => q.zs.filter(z => z !== null)).find(q => q.length);
+      let held = first ? Math.max(...first) : middle[2] + wide;          // where nothing lies behind the first row it starts as far out as the next one that touches the body
+      for (const { y, half, zs } of at) { const most = Math.max(...zs.filter(z => z !== null), held - .004 * H); held = most;
         rows.push(zs.map((z, i) => [middle[0] + (i / 6 - 1) * half, y, (z === null ? most : Math.max(z, most - .035 * H * Math.abs(i / 6 - 1))) + t * 1.8])); }
       const m = make(); m.loft(rows, (v, w) => weave(col, rows[Math.round(v * 16)][Math.round(w * 13) % 13]), { closed: false }); const e = piece('apron', m, 'body', { gloss: .05, mat: 0 }); if (e) bindTo(e, solid);
       const straps = make(); for (const s of [0, 12]) straps.sweep([rows[0][s], [rows[0][s][0] * .7, chest, rows[0][s][2] - .02 * H], [middle[0] + (s ? 1 : -1) * .025 * H, chest + .012 * H, neck.head[2]]], () => [.006 * H, .003 * H], () => shade(col, .7), { sides: 8 }); for (const l of [rows.findIndex(r => r[0][1] < waist)]) { const r = round(waist, 48, .02 * H), pts = r.map((v, a) => [middle[0] + Math.cos(a / 48 * TAU) * (v + t * 1.6), waist, middle[2] + Math.sin(a / 48 * TAU) * (v + t * 1.6)]); if (l >= 0) straps.sweep([...pts, pts[0]], () => [.008 * H, .003 * H], () => shade(col, .7), { sides: 8, up: [0, 1, 0] }); }

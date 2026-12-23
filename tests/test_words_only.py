@@ -26,7 +26,8 @@ def alone(text: str) -> dict: return creature(judged(text, Reading(text).reply))
     ("a wolf that flies", ["grey_wolf"], set(), {}),
     ("Monday morning, but it has legs", [], {"legs"}, {}),
     ("a big red dragon with bat wings", [], {"wings", "coat"}, {}),
-    ("the last bouncer at the end of the universe", [], set(), {}),
+    ("the last bouncer at the end of the universe", ["human"], set(), {}),
+    ("a toad with the wings of a duck", ["common_frog", "mallard"], {"wings"}, {"wings": "mallard"}),
 ])
 def test_what_code_alone_reads(text, animals, parts, owner):
     r = Reading(text); assert (r.animals, set(r.parts), r.owner) == (animals, parts, owner)
@@ -44,7 +45,7 @@ def test_the_words_it_reads_show_in_the_creature():
 
 
 def test_without_a_word_it_knows_the_body_is_one_plain_one():
-    one, two = alone("the last bouncer at the end of the universe"), alone("something people fear")
+    one, two = alone("the smell of rain on a hot street"), alone("something people fear")
     assert not Reading("something people fear").found and body(one["phenotype"]) == body(two["phenotype"])
     plan = one["phenotype"]["plan"]; assert not (one["phenotype"].get("parts") or {}).get("horns") and not (one["phenotype"].get("parts") or {}).get("wings") and plan["heads"]
 

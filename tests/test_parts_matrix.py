@@ -80,7 +80,7 @@ def part_at(path: tuple, before: dict, after: dict) -> str:
     if key in {"nose", "tusks"}: return {"nose": "trunk"}.get(key, key)
     if key == "back" and {json.dumps(b, sort_keys=True) for b in before["plan"]["back"] if b["kind"] not in WORDS} == {json.dumps(b, sort_keys=True) for b in after["plan"]["back"] if b["kind"] not in WORDS}: return "shell"
     if key == "back": return "back" if any(b["kind"] != "sail" for w in (before, after) for b in w["plan"]["back"]) else "fin"
-    return {"ring": "legs", "stand": "legs", "swims": "legs", "swim": "legs", "float": "legs", "fins": "fin", "relief": "coat"}[key]
+    return {"face": "head", "ring": "legs", "stand": "legs", "swims": "legs", "swim": "legs", "float": "legs", "fins": "fin", "relief": "coat"}[key]
 
 
 INSIDE = {"head": {"trunk", "tusks", "head", "muzzle", "eyes", "ears", "beak"}, "muzzle": {"muzzle", "beak"}, "neck": {"neck", "mane"}, "mane": {"mane", "neck"}, "body": {"body", "belly", "back", "shell"}, "legs": {"legs", "feet", "limbs"}, "arms": {"arms", "limbs"}, "feet": {"feet"}, "tail": {"tail"}, "beak": {"beak", "muzzle"}, "fin": {"fin", "limbs"}, "eyes": {"eyes"}}

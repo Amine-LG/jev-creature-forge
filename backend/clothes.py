@@ -82,7 +82,7 @@ def don(ph: dict, o: dict) -> tuple[str, str | None]:
 NEAR = .30
 DARK = .36          # below this lightness a garment is dark, and keeps being dark
 # What lies behind a thing at each place, as regions of the coat. The rest of the skin behind it is what else is worn there.
-BEHIND = {"head": ("forehead",), "eyes": ("eyering", "bridge", "cheek", "muzzle"), "lip": ("muzzle", "chin"), "neck": ("throat", "ruff", "belly", "flank"), "waist": ("flank", "belly", "leg_upper"), "back": ("saddle", "flank")}
+BEHIND = {"head": ("forehead",), "eyes": ("eyering", "bridge", "cheek", "muzzle"), "lip": ("muzzle", "chin"), "neck": ("throat", "ruff", "belly", "flank"), "waist": ("flank", "belly", "leg_upper"), "back": ("saddle", "flank"), "hand": ("flank", "leg_upper")}
 FACE = {"head", "eyes", "lip"}
 
 
@@ -95,13 +95,15 @@ def seen(c: list[float]) -> tuple[float, float, float]:
 def apart(a: list[float], b: list[float]) -> float: return sum((x - y) ** 2 for x, y in zip(seen(a), seen(b))) ** .5
 
 
-def distinct(colour: list[float], under: list[list[float]], was: tuple | None = None) -> tuple[list[float], str | None]:
+def distinct(colour: list[float], under: list[list[float]], was: tuple | None = None, enough: float = NEAR) -> tuple[list[float], str | None]:
     """This colour, or the nearest shade of it that nothing behind it swallows. A shade it had before an edit (`was`: the colour, its shade, the word for it) stays while it can still be seen."""
     least = lambda c: min((apart(c, u) for u in under), default=1)
-    if was and was[0] == colour and least(was[1]) >= .6 * NEAR: return was[1], was[2]
-    if least(colour) >= NEAR: return colour, None
-    shades = [([x * .22 for x in colour], "darker"), ([min(1, x * 2.2) for x in colour], "brighter"), ([x + (1 - x) * .30 for x in colour], "paler"), ([x + (1 - x) * .55 for x in colour], "paler"), ([x + (1 - x) * .85 for x in colour], "paler"), ([x * .06 for x in colour], "darker")]
-    shade = next((q for q in shades if least(q[0]) >= NEAR), None) or max(shades, key=lambda q: least(q[0]))
+    if was and was[0] == colour and least(was[1]) >= .6 * enough: return was[1], was[2]
+    if least(colour) >= enough: return colour, None
+    true = [([x * .22 for x in colour], "darker"), ([min(1, x * 2.2) for x in colour], "brighter"), ([x * min(4.5, 1 / max(*colour, .01)) for x in colour], "brighter")]; mixed = lambda t: ([x + (1 - x) * t for x in colour], "paler")
+    best = lambda rows: max(rows, key=lambda q: least(q[0])); first = lambda rows, share=1.0: next((q for q in rows if least(q[0]) >= share * enough), None)
+    # Its own colour, lighter or darker, comes first. Mixed with white it fades, and nearly white or nearly black it is lost: those come last.
+    shade = first(true) or first([best([(colour, None), *true])], .75) or first([mixed(.30), mixed(.55)]) or first([best([*true, mixed(.30), mixed(.55)])], .5) or best([*true, mixed(.55), mixed(.85), ([x * .06 for x in colour], "darker")])
     return ([round(x, 5) for x in shade[0]], shade[1]) if least(shade[0]) > least(colour) + .03 else (colour, None)
 
 
@@ -115,6 +117,8 @@ def stand_out(ph: dict, said: set[str], was: dict | None = None) -> dict:
     plan = ph.get("plan") or {}; heads = plan.get("heads") or []; other = (ph.get("second") or {}).get("coat"); face = other if other and heads and heads[0].get("owner") else ph["coat"]; body = other if other and (person(plan) or plan.get("trunk") or {}).get("owner") else ph["coat"]
     skin = lambda coat, names: [coat[r][:3] for r in names if len(coat.get(r) or []) >= 3]; cloth = ph.get("clothes")
     tell = lambda part, text: ph["why"].setdefault(part, []).append({"text": text, "kind": "code", "gene": None})
+    if cloth and cloth.get("parts") and was.get("clothes") and was["clothes"][0] == cloth["color"]:          # one piece of it was coloured by hand: the rest keeps the shade it had
+        chosen["clothes"] = was["clothes"]; ph["clothes"] = cloth = {**cloth, "color": was["clothes"][1]}
     if cloth and "clothes" not in said and not cloth.get("parts"):
         under = skin(body, ("flank", "leg_upper", "throat")); near = lambda c: min((apart(c, u) for u in under), default=1)
         if seen(cloth["color"])[0] < DARK and near(cloth["color"]) < NEAR:          # black on black stays black: charcoal, drawn round by a lighter hem and with a sheen, never a light grey
@@ -123,11 +127,13 @@ def stand_out(ph: dict, said: set[str], was: dict | None = None) -> dict:
         if way: ph["clothes"] = cloth = {**cloth, "color": shade}; tell("body", f"Its clothes are {way} than first chosen, so that they show against its skin")
     for i, w in enumerate(worn := ph.get("worn") or []):
         entry, at = load()["worn"][w["id"]], w["at"]
-        if at == "hand" or w["id"] in said or entry.get("keeps"): continue
+        if w["id"] in said or entry.get("keeps"): continue
         under = skin(face if at in FACE else body, BEHIND[at])
-        if at not in FACE and cloth: under = [cloth["color"], *(skin(body, ("throat",)) if entry.get("high") else [])]          # `high`: it sits at the throat, above a collar
+        if at == "hand": under += [cloth["color"]] if cloth else []          # it hangs before the legs and the body
+        elif at not in FACE and cloth: under = [cloth["color"], *(skin(body, ("throat",)) if entry.get("high") else [])]          # `high`: it sits at the throat, above a collar
         under += [ph[k]["color"] for k in ("beard",) if at in {"neck", "lip"} and ph.get(k)]
-        shade, way = distinct(w["color"], under, was.get(w["id"])); chosen[w["id"]] = (w["color"], shade, way)
+        shade, way = distinct(w["color"], under, was.get(w["id"]), .6 * NEAR if at == "hand" else NEAR)          # in the hand it is seen mostly against the open
+        chosen[w["id"]] = (w["color"], shade, way)
         if way: worn[i] = {**w, "color": shade}; name = what_it_is(w["id"], load()["worn"]); tell("head", f"Its {name} {'are' if name.endswith('s') else 'is'} {way} than {w['colour'].replace('_', ' ')}, so that {'they show' if name.endswith('s') else 'it shows'} against what is behind")
     return chosen
 

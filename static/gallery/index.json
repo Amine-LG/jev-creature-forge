@@ -1,4 +1,12 @@
 [
+ {"id": "ready-hailgrim", "file": "hailgrim.json", "prompt": "the last bouncer at the end of the universe", "name": "Hailgrim", "picture": "/static/gallery/hailgrim-small.webp"},
+ {"id": "ready-coral-the-second-best", "file": "coral-the-second-best.json", "prompt": "a landlord from the bottom of the ocean", "name": "Coral the Second-Best", "picture": "/static/gallery/coral-the-second-best-small.webp"},
+ {"id": "ready-crumbkin", "file": "crumbkin.json", "prompt": "the king of leftovers", "name": "Crumbkin", "picture": "/static/gallery/crumbkin-small.webp"},
+ {"id": "ready-bracken-the-unhurried", "file": "bracken-the-unhurried.json", "prompt": "a dinosaur with a very important meeting", "name": "Bracken the Unhurried", "picture": "/static/gallery/bracken-the-unhurried-small.webp"},
+ {"id": "ready-old-gull", "file": "old-gull.json", "prompt": "a wizard whose spells only work on Tuesdays", "name": "Old Gull", "picture": "/static/gallery/old-gull-small.webp"},
+ {"id": "ready-old-moss", "file": "old-moss.json", "prompt": "a swamp creature applying for an office job", "name": "Old Moss", "picture": "/static/gallery/old-moss-small.webp"},
+ {"id": "ready-pompomfang", "file": "pompomfang.json", "prompt": "a vampire who faints at the sight of blood", "name": "Pompomfang", "picture": "/static/gallery/pompomfang-small.webp"},
+ {"id": "ready-hollowgrim", "file": "hollowgrim.json", "prompt": "a knight who is afraid of butterflies", "name": "Hollowgrim", "picture": "/static/gallery/hollowgrim-small.webp"},
  {"id": "ready-mossbear", "file": "mossbear.json", "prompt": "A sleepy bear so old that moss grows on it", "name": "Moss the Unhurried", "picture": "/static/gallery/mossbear-small.jpg"},
  {"id": "ready-redpanda", "file": "redpanda.json", "prompt": "A red panda who is far too proud of its tail", "name": "Muffinkin", "picture": "/static/gallery/redpanda-small.jpg"},
  {"id": "ready-dragon", "file": "dragon.json", "prompt": "A small red dragon that is afraid of fire", "name": "Cinderkin", "picture": "/static/gallery/dragon-small.jpg"},
