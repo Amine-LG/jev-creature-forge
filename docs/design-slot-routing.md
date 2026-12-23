@@ -1,3 +1,5 @@
+*History: a design note for the first version. The routing and fields it describes are not how new creatures are made now: see [architecture-map.md](architecture-map.md).*
+
 # Design note: schema revision 2
 
 1. Keep the genome flat and add four shared slot fields: head, body, limbs, appendages.

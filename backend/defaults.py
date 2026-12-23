@@ -1,6 +1,6 @@
 """A creature from any answers, without a call, and the default answers of the proof runs (tests/proof).
 
-A default is "the words do not say it" or "none" where a question has such an option, and else its first option.
+A default is "the words do not say it", "none" or "nothing" where a question has such an option, and else its first option.
 These answers never look at the words. What code can do with the words alone is words_only.py.
 """
 from __future__ import annotations
@@ -10,7 +10,7 @@ from .compile import compile
 from .forge import card_of
 from .phenotype import build
 
-NEUTRAL = (Q.UNSAID, Q.NONE)                            # the neutral option where a question has one
+NEUTRAL = (Q.UNSAID, Q.NONE, Q.NOTHING)                            # the neutral option where a question has one
 REFUSED = {("kind", Q.NOTHING)}                         # a default never says that this is no creature
 
 

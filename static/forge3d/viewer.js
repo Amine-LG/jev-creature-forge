@@ -10,8 +10,15 @@ import { mannerOf } from './motion.js';
 import { Follow, HOME, TAN, area, axes, corners, frame, need, posed } from './frame.js';
 const nap = ms => new Promise(r => setTimeout(r, ms)), PLAIN = { high: [.16, .15, .13], low: [.34, .31, .27], ground: [.38, .34, .28] };          // for the blink of an eye before the first scenery is there
 const V3 = (a, k) => a.map(v => v * k), add = (a, b) => a.map((v, i) => v + b[i]), sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => V3(a, 1 / (Math.hypot(...a) || 1)), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const IDLE = 16, LONG = 150;      // seconds: breathing after the last touch, and a walk or dance nobody watches
+// Where a part would grow that the creature does not have yet: that is what glows while it is being made.
+const HOST = { horns: 'head', ears: 'head', tusks: 'head', trunk: 'head', beak: 'head', mane: 'neck', wings: 'back', fin: 'back', shell: 'back', arms: 'body', tail: 'body' };
+const IDLE = 16;      // seconds of breathing after the last touch; a walk or a dance goes on until somebody ends it (a hidden tab rests)
 
+// One triangle into a sheet of pixels, row by row; a sliver still leaves its nearest pixels.
+function stamp(bits, W, H, a, b, c, px) {
+  const ax = a[0] / px, ay = a[1] / px, bx = b[0] / px, by = b[1] / px, cx = c[0] / px, cy = c[1] / px, y0 = Math.max(0, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(H - 1, Math.floor(Math.max(ay, by, cy)));
+  for (let y = y0; y <= y1; y++) { let lo = 1e9, hi = -1e9; const v = Math.min(Math.max(y + .5, Math.min(ay, by, cy)), Math.max(ay, by, cy)), cut = (px, py, qx, qy) => { if (py > v === qy > v && py !== v && qy !== v) return; const x = py === qy ? px : px + (qx - px) * (v - py) / (qy - py); if (x < lo) lo = x; if (x > hi) hi = x; }; cut(ax, ay, bx, by); cut(bx, by, cx, cy); cut(cx, cy, ax, ay); const x1 = Math.min(W - 1, Math.floor(hi)); for (let x = Math.max(0, Math.floor(lo)), o = y * W; x <= x1; x++) bits[o + x] = 0xff000000; }
+}
 export class Viewer {
   constructor(canvas, { onPart = null } = {}) {
     this.canvas = canvas; this.onPart = onPart; this.view = { ...HOME, shift: [0, 0] }; this.stats = { fps: 0, ms: 0, sharp: 0, scale: 1 }; this.level = null; this.costs = new Map(); this.ears = new Map(); this.back = 'full'; this.follow = new Follow(); this.goal = null; this.off = []; this.times = []; this.air = PLAIN; this.job = 0; this.playing = 'rest'; this.turnedAt = -1e9; this.touchedAt = 0; this.last = 0; this.calm = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -41,7 +48,7 @@ export class Viewer {
     this.matcher.onerror = () => { this.matcher = null; if (!c.ready) here(); }; this.matcher.onmessage = ({ data }) => { if (this.change !== c || c.ready) return; data.error ? here() : c.take(data.found); }; this.matcher.postMessage({ job: c.job() });
   }
   // A soft light on these parts while the answer to an edit is awaited.
-  glow(parts) { if (!this.model) return; if (!parts || !parts.length) { if (!this.glowing) return; this.high?.glow(null); this.actor.dim(); this.glowing = null; this.touch(); this.wake(); return; } this.settle(); this.actor.light([].concat(parts)); this.glowing = { from: performance.now(), parts: [].concat(parts) }; this.touch(); this.wake(); }
+  glow(parts) { if (!this.model) return; if (!parts || !parts.length) { if (!this.glowing) return; this.high?.glow(null); this.actor.dim(); this.glowing = null; this.touch(); this.wake(); return; } this.settle(); this.actor.light([].concat(parts)); if (!this.actor.lit?.length) this.actor.light([].concat(parts).map(p => HOST[p] || p)); this.glowing = { from: performance.now(), parts: [].concat(parts) }; this.touch(); this.wake(); }
   play(mode, { style } = {}) { this.playing = ['walk', 'dance'].includes(mode) ? mode : 'rest'; this.style = style; this.begin(this.motion); if (this.change) this.begin(this.other.motion); this.touch(); this.wake(); }
   // How finely everything is made and drawn. The creature is built again from the same description, never judged again. The old picture
   // lives on until the new one is ready, then they change places. Resolves when it is on screen. A newer choice drops the one that is
@@ -177,7 +184,7 @@ export class Viewer {
     const c = ctx.canvas, W = c.width * over, H = c.height * over, cam = this.lens(W, H), s = this.actor.soft; s.size(W, H); for (const _ of s.frame(cam)); const q = this.change; if (q && q.start) { const o = this.other.soft; o.size(W, H); for (const _ of o.frame(cam)); mix(o.rgba, s.rgba, W * H, q.colour); if (over < 2) feather(o.rgba, W, H); this.shown(ctx, cam, over > 1, o); } else { if (over < 2 && s.skin) feather(s.rgba, W, H); this.shown(ctx, cam, over > 1, s); }
   }
   shown(ctx, cam, half, soft = this.actor.soft) { if (this.floor) this.floor.travel = this.motion?.travel || 0; soft.present(ctx, cam, this.air, this.floor, half, performance.now() / 1000); if (this.glowing) this.halo(ctx, cam); }
-  draw(k = this.dpr(), over = 1) { this.drawn = !!this.model; if (this.high?.on && this.model) return this.drawHigh(); const t = performance.now(); this.size(k); this.paint(over); this.stats.ms = performance.now() - t; this.stats.scale = k; this.stats.over = over; }
+  draw(k = this.dpr(), over = 1) { this.drawn = !!this.model; if (this.high?.on && this.model) { this.drawHigh(); return this.ring(); } const t = performance.now(); this.size(k); this.paint(over); this.stats.ms = performance.now() - t; this.stats.scale = k; this.stats.over = over; this.ring(); }
   // How finely to draw. Every fineness remembers what it cost lately; the best one that fits the time is taken.
   // At rest that is the full picture with smooth edges, a dozen times a second; in a turn or a dance it is as fine as speed allows.
   levels() { const top = Math.min(LEVELS[drawn()].scales[0], this.dpr()), list = top < 1.3 ? [[top, 2]] : []; for (const k of [top, ...LEVELS[drawn()].scales]) if (k <= top && !list.some(l => l[0] === k && l[1] === 1)) list.push([k, 1]); return list; }
@@ -185,6 +192,27 @@ export class Viewer {
     const now = performance.now(), area = l => (l[0] * l[1]) ** 2, id = l => l.join(), known = this.costs.get(this.level && id(this.level)), list = this.levels(); for (const l of list) { const c = this.costs.get(id(l)), guess = known ? Math.max(4, 5 + (known.ms - 5) * area(l) / area(this.level)) : 4 + 14 * area(l), ms = c && now - c.at < 5000 ? c.ms : c ? Math.min(c.ms, guess) : guess; if (ms <= budget * (this.level && id(l) === id(this.level) ? 1.12 : .9) || l[0] <= least && l[1] < 2) return l; } return list.at(-1);
   }
   spent(l, ms) { const id = l.join(), c = this.costs.get(id); this.costs.set(id, { ms: c ? c.ms + (ms - c.ms) * .25 : ms, at: performance.now() }); }
+  // The chosen part is outlined, white inside black, so that it shows on a black, a white and a golden body alike and in every quality.
+  // The outline has a sheet of its own over both renderers: the part's triangles as the camera sees them, grown, with the part cut out.
+  ring() {
+    const lit = this.glowing && !this.change && this.model ? this.actor.lit : null; let c = this.edge;
+    if (!lit) { if (c && c.width > 1) c.width = c.height = 1; return; }
+    if (!c) { c = this.edge = document.createElement('canvas'); c.className = 'chosen'; c.setAttribute('aria-hidden', 'true'); this.canvas.after(c); this.sheets = [document.createElement('canvas'), document.createElement('canvas')]; this.off.push(() => c.remove()); }
+    if (this.high && c.compareDocumentPosition(this.high.canvas) & Node.DOCUMENT_POSITION_FOLLOWING) this.high.canvas.after(c);          // the outline lies on top of both pictures
+    const o = this.canvas, px = Math.min(2, this.dpr()), W = Math.max(1, Math.round(o.clientWidth * px)), H = Math.max(1, Math.round(o.clientHeight * px)), [mask, white] = this.sheets;
+    c.style.cssText = `position:absolute;pointer-events:none;left:${o.offsetLeft}px;top:${o.offsetTop}px;width:${o.clientWidth}px;height:${o.clientHeight}px;`; for (const s of [c, mask, white]) if (s.width !== W || s.height !== H) { s.width = W; s.height = H; }
+    if (this.high?.on) this.actor.pose(0);
+    const cam = this.lens(W, H), at = (P, i) => { const x = P[i] - cam.eye[0], y = P[i + 1] - cam.eye[1], z = P[i + 2] - cam.eye[2], w = -(x * cam.Z[0] + y * cam.Z[1] + z * cam.Z[2]), k = cam.focal / w; return w < .05 ? null : [cam.cx + (x * cam.X[0] + y * cam.X[1] + z * cam.X[2]) * k, cam.cy - (x * cam.Y[0] + y * cam.Y[1] + z * cam.Y[2]) * k, k]; };
+    // Filled with plain arithmetic: a browser needs half a minute for one path of forty thousand pieces.
+    const g = mask.getContext('2d'), w1 = Math.ceil(W / px), h1 = Math.ceil(H / px); if (this.stencil?.width !== w1 || this.stencil.height !== h1) { this.stencil = new ImageData(w1, h1); this.small = Object.assign(document.createElement('canvas'), { width: w1, height: h1 }); } const bits = new Uint32Array(this.stencil.data.buffer); bits.fill(0); let x0 = W, x9 = 0, y0 = H, y9 = 0;
+    for (const { m, w } of lit) { if (m.kind === 'hair') continue; const seen = []; for (let t = 0; t < m.tri.length; t += 3) { const i = m.tri[t], j = m.tri[t + 1], k = m.tri[t + 2]; if (w[i] + w[j] + w[k] < 1.5) continue; const a = seen[i] ??= at(m.out, i * 3), b = seen[j] ??= at(m.out, j * 3), d = seen[k] ??= at(m.out, k * 3); if (!a || !b || !d) continue; stamp(bits, w1, h1, a, b, d, px); for (const q of [a, b, d]) { if (q[0] < x0) x0 = q[0]; if (q[0] > x9) x9 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y9) y9 = q[1]; } } }
+    this.small.getContext('2d').putImageData(this.stencil, 0, 0); g.clearRect(0, 0, W, H); g.fillStyle = '#000'; g.drawImage(this.small, 0, 0, w1 * px, h1 * px); g.beginPath();
+    if (this.glowing.parts.some(p => p === 'eyes' || p === 'all')) for (const { e } of this.actor.eyes) { const a = at(e.at, 0); if (a) { const r = e.r * a[2] * 1.15; x0 = Math.min(x0, a[0] - r); x9 = Math.max(x9, a[0] + r); y0 = Math.min(y0, a[1] - r); y9 = Math.max(y9, a[1] + r); g.moveTo(a[0] + e.r * a[2] * 1.15, a[1]); g.arc(a[0], a[1], e.r * a[2] * 1.15, 0, Math.PI * 2); } } g.fill();
+    // Only the piece of the picture around the part is worked on.
+    const top = c.getContext('2d'), mid = white.getContext('2d'), rim = Math.ceil(7 * px); top.clearRect(0, 0, W, H); x0 = Math.max(0, Math.floor(x0) - rim); y0 = Math.max(0, Math.floor(y0) - rim); const bw = Math.min(W, Math.ceil(x9) + rim) - x0, bh = Math.min(H, Math.ceil(y9) + rim) - y0; if (bw < 1 || bh < 1) return;
+    const grown = (into, by, colour) => { into.globalCompositeOperation = 'source-over'; into.clearRect(x0, y0, bw, bh); for (let n = 0; n < 8; n++) into.drawImage(mask, x0, y0, bw, bh, x0 + Math.cos(n * Math.PI / 4) * by, y0 + Math.sin(n * Math.PI / 4) * by, bw, bh); into.globalCompositeOperation = 'source-in'; into.fillStyle = colour; into.fillRect(x0, y0, bw, bh); into.globalCompositeOperation = 'source-over'; };
+    grown(top, 4.6 * px, 'rgba(10,12,6,.85)'); grown(mid, 2.4 * px, '#fff'); top.drawImage(white, x0, y0, bw, bh, x0, y0, bw, bh); top.globalCompositeOperation = 'destination-out'; top.drawImage(mask, x0, y0, bw, bh, x0, y0, bw, bh); top.globalCompositeOperation = 'source-over';
+  }
   halo(ctx, cam) { const l = this.actor.lamp; if (!l) return; const p = sub(l.at, cam.eye), w = -dot(p, cam.Z); if (w < .1) return; const W = ctx.canvas.width / (cam.cx * 2), x = (cam.cx + dot(p, cam.X) * cam.focal / w) * W, y = (cam.cy - dot(p, cam.Y) * cam.focal / w) * W, r = clamp(l.r * 2.4, .10, .55) * cam.focal / w * W, k = this.pulse || 0, g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,186,110,${.30 * k})`); g.addColorStop(.5, `rgba(255,160,80,${.13 * k})`); g.addColorStop(1, 'rgba(255,150,70,0)'); ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.restore(); }
 
   // --- Time -------------------------------------------------------------------------------------------------------------
@@ -195,7 +223,7 @@ export class Viewer {
   // A change that is still under way jumps to its end.
   settle() { const c = this.change; if (!c) return; this.change = null; if (this.glowing && !c.start) { this.actor.dim(); this.glowing = null; } c.end(); [this.actor, this.other] = [this.other, this.actor]; this.other.drop(); this.frameFrom(c.cam[1]); this.floor = shadowOf(this.actor); }
   tick(now) {
-    this.ticket = 0; const a = this.actor; if (!a.model) { this.draw(); return; } const turning = performance.now() - this.turnedAt < 170, idle = (performance.now() - this.touchedAt) / 1000, m = this.motion; if (idle > (this.playing === 'rest' ? IDLE : LONG) && !this.glowing) { m.settle = true; if (this.playing !== 'rest') this.play_ended(); } if (this.calm && this.playing === 'rest') m.settle = true;
+    this.ticket = 0; const a = this.actor; if (!a.model) { this.draw(); return; } const turning = performance.now() - this.turnedAt < 170, idle = (performance.now() - this.touchedAt) / 1000, m = this.motion; if (idle > IDLE && this.playing === 'rest' && !this.glowing) m.settle = true; if (this.calm && this.playing === 'rest') m.settle = true;
     const alive = this.change || this.glide || this.goal || this.glowing || m.busy || !this.follow.still; if (!alive && !turning) { if (performance.now() - this.turnedAt < 200) { this.next(); return; } this.rested(); return; }
     // Breathing needs few pictures but fine ones; steps, dances and a changing shape need about thirty; a turn as many as there can be.
     const brisk = this.change?.start || this.playing !== 'rest' || m.brisk, frozen = turning && !brisk && !this.high?.on, every = this.high?.on ? turning || brisk ? 0 : 30 : turning ? 0 : brisk ? 27 : 75; if (this.last && now - this.last < every) { this.next(); return; }
@@ -203,7 +231,6 @@ export class Viewer {
     this.last = now; if (alive || turning) this.travel(Math.min(.12, gap / 1000)); if (alive && !frozen) this.live(Math.min(.12, gap / 1000)); this.stats.pose = performance.now() - t0; this.draw(...l); if (!this.change) this.spent(l, performance.now() - t0); this.next();
   }
   next() { if (!this.ticket) this.ticket = requestAnimationFrame(t => this.tick(t)); }
-  play_ended() { this.playing = 'rest'; this.begin(this.motion); this.onPlay?.('rest'); }
   live(dt) {
     const a = this.actor, c = this.change; const card = this.high?.on; if (card) a.motion.update(dt); else a.pose(dt); if (this.glowing) { const t = (performance.now() - this.glowing.from) / 1000; this.pulse = Math.min(1, t * 2.5) * (.62 + .38 * Math.sin(t * 3.6 - 1.2)); if (card) this.high.glow(this.glowing.parts, this.pulse); else a.pulse(this.pulse); }
     if (c) { if (!c.ready && c.steps) { const t = performance.now(); while (!c.steps.next().done && performance.now() - t < 20); } if (!c.ready) { /* not yet */ } else if (!c.start) { c.start = performance.now(); this.actor.dim(); this.glowing = null; this.other.pose(0); c.shape(); } else { this.other.pose(dt); c.at = Math.min(1, (performance.now() - c.start) / 1000 / (this.calm ? .3 : c.time)); c.shape(); const k = c.at * c.at * (3 - 2 * c.at); this.frameFrom(c.cam[0], c.cam[1], k); if (c.at >= 1) this.settle(); } }

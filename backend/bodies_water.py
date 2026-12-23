@@ -39,7 +39,7 @@ def shape(plan: dict, a, state: dict) -> None:
     if form(whose("skin")) in SMOOTH and a["surface"] == "scales" and not a.said("surface"): a.g["surface"] = "skin"; a.why["coat"] = []; a.because("coat", "Bare smooth skin: this kind of fish shows no scales", "species_like" if natural else "owner_skin")
     if first["part"] == "head_jelly" and not a.said("eye_count"): plan["eyes"]["count"] = 0; a.why["eyes"] = []; a.because("eyes", "No eyes: only light-sensing dots along the rim", "species_like" if natural else "owner_head")
     body, tail = form(whose("torso")), form(whose("tail"))
-    if body and body not in {"crab", "lobster"} and plan.get("ring") and not a.said("leg_count"): plan.pop("ring"); plan["limbs"] = []             # a squid carries its arms at its mouth, not under its body
+    if body and not FORMS.get(body, {}).get("legs") and plan.get("ring") and not a.said("leg_count"): plan.pop("ring"); plan["limbs"] = []             # a squid carries its arms at its mouth, not under its body
     upper = plan.get("rise") or plan.get("ring") or plan["trunk"]["part"].split("_")[0] == "bust"
     if tail and tail != body and (t := FORMS[tail].get("tail")) and t.get("fin") and plan.get("tail") and plan["tail"].get("fin"): plan["tail"].update(fin=t["fin"], fan=round(1.15 * t.get("fan", .8), 3))
     if not body or upper: hang(first); return

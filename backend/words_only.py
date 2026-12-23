@@ -23,7 +23,7 @@ def forms(word: str) -> list[str]:
     """The word, and what it may be the plural of."""
     cut = [word[:-3] + "y"] if word.endswith("ies") else []
     cut += [word[:-3] + "f"] if word.endswith("ves") else []
-    cut += [word[:-2]] if word.endswith("es") else []
+    cut += [word[:-2]] if re.search(r"(s|x|z|ch|sh|o)es$", word) else []          # "foxes", never "hates"
     return [word, *cut, *([word[:-1]] if word.endswith("s") else [])]
 
 
@@ -60,7 +60,14 @@ class Reading:
         self.numbers: dict[int, str] = {}       # which number of the sentence: the part it counts
         self.many: set[str] = set()
         self.half = False
-        self._read(description.lower().replace("'s", " ").replace("’s", " "))
+        text = description.lower().replace("’", "'"); lib = self.lib["worn"]
+        # What it wears or holds, by the name of the thing. The longest name counts: "bow tie" is no "tie".
+        called = {**{str(row.get("name") or k).replace("_", " "): k for k, row in lib.items()}, **WORDS["worn"]}
+        self.worn: list[str] = []
+        for name in sorted(called, key=len, reverse=True):
+            if re.search(rf"\b{re.escape(name)}\b", text):
+                self.worn.append(called[name]); text = re.sub(rf"\b{re.escape(name)}\b", " ", text) if called[name] in lib else text
+        self._read(text.replace("'s", " "))
 
     # --- reading -------------------------------------------------------------------------------------------------
 
@@ -130,6 +137,8 @@ class Reading:
                     self.owner[part] = last_animal[0]
                 self._part(part, pending, word); owned.append(part); last_part = (part, i + 1)
             elif looks:
+                if word in WORDS["stones"]:                        # "jade" says a material and its colour
+                    pending.setdefault("colour", []).append(WORDS["stones"][word])
                 if last_part and set(tokens[last_part[1]:i]) & {"is", "are"}:          # "its tail is blue"
                     self.parts[last_part[0]][looks[0]] = looks[1]
                 else:
@@ -165,7 +174,7 @@ class Reading:
     @property
     def found(self) -> bool:
         """Whether any word of the sentence means something to code."""
-        return bool(self.animals or self.parts or any(self.whole.values()) or self.other or self.numbers)
+        return bool(self.animals or self.parts or any(self.whole.values()) or self.other or self.numbers or self.worn)
 
     # --- answering ---------------------------------------------------------------------------------------------
 
@@ -182,6 +191,8 @@ class Reading:
         head, _, rest = key.partition("_"); region = row["region"]; ordinal = {n: a for n, a in zip(Q.ANIMALS, self.animals)}
         first = lambda kind: (self.whole.get(kind) or [None])[0]
         about = self.parts.get(rest, {}); nth = int(rest) - 1 if rest.isdigit() else None
+        if head == "worn" or key == "outfit":
+            return next((w for w in self.worn if w in row["options"]), Q.NOTHING)
         if key == "kind":
             return Q.BEING if not self.animals else Q.REAL if len(self.animals) == 1 else Q.MIXTURE
         if key == "meant":
@@ -262,7 +273,7 @@ class Reading:
 
 # --- the two creatures ---------------------------------------------------------------------------------------------
 
-BUILD = ("plan", "cover", "material", "pattern", "head_cover", "glass")          # how a body is built and what it is made of
+BUILD = ("plan", "cover", "material", "pattern", "head_cover", "glass", "worn", "clothes")          # how a body is built, what it is made of and what it wears
 SEEN = (*BUILD, "coat", "second", "ink", "eye", "parts", "looks")               # all that a picture shows
 
 

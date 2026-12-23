@@ -59,7 +59,7 @@ EDITS = {
     "shirt-wolf": ("wolf", "it wears a red shirt", None, "p.get('clothes') and p['clothes']['color'][0] > p['clothes']['color'][1]"),
     "four-arms": ("mermaid", "two more arms", None, "have(p,'arms') == 4"),
     "neck-owl": ("owl-octopus", "with a neck like a giraffe", None, "measure(p,'neck') > 1.5"),
-    "crown": ("wolf", "put a crown on its head", None, "p['parts']['horns']['kind'] == 'crown' and r['note']"),
+    "crown": ("wolf", "put a crown on its head", None, "p['worn'][0]['id'] == 'crown' and r['note']"),
     "teeth": ("wolf", "huge fangs", None, "there(p,'tusks') and r['note']"),
     "old-snow": ("griffin", "an ancient one, up in the snowy mountains", None, "p['habitat'] == 'snow' and r['genome']['life_stage'] == 'old'"),
     "already": ("wolf", "give it four legs", None, "not r['changes'] and 'already' in r['note']"),

@@ -99,13 +99,20 @@ def allowed(case: dict, before: dict) -> set[str]:
 @pytest.mark.parametrize("case", cases(), ids=lambda c: c["id"])
 def test_an_order_changes_its_own_part_and_nothing_else(case):
     before, _ = creature(case["base"]); after, report = creature(case["base"], case["orders"]); row, part = report[-1], case["part"]; assert valid(case["orders"])
-    old, new = ({p: v for p, v in leaves(x) if p[0] not in {"why", "explain", "manner", "ratings", "name"}} for x in (before, after)); changed = {p for p in {*old, *new} if old.get(p) != new.get(p)}
+    old, new = ({p: v for p, v in leaves(x) if p[0] not in {"why", "explain", "manner", "ratings", "name"}} for x in (before, after)); worn = worn_by_the_arms(before)
+    changed = {p for p in {*old, *new} if old.get(p) != new.get(p) and not (p[:3] == ("looks", "arms", "coat") and p not in old and new.get(p) == worn.get(p[3:]))}
     if not row["done"]:
         assert not changed and row["note"].strip().endswith((".", "?")) and len(row["note"]) < 160; return
     assert changed, "said it was done, but nothing is different"
     if part == "coat": return
     if part in {"legs", "feet"} and beside(before) and not beside(after): assert "side fins made room" in row["note"]              # what goes for it is said
     fine = allowed(case, before) | (CLOSEST.get((part, case["action"]), set()) if row["note"] else set()) | (GROWN.get(part, set()) if not there(before, part) else set()); assert {part_at(p, before, after) for p in changed} <= fine, sorted((part_at(p, before, after), p) for p in changed if part_at(p, before, after) not in fine)[:8]
+
+
+def worn_by_the_arms(ph: dict) -> dict:
+    """The colours the arms show before the change. Rows of their own that say exactly this are not a change: they keep the arms as they were."""
+    rows = ph["second"]["coat"] if ph["second"] and ph["plan"].get("rise") else ph["coat"]
+    return {p: v for p, v in leaves(rows)}
 
 
 @pytest.mark.parametrize("base", BASES)

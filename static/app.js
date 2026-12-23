@@ -20,6 +20,7 @@ import { creatures } from './ui/creature.js';
 import { sound } from './sound/index.js';
 import { paid, paidLine, session, sessionLine } from './ui/money.js';
 import { mountVersus } from './ui/versus.js';
+import { mountLayers } from './ui/layers.js';
 
 const $ = id => document.getElementById(id), asked = new URLSearchParams(location.search), mock = asked.get('mock'), dev = asked.get('dev') === '1';
 // ?mock=1 stands in for everything, ?mock=view keeps the real server and replaces only the 3D part.
@@ -31,7 +32,7 @@ const undo = []; let job = null, viewer = null, retry = null, tap = null, move =
 // Nothing is built and nothing heavy is loaded before you choose something. Then each module loads once. A failed load is tried again on the next use.
 const once = load => { let p; return () => p ??= load().catch(e => { p = null; throw e; }); };
 const maker = once(() => import(from + 'maker.js'));
-const screen = once(async () => { const { Viewer } = await import(from + 'viewer.js'); viewer = new Viewer($('creature'), { onPart: (part, at) => touch(part, at ? [at.x, at.y] : tap) }); viewer.onPlay = now => { move = now; sync(); }; room.viewer = viewer; sound.connect(viewer); viewer.on?.('quality', q => { if (q.loading !== undefined) choices.loading(q.loading, q.words); else if (q.level) fell(q); }); viewer.background?.(prefs.get().background); room.measure(); level(); return viewer; });
+const screen = once(async () => { const { Viewer } = await import(from + 'viewer.js'); viewer = new Viewer($('creature'), { onPart: (part, at) => touch(part, at ? [at.x, at.y] : tap) }); room.viewer = viewer; sound.connect(viewer); viewer.on?.('quality', q => { if (q.loading !== undefined) choices.loading(q.loading, q.words); else if (q.level) fell(q); }); viewer.background?.(prefs.get().background); room.measure(); level(); return viewer; });
 
 // The music belongs to the dance. Whatever ends the dance ends the music in the same moment.
 function quiet() { if (move === 'dance') { move = 'rest'; viewer?.play?.('rest'); $('dances').hidden = true; for (const b of $('moves').children) b.setAttribute('aria-pressed', String(b.dataset.move === move)); } sound.stop(); }
@@ -92,6 +93,17 @@ function shut() { if (document.body.dataset.tree !== 'on') return; delete docume
 function details(open) { $('tag').toggleAttribute('data-open', open); const b = $('more'); b.setAttribute('aria-expanded', String(open)); b.title = open ? 'Hide details' : 'Show details'; b.setAttribute('aria-label', b.title); fit($('name'), 0, innerWidth < 900 ? 84 : 190); room.measure(); }
 $('more').addEventListener('click', () => details(!$('tag').hasAttribute('data-open')));
 $('tree-close').addEventListener('click', shut);
+// What lies over the creature. Escape and the phone's back gesture close the one on top.
+const layers = mountLayers([
+  { open: () => $('tag').hasAttribute('data-open') && !$('more').hidden, close: () => details(false) },
+  { open: () => !$('menu').hidden, close: () => { menu.show(false); menu.button.focus(); } },
+  { open: () => panel.shown, close: () => panel.close() },
+  { open: () => behind.shown, close: () => behind.close() },
+  { open: () => behind.shown && $('how').dataset.view === 'raw', close: () => $('how').querySelector('.back')?.click() },
+  { open: () => document.body.dataset.tree === 'on', close: () => shut() },
+  { open: () => !!document.querySelector('.tl-ways:not([hidden])'), close: () => document.querySelector('.tl-back')?.click() },
+]);
+$('part-panel').querySelector('.pp-bare[aria-label="Close"]')?.setAttribute('aria-label', 'Back');
 const settings = new Settings({ known: (has, left) => { key = has; ask.key(has, left); }, saved: () => { settings.dialog.close(); retry?.(); } });
 if (mock === '1') (await import('./ui/mock/server.js')).install();
 
@@ -106,6 +118,9 @@ function sync() {
 // The last finished creature, exactly as it was. It is still in memory, so it returns at once.
 function back() { tree.stop(); room.tint(null); const gone = document.body.dataset.view === 'busy'; state.busy = false; state.stage = ''; viewer?.glow?.(null); if (state.model) { if (gone) { viewer.show(state.model); act(move); if (habitat()) viewer.place?.(habitat()); } view('ready'); } else { view('empty'); if (viewer) empty(); } sync(); }
 
+// The one live line: the newest answer in Jev's own question and choice, and for a change the part that is being built.
+function decided({ items = [] }) { const row = [...items].reverse().find(r => r.options?.length && r.winner != null), chosen = row && (row.options.find(o => o.key === row.winner)?.text ?? row.winner); return row ? `Jev: ${row.ask} ${chosen}` : ''; }
+function building(parts) { return parts?.length && parts.length < 3 && !parts.includes('all') && !parts.includes('coat') ? `Building the new ${parts.join(' and ').replaceAll('_', ' ')}` : 'Building the change'; }
 // Every way to get a creature runs through here. `work` returns { genome, decisions, phenotype, prompt, note }.
 // Without `parts` it is another creature and the plate empties; with them this one changes, there, where it stands.
 async function run(work, { at = performance.now(), first = 0, words = '', parts = null, seat = null, mode = 'edit', who = '', said = words, kind: how = parts ? 'edit' : words ? 'new' : 'open' } = {}) {
@@ -113,7 +128,7 @@ async function run(work, { at = performance.now(), first = 0, words = '', parts 
   const stage = i => { if (live()) { progress.stage(i); state.stage = $('progress-words').textContent; if (dev) report(); } }; if (document.body.dataset.view === 'busy' && same && viewer) viewer.show(state.model);
   retry = null; Object.assign(state, { busy: true, error: '', note: '', timings: t }); view(same ? 'changing' : 'busy'); if (how !== 'panel') panel.close(); if (how !== 'whatif') behind.close(); menu.show(false); coming = who; maker().then(m => m.warm?.()).catch(() => {}); screen().catch(() => {}); tree.stop(); room.tint(null); if (!same) sound.play('forming', { seconds: who ? 3 : 7 }); if (same) viewer?.glow?.(parts); else viewer?.leave(); progress.stage(first, true, !!who); state.stage = $('progress-words').textContent; sync(); if (asks) { room.measure(); tree.start(words, { change: same, free: same ? room.covered : room.hall }); } painted().then(() => mark('left'));
   try {
-    const heard = [], got = await work(signal, { onChoosing: () => stage(1), onLanded: d => { if (!live()) return; heard.push({ text: d.text, sure: d.sure }); }, onDecisions: e => { if (!live()) return; grown = true; tree.add(e); } }); if (!live()) return; mark('answers');
+    const heard = [], got = await work(signal, { onChoosing: () => stage(1), onLanded: d => { if (!live()) return; heard.push({ text: d.text, sure: d.sure }); }, onDecisions: e => { if (!live()) return; grown = true; tree.add(e); progress.tell(decided(e)); } }); if (!live()) return; mark('answers');
     if (got.totals && same) state.paid = paid('try', got.totals); if (got.none) { job = null; back(); say(got.none); return; }
     if (!got.phenotype?.plan) { job = null; back(); say('That body cannot be made yet. Try another animal.'); return; }
     const told = { explain: got.explain || got.phenotype.explain || null, alternatives: got.alternatives || [], decisions: got.decisions || [], landed: got.landed || (heard.length ? heard : same ? state.landed : []) }, moved = same && got.phenotype.habitat !== state.phenotype.habitat;
@@ -121,7 +136,7 @@ async function run(work, { at = performance.now(), first = 0, words = '', parts 
     if (asks && !grown && !same) tree.add({ type: 'decisions', items: fromDecisions(told.decisions) }); tree.forming(.3);      // a server that did not send them one by one
     if (same && got.changes?.length) { parts = [...new Set(got.changes.map(c => c.part).filter(Boolean))].flatMap(p => p === 'coat' || p === 'all' ? about('') : [p]); viewer?.glow?.(parts); }
     if (!same) room.tint(got.phenotype); let m = state.model; const redraw = !same || body(got.phenotype) !== body(state.phenotype);
-    if (redraw) m = await maker().then(b => b.make(got.phenotype, { signal, onStage: s => { if (!live()) return; mark(s); stage(s === 'skin' ? 3 : 2); tree.forming(s === 'skin' ? .85 : .6); } })).catch(plain('This one could not be built.')); if (!live()) return;
+    if (redraw) m = await maker().then(b => b.make(got.phenotype, { signal, onStage: s => { if (!live()) return; mark(s); stage(s === 'skin' ? 3 : 2); if (same) progress.tell(building(parts)); tree.forming(s === 'skin' ? .85 : .6); } })).catch(plain('This one could not be built.')); if (!live()) return;
     const v = await screen().catch(plain('The 3D view could not start.')); if (!live()) return; ask.creature(true, mode); if (!same) { undo.length = 0; if (!words) ask.shows(got.prompt); } else if (seat) ask.shows(got.prompt);      // the input settles first, so the picture is drawn once at its final size
     if (redraw) await grow(v, m, same, parts); if (!live()) return; choices.creature(got.phenotype); sound.creature(got.phenotype); if (redraw) room.paint(m, got.phenotype); if (same) sound.play('edit', { kind: kind(got.changes, words) }); else sound.play('reveal'); tree.finish(); sound.place(prefs.get().background === 'off' ? null : got.phenotype.habitat); if (!live()) return; if (same) undo.push(keep()); if (undo.length > 6) undo.shift(); v.glow?.(null); if (got.phenotype.habitat && (moved || !same)) v.place?.(got.phenotype.habitat);
     Object.assign(state, NONE, { busy: false, stage: '', prompt: got.prompt, genome: got.genome, phenotype: got.phenotype, model: m, ...told, tree: how === 'edit' ? state.tree : got.tree || (same ? state.tree : []), change: how === 'edit' || how === 'panel' ? changed(got, how === 'edit' ? words : '') : got.change || null, facts: spent(same && how !== 'open' ? state.facts : got.facts, got, t.answers), paid: paid(how, got.totals), raw: how === 'edit' ? [...(state.raw || []), ...(got.raw || [])] : got.raw || (same && how !== 'open' ? state.raw : null), ready: !!got.ready && !same, given: got.given || (same ? state.given : ''), id: seat?.id || (same && state.id) || fresh_id(), seat: seat || state.seat }); job = null; mark('shown'); view('ready'); progress.clear(); if (anew(got, words)) say(got.note || 'That reads like a whole new creature.', words); else if (got.note) say(got.note); else if (!same && !tapped()) say(key ? 'Tap any part to change it.' : 'Tap any part to see why it looks that way.'); if (!same) act(move);
@@ -186,7 +201,8 @@ function touch(part) {
 function goBack() { if (state.busy || !undo.length) return; quiet(); retry = null; const last = undo.pop(), was = { model: state.model, place: habitat() }; Object.assign(state, last, { error: '', note: '' }); if (state.paid) state.paid = { how: 'hand', cost: 0 }; progress.clear(); if (panel.shown) panel.refresh(state); if (behind.shown) behind.refresh(story()); sound.play('undo'); choices.creature(state.phenotype); if (was.model !== state.model) { grow(viewer, state.model, true, null); room.paint(state.model, state.phenotype); } if (was.place !== habitat()) viewer.place?.(habitat()); view('ready'); sync(); ask.dare(state.phenotype); onCreature('undo'); }
 document.addEventListener('pointerdown', e => { tap = [e.clientX, e.clientY]; }, true);
 document.addEventListener('keydown', e => {
-  if (e.defaultPrevented) return; if (e.key === 'Escape') { shut(); panel.close(); behind.close(); if (state.busy && !document.querySelector('dialog[open]')) $('stop').click(); }
+  if (e.defaultPrevented) return;
+  if (e.key === 'Escape' && !e.target.closest?.('dialog[open]')) { if (layers.back()) e.preventDefault(); else if (state.busy && !document.querySelector('dialog[open]')) $('stop').click(); }
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target === ask.field ? ask.typing : e.target.matches?.('input, textarea')) && !document.querySelector('dialog[open]')) { e.preventDefault(); goBack(); }
 });
 $('creature').addEventListener('keydown', e => { if (viewer?.key?.(e)) e.preventDefault(); else if (e.key === '0') viewer?.reset(); });

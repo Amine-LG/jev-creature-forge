@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-GRAVE = ("not on the back", "below the shoulders", "behind the back", "uneven", "tipped over", "not level", "behind the head", "not in the middle", "between the legs", "comes forward", "above the hips", "point backwards")
+GRAVE = ("out of proportion", "not on the back", "below the shoulders", "behind the back", "uneven", "tipped over", "not level", "behind the head", "not in the middle", "between the legs", "comes forward", "above the hips", "point backwards")
 
 
 @pytest.mark.parametrize("share", ["3/28", "17/28"])

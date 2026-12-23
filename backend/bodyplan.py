@@ -11,6 +11,7 @@ Every line of `why` says who decided it:
 """
 from __future__ import annotations
 
+from . import forms
 from .crosses import EARS, HUMAN, MIX, SPECIAL, body as anatomy_of, family
 from .schemes import LEAPERS, OWLS, hard_bodied, human_build, low_and_long, restage, sculpted_head
 from .species import NONE, families, library, measures
@@ -294,7 +295,7 @@ def design(genome: dict, decisions: list[dict] | None = None) -> tuple[dict, Ans
     if soft and legs + arms < 4: legs, arms = 8 if limb_trait.get("limbs") == "tentacle" else max(legs + arms, 6), 0
     elif soft: legs, arms = legs + arms, 0
     if limb_from and (limb_from.get("key") or a["limb_like"]) in LEAPERS and not soft and legs <= 4 and (legs == 2 or limb_from is not body_from and not a.said("leg_count")): state["leaps"] = True; legs, arms = 2, max(arms, 2)
-    swims = not legs and not soft and a["medium"] in {"deep_water", "shallow_water"} and a["movement"] != "slither"
+    swims = not legs and not soft and (a["medium"] in {"deep_water", "shallow_water"} or a["body_scheme"] == "swimmer") and a["movement"] != "slither"
     if not legs and not arms and not soft and not swims and not a.said("leg_count") and not natural and a["body_plan"] != "serpentine" and a["movement"] != "slither": legs = 4; note("legs", "It still has to carry itself over ground, so the trunk stands on four limbs", "contact", "code")
     if legs % 2: note("legs", f"{legs} legs were asked for; joints are built in pairs, so the body has {legs + 1}", "leg_count", "code"); legs += 1
     if arms and legs >= 4 and a["concept_type"] == "hybrid" and not a.said("arm_count") and not any(x and x["family"] in {"ape", "tailed_primate", "humanoid", "insect", "arachnid", "crustacean", "cephalopod"} for x in (body_from, head_from, limb_from)): arms = 0      # neither parent has free arms
@@ -383,5 +384,6 @@ def design(genome: dict, decisions: list[dict] | None = None) -> tuple[dict, Ans
         elif abs(much - 1) > .03: head["ears"] = {"scale": much, **{k: v for k, v in measures("heads")[whole].items() if k == "kind"}}; note("ears", f"{'Smaller' if much < 1 else 'Larger'} ears than others with this head", "owner_head" if a["concept_type"] == "hybrid" else "species_like")
     restage(plan, a, state); hard_bodied(plan, a, state); low_and_long(plan, a, state); [book.shape(plan, a, state) for book in BOOKS]; person(plan, a, state); leaping(plan, a, state); standing(plan, a, state); perched(plan, a, state); two_skins(plan, a, state)
     if plan["heads"][0]["part"] in {"head_human", "head_woman", "head_owl", "head_dinosaur", "head_arachnid", "head_serpent", "head_crocodile", "head_turtle", "head_elephant"} or plan["heads"][0]["part"] in {h for book in BOOKS for h in book.HEAD_SIZE}: whiskers = None
+    if head_from and a["owner_head"] not in {None, NONE, MIX} and (key := forms.of_animal(next((k for k, v in library().items() if v is head_from), None))) and plan["heads"]: forms.wear(plan, key)
     state.update(whiskers=whiskers, stinger=parts.get("stinger", False), soft=soft, natural=natural)
     return plan, a, state

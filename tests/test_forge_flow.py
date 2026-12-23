@@ -145,12 +145,10 @@ def test_an_invented_person_is_covered(jev, body, skin): covered(forged("someone
 
 
 def covered(ph: dict) -> None:
-    from backend.clothes import drawn
     from backend.revise import person
     if not person(ph["plan"]): return                                       # the builder gave it no person's trunk
     assert ph.get("clothes"), ph["plan"]["trunk"]
-    copy = lambda: json.loads(json.dumps(ph)); bare = {**copy(), "clothes": None}; other = drawn({**copy(), "clothes": {**ph["clothes"], "color": [.9, .1, .7]}}); rows = lambda p: [(p["second"] or p)["coat"][r] for r in ("flank", "saddle", "belly")] + [p["coat"][r] for r in ("flank", "saddle", "belly")]
-    assert rows(other) != rows(bare)                                        # and the cloth really is on it
+    assert ph["clothes"]["kind"] in L.load()["garments"] and ph["clothes"]["color"]      # a layer of its own, drawn by static/forge3d/skin/garments.js
 
 
 def test_animal_legs_start_slim_under_the_hips_of_a_person(jev):

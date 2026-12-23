@@ -10,7 +10,7 @@ const LOOK = {
   desert: { high: [92, 150, 200], low: [240, 220, 184], haze: [238, 214, 176], soil: [214, 172, 116], light: [1.10, 1.0, .84], sky: [.75, .88, 1.0], land: [.52, .36, .20], far: 'dunes', tint: [206, 160, 110], fog: 26, speck: 'dust' },
   forest: { high: [112, 146, 104], low: [204, 214, 164], haze: [154, 176, 128], soil: [98, 82, 50], light: [1.0, 1.02, .90], sky: [.55, .74, .45], land: [.18, .15, .08], far: 'trees', tint: [58, 84, 52], fog: 13, speck: 'motes' },
   snow: { high: [112, 146, 184], low: [222, 232, 242], haze: [210, 222, 234], soil: [226, 233, 243], light: [.96, 1.0, 1.08], sky: [.78, .88, 1.0], land: [.70, .76, .86], far: 'peaks', tint: [126, 150, 178], fog: 22, speck: 'snow' },
-  water: { high: [64, 170, 190], low: [22, 96, 128], haze: [20, 92, 124], soil: [98, 150, 142], pool: .45, light: [.74, 1.0, 1.10], sky: [.30, .75, .90], land: [.05, .20, .25], far: 'deep', tint: [10, 62, 92], fog: 9, speck: 'bubbles' },
+  water: { high: [64, 170, 190], low: [22, 96, 128], haze: [20, 92, 124], soil: [98, 150, 142], pool: .45, light: [.95, 1.0, 1.07], sky: [.30, .75, .90], land: [.05, .20, .25], far: 'deep', tint: [10, 62, 92], fog: 9, speck: 'bubbles' },
   cave: { high: [24, 26, 36], low: [66, 72, 92], haze: [62, 68, 88], soil: [104, 100, 106], pool: .75, light: [.90, .93, 1.05], sky: [.32, .40, .58], land: [.10, .10, .12], far: 'rock', tint: [58, 58, 68], fog: 10, speck: 'motes' },
   ruins: { high: [126, 156, 184], low: [238, 214, 178], haze: [218, 202, 172], soil: [150, 142, 116], light: [1.07, 1.0, .88], sky: [.80, .84, .90], land: [.32, .28, .20], far: 'hills', tint: [140, 144, 122], fog: 20, speck: 'motes' },
   volcano: { high: [30, 22, 28], low: [158, 72, 42], haze: [116, 60, 44], soil: [58, 51, 53], pool: .55, light: [1.12, .95, .85], sky: [.62, .34, .26], land: [.62, .20, .05], far: 'cone', tint: [44, 34, 38], fog: 15, speck: 'embers' },
@@ -18,7 +18,7 @@ const LOOK = {
 };
 export const known = h => typeof h === 'string' && h in LOOK;
 // What the painter needs to know: a colour cast for the creature, and the colours polished things mirror.
-export const lightOf = h => { const L = LOOK[h] || LOOK.studio; return { cast: L.light, sky: L.sky, ground: L.land, haze: L.haze, veil: { water: .10, swamp: .035, cave: .03 }[h] || .015 }; };
+export const lightOf = h => { const L = LOOK[h] || LOOK.studio; return { cast: L.light, sky: L.sky, ground: L.land, haze: L.haze, veil: { water: .07, swamp: .035, cave: .03 }[h] || .015 }; };
 
 const id = name => name + LEVELS[current()].props;          // a richer place is another place
 const PW = 1280, PH = 144, TOP = .40, BASE = -.05, GS = 512, SPAN = 6, places = new Map();

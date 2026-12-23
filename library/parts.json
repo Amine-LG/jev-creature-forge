@@ -8,7 +8,7 @@
  {"id": "ears", "looks": "ears", "region": "crown", "counted": false, "measure": "big"},
  {"id": "horns", "looks": "horns or antlers", "region": "crown", "counted": true, "measure": "big", "mixed": "possible"},
  {"id": "mane", "looks": "mane or the hair on its head", "region": null, "counted": false, "measure": "long"},
- {"id": "neck", "looks": "neck or throat", "region": null, "counted": false, "measure": "long"},
+ {"id": "neck", "looks": "neck or throat", "region": "neck", "counted": false, "measure": "long"},
  {"id": "body", "looks": "trunk, from chest to hips", "region": null, "counted": false, "measure": "long", "mixed": "needed"},
  {"id": "belly", "looks": "belly", "region": null, "counted": false, "measure": "big"},
  {"id": "arms", "looks": "arms, hands or tentacles, or the claws and pincers it grips with", "region": "arms", "counted": true, "measure": "long", "mixed": "possible"},

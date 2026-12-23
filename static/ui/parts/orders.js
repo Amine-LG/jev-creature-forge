@@ -1,6 +1,7 @@
 // A choice becomes one order in the creature's list of edits. The same kind of choice for the same part replaces the one before it.
 const TONES = new Set(['darker', 'lighter']), tone = o => o.do === 'paint' && TONES.has(o.value);
-const same = (a, b) => a.do === b.do && (a.part || '') === (b.part || '') && tone(a) === tone(b);
+const same = (a, b) => a.do === b.do && (a.part || '') === (b.part || '') && tone(a) === tone(b) && (a.do !== 'don' || a.value === b.value)
+  && (a.do !== 'hair' && a.do !== 'beard' || !a.value === !b.value);
 
 // edits: the creature's list, never changed itself. order: from /api/choices.
 export function withOrder(edits, order) {

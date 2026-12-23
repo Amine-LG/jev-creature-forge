@@ -49,6 +49,17 @@ def test_without_a_word_it_knows_the_body_is_one_plain_one():
     plan = one["phenotype"]["plan"]; assert not (one["phenotype"].get("parts") or {}).get("horns") and not (one["phenotype"].get("parts") or {}).get("wings") and plan["heads"]
 
 
+@pytest.mark.parametrize("text, worn", [("the smell of rain on a hot street", []), ("a toad king with a crystal crown", ["crown"]), ("a librarian who hates noise", []), ("an owl with a top hat and glasses", ["top_hat", "round_glasses"])])
+def test_it_wears_what_the_words_name_and_nothing_else(text, worn):
+    ph = creature(judged(text, Reading(text).reply))["phenotype"]
+    assert [w["id"] for w in ph.get("worn") or []] == worn
+    assert not creature(judged(text))["phenotype"].get("worn")          # nor do the default answers of the proof put on a hat
+
+
+def test_a_stone_with_a_name_is_a_material_and_a_colour():
+    jade = Reading("a praying mantis carved from jade"); assert (jade.whole["skin"], jade.whole["colour"]) == (["stone"], ["emerald"])
+
+
 def test_no_call_is_made_and_a_choice_by_hand_is_taken_back(jev):
     wolf = forged("a grey wolf", kind="real", meant=.95, group_1="dogs", animal_1="grey_wolf"); calls = len(Jev.calls); got = versus(wolf["genome"]["judged"])
     assert len(Jev.calls) == calls and got["prompt"] == "a grey wolf" and got["found"] and body(got["with"]) == body(wolf["phenotype"])
@@ -76,3 +87,13 @@ def test_no_creature_is_made_from_it():
             if isinstance(node, (ast.Import, ast.ImportFrom)): assert "words_only" not in f"{getattr(node, 'module', '')} {[a.name for a in node.names]}", name
     code = "import sys, backend.forge, backend.edits; assert 'backend.words_only' not in sys.modules"
     subprocess.run([sys.executable, "-c", code], cwd=ROOT, check=True, timeout=60)
+
+
+def test_code_alone_puts_on_only_what_the_words_name():
+    """A question about hats that no word answers is answered with nothing, not with the first hat on the list."""
+    from backend.defaults import creature, judged
+    from backend.words_only import Reading
+    worn = lambda text: [w["id"] for w in creature(judged(text, Reading(text).reply))["phenotype"].get("worn") or []]
+    assert worn("an opera singer who lives in a drain") == [] and worn("a red wolf") == []
+    assert worn("a wizard with a top hat") == ["top_hat"]
+    assert sorted(worn("a bear with a bow tie and glasses")) == ["bow_tie", "round_glasses"]

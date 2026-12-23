@@ -8,7 +8,6 @@ export class Menu {
     this.box = $('menu'); this.button = $('menu-button'); this.button.addEventListener('click', () => this.show(this.box.hidden)); $('menu-close').addEventListener('click', () => { this.show(false); this.button.focus(); });
     this.box.addEventListener('click', e => { if (e.target.closest('.acts button')) this.show(false); });
     document.addEventListener('pointerdown', e => { if (!e.target.closest('.tools')) this.show(false); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !this.box.hidden) { e.preventDefault(); this.show(false); this.button.focus(); } });
     for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
     $('places').replaceChildren(...Object.entries(PLACES).map(([key, name]) => { const b = el('button', name, { type: 'button' }); b.dataset.place = key; b.addEventListener('click', () => place(key)); return b; }));
   }

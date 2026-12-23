@@ -1,7 +1,7 @@
 // What colour the animal is at every point of its skin: regions, patterns, scars, the meeting of two animals, and the
 // look of each covering (fur, feathers, scales, stone, shell, bark, metal, skin). Ported from the old shaders.
 import { BLOCK, CELL, cells, clamp, fbm, hash, mix, pn, random, smooth } from './noise.js';
-import { KIND, NATURAL, PAINT, warm } from './matter.js';
+import { KIND, NATURAL, PAINT, kindOf, warm } from './matter.js';
 export const REGIONS = ['ear_in', 'ear_out', 'nose', 'lid', 'lip', 'bridge', 'muzzle', 'chin', 'browspot', 'cheek', 'eyering', 'forehead', 'tail', 'tail_tip', 'pad', 'paw', 'leg_lower', 'leg_upper', 'throat', 'ruff', 'nape', 'belly', 'saddle', 'flank'];
 export const PART_NAMES = ['head', 'muzzle', 'eyes', 'ears', 'neck', 'body', 'legs', 'feet', 'tail', 'coat', 'wings', 'horns', 'arms', 'belly', 'back', 'beak', 'fin', 'mane', 'shell', 'tusks', 'trunk'];
 const PART_OF = { ear_in: 'ears', ear_out: 'ears', nose: 'muzzle', lip: 'muzzle', bridge: 'muzzle', muzzle: 'muzzle', chin: 'muzzle', lid: 'eyes', eyering: 'eyes', browspot: 'eyes', cheek: 'head', forehead: 'head', tail: 'tail', tail_tip: 'tail', pad: 'feet', paw: 'feet', leg_lower: 'legs', leg_upper: 'legs', throat: 'neck', ruff: 'neck', nape: 'neck', belly: 'belly', saddle: 'back', flank: 'body' };
@@ -40,42 +40,27 @@ export function looksOf(ph, layer) {
   for (const l of list) if (l.cover === PAINT.energy && warm(l.color || ph.coat?.flank)) l.cover = PAINT.lava;
   return { list, of, plain: list.length === 1 && base.cover === null && !base.color && !base.over };
 }
+// Where the two skins meet. A part keeps its own material, and a head that is lent keeps its own skin: then the seam is a
+// few centimetres wide and stays at the neck. Two coats of one kind still run into each other as far as was asked.
+export function seam(ph) {
+  const { spread = .1, shift = 0 } = ph.second?.edge || {}, plan = ph.plan || {}, lent = !plan.rise && (plan.heads?.[0]?.owner || 0) !== (plan.trunk?.owner || 0), mixed = COVERS[ph.cover] !== COVERS[ph.second?.cover], clean = ph.clothes || mixed;
+  return { spread: clean ? Math.min(spread, .022) : spread, shift: lent ? Math.max(-.02, Math.min(.02, shift)) : shift };
+}
+function ramp({ count: n, tri }, rows, passes = 120, keep = .6) {
+  let A = new Float32Array(n * 9), B = new Float32Array(n * 9); for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) A[i * 9 + k] = rows[i * W + k];
+  const c = new Float32Array(n); for (const v of tri) c[v] += 2;
+  for (let pass = 0; pass < passes; pass++) { B.fill(0); for (let t = 0; t < tri.length; t += 3) for (let j = 0; j < 3; j++) { const a = tri[t + j] * 9, b = tri[t + (j + 1) % 3] * 9, d = tri[t + (j + 2) % 3] * 9; for (let k = 0; k < 9; k++) B[a + k] += A[b + k] + A[d + k]; } for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) B[i * 9 + k] = c[i] ? B[i * 9 + k] / c[i] : A[i * 9 + k]; [A, B] = [B, A]; }
+  const all = new Float64Array(9); for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) all[k] += A[i * 9 + k] / n;
+  for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) rows[i * W + k] = mix(all[k], A[i * 9 + k], keep);
+}
 // How much each corner belongs to each look. Smoothed, so a border has room to wander.
 function share(body, W0, K) { const n = body.count, tri = body.tri; let W = W0; for (let pass = 0; pass < 3; pass++) { const s = new Float32Array(n * K), c = new Float32Array(n); for (let t = 0; t < tri.length; t += 3) { const a = tri[t], b = tri[t + 1], d = tri[t + 2]; for (let k = 0; k < K; k++) { const m = W[a * K + k] + W[b * K + k] + W[d * K + k]; s[a * K + k] += m; s[b * K + k] += m; s[d * K + k] += m; } c[a] += 3; c[b] += 3; c[d] += 3; } for (let i = 0; i < n; i++) for (let k = 0; k < K; k++) s[i * K + k] = c[i] ? s[i * K + k] / c[i] : W[i * K + k]; W = s; } return W; }
 // Shell, plates and quills are horn, darker than the coat; tusks are ivory. Neither has hair or a pattern.
 function hard(row, o, g, s) { const sum = s + 26 * row[o + 9]; for (let k = 0; k < 3; k++) { const c = g === 4 ? [.70, .62, .46][k] : .45 * row[o + k] / sum + [.030, .022, .014][k]; row[o + k] = c * s; row[o + 3 + k] = Math.min(1, c * 1.5) * s; row[o + 6 + k] = c * .5 * s; } row[o + 9] = 0; row[o + 11] = .1 * s; }
-// Clothes are a plain shirt over what is below: a round collar, sleeves to the middle of the upper arm, a straight hem at the hips.
-// cloth: how far inside the shirt each corner lies; under: 1 where its bare skin shows, 2 where the trousers do, 3 where the animal below begins.
-const TOP = ['flank', 'saddle', 'belly'], BARE = ['leg_upper', 'leg_lower'];
-function shirt(body, ph) {
-  const plan = ph.plan || {}, who = [plan.rise, plan.trunk].find(t => /_(human|woman)$/.test(t?.part || '')), up = who && who === plan.rise ? '.up' : '', at = n => body.bones.find(b => b.name === n + up), hips = at('pelvis'), neck = at('neck1'); if (!ph.clothes || !who || !hips || !neck || !body.arms?.length) return null;      // a shirt is made for the trunk of a person; other bodies wear none
-  const n = body.count, P = body.pos, U = body.unit, k = U * (who.size || 1), H = body.height, shift = ph.second?.edge?.shift || 0, unit = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); }, less = (a, b) => a.map((v, i) => v - b[i]), dot = (a, x, y, z) => a[0] * x + a[1] * y + a[2] * z, spine = unit(less(neck.head, hips.head)), rise = less(neck.tail, neck.head), throat = unit(unit(rise).map((v, i) => v + 1.4 * spine[i])), long = Math.hypot(...rise), arms = body.arms.map(a => { const b = body.bones[a.bones[0]], d = less(b.tail, b.head); return { on: new Set(a.bones), low: new Set(a.bones.slice(1)), at: b.head, dir: unit(d), l: Math.hypot(...d) }; });
-  const cloth = new Float32Array(n), under = new Uint8Array(n);
-  for (let i = 0; i < n; i++) {
-    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], hem = dot(spine, x - hips.head[0], y - hips.head[1], z - hips.head[2]) + .035 * k, collar = .30 * long - dot(throat, x - neck.head[0], y - neck.head[1], z - neck.head[2]); let d = Math.min(hem, collar), limb = false;
-    for (const a of arms) { let w = 0, low = 0; for (let j = 0; j < 4; j++) { const b = body.joints[i * 4 + j], q = body.weights[i * 4 + j]; if (a.on.has(b)) w += q; if (a.low.has(b)) low += q; } if (w < .4) continue; limb = true; d = Math.min(collar, low > .5 ? -.05 * k : (.56 * a.l - dot(a.dir, x - a.at[0], y - a.at[1], z - a.at[2]))); }
-    const beast = body.kin ? (who.owner && ph.second ? -1 : 1) * (body.kin[i] / H + shift) : -9; if (!limb && beast > -1) d = Math.min(d, ((up ? .075 : .15) - beast) * H);
-    cloth[i] = d; under[i] = limb || collar < hem ? 1 : beast > -.14 ? hem < .03 * k ? 3 : 0 : 2;
-  }
-  return { cloth, under, own: !!who.owner && !!ph.second, k };
-}
-// Cloth hangs over the body: it does not show what lies beneath, and it stands off the skin.
-export function drape({ pos, normal, tri, count }, { cloth, k }) {
-  let P = pos; for (let pass = 0; pass < 6; pass++) { const s = new Float32Array(count * 3), c = new Uint16Array(count); for (let t = 0; t < tri.length; t += 3) for (let j = 0; j < 3; j++) { const a = tri[t + j]; if (cloth[a] <= 0) continue; const b = tri[t + (j + 1) % 3] * 3, d = tri[t + (j + 2) % 3] * 3, o = a * 3; for (let q = 0; q < 3; q++) s[o + q] += P[b + q] + P[d + q]; c[a] += 2; } const N = P.slice(); for (let i = 0; i < count; i++) if (c[i]) { const m = .6 * smooth(cloth[i], 0, .03 * k); for (let q = 0; q < 3; q++) N[i * 3 + q] = mix(P[i * 3 + q], s[i * 3 + q] / c[i], m); } P = N; }
-  if (P === pos) P = pos.slice(); for (let i = 0; i < count; i++) if (cloth[i] > 0) { const h = k * (.008 + .006 * (1 - smooth(cloth[i], 0, .16 * k))) * smooth(cloth[i], 0, .012 * k); for (let q = 0; q < 3; q++) P[i * 3 + q] += normal[i * 3 + q] * h; } return P;
-}
-// Plain woven cloth, s: how far from its edge. No shine; soft folds that deepen towards the hem, and a sewn border.
-export function woven(c, x, y, z, s) {
-  const a = pn(x * 7 + 3, y * 3.2, z * 7), fold = Math.abs(2 * pn(x * 11 + 2 * a, y * 3.6 + 5, z * 11) - 1), weave = Math.sin(x * 330 + z * 330) * Math.sin(y * 330), sewn = 1 - smooth(Math.abs(s - .013), .001, .003), border = 1 - smooth(s, .010, .015), k = (.70 + .36 * smooth(fold, 0, .5)) * (.90 + .16 * a) * (1 + .035 * weave) * (1 - .34 * sewn) * (1 + .07 * border); for (let q = 0; q < 3; q++) c[q] = mix(c[q], .3 * c[0] + .5 * c[1] + .2 * c[2], .10) * k;
-  return .010 * smooth(fold, 0, .6) + .0004 * weave + .0022 * border - .001 * sewn;
-}
 const ARMED = new Set(['legs', 'feet', 'body', 'back', 'belly'].map(p => PART_NAMES.indexOf(p)));
 export function paint(body, ph, looks) {
   const n = body.count, R = body.regions, table = c => { const t = new Float32Array(24 * W); REGIONS.forEach((r, i) => { const s = c[r] || c.flank; if (s) t.set([s[0], s[1], s[2], s[4], s[5], s[6], s[8], s[9], s[10], s[3], s[7], s[11]], i * W); }); return t; };
   const A = table(ph.coat), two = ph.second && body.kin, B = two ? table(ph.second.coat) : null, AC = ph.looks?.arms?.coat ? table({ ...ph.coat, ...ph.looks.arms.coat }) : null, one = new Float32Array(n * W), other = two ? new Float32Array(n * W) : null, part = new Uint8Array(n), mark = new Float32Array(n), kind = PATTERNS[ph.pattern] ?? 0;
-  // What clothes hide or leave bare: skin on arms and neck, trousers on the legs.
-  const worn = !ph.material && COVERS[(two && [ph.plan?.rise, ph.plan?.trunk].some(t => t?.owner && /_(human|woman)$/.test(t.part)) ? ph.second.cover : null) || ph.cover] <= 2 && COVERS[ph.cover] !== undefined && !['all', 'body', 'back', 'belly'].some(p => ph.looks?.[p]?.material) ? shirt(body, ph) : null, mineT = worn?.own ? B : A, high = worn && mineT.slice(), low = worn && mineT.slice(), dyed = worn && new Float32Array(n * 3);
-  if (worn) { const skin = AC || mineT, at = r => REGIONS.indexOf(r) * W; for (const r of TOP) { high.set(skin.subarray(at('leg_upper'), at('leg_upper') + W), at(r)); low.set(mineT.subarray(at('leg_upper'), at('leg_upper') + W), at(r)); } if (AC) for (const r of BARE) high.set(AC.subarray(at(r), at(r) + W), at(r)); }
   const reach = name => REGIONS.map(r => ({ ...BASE, ...REACH[name] })[r] ?? 0), amount = kind ? reach(ph.pattern) : new Array(24).fill(0), own = (looks?.list || []).map(l => l.pattern === undefined ? amount : l.pattern ? reach(l.named) : new Array(24).fill(0)), parts = REGIONS.map(r => PART_NAMES.indexOf(PART_OF[r]));
   const [NECK, MUZZLE, ARMS, MANE, BEAK, FIN, SHELL, TUSKS, TRUNK] = ['neck', 'muzzle', 'arms', 'mane', 'beak', 'fin', 'shell', 'tusks', 'trunk'].map(p => PART_NAMES.indexOf(p)), bird = !!body.sockets?.billed || !!ph.parts?.beak, K = looks?.list.length || 1, share0 = K > 1 ? new Float32Array(n * K) : null, armed = new Float32Array(n); { const on = new Set((body.arms || []).flatMap(a => a.bones || [])); if (on.size) for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) if (on.has(body.joints[i * 4 + k])) armed[i] += body.weights[i * 4 + k]; }
   const shelled = kind === 17 && (ph.plan?.back || []).some(b => b.kind === 'snail');          // the bands of a snail lie on its shell
@@ -84,10 +69,13 @@ export function paint(body, ph, looks) {
   // Only where the hair of this corner really is long: the neck of a horse that carries a human chest has a nape, but no mane.
   const maned = i => { let l = 0, s = 0; for (let r = 0; r < 24; r++) { const w = R[i * 24 + r]; l += w * hairy(REGIONS[r]); s += w; } return l > .055 * body.unit * s; };
   const name = (r, i) => { const p = parts[r]; const g = body.grown ? body.grown[i] : 0; return g === 2 ? FIN : g === 3 ? SHELL : g === 4 ? TUSKS : g === 5 ? TRUNK : g === 1 || body.claw[i] > .9 && R[i * 24 + 2] > .95 ? BEAK : armed[i] > .5 && ARMED.has(p) ? ARMS : p === NECK && LONG[r] && maned(i) ? MANE : p === MUZZLE && bird && (r === 2 || body.claw[i] > .4) ? BEAK : p; };
+  // A neck borrowed from another animal: how much each corner belongs to the bones of the neck.
+  const lent = ph.looks?.neck?.coat, NC = lent && looks ? table(Object.fromEntries(REGIONS.map(r => [r, lent[r] || (r === 'belly' ? lent.throat : lent.nape)]))) : null, necked = NC ? new Float32Array(n) : null; if (necked) body.bones.forEach((b, at) => { if (/^neck\d/.test(b.name)) for (let i = 0; i < n * 4; i++) if (body.joints[i] === at) necked[i >> 2] += body.weights[i]; });
+  // A face nobody has seen has a bare skull: no hair grows on it and no dark cap is left where hair was.
+  const skull = ph.plan?.heads?.some(h => h.form?.shape?.bald) ? new Float32Array(n) : null, [NAPE, RUFF, CHEEK] = ['nape', 'ruff', 'cheek'].map(r => REGIONS.indexOf(r)); if (skull) body.bones.forEach((b, at) => { if (/^head\d?$/.test(b.name)) for (let i = 0; i < n * 4; i++) if (body.joints[i] === at) skull[i >> 2] += body.weights[i]; });
   for (let i = 0; i < n; i++) {
-    let s = 0, top = 0; const o = i * W; for (let r = 0; r < 24; r++) { const w = R[i * 24 + r]; if (w <= 0) continue; s += w; const p = name(r, i); mark[i] += w * (looks ? own[looks.of[p]] : amount)[r]; if (w > top) { top = w; part[i] = p; } if (share0) share0[i * K + looks.of[p]] += w; const mine = worn?.under[i] === 1 ? high : worn?.under[i] === 2 ? low : AC && p === ARMS ? AC : null; add(one, o, mine && (!worn || !worn.own) ? mine : A, r * W, w); if (B) add(other, o, mine && (!worn || worn.own) ? mine : B, r * W, w); }
-    if (worn?.cloth[i] > -.05 * body.unit) { let g = 0; const f = REGIONS.indexOf('flank') * W; for (const r of TOP) { const q = REGIONS.indexOf(r), w = R[i * 24 + q]; g += w; for (let k = 0; k < 3; k++) dyed[i * 3 + k] += w * mineT[q * W + k]; } for (let k = 0; k < 3; k++) dyed[i * 3 + k] = g > .15 * s ? dyed[i * 3 + k] / g : mineT[f + k]; }
-    if (!s) s = 1; if (share0) for (let k = 0; k < K; k++) share0[i * K + k] /= s; mark[i] /= s; const coiled = shelled && body.grown?.[i] === 3; if (shelled) mark[i] = coiled ? .8 : 0; if (body.grown?.[i] === 3 || body.grown?.[i] === 4) { if (!coiled) mark[i] = 0; hard(one, o, body.grown[i], s); if (B) hard(other, o, body.grown[i], s); } even(one, o, s); if (B) even(other, o, s);
+    let s = 0, top = 0; const o = i * W; for (let r = 0; r < 24; r++) { const w = R[i * 24 + r]; if (w <= 0) continue; s += w; const p = name(r, i), at = skull && skull[i] > .5 && (r === NAPE || r === RUFF) ? CHEEK : r; mark[i] += w * (looks ? own[looks.of[p]] : amount)[r]; if (w > top) { top = w; part[i] = p; } if (share0) share0[i * K + looks.of[p]] += w; const mine = AC && p === ARMS ? AC : null, k = NC && necked ? necked[i] : 0; add(one, o, mine || A, at * W, w * (1 - k)); if (B) add(other, o, mine || B, at * W, w * (1 - k)); if (k) { add(one, o, NC, r * W, w * k); if (B) add(other, o, NC, r * W, w * k); if (share0) { share0[i * K + looks.of[p]] -= w * k; share0[i * K + looks.of[NECK]] += w * k; } mark[i] += w * k * (own[looks.of[NECK]][r] - own[looks.of[p]][r]); } }
+    if (!s) s = 1; if (share0) for (let k = 0; k < K; k++) share0[i * K + k] /= s; mark[i] /= s; const coiled = shelled && body.grown?.[i] === 3; if (shelled) mark[i] = coiled ? .8 : 0; if (body.grown?.[i] === 3 || body.grown?.[i] === 4) { if (!coiled) mark[i] = 0; hard(one, o, body.grown[i], s); if (B) hard(other, o, body.grown[i], s); } even(one, o, s); if (B) even(other, o, s); if (skull && skull[i] > .3) { one[o + 9] = 0; if (B) other[o + 9] = 0; }
   }
   EYE[0] = Math.max(.012, Math.abs(body.eyes?.[0]?.at[0] || .05)); EYE[1] = body.eyes?.[0]?.at[1] ?? 9; EYE[2] = body.eyes?.[0]?.at[2] ?? 9; { const waist = body.eyes?.[0]?.facets && body.bones.find(b => b.name === 'spine2'); EYE[3] = waist ? waist.tail[2] : 9; }          // an insect wears its bands on the abdomen, behind the waist
   // A barn owl's face is a heart: the crown comes down in a point between the eyes, and the cheeks draw in to the chin.
@@ -95,10 +83,12 @@ export function paint(body, ph, looks) {
   // A dark band that runs up both front legs and over the shoulders, as a giant panda has it.
   if (kind === 15) { const front = (body.legs || []).filter(l => l.front), back = (body.legs || []).filter(l => !l.front), z = l => body.bones[l.bones[0]].head[2], mid = a => a.reduce((s, l) => s + z(l), 0) / a.length; if (front.length) { const on = new Set(front.flatMap(l => l.bones)), zs = mid(front), wide = (back.length ? zs - mid(back) : .7 * body.unit) * .22; for (let i = 0; i < n; i++) { let limb = 0, face = 0; for (let k = 0; k < 4; k++) if (on.has(body.joints[i * 4 + k])) limb += body.weights[i * 4 + k]; for (let r = 0; r < 12; r++) face += R[i * 24 + r]; mark[i] = Math.max(limb, 1 - smooth(Math.abs(body.pos[i * 3 + 2] - zs + wide * .55), wide * .7, wide * 1.25)) * (1 - clamp(face * 2)); const m = smooth(mark[i] + .5 * (pn(body.pos[i * 3] * 20, body.pos[i * 3 + 1] * 20, body.pos[i * 3 + 2] * 20) - .5), .35, .65), leg = REGIONS.indexOf('leg_lower') * W; mark[i] = 0; for (let k = 0; k < 9; k++) one[i * W + k] = mix(one[i * W + k], A[leg + k], m); } } }
   // How much the second animal shows. The border runs in irregular tongues, never in a straight line.
-  let blend = null; if (two) { const { spread: soft = .1, shift = 0 } = ph.second.edge || {}, spread = ph.clothes ? Math.min(soft, .022) : soft, H = body.height; blend = new Float32Array(n); for (let i = 0; i < n; i++) { const d = body.kin[i] / H + shift; if (Math.abs(d) > spread * 2.2) { blend[i] = d > 0 ? 3 : -3; continue; } const x = body.pos[i * 3] / H, y = body.pos[i * 3 + 1] / H, z = body.pos[i * 3 + 2] / H, q = (pn(x * 9, y * 5, z * 9) - .5) * .9 + (pn(x * 24, y * 15, z * 24) - .5) * .6; blend[i] = clamp((d + q * spread) / (spread * .55), -3, 3); } }
-  if (blend && worn) for (let i = 0; i < n; i++) if (worn.under[i] === 3) blend[i] = worn.own ? -3 : 3;          // below the hem the animal begins
+  let blend = null; if (two) { const { spread, shift } = seam(ph), H = body.height; blend = new Float32Array(n); for (let i = 0; i < n; i++) { const d = body.kin[i] / H + shift; if (Math.abs(d) > spread * 2.2) { blend[i] = d > 0 ? 3 : -3; continue; } const x = body.pos[i * 3] / H, y = body.pos[i * 3 + 1] / H, z = body.pos[i * 3 + 2] / H, q = (pn(x * 9, y * 5, z * 9) - .5) * .9 + (pn(x * 24, y * 15, z * 24) - .5) * .6; blend[i] = clamp((d + q * spread) / (spread * .55), -3, 3); } }
   if (blend && ph.second.plain) for (let i = 0; i < n; i++) mark[i] *= clamp(.5 - blend[i], 0, 1);      // the spots of one animal stop where the plain skin of the other begins
-  return { one, other, blend, part, mark, kind, shares: share0 && share(body, share0, K), K, worn: worn && { ...worn, dyed } };
+  // Metal, glass and stone have no hair to break the edge between the colour of the back and of the belly: there it would read
+  // as a flat plate laid on the chest. So it fades over a wide margin, and the belly stays nearer the colour of the back.
+  if (looks && [KIND.metal, KIND.gold, KIND.glass].includes(kindOf(looks.list[0].cover)) || looks && looks.list[0].cover === PAINT.stone) for (const rows of other ? [one, other] : [one]) ramp(body, rows);
+  return { one, other, blend, part, mark, kind, shares: share0 && share(body, share0, K), K };
 }
 
 const EYE = [.05, 9, 9, 9];            // how far the eyes sit from the middle: a badger's stripes run through them

@@ -1,0 +1,10 @@
+[
+ {"id": "short", "at": "head", "looks": "Short hair"},
+ {"id": "side_parting", "at": "head", "looks": "Hair combed neatly from a side parting"},
+ {"id": "long_hair", "at": "head", "looks": "Long hair down to the shoulders"},
+ {"id": "bun", "at": "head", "looks": "Hair tied up in a bun"},
+ {"id": "curly", "at": "head", "looks": "A head of curly hair"},
+ {"id": "ring", "at": "head", "looks": "Bald on top, with a ring of hair round the sides"},
+ {"id": "short_beard", "at": "chin", "looks": "A short full beard"},
+ {"id": "long_beard", "at": "chin", "looks": "A long beard down to the chest"}
+]

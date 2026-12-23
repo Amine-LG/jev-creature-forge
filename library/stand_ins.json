@@ -1,5 +1,5 @@
 [
- {"id": "crown", "looks": "A crown, a hat or a helmet: a crown of small horns", "part": "horns", "build": [{"do": "horns", "kind": "crown"}, {"do": "cover", "part": "horns", "value": "gold"}], "says": "I made a crown of small gold horns, because hats and crowns cannot be worn here yet."},
+ {"id": "crown", "looks": "A crown: a golden crown to wear", "part": "head", "build": [{"do": "don", "value": "crown"}], "says": "I put a golden crown on its head."},
  {"id": "tusks", "looks": "Teeth, fangs or a tongue: small tusks", "part": "tusks", "build": [{"do": "tusks", "on": true}, {"do": "scale", "part": "tusks", "to": 1.6}], "says": "I made tusks, because its mouth stays closed."},
  {"id": "armour", "looks": "A shield or a machine part: armour plates", "part": "coat", "build": [{"do": "over", "part": "all", "value": "armour", "by": 0.8}], "says": "I made armour plates: they come closest to what I can build."},
  {"id": "flowers", "looks": "A garland or an ornament of plants: flowers", "part": "coat", "build": [{"do": "over", "part": "all", "value": "flowers", "by": 0.7}], "says": "I let flowers grow on it: they come closest to what I can make."},

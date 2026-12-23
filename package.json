@@ -1,7 +1,7 @@
 {
   "name": "jev-creature-forge",
   "version": "1.2.0",
-  "description": "A recursive semantic creature compiler using Jev decisions and deterministic procedural SVG anatomy.",
+  "description": "Describe a creature; Jev judges what it should be, code builds it in 3D.",
   "private": true,
   "type": "module",
   "repository": {
@@ -17,8 +17,7 @@
     "test:dance": "DANCE_FULL=1 node --test tests/dance.test.mjs",
     "test:page": "node tests/page.test.mjs",
     "test:library": "node tests/library-browser.mjs && node tests/tree-browser.mjs && node tests/how-browser.mjs",
-    "test:settings": "node tests/settings-browser.mjs",
-    "test:download": "node tests/export-browser.mjs"
+    "test:settings": "node tests/settings-browser.mjs"
   },
   "devDependencies": {
     "@gltf-transform/cli": "4.5.1",

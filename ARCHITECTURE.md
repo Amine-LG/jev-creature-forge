@@ -34,26 +34,38 @@ Creature Forge shows what Jev is for: judgment inside software. The 3D is how pe
 
 **Proof:** `tests/test_library.py` adds an entry to a copy of the library and nothing else. The new shape is then offered, can be chosen and is built, and its new job is offered as well.
 
-Files: `bodies`, `heads`, `eyes`, `crowns` (horns, ears, feelers), `arms`, `legs`, `tails`, `backs` (wings, shells, humps, spines), `skins`, `colours`, `patterns`, `growths`, `essence` (purposes, feelings, features, beliefs), `tempers`, `ages`, `voices`, `movements`, `dances`, `habitats`. The 191 measured animals stay in `backend/species.json`; the special parts of each (trunk, tusks, shell, hump, pincers) move there from tables in code.
+Files of shapes, one for each region (`regions.json` names them): `heads`, `necks`, `eyes`, `crowns` (horns, ears, feelers), `arms`, `legs`, `tails`, `backs` (wings, shells, humps, spines). `bodies` holds the bodies, `parts` the parts that words can speak of. Surface and character: `skins`, `colours`, `patterns`, `growths`, `sizes`, `weights`, `ages`, `tempers`, `voices`, `movements`, `dances`, `habitats`. What the creature is about: `purposes`, `feelings`, `features`, `beliefs`. Things that are not painted on the body: `garments`, `worn`, `hair`. Others: `groups` (animals and people by kind), `traits` (what a stand-in animal lacks), `forms` (faces of their own), `stand_ins` (what comes closest to a thing that cannot be built), `names` and `words`. The 191 measured animals are in `backend/species.json`; what is special about each (trunk, tusks, shell, hump) is a field of that animal (`tools/species/rows.txt`).
+
+### Things with a builder of their own
+
+| What | Data | Built by | Rule of the code |
+|---|---|---|---|
+| Neck | `necks.json`; a region like head or tail, so it is chosen, named in words and changed by hand like the others | `static/forge3d/assembly/neck.js` suits the neck to the head it carries | |
+| Clothes | `garments.json`, four stuffs | `skin/garments.js`: a layer of its own over the skin, never paint on it | Where a person's skin or figure would show, there are clothes (`decent`) |
+| Worn and held things | `worn.json` | `skin/wear.js`: a mesh for each, fitted by what is measured on this body | A new creature wears at most two; edits may make it four |
+| Hair and beard | `hair.json` | `skin/tresses.js`: grown over the measured skull | Only on a human head |
+| Faces of their own | `forms.json` | `assembly/forms.js` pushes a sculpted head into another shape | |
 
 ## The levels
 
 `description` is always the words as typed. Each level sees only the answers named under "sees".
 
-**Important choices are asked in several wordings.** Kind, the four of the essence, how it stands, the body, the shape of each main part and the design go out two or three times in the same request, each wording with its options in another order. Code takes the average. Every single answer stays with the question (`ways`) and in the tree. On twelve ideas the average named another winner than the first wording for 16 of 32 shapes of main parts, 3 of 12 feelings, 3 of 12 ways to stand, 1 of 12 bodies and no kind. The first wording of a shape asks for its job, the others ask what tells people most about the words: that is where a flower for the first day of spring comes from.
+**Important choices are asked in several wordings.** Kind, the four of the essence, how it stands, the body, the shape of each main part, the design and the most surprising design go out two or three times in the same request, each wording with its options in another order. Code takes the average. Every single answer stays with the question (`ways`) and in the tree. On twelve ideas the average named another winner than the first wording for 16 of 32 shapes of main parts, 3 of 12 feelings, 3 of 12 ways to stand, 1 of 12 bodies and no kind. The first wording of a shape asks for its job, the others ask what tells people most about the words: that is where a flower for the first day of spring comes from.
+
+Every question word for word: [docs/questions.md](docs/questions.md), written from the code.
 
 ### Round 1: intent and essence. Sees: the words
 
 | Id | Question | Options |
 |---|---|---|
-| kind | What does `description` ask for? | a real animal or an ordinary person; a role or a character with a story; a mixture of animals or people; an invented being; an idea, a feeling, a thing or a place as a creature; no creature at all |
+| kind, meant | What does `description` ask for? Does it say itself that it is a real animal or a person? | a real animal or an ordinary person; a role or a character with a story; a mixture of animals or people; an invented being; an idea, a feeling, a thing or a place as a creature; no creature at all |
 | group_1, _2, _3 | What kind of animal or person is the (first, second, third) one that `description` names as part of the creature? | the groups of the library, or none |
-| purpose | What is the creature in `description` there to do? | essence.purposes |
-| feeling | How should people feel when they meet the creature in `description`? | essence.feelings |
-| feature | What about the creature in `description` should nobody forget? | essence.features |
-| believable | What must stay believable about the creature in `description`? | essence.beliefs |
+| purpose | What is the creature in `description` there to do? | purposes |
+| feeling | How should people feel when they meet the creature in `description`? | feelings |
+| feature | What about the creature in `description` should nobody forget? | features |
+| believable | What must people believe about the creature in `description`? | beliefs |
 | speaks_(part) | Does `description` itself say anything about the creature's (part)? For the 22 parts of `library/parts.json` | not mentioned; yes, that it has it or what it is like; yes, that it does not have it |
-| number_n | What does the number "(n)" in `description` count? Only asked when code finds a number. | the regions that can be counted, or something else |
+| number_n | What does the number "(n)" in `description` count? Only asked when code finds a number. | the parts that can be counted, or something else |
 
 ### Round 2: which animals, how it lives, what the words say. Sees: round 1
 
@@ -61,41 +73,45 @@ Files: `bodies`, `heads`, `eyes`, `crowns` (horns, ears, feelers), `arms`, `legs
 |---|---|---|
 | animal_1 … | Which of these is the (first) animal or person the creature is or is made from, or else the one most like it? | the members of the chosen group; of two groups when they were close |
 | animal_1_same | Is it really one of these? | yes or no |
-| (detail)_(region) | Only for regions the words speak of: which colour, what is it made of, how big, how many, what kind, whose? Always with "`description` does not say". | library |
-| stands | How does a creature that is there to (purpose) hold itself up? | every `stands` of the bodies |
+| (detail)_(part) | Only for parts the words speak of: which colour, what is it made of, how big, how many, what kind, whose? Always with "`description` does not say". | library |
+| stands | Invented beings, ideas and mixtures: how does it hold itself up, to do what it is there for? | every `stands` of the bodies |
+| stance | Real animals: do the words themselves say that it holds itself in another way? | no; every `stands` |
 | moves | How does it get from place to place? | every `moves` |
 | senses | How does it notice the world? | every `senses` |
-
+| size, weight | Invented beings and ideas: how big, how heavily built? | library |
 | rest | Mixtures only: does one animal have the whole body, except for single parts that come from another one? | no; yes, the first; yes, the second |
 | usual_size, usual_weight | Known animals only: does `description` say how big or how heavily built it is, against others of its kind? | not said; smaller; bigger; … |
 
-A real animal ends here: its temper, age, voice, movement, dance and place are asked in this round, because its body is a measured fact and not a matter of taste.
+A real animal ends here: its temper, age, voice, movement, dance, place, what it wears, its name and its ratings are asked in this round, because its body is a measured fact and not a matter of taste.
 
-### Round 3: the body and the jobs. Sees: essence, stands, moves, senses
+### Round 3: the body and the jobs. Sees: essence, stands, moves, senses, size, weight
 
 | Id | Question | Options |
 |---|---|---|
-| body | Which of these bodies suits this creature best? | bodies that stand the chosen way, then those of the next likely ways until eight are on offer |
-| job_(region) | What is the (region) of this creature there to do? | all `good_for` of the shapes that can attach there |
+| body | Invented beings and ideas: which of these bodies suits this creature best? | bodies that stand the chosen way, then those of the next likely ways until eight are on offer |
+| job_(region) | What should the (region) of this creature be able to do, above all? | all `good_for` of the shapes that can attach there |
 | whose_(part) | Mixtures only, for parts the words left open: whose (part) should it have? | the animals that have such a part; nobody's |
 | known_1, known_2 | Mixtures only: which part shows people at once that it is partly (animal)? | the parts this animal has |
 | joined | Mixtures only: how are they joined? | grown together; one on top of the other; clearly two halves |
 
-Regions the words already settled are not asked again.
+Regions the words already settled are not asked again. A mixture is asked its character, clothes, name and ratings in this round too.
 
 When `rest` is clear and the words say which parts come from the other animal, nobody is asked whose, how joined or known by what: everything else is the one animal's, and it stands in its own way.
 
-**An animal that was never measured** ("a ladybird") stands on the body of the closest one. Then Jev is asked about the real animal in this round: main colour, second colour, pattern and covering.
+**An animal that was never measured** ("a ladybird") stands on the body of the closest one. Then Jev is asked about the real animal in this round: main colour, second colour, pattern, covering, and what it has that the stand-in lacks (`lacks_`).
 
 ### Round 4: shapes and character. Sees: essence, the two best bodies, the job of that region
 
 | Id | Question | Options |
 |---|---|---|
-| shape_(region) | This creature's (region) is there to (job). Which of these does that best? | shapes that can attach to the best body: those that do the job, then the next likely jobs, until 8 are on offer (24 for a main part). Jev also reads what each `suggests` |
+| shape_(region) | The (region) of this creature should above all (job). Which of these does that best and suits it? | shapes that can attach to the best body: those that do the job, then the next likely jobs, until 8 are on offer (24 for a main part). Jev also reads what each `suggests` |
 | other_(region) | The same, supposing it had the second best body | the shapes for that body |
 | skin, colour, second_colour, pattern, growth | What covers it? Which colour says most about it? … | library |
-| size, weight, age, temper, voice, movement, dance, habitat | one question each | library |
-| garment | Only for a person's body, which always wears clothes: which colour? | colours |
+| age, temper, voice, movement, dance, habitat | one question each | library |
+| dressed | A character with a story only: would it wear clothes? | yes or no |
+| outfit, outfit_stuff, garment | When a body may wear clothes: which, of what, in which colour? | garments; stuffs; colours |
+| worn_(place), tint_(place) | Head, face, neck, back or waist, and hand, each judged by itself: what would it wear or hold so that one sees who it is, and in which colour? | nothing, or the things of `worn.json`. For an invented creature they are asked in round 5, where there is room |
+| hair, beard, hair_colour | Whoever may end up with a human head | `hair.json` |
 | name, ratings | the card; a rating is one of five steps in words | |
 
 ### Round 5: three complete designs. Sees: essence, character and the three designs in words
@@ -108,7 +124,7 @@ When `rest` is clear and the words say which parts come from the other animal, n
 
 | Id | Question | Options |
 |---|---|---|
-| design | Which of these creatures shows best what the words say, does what it is there for and makes people feel what they should? | the designs, in words |
+| design | Which of these creatures comes closest to `description`, does what it is there for and makes people feel what they should? | the designs, in words |
 | surprise | Which is the most surprising one and still right? | the designs, in words |
 | against_(design) | Does one part of it go against what the words are about, what it is there for or what people should feel? | no: everything goes together; each of its parts |
 | habitat_fits | Does it really belong in (the place chosen)? | yes or no |
@@ -143,12 +159,14 @@ A Score names one of a few levels. It is never a measurement.
 
 ## Edits
 
-The same levels, two requests.
+The same judging, in up to four requests (`backend/edits.py`).
 
-1. For every region: does `request` speak of it, and should it be there afterwards (yes, no, not mentioned)? Does `request` leave open what should change, as in "lonelier"? Then also: purpose, feeling, feature and believable after the request.
-2. Details for the touched regions only. For an open wish: which regions should express it (the essence and the present parts are in the state), then their job and shape.
+1. What the words touch: for every part, does `request` speak of it, and should it be there afterwards (yes, no, not mentioned)? Does `request` leave open what should change, as in "lonelier"? The essence after the request is asked in the same call and counts only then.
+2. Details for the touched parts only. For an open wish: which shape, covering, colour, temper, place, clothes or worn thing would show it, where "leave it as it is" is always an answer. A role ("make her a pirate") is not another body: the first request asks in two wordings whether the words give a part to play or ask for another kind of being, and a role is asked what tells it: worn things, clothes and their colour, hair or beard, temper, the place, and which old things no longer belong (`backend/roles.py`).
+3. Only when a part comes from a third animal: from which.
+4. Only for an open wish whose answers would leave the creature looking as it did: which of the strongest changes on offer would show it, in two wordings.
 
-`compile` compares the end state with the present creature: missing is added, different is changed, unwanted is removed, and what is already true is said kindly.
+The answers are carried out on the creature that stands there with the functions of `compile.py`: missing is added, different is changed, unwanted is removed, and what is already true is said kindly.
 
 ## What people see
 
@@ -159,7 +177,8 @@ Every decision is one row: `{id, level, region, ask, options: [{key, text, p}], 
 - "What if?": the saved answers with one winner exchanged go through `compile` again. No call. Later answers stay as they were, and the page says so.
 - One line of facts: model, calls, time, cost. The raw requests and answers are behind the developer view.
 - The cost is the tokens of Jev's answers times the published price of that day (`backend/price.json`, both prices with their dates and source). A choice by hand makes no call and says Free; Settings keeps the session's total.
-- "Why Jev?" shows the same sentence through the same code twice: from what code alone finds in the words (`backend/words_only.py`: names of animals, colours, materials, sizes, numbers and parts; a plain default for every question no word answers) and from Jev's saved answers. No call. When both look alike it says so. `words_only.py` makes no creature. Only for creatures that kept their answers.
+- "Why Jev?" shows the same sentence through the same code twice: from what code alone finds in the words (`backend/words_only.py`: names of animals, colours, materials, sizes, numbers, parts and worn things; a plain default for every question no word answers) and from Jev's saved answers. No call. When both look alike it says so. `words_only.py` makes no creature. Only for creatures that kept their answers.
+- Download: the finished creature as one `.glb` with its skeleton, coat, eyes, three movements and the credits of the sculptures, written in the browser (`static/forge3d/glb.js`).
 
 ## Where I left the order of the plan
 
@@ -178,7 +197,8 @@ Every decision is one row: `{id, level, region, ask, options: [{key, text, p}], 
 ## What goes
 
 - Gone: `tree.py`, `firstwords.py`, `constraints.py`, `semantics.py`, `planning.py`, `families.py`, `anatomy_contract.py`, the word rules in `special.py`, `crosses.py`, `scopes.py` and `clothes.py`, and the old questions in `schema.py`.
-- Kept for creatures saved before: `bodies.py` (their body ideas), `fields.json` (which values they may hold), `scopes.py` (a check of 25 lines), the temper and dance tables in `card.py`. New creatures do not use them.
+- Kept for creatures saved before: the body ideas in `bodies.py`, `scopes.py` (a check of the detailed properties older creatures carry), the temper and dance tables in `card.py` (used when a creature has no answer of its own).
+- Still used by new creatures: `fields.json` with `schema.py` (which values a saved creature may hold), and `bodies.py` for the bodies of their own in `library/bodies.json`.
 - Tables from animals to parts are fields of the animals now, in `tools/species/rows.txt`; `having("nose")` reads them. Everyday names ("crocodile") are in `library/groups.json`.
 - Questions about things nobody sees: menace, comfort, role, medium, light, main sense, mouth, defence, contact, bearing, display, quickness, climate, condition. Purpose, feeling, senses and jobs replace them.
 - Places in the edits where code corrected Jev: thresholds from 65 to 95 %, "a duck's beak becomes a bill", "crown means golden horns", at most four parts for a feeling.

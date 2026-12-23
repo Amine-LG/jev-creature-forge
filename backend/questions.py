@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import re
 
+from .hair import WORDS as HAIR_WORDS, styles as hair_styles
+from .clothes import NOTHING, PLACES, STUFFS, TINTED, choices
 from . import library as L
 from .rules import policy
 
@@ -307,7 +309,7 @@ def fourth(judged: dict, lib: dict) -> tuple[dict, dict]:
     ask |= {k: v for k, v in listed(4, (*SURFACE, *CHARACTER), lib).items() if said.get(k) in {None, UNSAID, BY_NAME} and k not in judged["answers"]}
     if won(judged, "pattern_coat") not in {None, UNSAID}: ask.pop("pattern", None)
     if kind_of(judged) == ROLE and won(judged, "speaks_clothes") in {None, UNSAID}: ask["dressed"] = yes_no(4, "Would `creature` wear clothes, because they show who it is?", "Yes: without them something would be missing", "No: its body alone tells more")
-    return {"creature": creature(judged, lib)}, {**ask, **garment(4, kind_of(judged) == ROLE or any(lib["bodies"][b].get("wears") for b in bodies), judged, lib), **card(judged)}
+    return {"creature": creature(judged, lib)}, {**ask, **garment(4, kind_of(judged) == ROLE or any(lib["bodies"][b].get("wears") for b in bodies), judged, lib), **card(judged, things=False)}
 
 
 # --- three designs -------------------------------------------------------------------------------------------------
@@ -380,7 +382,7 @@ def fifth(judged: dict, lib: dict) -> tuple[dict, dict]:
         for k, d in made.items():
             ask[f"against_{k}"] = q(5, f"Look at `design_{k}`. Does one part of it go against what `description` is about, what it is there for or what people should feel?", {NONE: "No: everything goes together", **{p: f"Yes, {(OUTSIDE[p] if p in OUTSIDE else 'its ' + lib['regions'][judged['asked'][p]['region']]['called']).lower()}: {judged['asked'][p]['options'][o]}" for p, o in d.items() if p != "body"}})
     if place := text(judged, "habitat"): ask["habitat_fits"] = yes_no(5, f"Does `creature` really belong in this place: \"{place}\"?", "Yes", "No, it belongs somewhere else")
-    return {"creature": finished(judged, lib), **{f"design_{k}": t for k, t in words.items()}}, ask
+    return {"creature": finished(judged, lib), **{f"design_{k}": t for k, t in words.items()}}, {**ask, **worn(5, judged)}          # here, where there is room: round 4 is full
 
 
 def finished(judged: dict, lib: dict) -> dict:
@@ -414,14 +416,39 @@ def plain_size(level: int, lib: dict) -> dict:
 
 def garment(level: int, wears: bool, judged: dict, lib: dict) -> dict:
     """Whoever has the body of a person wears clothes: that is a rule. Which colour they have is Jev's to say, unless the words said it."""
-    return {"garment": q(level, "Which colour should the clothes of `creature` have, thinking of what it does and where it lives?", L.texts("colours", lib=lib))} if wears and won(judged, "colour_clothes") in {None, UNSAID} else {}
+    if not (wears or won(judged, "speaks_clothes") == YES): return {}
+    ask = {"outfit": q(level, "If `creature` wears clothes, which clothes would it wear, thinking of what `description` says it is and does?", L.texts("garments", lib=lib)),
+           "outfit_stuff": q(level, "If `creature` wears clothes, what are they made of, thinking of what `description` says it is and does?", dict(STUFFS))}
+    if wears and won(judged, "colour_clothes") in {None, UNSAID}: ask["garment"] = q(level, "Which colour should the clothes of `creature` have, thinking of what it does and where it lives?", L.texts("colours", lib=lib))
+    return ask
 
 
-def card(judged: dict) -> dict:
+def card(judged: dict, things: bool = True) -> dict:
     """Its name and its card. The names are drawn by code from the library; which one fits is Jev's to say. A rating is one of five steps, not a measurement."""
     from .card import RATINGS, names
     level = max((row["level"] for row in judged["asked"].values()), default=0) + 1
-    return {"name": q(level, "Which of these names fits `creature` best?", {n: n for n in names(judged["description"])}), **{f"rate_{k}": q(level, ask.replace("the creature in `description`", "`creature`"), {str(i): t for i, t in enumerate(steps)}) for k, (_, ask, steps) in RATINGS.items()}}
+    return {**(worn(level, judged) if things else {}), **locks(level, judged), "name": q(level, "Which of these names fits `creature` best?", {n: n for n in names(judged["description"])}), **{f"rate_{k}": q(level, ask.replace("the creature in `description`", "`creature`"), {str(i): t for i, t in enumerate(steps)}) for k, (_, ask, steps) in RATINGS.items()}}
+
+
+def locks(level: int, judged: dict) -> dict:
+    """Hair, beard and their colour. Asked of whoever may end up with a human head; code gives them to no other."""
+    lib = L.load()
+    if not (people(judged, lib) or kind_of(judged) == ROLE or any(row.get("wears") for key, row in lib["bodies"].items() if won(judged, "body") == key)): return {}
+    lead_in = "If `creature` has a human head, "
+    return {"hair": q(level, lead_in + "how is its hair, going by what `description` says it is and does?", {"none": "No hair: a bare head", **hair_styles("hair", lib)}),
+            "beard": q(level, lead_in + "does it have a beard?", {"none": "No beard", **hair_styles("beard", lib)}),
+            "hair_colour": q(level, lead_in + "which colour is its hair?", HAIR_WORDS)}
+
+
+def worn(level: int, judged: dict) -> dict:
+    """Whether a thing worn or held tells who this is, which, and in which colour. Each place is judged by itself; at most two are put on."""
+    out = {}
+    for place, (_, do) in PLACES.items():
+        out[f"worn_{place}"] = q(level, f"An artist draws `creature` for a picture book, and an animal that is only itself wears nothing. What `description` names counts first: what would it {do}, so that a child sees at once who it is?",
+                                 {NOTHING: "Nothing: it is only itself, and needs nothing of this kind to be known", **choices(place)})
+    for place, what in TINTED.items():
+        out[f"tint_{place}"] = q(level, f"If `creature` had a {what}, which colour would it be?", {"usual": "The usual colour of such a thing", **L.texts("colours")})
+    return out
 
 
 def ask(level: int, judged: dict, lib: dict | None = None) -> tuple[dict, dict]:

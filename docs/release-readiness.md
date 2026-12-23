@@ -1,3 +1,5 @@
+*History: the check of the first release, 20 September 2026. The numbers are of that version.*
+
 # Release readiness — 20 September 2026
 
 The current checkout is a standalone loopback application with pinned runtime dependencies, an MIT license, security guidance, versioned genome migration, persistent call accounting, and no committed credentials. Patch bundles and repository archives from earlier work were removed from the tracked tree; intentional test fixtures and the documented screenshot remain.

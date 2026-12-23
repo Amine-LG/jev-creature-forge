@@ -6,7 +6,7 @@ import { IDEAS } from './words.js';
 
 const WIDTH = 720, HEIGHT = 640;
 const FINDS = 'finds names, colours and numbers in your words', NOTHING = 'found no word it knows';
-const PAGE = `<header><h2 id="versus-title">Why Jev?</h2><button class="bare" type="button" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-clear"/></svg></button></header>
+const PAGE = `<header><h2 id="versus-title">Why Jev?</h2><button class="bare back" type="button" aria-label="Back"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span>Back</span></button></header>
 <p class="vs-line" role="status"></p>
 <div class="vs-pair">${[['alone', 'Code alone', FINDS], ['with', 'Code with Jev', 'Jev also judges what your words mean']].map(([side, title, says]) =>
     `<figure data-side="${side}"><div><img alt="" hidden><span>Building…</span></div><figcaption><b>${title}</b> <em>${says}</em></figcaption></figure>`).join('')}</div>

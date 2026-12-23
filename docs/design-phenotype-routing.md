@@ -1,3 +1,5 @@
+*History: a design note for the first version. The routing and fields it describes are not how new creatures are made now: see [architecture-map.md](architecture-map.md).*
+
 # Phenotype routing and reusable neck adornment
 
 1. Keep the existing five semantic stages and typed genome; add no free-text generation.

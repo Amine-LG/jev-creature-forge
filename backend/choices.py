@@ -11,8 +11,11 @@ from functools import lru_cache
 from hashlib import sha1
 from pathlib import Path
 
+from .clothes import what_it_is
+from .hair import SHADES, human_head, styles as hair_styles
 from . import bodies_land, library as L, revise as R
 from .crosses import HUMAN
+from .clothes import STUFFS
 from .phenotype import COLORS, build, linear
 from .species import library
 
@@ -315,6 +318,57 @@ def bare_back(ph: dict) -> list[dict]:
     return [marked(o) for o in ({"do": p, "on": False} for p in BACKWARDS) if attempt(ph, o)[0]]
 
 
+# Which things worn or held are offered when a part is tapped: the places they sit at.
+WEARS = {"head": ("head", "eyes", "lip"), "eyes": ("eyes",), "ears": ("head",), "muzzle": ("lip",), "beak": ("lip",), "neck": ("neck",), "body": ("neck", "back", "waist"), "arms": ("hand",), "horns": ("head",), "coat": ("head", "eyes", "lip", "neck", "back", "waist", "hand")}
+
+
+def things(part: str, ph: dict, lib: dict | None = None) -> dict:
+    """The group "Worn": everything that can sit at this part (what is on it can be taken off), and the colours of what is on it."""
+    lib = lib or L.load(); worn = {w["id"]: w for w in ph.get("worn") or []}; rows, tints = [], []
+    for key, entry in lib["worn"].items():
+        if entry["at"] not in WEARS.get(part, ()): continue
+        now = key in worn; order = {"do": "don", "value": key, **({"on": False} if now else {})}
+        if attempt(ph, order)[0] is None: continue
+        name = what_it_is(key, lib["worn"])
+        rows.append({"id": key, "looks": entry["looks"], "name": name, "pic": pic("worn", key), "now": now, "order": marked(order), "note": f"{LABELS[entry['at']]}: {'no ' if now else ''}{name}. You chose this."})
+        if now: tints.append({"id": key, "name": entry.get("name") or key.replace("_", " "), "colours": [{"id": c, "name": word(c), "hex": "#" + h, "now": worn[key]["colour"] == c, "order": marked({"do": "don", "value": key, "color": c})} for c, h in COLORS.items()]})
+    hair, dyes = locks(part, ph, lib)
+    return {"worn": rows, "hair": hair, "tints": tints + dyes, **clothing(part, ph, lib)}
+
+
+LABELS = {"head": "Hat", "eyes": "Glasses", "lip": "On its face", "neck": "At its neck", "back": "On its back", "waist": "At its waist", "hand": "In its hand"}
+
+
+def locks(part: str, ph: dict, lib: dict) -> tuple[list, list]:
+    """Hair and beards, where a human head or its mouth is tapped: every style, taking it off, and the colours of what is there."""
+    rows, tints = [], []
+    if part not in {"head", "muzzle"} or not human_head(ph): return rows, tints
+    for which in (("hair", "beard") if part == "head" else ("beard",)):
+        had = ph.get(which)
+        order = lambda style, colour: {"do": which, "value": style, **({"color": colour} if colour else {})}
+        for key, looks in [*hair_styles(which, lib).items(), *([("none", f"No {which}")] if had else [])]:
+            now = bool(had) and had["style"] == key; new = order(key, had["colour"] if had and key != "none" else None)
+            if not now and attempt(ph, new)[0] is None: continue
+            rows.append({"id": key if key != "none" else f"no_{which}", "looks": looks, "name": looks, "pic": pic("hair", key) if key != "none" else None, "now": now, "order": marked(new), "note": f"{which.capitalize()}: {looks[0].lower()}{looks[1:]}. You chose this."})
+        if had: tints.append({"id": which, "name": which, "colours": [{"id": c, "name": word(c), "hex": "#" + SHADES.get(c, h), "now": had["colour"] == c, "order": marked(order(had["style"], c)), "note": f"{which.capitalize()}: {word(c).lower()}. You chose this."} for c, h in COLORS.items() if c in {*SHADES, "cobalt", "violet", "pink", "emerald"}]})
+    return rows, tints
+
+
+def clothing(part: str, ph: dict, lib: dict) -> dict:
+    """The clothes, where a trunk, arm, leg or coat is tapped: which outfit, of what, and off where that is allowed."""
+    if part not in {"body", "arms", "legs", "coat"}: return {"clothes": [], "stuffs": [], "dyes": []}
+    had = ph.get("clothes") or {}; rows, stuffs = [], []
+    for key, entry in lib["garments"].items():
+        order = {"do": "dress", "value": key, "part": "clothes"}; now = had.get("kind") == key
+        if now or attempt(ph, order)[0] is not None: rows.append({"id": key, "looks": entry["looks"], "now": now, "order": marked(order)})
+    if had:
+        off = {"do": "dress", "on": False}
+        if attempt(ph, off)[0] is not None: rows.append({"id": "none", "looks": "No clothes", "now": False, "order": marked(off)})
+        for key, looks in STUFFS.items():
+            stuffs.append({"id": key, "name": looks, "now": had.get("material") == key, "order": marked({"do": "dress", "stuff": key, "part": "clothes"})})
+    return {"clothes": rows, "stuffs": stuffs, "dyes": [{"id": c, "name": word(c), "hex": "#" + h, "now": False, "order": marked({"do": "paint", "part": "clothes", "value": c})} for c, h in COLORS.items()] if had else []}
+
+
 def choices(part: str, genome: dict, decisions: list[dict] | None, phenotype: dict | None = None, lib: dict | None = None) -> dict:
     """All a visitor can do to this part without asking anybody. `reset` names the edits to leave out."""
     decisions = decisions or []; ph = phenotype or build(genome, decisions); gone = {"do": part, "on": False}; made, grows = stuffs(part, genome, decisions, ph)
@@ -323,7 +377,7 @@ def choices(part: str, genome: dict, decisions: list[dict] | None, phenotype: di
     off = bare_back(ph) if part == "back" else [marked(gone)] if R.there(ph, part) and part in R.DO and attempt(ph, gone)[0] else []
     return {"part": part, "name": title(ph, part), "mark": mark, "there": here(part), "parts": [{"part": p, "name": title(ph, p), "there": here(p)} for p in R.PARTS],
             "shapes": shapes(part, genome, decisions, ph, lib), "sizes": sizes(part, genome, decisions) if R.there(ph, part) else [], "colours": colours(part, genome, decisions, ph), "materials": made, "coverings": grows, "count": counts(part, ph),
-            "remove": off or None, "reset": orders_of(genome, part)}
+            "remove": off or None, "reset": orders_of(genome, part), **things(part, ph, lib)}
 
 
 # --- what tools/parts-pictures.mjs has to draw -----------------------------------------------------------------------
@@ -356,6 +410,11 @@ def jobs():
     skin = next(ph for s in library() if (ph := R.donor(s))["cover"] == "skin")
     for kind, values in (("cover", R.MATERIALS), ("over", [*R.OVERS, "none"])):
         for v in values: yield "ball", v, attempt(skin, {"do": kind, "part": "coat" if kind == "cover" else "all", "value": v})[0] or skin
+    # Somebody who stands upright, so that everything has its place.
+    someone = build({"concept_type": "ordinary", "sources": ["human"], "body_scheme": "upright_two_legs", "leg_count": "two", "arm_count": "two", "surface": "skin", "human_build": "woman", **{f"owner_{k}": "human" for k in ("head", "torso", "front_limbs", "hind_limbs", "skin", "tail", "extras")}}, [])
+    for key in L.load()["worn"]: yield "worn", key, attempt(someone, {"do": "don", "value": key})[0] or someone
+    for which in ("hair", "beard"):
+        for key in hair_styles(which): yield "hair", key, attempt(someone, {"do": which, "value": key})[0] or someone
 
 
 if __name__ == "__main__":

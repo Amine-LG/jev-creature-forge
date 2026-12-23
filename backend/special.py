@@ -128,6 +128,7 @@ def both_show(ph: dict, genome: dict, decisions: list[dict] | None, answers) -> 
         if source == HUMAN or source not in library() or source in asked_for: continue                 # the words already say what this animal gives
         mine = marks(source)
         if any(showing(ph, source, p, answers) for p in mine): continue
+        if library()[source]["axes"].get("form") and answers["owner_torso"] == source: continue          # a body with a form of its own, such as the bell of a jellyfish, is seen without any other mark
         odds = lambda p: ((said.get(CARRIES[p]) or {}).get("probabilities") or {}).get(source, 0)
         for part in sorted((p for p in mine if p in WORN), key=lambda p: (-round(odds(p), 2), mine.index(p))) + [p for p in ("ears", "tail") if p not in mine and answers[CARRIES[p]] != source]:      # an animal without a mark of its own still lends its ears or its tail
             try: text, _ = R.DO[part](ph, {"do": part, "from": source})

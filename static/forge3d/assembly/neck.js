@@ -11,6 +11,16 @@ export function suit(T, part, head, H, U) {
   const now = tilt(sub(b[5].tail, b[5].head)) + (N.pitch || 0) + (T.pitch || 0) * (part.upright ? 1 : .35), lean = clamp((tilt(sub(nb.tail, nb.head)) - now) * .42, -.62, .5), tip = clamp(mix([own(5)], [want], .72)[0], own(5) * .55, Math.max(own(5) * 1.2, .13 * U)) / own(5), base = clamp(.55 + .45 * tip, .7, 1.6);
   return { ...T, neck: { ...N, pitch: (N.pitch || 0) + lean, length: (N.length ?? 1) * base, tip: tip / base } };
 }
+// A borrowed neck is as slim against its length as on its own animal: the skin of the neck draws in toward the line of its
+// bones, most along the middle and not at all where it meets the shoulders.
+export function slimNeck(top, r) {
+  const [a, b, c] = [4, 5, 6].map(i => top.joints[i]), want = (len(sub(b, a)) + len(sub(c, b))) / 2 / top.spec.neck.slim, f = clamp(want / (r || 1), .66, 1); if (f > .97) return;
+  const neck = new Set([top.ids[4], top.ids[5]]), M = top.mesh, P = M.pos;
+  for (let i = 0; i < P.length / 3; i++) { let w = 0; for (let j = 0; j < 4; j++) if (neck.has(M.joints[i * 4 + j])) w += M.weights[i * 4 + j]; if (w <= 0) continue;
+    const p = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]; let near = null, best = 1e9; for (const [u, v] of [[a, b], [b, c]]) { const e = sub(v, u), t = clamp(((p[0] - u[0]) * e[0] + (p[1] - u[1]) * e[1] + (p[2] - u[2]) * e[2]) / (len(e) ** 2 || 1), 0, 1), q = add(u, e, t), d = len(sub(p, q)); if (d < best) { best = d; near = q; } }
+    const k = 1 + (f - 1) * ease(w * 1.25); for (let j = 0; j < 3; j++) P[i * 3 + j] = near[j] + (p[j] - near[j]) * k; }
+  M.normal = normals(P, M.tri); if (top.bare !== M) top.bare.pos = P;
+}
 // Where a head leaves its neck: the shortest single line round it, wherever the throat and the nape put it.
 export function waist(m, root, h1, p) {
   let best = null; const D = sub(h1, root), skull = []; for (let i = 0; i < p.count; i++) { let w = 0; for (let j = 0; j < 4; j++) if (p.joints[i * 4 + j] === 1) w += p.weights[i * 4 + j]; if (w > .85) skull.push(i); } for (const a of [0, -.3, -.6, -.9, .3]) for (const t of [.5, .36, .7]) { const cut = { at: mix(root, h1, t), dir: unit(pitch(D, a)) }, lines = outline(m, cut); if (lines.length !== 1) continue; const L = lines[0], long = L.reduce((s, p, i) => s + len(sub(p, L[(i + 1) % L.length])), 0), lost = skull.reduce((s, i) => s + (dot(sub([m.pos[i * 3], m.pos[i * 3 + 1], m.pos[i * 3 + 2]], cut.at), cut.dir) < 0), 0) / (skull.length || 1), cost = long * (1 + .22 * Math.abs(a) + .10 * Math.abs(t - .45) + 12 * Math.max(0, lost - .02)); if (globalThis.FORGE_WAIST) console.log('waist', a, t, long.toFixed(3), lost.toFixed(3), cost.toFixed(3));          // a line across the skull is short too, but it would leave part of the head behind

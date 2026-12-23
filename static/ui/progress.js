@@ -12,6 +12,8 @@ export class Progress {
     if (!restart && i <= this.at) return; if (restart) { this.stoppable = stoppable; this.words = again ? AGAIN : STAGES; } this.at = i; this.put('stage', this.words[i]);
     this.box.querySelectorAll('.line i').forEach((e, n) => { e.className = n < i ? 'done' : n === i ? 'now' : ''; });
   }
+  // A finer line about the work under way: what Jev has just decided, or what is being built. Only real events speak here.
+  tell(text) { if (this.box.dataset.kind === 'stage' && text) $('progress-words').textContent = text; }
   note(text, act, label) { this.at = -1; this.put(text ? 'note' : '', text, act, label); }
   error(text, act, label) { this.failed?.(); this.offer(text, act, label); }
   offer(text, act, label) { this.at = -1; this.put('error', text, act, label); }                         // nothing went wrong: something can be taken or left

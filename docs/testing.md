@@ -4,9 +4,9 @@ Run from the repository root, with the repo venv's Python. Normal checks do not 
 
 | Check | Command | What it actually verifies |
 |---|---|---|
-| Python offline suite | `python -m pytest tests -q` | Constraints, dependency DAG, atomic questions, anatomy ownership, migrations, SDK transport fixtures, budgeting, safe errors |
+| Python offline suite | `python -m pytest tests -q` | The questions and what code does with the answers, the library, edits, building, saved creatures of older versions, budgeting, safe errors, the documents |
 | Portable startup | `python -m tests.portable_smoke` | ASGI/static routes and a real isolated loopback server, no key, temporary ledger |
-| JS contracts and framing | `npm test` | Continuous geometry, anatomy exclusivity, regional isolation, import/export validation and stream/error parsing |
+| JS contracts and framing | `npm test` | The builder, movement, the download, saved files, stream and error parsing, and the drawing of the first release |
 | Settings and the real server | `npm run test:settings` | Own isolated server; fake keys saved, never shown again and forgotten; missing key; a saved creature opened through the server; no generation |
 | The page | `npm run test:page` | Own server and stand-ins for Jev, the body and the 3D view, no graphics card: the text stays, one request for a double click, decisions landing, notes and errors, undo, save, quality, background and sound choices remembered, keyboard, four screen sizes. On a slow computer run it in halves: `node tests/page.test.mjs visits` and `... journey` |
 | Every frame of every dance | `npm run test:dance` | Eleven kinds of body in five styles: nothing jumps, slides, or goes through the floor. `npm test` runs a short version |
@@ -57,6 +57,6 @@ These make files to judge with your own eyes and ears. They need no key unless y
 
 The final publication pass ran `semantic_eval.py` once after question/stage changes. Mock transport tests remain responsible for transport edge cases; that live sample does not establish future provider availability, calibration, price, or quota.
 
-## Screenshot provenance
+## The README's pictures
 
-The README image is a zero-call browser replay of the archived hybrid genome after applying current deterministic locks/defaults. It is not a recognition benchmark or a fresh API result. Generated test screenshots otherwise stay in `artifacts/`; do not add entire timestamped galleries to public documentation.
+Where each comes from: [readme-evidence.md](readme-evidence.md). Generated test screenshots stay in `artifacts/`; do not add whole timestamped galleries to public documentation.

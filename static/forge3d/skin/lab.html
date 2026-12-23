@@ -1,6 +1,0 @@
-<!doctype html><meta charset="utf-8"><title>Viewer lab</title><style>html,body{margin:0;height:100%;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c" tabindex="0"></canvas>
-<script type="module">
-import { Viewer } from '../viewer.js'; const q = new URLSearchParams(location.search), base = q.get('base') || '/a_out/';
-const get = async name => { const [j, b] = await Promise.all([fetch(base + name + '.json').then(r => r.json()), fetch(base + name + '.bin').then(r => r.arrayBuffer())]); const walk = o => o && o.$ ? new globalThis[o.$.type](b, o.$.offset, o.$.length) : Array.isArray(o) ? o.map(walk) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, walk(v)])) : o; return walk(j); };
-window.part = null; const v = window.viewer = new Viewer(document.getElementById('c'), { onPart: p => { window.part = p; } }); window.load = async n => { const m = await get(n), t = performance.now(); v.show(m); return performance.now() - t; }; window.ready = 1; if (q.get('n')) await load(q.get('n'));
-</script>

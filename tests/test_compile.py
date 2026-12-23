@@ -131,6 +131,15 @@ def test_half_on_half_gives_the_whole_upper_half_to_one_animal():
     assert made(**mix, whose_body="goliath_birdeater")[0]["genome"]["owner_torso"] == "goliath_birdeater"                # a clear answer stands
 
 
+def test_a_mixture_without_legs_rests_on_the_animal_that_never_had_any():
+    """A jellyfish crossed with a peacock: no legs, and no clear answer whose body it is. The bell carries it; the coat stays with whom Jev gave it to."""
+    crossed = dict(kind="mixture", animal_1="moon_jellyfish", animal_2="indian_peafowl", joined="swapped", known_1={"coat": .5, "body": .4}, known_2="tail", whose_head="indian_peafowl", whose_legs={"without": .8, "indian_peafowl": .2}, whose_tail="indian_peafowl", whose_coat={"indian_peafowl": .85, "moon_jellyfish": .15})
+    r, ph, rows_ = made(**crossed, whose_body={"indian_peafowl": .55, "moon_jellyfish": .45}); g = r["genome"]
+    assert (g["owner_torso"], g["owner_hind_limbs"], g["owner_skin"], g["owner_head"]) == ("moon_jellyfish", "moon_jellyfish", "indian_peafowl", "indian_peafowl")
+    assert ph["plan"]["bell"] and not [l for l in ph["plan"]["limbs"] if l["role"] == "leg"] and not ph["plan"]["heads"][0].get("ears") and rows_["whose_body"]["rule"]["name"] == "no_legs"
+    assert made(**crossed, whose_body="indian_peafowl")[0]["genome"]["owner_torso"] == "indian_peafowl"          # a sure answer stands
+
+
 def test_a_mixture_without_legs_swims_on_the_tail_it_was_given():
     water = "Held up by the water around it"; assert water in library.ways("stands")
     r, ph, row = made(kind="mixture", animal_1="human", animal_2="goldfish", stands=water, joined="stacked", whose_head="human", whose_body="human", whose_arms="human", whose_legs=library.WITHOUT, whose_tail="goldfish")

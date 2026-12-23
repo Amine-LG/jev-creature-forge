@@ -1,4 +1,7 @@
+import { tresses } from './tresses.js';
 import { KIND } from './matter.js';
+import { wearables } from './wear.js';
+import { garments } from './garments.js';
 // Parts that join the body at anatomy sockets: wings, horns, antlers, a crown, pincers and a scorpion's sting.
 // Plain arithmetic on typed arrays, no DOM and no three.js, so it runs in the worker with the rest of the build.
 // extras(body, phenotype) -> [{ name, pos, normal, color, tri, joints, weights, gloss, twoSided }]
@@ -180,7 +183,7 @@ function antler(m, look, put, k) {
 // A rhinoceros carries its horns on the nose: a great one bent back over a smaller one, both on the middle line.
 function noseHorns(body, F, H) {
   const U = body.unit, h = F.B.head, m = new Mesh(), paint = hornPaint(H), L = h ? Math.hypot(...sub(h.tail, h.head)) : .2 * U, k = (H.scale || 1) * L / .24; if (!h) return null; const D = unit([0, h.tail[1] - h.head[1], h.tail[2] - h.head[2]]), N = [0, D[2], -D[1]];
-  for (const [t, size] of [[.90, 1], [.60, .52]]) { const p = mix(h.head, h.tail, t), o = add(surface(body, [0, p[1], p[2]], N, .012 * U), N, -.012 * k), put = q => add(add(o, N, q[1] * k * size), D, q[2] * k * size); m.sweep([[0, -.02, 0], [0, .03, .010], [0, .09, .022], [0, .15, .024], [0, .21, .014], [0, .26, -.008], [0, .295, -.030]].map(put), q => { const r = (.050 * (1 - q) ** .85 + .0012) * (1 + .22 * Math.exp(-q * 14)) * k * size; return [r * .86, r]; }, (q, w) => paint(q, w), { sides: 14, relief: (q, w) => 1 + .05 * Math.sin(w * 9 + q * 5) * (1 - q) }); }
+  for (const [t, size] of [[.86, 1], [.58, .52]]) { const p = mix(h.head, h.tail, t), o = add(surface(body, [0, p[1], p[2]], N, .012 * U), N, -.012 * k), put = q => add(add(o, N, q[1] * .75 * k * size), D, q[2] * k * size); m.sweep([[0, -.02, 0], [0, .03, .010], [0, .09, .022], [0, .15, .024], [0, .21, .014], [0, .26, -.008], [0, .295, -.030]].map(put), q => { const r = (.032 * (1 - q) ** .85 + .0012) * (1 + .22 * Math.exp(-q * 14)) * k * size; return [r * .86, r]; }, (q, w) => paint(q, w), { sides: 14, relief: (q, w) => 1 + .05 * Math.sin(w * 9 + q * 5) * (1 - q) }); }
   return m.done('horns', h.i, H.gloss ?? .25);
 }
 function horns(body, F, H) {
@@ -271,5 +274,9 @@ function sting(body, F, W) {
 
 export function extras(body, ph) {
   const P = ph?.parts || {}, F = frame(body), out = []; if (P.wings) out.push(wings(body, F, P.wings, ph.plan)); if (P.horns) out.push(horns(body, F, P.horns)); if (P.tail?.kind === 'scorpion') out.push(sting(body, F, P.tail));
-  if (P.feelers) out.push(feelers(body, F, P.feelers)); if (P.gills) out.push(gills(body, F, P.gills)); if (P.lamp) out.push(lamp(body, F, P.lamp)); if (P.tail?.kind === 'eyes') out.push(fan(body, F, P.tail)); if (P.tail?.kind === 'feathers') out.push(plume(body, F, P.tail)); if (P.crest) out.push(crest(body, F, P.crest)); return out.filter(Boolean);
+  if (P.feelers) out.push(feelers(body, F, P.feelers)); if (P.gills) out.push(gills(body, F, P.gills)); if (P.lamp) out.push(lamp(body, F, P.lamp)); if (P.tail?.kind === 'eyes') out.push(fan(body, F, P.tail)); if (P.tail?.kind === 'feathers') out.push(plume(body, F, P.tail)); if (P.crest) out.push(crest(body, F, P.crest)); const dress = garments(body, ph || {}, () => new Mesh()); out.push(...dress.list); body.under = dress.under;          // where cloth lies, no hair grows under it
+  if (ph?.hair || ph?.beard) out.push(...tresses(body, ph, out.filter(Boolean), () => new Mesh()));
+  if (ph?.worn?.some(w => w.id === 'judge_wig')) for (let i = out.length - 1; i >= 0; i--) if (out[i]?.name === 'hair') out.splice(i, 1);          // a wig is all the hair that shows
+  if (ph?.worn?.length) out.push(...wearables(body, ph.worn, out, () => new Mesh()));        // hats, glasses and things held: over everything else, so that they go outside it
+  return out.filter(Boolean);
 }

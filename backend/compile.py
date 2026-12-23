@@ -16,9 +16,10 @@ import logging
 import re
 from copy import deepcopy
 
+from .hair import human_head, styles as hair_styles
 from . import library
 from .asked import have
-from .clothes import dressed
+from .clothes import NOTHING, PLACES, WORN_MOST, an, dressed, what_it_is
 from .crosses import HUMAN
 from .errors import InvalidOperation
 from .revise import COUNTS, PARTS, SCALES, WHOSE, a as an, called, facts, hard, really, revise, there, valid
@@ -154,6 +155,7 @@ def base(j: Judged) -> tuple[list[dict], str]:
     if x := animal(j, j.pick("whose_back")) or animal(j, j.pick("whose_crown")): owners["extras"] = x
     halves(j, owners)
     for n, part in known(j).items():
+        if j.rule.get("whose_body", ("",))[0] == "no_legs" and owners["torso"] == who[n - 1] and j.rule.get(f"known_{n}", ("",))[0] == "one_part": del j.rule[f"known_{n}"]; j.did[f"known_{n}"] = ["It gives its body already, so this moved nothing."]; continue
         if n <= len(who) and (place := OWNER.get(part) or ("extras" if part in {"wings", "horns"} else None)):
             if (was := animal(j, j.pick(f"whose_{part}"))) not in {None, who[n - 1]}: j.rule[f"whose_{part}"] = ("known", was, who[n - 1]); j.did[f"whose_{part}"] = []
             owners[place] = who[n - 1]; j.did[f"known_{n}"] = ["So this part comes from it."]
@@ -167,6 +169,10 @@ def halves(j: Judged, owners: dict) -> None:
         for region in ("body", "arms"):
             if (was := owners[OWNER[region]]) != top and not sure(f"whose_{region}"): owners[OWNER[region]] = top; j.rule[f"whose_{region}"] = ("halves", was, top); j.did[f"whose_{region}"] = []
     if j.pick("whose_legs") == library.WITHOUT and sure("whose_legs") and owners["tail"] != owners["torso"]: owners["hind_limbs"] = owners["tail"]; j.did["whose_legs"] = ["It has no legs. What carries it comes with its tail."]
+    elif j.pick("whose_legs") == library.WITHOUT and sure("whose_legs"):          # its tail comes from no other animal either: then the one that never had legs carries it, with its body too unless Jev is sure of the other
+        if (bare := [a for a in named(j) if facts(a)["leg_count"] == "none"]) and owners["hind_limbs"] not in bare:
+            owners["hind_limbs"] = bare[0]; j.did["whose_legs"] = [f"It has no legs. What carries it comes from {the(bare[0])}."]
+            if (was := owners["torso"]) not in bare and not sure("whose_body"): owners["torso"] = bare[0]; j.rule["whose_body"] = ("no_legs", was, bare[0]); j.did["whose_body"] = [f"{the(was)[:1].upper() + the(was)[1:]} walks on legs. This one has none, so its body comes from {the(bare[0])}."]
 
 
 def ways(lib: dict, way: str | None) -> list[dict]:
@@ -347,7 +353,7 @@ def words(j: Judged, site: Site) -> None:
         parts, says, n = where(x), said(x), j.policy(f"count_{x}")["winner"]; who, kind = whose(x), j.pick(f"kind_{x}"); id = f"count_{x}" if n == "none" and says != "no" else f"speaks_{x}"
         if not parts: continue
         if x == "clothes":
-            if says or j.pick("colour_clothes"): site.do("speaks_clothes", [{"do": "dress", **({"on": False} if says == "no" else {})}], "words")
+            if says == "no" or (says or j.pick("colour_clothes")) and not site.ph.get("clothes"): site.do("speaks_clothes", [{"do": "dress", **({"on": False} if says == "no" else {})}], "words")
         elif says == "no" or n == "none" and says != "yes": gone.add(x); site.do(id, [{"do": p, "on": False} for p in parts if there(site.ph, p)] or [{"do": parts[0], "on": False}], "words")
         elif who and not (mixture and x in OWNER): site.do(f"whose_{x}", [{"do": really(parts[0], who), "from": who}], "words")
         elif kind and x in lib["regions"]:
@@ -386,9 +392,46 @@ def decent(j: Judged, site: Site) -> None:
     """A fixed rule, not a judgment: where a person's skin or figure would show, there are clothes."""
     entry = j.lib["bodies"].get(j.pick("body")) or {}
     if entry.get("wears") and site.do("decent", [{"do": "dress", "on": True, "part": "body"}], "code", RULES["decent"]): j.rule["decent"] = ("decent", None, "clothes")
-    if not site.ph.get("clothes") and dressed(site.ph, False, site.ph["cover"] == "skin" and not hard(site.ph)) and site.do("decent", [{"do": "dress"}], "code", RULES["decent"]): j.rule["decent"] = ("decent", None, "clothes")
+    if not site.ph.get("clothes") and dressed(site.ph, False, site.ph["cover"] == "skin" and not hard(site.ph)) and site.do("decent", [{"do": "dress", "part": "body"}], "code", RULES["decent"]): j.rule["decent"] = ("decent", None, "clothes")
     if j.pick("dressed") == "yes": site.do("dressed", [{"do": "dress"}], did="So it wears clothes.") if not site.ph.get("clothes") else j.did.setdefault("dressed", ["It wears clothes already."])
     if site.ph.get("clothes") and not j.pick("colour_clothes") and (shade := (j.lib.get("colours") or {}).get(j.pick("garment"))): site.do("garment", [{**o, "part": "clothes"} for o in shade["build"]], did="Its clothes have this colour.")
+
+
+def outfit(j: Judged, site: Site) -> None:
+    """Which clothes, and of what. Only for whoever is dressed already: these two questions never dress anybody."""
+    clothes, kind, stuff = site.ph.get("clothes"), j.pick("outfit"), j.pick("outfit_stuff")
+    if not clothes or kind not in j.lib["garments"]: return
+    usual = j.lib["garments"][kind]["stuff"]
+    if stuff == usual or (stuff == "metal") != (usual == "metal"): stuff = None          # nobody sews a dress of iron, and armour is not sewn of silk
+    orders = [{"do": "dress", "part": "clothes", "value": kind}] if kind != clothes.get("kind") else []
+    if stuff and stuff != clothes.get("material"): orders.append({"do": "dress", "part": "clothes", "stuff": stuff})
+    if orders: site.do("outfit", orders, did="Its clothes are of this kind.")
+
+
+def locks(j: Judged, site: Site) -> None:
+    """The hair and the beard Jev chose, on a human head."""
+    colour = j.pick("hair_colour")
+    for which in ("hair", "beard"):
+        if which not in j.all: continue
+        style = j.pick(which)
+        if not human_head(site.ph): j.did[which] = ["Only a human head grows it, and this head is another kind."]; continue
+        if not style or style == "none": j.did[which] = ["None."]; continue
+        site.do(which, [{"do": which, "value": style, **({"color": colour} if colour else {})}], did=f"So it has {hair_styles(which)[style][0].lower()}{hair_styles(which)[style][1:]}.")
+    if "hair_colour" in j.all: j.did["hair_colour"] = ["The colour of its hair." if site.ph.get("hair") or site.ph.get("beard") else "No hair to colour."]
+
+
+def things(j: Judged, site: Site) -> None:
+    """What it wears or holds: every place was judged by itself, and the two that are surest are put on."""
+    picked = {p: k for p in PLACES if (k := j.pick(f"worn_{p}")) and k != NOTHING}
+    keep = sorted(picked, key=lambda p: -j.all[f"worn_{p}"].get(picked[p], 0))[:WORN_MOST]
+    for place in PLACES:
+        if place not in picked: j.did[f"worn_{place}"] = ["Nothing there."]
+        if f"tint_{place}" in j.all: j.did[f"tint_{place}"] = ["Nothing there to colour." if place not in keep else "That colour, if it can have one." if j.pick(f"tint_{place}") in (j.lib.get("colours") or {}) else "Its usual colour."]
+    for place, what in picked.items():
+        key = f"worn_{place}"
+        if place not in keep: j.did[key] = ["It wears two things already, so it goes without this one."]; continue
+        tint = j.pick(f"tint_{place}"); colour = tint if tint in (j.lib.get("colours") or {}) and not j.lib["worn"][what].get("keeps") else None
+        if not site.do(key, [{"do": "don", "value": what, **({"color": colour} if colour else {})}], did=f"It {'holds' if place == 'hand' else 'wears'} {an(what_it_is(what, j.lib['worn']))}."): j.did[key] = j.did.get(key) or ["This body cannot carry it."]
 
 
 def rows(judged: dict, level: int | None = None, lib: dict | None = None, j: Judged | None = None) -> list[dict]:
@@ -429,7 +472,7 @@ def compile(judged: dict, lib: dict | None = None) -> dict:
     shapes(j, site); surface(j, site); lacking(j, site)
     for n, part in known(j).items():                                 # a trunk, a beak or a shell is no region of its own: it is put on the finished body
         if part not in OWNER and part not in {"wings", "horns"} and n <= len(named(j)): site.do(f"known_{n}", [{"do": part, "from": named(j)[n - 1]}], did="So this part comes from it.")
-    words(j, site); marks(j, site); decent(j, site); nearly(j)
+    words(j, site); marks(j, site); decent(j, site); outfit(j, site); locks(j, site); things(j, site); nearly(j)
     genome["built"] = site.orders; genome["judged"] = judged; return {"genome": genome, "decisions": decisions, "rows": rows(judged, None, lib, j), "notes": list(dict.fromkeys(j.notes))}
 
 

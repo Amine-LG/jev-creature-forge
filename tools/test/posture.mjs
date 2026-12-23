@@ -33,6 +33,9 @@ export function adrift(b, U) {
   return out;
 }
 
+// The smallest and largest each thing gets against the body's height when it is asked for: stilts, sail ears, a great head.
+// Wider than all 1,100 creatures of posture_plans.py reach (measured 23 Dec), so only an accident falls outside.
+export const LIMITS = { head: [.07, 1.65], ears: [.03, 2.2], belly: [.09, 1.2], arms: [.2, 1.45], legs: [.14, 3.9], neck: [.02, 1.05], tail: [.015, 2.4] };
 const spine = B => { const s = sub(B.joints[3], B.joints[0]), l = Math.hypot(s[1], s[2]) || 1; return [s[1] / l, s[2] / l]; };
 
 export function faults(b, ph) {
@@ -75,7 +78,11 @@ export function faults(b, ph) {
   // Sizes, against the length of the trunk.
   const ext = ids => { const l = [[], [], []]; for (let i = 0; i < b.count; i++) if (ids.has(b.joints[i * 4])) for (let k = 0; k < 3; k++) l[k].push(b.pos[i * 3 + k]); return l.map(v => v.length ? part(v, .99) - part(v, .01) : 0); }, chain = l => Math.max(0, ...l.map(c => c.reduce((s, i) => s + len(sub(B[i].tail, B[i].head)), 0)));
   const t3 = ext(new Set([...T.ids.slice(0, 4), ...(b.upper ? b.upper.ids.slice(0, 4) : [])])), h3 = ext(new Set(heads.slice(0, 1).map(h => h.i))), long = Math.max(...t3) || 1, big = v => Math.cbrt(v[0] * v[1] * v[2]);
-  return { faults: out, size: { trunk: long / U, wide: t3[0] / long, head: big(h3) / (big(t3) || 1), legs: chain(b.legs.map(l => l.bones)) / long, arms: chain(b.arms.map(l => l.bones)) / long, tail: chain(b.chains.filter(c => c.kind === 'tail').map(c => c.bones)) / long } };
+  // How large each thing is against the body's height (the larger of how tall and how long it stands).
+  const reach = set => Math.max(0, ...ext(new Set(B.map((q, i) => set.test(q.name) ? i : -1).filter(i => i >= 0)))) / U, long_ = l => chain(l) / U;
+  const of = { head: Math.max(...h3) / U, ears: reach(/^ear/), belly: Math.min(...ext(new Set(T.ids.slice(0, 4))).slice(0, 2)) / U, arms: long_(b.arms.map(a => a.bones)), legs: long_(b.legs.map(l => l.bones)), neck: chain([B.map((q, i) => /^neck\d*$/.test(q.name) ? i : -1).filter(i => i >= 0)]) / U, tail: long_(b.chains.filter(c => c.kind === 'tail').map(c => c.bones)) };
+  for (const [k, [low, high]] of Object.entries(LIMITS)) if (of[k] && (of[k] < low || of[k] > high)) bad(`${k} out of proportion`, of[k]);          // no belly, tail or neck means nothing to measure
+  return { faults: out, of, size: { trunk: long / U, wide: t3[0] / long, head: big(h3) / (big(t3) || 1), legs: chain(b.legs.map(l => l.bones)) / long, arms: chain(b.arms.map(l => l.bones)) / long, tail: chain(b.chains.filter(c => c.kind === 'tail').map(c => c.bones)) / long } };
 }
 
 export async function examine(line) {

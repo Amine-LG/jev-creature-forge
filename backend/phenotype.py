@@ -9,7 +9,7 @@ from __future__ import annotations
 from .bodies import built
 from .bodyplan import BOOKS, WORDS_ORIGIN, Answers, clamp, design, interpolate, lead
 from .bodies_water import form
-from .clothes import dressed, drawn, wear
+from .clothes import dressed, stand_out, wear
 from .card import dance, manner, ratings
 from .crosses import body as anatomy
 from .plainly import spoken_plainly
@@ -227,8 +227,8 @@ def imagined_coat(a: Answers) -> dict:
 
 def build(genome: dict, decisions: list[dict] | None = None, report: list | None = None) -> dict:
     """The complete, deterministic description the renderer draws: the described creature, then every edit in order."""
-    ph = described(genome, decisions); ph["height_m"] = genome.get("metres") or ph["height_m"]; ph = revise(ph, genome.get("built")); ph = revise(ph, genome.get("edits"), report); a = Answers(genome, decisions); body = lead(a, "species_like") if a["concept_type"] in {"ordinary", "modified"} else None
-    drawn(ph); ph["manner"] = manner(a, ph, body["measures"].get("mass_kg") if body else 70 if genome.get("sources") == ["human"] else None); ph["manner"].update(dance(a, decisions)); genome.get("voice") and ph["manner"].update(voice=genome["voice"]); ph["ratings"] = ratings(genome, decisions); ph["name"] = (genome.get("card") or {}).get("name")
+    ph = described(genome, decisions); ph["height_m"] = genome.get("metres") or ph["height_m"]; ph = revise(ph, genome.get("built")); ph = revise(ph, genome.get("edits"), report); stand_out(ph, {o.get("value") for o in genome.get("edits") or [] if o["do"] == "don" and o.get("color")}); a = Answers(genome, decisions); body = lead(a, "species_like") if a["concept_type"] in {"ordinary", "modified"} else None
+    ph["manner"] = manner(a, ph, body["measures"].get("mass_kg") if body else 70 if genome.get("sources") == ["human"] else None); ph["manner"].update(dance(a, decisions)); genome.get("voice") and ph["manner"].update(voice=genome["voice"]); ph["ratings"] = ratings(genome, decisions); ph["name"] = (genome.get("card") or {}).get("name")
     return spoken_plainly(ph)
 
 
@@ -345,6 +345,7 @@ def wears(ph: dict, genome: dict, a: Answers, decisions: list[dict] | None = Non
     someone = genome.get("request_kind") and person(ph["plan"]) and ("human" in (genome.get("sources") or []) or genome.get("body_idea") in {"person", "half_beast"})      # a person's chest is covered, whoever asked for it and whatever it is made of
     if someone or dressed(ph, bool(worn) or any(o["do"] == "dress" or o.get("part") == "clothes" for o in genome.get("said") or []), bare_person(a)):
         wear(ph, worn or accent)
+        if any(o["do"] == "dress" or o.get("part") == "clothes" for o in genome.get("said") or []): ph["clothes"]["asked"] = True
         if someone: ph["clothes"]["always"] = True
         if worn: ph["why"].setdefault("body", []).insert(0, {"text": f"{'Orange' if worn == 'ember' else called_colour(worn).capitalize()} clothes suit what it does", "kind": a.source("garment"), "gene": "garment"})
     born(ph, genome, a)

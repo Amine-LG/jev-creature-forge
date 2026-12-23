@@ -63,7 +63,7 @@
   <!-- The versions of this creature, one after the other (ui/library). -->
   <div class="timeline" id="timeline" hidden></div>
 
-  <button class="shut" id="tree-close" type="button" hidden>Back to the creature</button>
+  <button class="shut" id="tree-close" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span>Back<i> to the creature</i></span></button>
   <div class="progress" id="progress" role="status" aria-live="polite">
     <p id="progress-words"></p>
     <div class="line" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -108,7 +108,7 @@
   <aside id="how" hidden></aside>
 
   <section class="menu tools" id="menu" aria-labelledby="menu-title" hidden>
-    <header><h2 id="menu-title">Settings</h2><button class="bare" id="menu-close" type="button" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-clear"/></svg></button></header>
+    <header><h2 id="menu-title">Settings</h2><button class="bare back" id="menu-close" type="button" aria-label="Back"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span>Back</span></button></header>
     <h3 id="quality-title">Picture</h3>
     <div class="seg" id="quality" role="group" aria-labelledby="quality-title"><button type="button" data-quality="auto">Auto</button><button type="button" data-quality="light">Light</button><button type="button" data-quality="medium">Medium</button><button type="button" data-quality="high">High</button></div>
     <p class="hint" id="quality-words"></p>
@@ -127,13 +127,13 @@
   </section>
 
   <dialog id="card-dialog" aria-labelledby="card-title">
-    <header><h2 id="card-title">Creature card</h2><button class="bare" type="button" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-clear"/></svg></button></header>
+    <header><h2 id="card-title">Creature card</h2><button class="bare back" type="button" data-close aria-label="Back"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span>Back</span></button></header>
     <img id="card-picture" alt="">
     <footer><button id="card-share" type="button" hidden>Share</button><button class="primary" id="card-save" type="button">Save card</button></footer>
   </dialog>
 
   <dialog id="credits-dialog" aria-labelledby="credits-title">
-    <header><h2 id="credits-title">Credits</h2><button class="bare" type="button" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-clear"/></svg></button></header>
+    <header><h2 id="credits-title">Credits</h2><button class="bare back" type="button" data-close aria-label="Back"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span>Back</span></button></header>
     <p>Jev reads your words and decides what they mean. Code builds the creature.</p>
     <p>Some body parts began as these 3D models:</p>
     <ul id="credits-list"></ul>
@@ -141,7 +141,7 @@
 
   <dialog id="settings-dialog" aria-labelledby="settings-title">
     <form id="key-form" method="dialog">
-      <header><h2 id="settings-title">Jev key</h2><button class="bare" type="button" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-clear"/></svg></button></header>
+      <header><h2 id="settings-title">Jev key</h2><button class="bare back" type="button" data-close aria-label="Back"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span>Back</span></button></header>
       <p id="key-status">Checking…</p>
       <label for="api-key">TypeSafe API key</label>
       <div class="secret"><input id="api-key" type="password" maxlength="4096" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste your key"><button id="reveal" type="button" aria-label="Show the key" aria-pressed="false">Show</button></div>

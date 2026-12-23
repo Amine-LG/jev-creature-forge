@@ -24,8 +24,10 @@ const SOURCE = { jev: 'Jev', words: 'Your words', tap: 'Your tap', code: 'Code r
 
 export function mountHow(el, { onLight = () => {}, onWhatIf, onUndo, onReplay, onVersus, onSpace = () => {}, onClose = () => {} } = {}) {
   let state = null, rows = [], open = new Set(), only = null, busy = false, from = null;
-  const title = make('h2', { id: 'hw-title', tabindex: '-1' }), shut = make('button', { class: 'hw-bare', 'aria-label': 'Close', onclick: () => close() }, icon('close')), body = make('div', { class: 'hw-body' }), said = make('div', { class: 'hw-said', role: 'status' }), foot = make('footer', { class: 'hw-foot' });
+  const title = make('h2', { id: 'hw-title', tabindex: '-1' }), shut = make('button', { class: 'hw-bare back', 'aria-label': 'Back', onclick: () => back() }, icon('back'), make('span', { text: 'Back' })), body = make('div', { class: 'hw-body' }), said = make('div', { class: 'hw-said', role: 'status' }), foot = make('footer', { class: 'hw-foot' });
   el.classList.add('how'); el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-labelledby', 'hw-title'); el.replaceChildren(make('header', {}, title, shut), body, said, foot);
+  // One step back: from the raw requests to the summary, from the summary to the creature.
+  function back() { if (el.dataset.view !== 'raw') return close(); draw(); body.scrollTop = 0; title.focus(); }
   el.addEventListener('keydown', e => { if (e.key !== 'Escape') return; e.stopPropagation(); if (el.dataset.view === 'raw') { draw(); title.focus(); } else close(); });
   const space = () => { if (el.hidden) return onSpace({ right: 0, bottom: 0 }); const w = el.offsetWidth, low = w > innerWidth * .8; onSpace(low ? { right: 0, bottom: el.offsetHeight } : { right: w + 16, bottom: 0 }); };
   addEventListener('resize', () => { if (!el.hidden) space(); });
@@ -87,10 +89,10 @@ export function mountHow(el, { onLight = () => {}, onWhatIf, onUndo, onReplay, o
 
   // Exactly what was sent and what came back.
   async function raw() {
-    el.dataset.view = 'raw'; open.clear(); title.textContent = 'Requests and answers'; onLight(null); tell(''); body.replaceChildren(make('p', { class: 'hw-none', text: 'One moment.' })); body.scrollTop = 0; foot.hidden = false; foot.replaceChildren(make('button', { onclick: () => { draw(); body.scrollTop = 0; title.focus(); } }, icon('back'), make('span', { text: 'Back' }))); title.focus();
+    el.dataset.view = 'raw'; open.clear(); title.textContent = 'Requests and answers'; onLight(null); tell(''); body.replaceChildren(make('p', { class: 'hw-none', text: 'One moment.' })); body.scrollTop = 0; foot.hidden = true; foot.replaceChildren(); title.focus();
     let calls; try { calls = typeof state.raw === 'function' ? await state.raw() : state.raw; } catch { calls = null; } if (el.dataset.view !== 'raw') return; if (!calls?.length) { body.replaceChildren(make('p', { class: 'hw-none', text: 'The raw requests of this creature are not here any more.' })); return; }
     const text = v => typeof v === 'string' ? v : JSON.stringify(v, null, 2) ?? '', copy = (label, value) => make('button', { class: 'hw-copy', onclick: async e => { const b = e.currentTarget.lastChild; try { await navigator.clipboard.writeText(text(value())); b.textContent = 'Copied'; } catch { b.textContent = 'Copying is not allowed here'; } setTimeout(() => { b.textContent = label; }, 1600); } }, icon('copy'), make('span', { text: label }));
-    foot.append(copy('Copy everything', () => calls)); body.replaceChildren(make('p', { class: 'hw-facts', text: facts(state, rows) }), ...calls.map((c, i) => {
+    foot.hidden = false; foot.append(copy('Copy everything', () => calls)); body.replaceChildren(make('p', { class: 'hw-facts', text: facts(state, rows) }), ...calls.map((c, i) => {
       const d = make('details', { class: 'hw-call' }, make('summary', {}, make('b', { text: `${i + 1}. ${c.name || 'Request'}` }), make('span', { text: [c.ms && `${Math.round(c.ms)} ms`, c.input_tokens && `${c.input_tokens.toLocaleString('en')} tokens in`, c.output_tokens && `${c.output_tokens.toLocaleString('en')} out`, c.cost_usd && `$${c.cost_usd.toFixed(5)}`, c.cut && 'shortened'].filter(Boolean).join(' · ') })));
       d.addEventListener('toggle', () => { if (d.open && d.childNodes.length < 2) d.append(...[['Request', c.request], ['Answer', c.response]].flatMap(([k, v]) => [make('div', { class: 'hw-line' }, make('h4', { text: k }), copy('Copy', () => v)), make('pre', { tabindex: '0', text: text(v) })])); }); return d;
     }));

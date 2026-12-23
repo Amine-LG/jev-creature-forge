@@ -192,6 +192,8 @@ const FINISH = /* glsl */`
 #ifdef MOSS
   reflectedLight.directSpecular *= .25; reflectedLight.indirectSpecular *= .15; reflectedLight.directDiffuse += material.diffuseContribution * sunC * max(0., .45 - .45 * nl) * .30;
 #endif
+  // What is dark takes a rim of light from the sky, or a black head on a black body is one shape (soft.js does the same).
+  totalEmissiveRadiance += vec3(.50, .60, .74) * (1. - smoothstep(.012, .14, dot(diffuseColor.rgb, vec3(.2126, .7152, .0722)))) * pow(1. - clamp(nv, 0., 1.), 3.) * .34;
   totalEmissiveRadiance += vec3(1., .52, .20) * vGlow * (.10 + .55 * pow(1. - nv, 2.)) ;
 }
 #endif
