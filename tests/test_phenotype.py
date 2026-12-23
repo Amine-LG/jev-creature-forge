@@ -225,3 +225,14 @@ def test_only_real_pictures_are_accepted():
 def test_species_file_is_valid_json_with_named_licence():
     raw = json.loads((ROOT / "backend/species.json").read_text(encoding="utf-8"))
     assert all(s["sources"]["licence"] == "CC BY-SA 4.0" for s in raw.values())
+
+
+def test_hair_and_ears_of_a_row_stand_above_its_family():
+    """A mammoth was built as a bald elephant with an elephant's ears: its family spoke before its own row did."""
+    from backend.crosses import EXCEPTIONS, body
+    from backend.species import library, measures
+    for key, row in library().items():
+        if body(key)["surface"] in {"fur", "skin"} and key not in EXCEPTIONS: assert (body(key)["surface"] == "fur") == bool(row["coat"]["hair_mm"]), key
+    for key in ("woolly_mammoth", "asian_elephant", "wild_boar", "warthog", "african_elephant", "domestic_pig"):
+        head = build(creature(key))["plan"]["heads"][0]; made = measures("heads")[head["part"]]["ears"]; own = library()[key]["axes"].get("ear_length", 1.0)
+        assert abs((head.get("ears") or {"scale": 1.0})["scale"] - max(own / made, .3)) < .04, (key, head)

@@ -11,14 +11,14 @@
  {"id": "neck", "looks": "neck or throat", "region": null, "counted": false, "measure": "long"},
  {"id": "body", "looks": "trunk, from chest to hips", "region": null, "counted": false, "measure": "long", "mixed": "needed"},
  {"id": "belly", "looks": "belly", "region": null, "counted": false, "measure": "big"},
- {"id": "arms", "looks": "arms, hands, tentacles or pincers", "region": "arms", "counted": true, "measure": "long", "mixed": "possible"},
+ {"id": "arms", "looks": "arms, hands or tentacles, or the claws and pincers it grips with", "region": "arms", "counted": true, "measure": "long", "mixed": "possible"},
  {"id": "legs", "looks": "legs", "region": "legs", "counted": true, "measure": "long", "mixed": "possible"},
- {"id": "feet", "looks": "feet, paws, claws or hooves", "region": "legs", "counted": false, "measure": "big"},
+ {"id": "feet", "looks": "feet, paws, hooves or a bird's talons: what it stands on", "region": "legs", "with": "legs", "counted": false, "measure": "big"},
  {"id": "tail", "looks": "tail, or the sting at its end", "region": "tail", "counted": true, "measure": "long", "mixed": "possible"},
  {"id": "wings", "looks": "wings", "region": "back", "counted": true, "measure": "big", "mixed": "possible"},
  {"id": "shell", "looks": "shell, hump or quills on its back", "region": "back", "counted": false, "measure": "big", "mixed": "possible"},
  {"id": "fin", "looks": "fins, flippers or a sail on its back", "region": "back", "counted": false, "measure": "big", "mixed": "possible"},
  {"id": "back", "looks": "spikes, spines or plates along its back", "region": "back", "counted": false, "measure": "big"},
- {"id": "coat", "looks": "fur, feathers or skin all over, or its colour or material as a whole", "region": null, "counted": false, "measure": "long", "mixed": "needed"},
+ {"id": "coat", "looks": "fur, feathers or skin all over, or its colour or material as a whole", "mentions": "fur, feathers or skin, its colour, what it is made of, or what covers it or grows on it", "by_name": "No other colour than the one in the animal's own name, as in grey wolf, brown bear or red deer", "region": null, "counted": false, "measure": "long", "mixed": "needed"},
  {"id": "clothes", "looks": "clothes", "region": null, "counted": false}
 ]

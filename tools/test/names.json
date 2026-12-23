@@ -1,0 +1,123 @@
+{
+ "*": {
+  "@comment": "A comment decides nothing.",
+  "@piece": "The name of a shape in the library of shapes (head_owl, tail_canine). Which one a creature gets is Jev's answer or data."
+ },
+ "backend/migrations.py": {
+  "*": "Translates creatures that were saved by older versions. Nothing new passes through here."
+ },
+ "backend/asked.py": {
+  "~== \"narwhal\"": "The name of a shape, not a question about an animal: tusks of the kind 'narwhal' are one long tusk, so they count as one."
+ },
+ "backend/bodies_water.py": {
+  "~plan[\"back\"] = ": "The name of a shape, not a question about an animal: 'snail' is the spiral house among the things on a back."
+ },
+ "backend/bodyplan.py": {
+  "~if style == \"scorpion\"": "The name of a shape, not a question about an animal: the tail style that ends in a sting.",
+  "~if not natural and tail and (style in": "The name of a shape, not a question about an animal: 'fish' is an upright tail fin, 'flukes' a level one.",
+  "~if swims and tail": "The name of a shape, not a question about an animal: 'fish' is an upright tail fin.",
+  "~by_style = ": "The name of a shape, not a question about an animal: which sculpted tail comes closest to a tail style."
+ },
+ "backend/phenotype.py": {
+  "~kind = WING_KINDS.get": "The name of a shape, not a question about an animal: 'insect' wings are clear and come in pairs.",
+  "~parts[\"wings\"] = {\"kind\": kind": "The name of a shape, not a question about an animal: 'insect' wings.",
+  "~{\"kind\": \"scorpion\"": "The name of a shape, not a question about an animal: the tail that ends in a sting."
+ },
+ "backend/revise.py": {
+  "rhino": "The name of a shape, not a question about an animal: horns that stand on the nose, one behind the other.",
+  "snail": "The name of a shape, not a question about an animal: the spiral house, as against the domed shell.",
+  "elephant": "The name of a shape, not a question about an animal: broad flat ears, the only ones a sculpted head can carry.",
+  "~if fin in {\"fish\", \"flukes\"}": "The name of a shape, not a question about an animal: 'fish' is an upright tail fin, 'flukes' a level one.",
+  "~.get(\"kind\") == \"scorpion\"": "The name of a shape, not a question about an animal: the tail that ends in a sting.",
+  "~if kind not in {\"feathered\", \"bat\", \"insect\"}": "The name of a shape, not a question about an animal: the three kinds of wings: feathers, a stretched skin, clear.",
+  "~if kind == \"bat\" and ph[": "The name of a shape, not a question about an animal: wings of stretched skin."
+ },
+ "backend/schemes.py": {
+  "~sting = a[\"tail_style\"] == \"sco": "The name of a shape, not a question about an animal: the tail style that ends in a sting; the other names in this line are families of hard bodies."
+ },
+ "backend/special.py": {
+  "~if part == \"horns\" and source in RHINO": "The name of a shape, not a question about an animal: horns that stand on the nose.",
+  "~if plan.get(OWN[part]) != 0": "The name of a shape, not a question about an animal: broad flat ears, as the library calls them."
+ },
+ "static/forge3d/assembly/insect.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/assembly/insect-parts.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/assembly/other.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/assembly/other-parts.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/assembly/hard.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/assembly/registry.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/assembly/fins.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/assembly/worn.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/assembly/belly.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/assembly/arms.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/assembly/neck.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/assembly/assemble.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/parts.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/pattern.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/skin/coat.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/skin/extras.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/skin/bake.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/apply.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/steps.js": {
+  "*": "The names of dance steps (the crab goes sideways)."
+ },
+ "static/forge3d/swim.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/flight.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/gait.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/maker.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/viewer.js": {
+  "mouse": "The pointing device."
+ },
+ "static/forge3d/export/atlas.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/forge3d/habitat.js": {
+  "*": "Shapes under their own names, with their measures. This file draws the shape it is told to draw; it never sees the description."
+ },
+ "static/ui/words.js": {
+  "*": "Suggestions a visitor may tap. The words go to Jev exactly as if they had been typed; no part is chosen here."
+ }
+}

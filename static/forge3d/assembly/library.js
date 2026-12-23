@@ -4,6 +4,8 @@ import { REGION } from './grown.js';
 import { complete, grownParts } from './registry.js';
 const TYPES = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, WIDTH = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, UNIT = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 };
 // Asset files are Z-up facing -Y; bodies are Y-up facing +Z with +X on their left.
+// Some sculpted heads were saved with both ears on the left ear's bone: the right one gets its own, or it would move and shrink about the wrong side.
+const sides = (joints, pos, bones) => { const L = bones.findIndex(b => b.name === 'ear.L'), R = bones.findIndex(b => b.name === 'ear.R'); if (L < 0 || R < 0 || joints.includes(R)) return; for (let i = 0; i < joints.length; i++) if (joints[i] === L && pos[Math.floor(i / 4) * 3] < 0) joints[i] = R; };
 const swap = a => { for (let i = 0; i < a.length; i += 3) { const y = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = -y; } return a; }, turn = p => [p[0], p[2], -p[1]];
 
 export async function readPart(buffer) {
@@ -16,7 +18,8 @@ export async function readPart(buffer) {
   const regions = new Float32Array(n * 24); for (let k = 0; k < 6; k++) { const r = read(at[`_R${k}`], 4); for (let i = 0; i < n; i++) for (let c = 0; c < 4; c++) regions[i * 24 + k * 4 + c] = r[i * 4 + c]; }
   const deltas = {}; (prim.targets || []).forEach((q, k) => { const d = read(q.POSITION, 3); for (let i = 0; i < d.length; i++) d[i] *= s[i % 3]; deltas[meta.axes[k]] = swap(d); });
   const extra = {}; for (const k of ['eye', 'gaze', 'horn']) if (meta[k]) extra[k] = turn(meta[k]); if (meta.sockets) extra.sockets = Object.fromEntries(Object.entries(meta.sockets).map(([k, v]) => [k, turn(v)]));
-  return { ...meta, ...extra, name: meta.part, count: n, pos: swap(pos), normal: swap(read(at.NORMAL, 3)), tri: Uint32Array.from(read(prim.indices)), dir: swap(dir), claw, ao, cap, regions, joints: read(at.JOINTS_0, 4), weights: read(at.WEIGHTS_0, 4), deltas, bones: meta.bones.map(b => ({ name: b.name, parent: b.parent, head: turn(b.head), tail: turn(b.tail) })) };
+  const joints = read(at.JOINTS_0, 4); sides(joints, pos, meta.bones);
+  return { ...meta, ...extra, name: meta.part, count: n, pos: swap(pos), normal: swap(read(at.NORMAL, 3)), tri: Uint32Array.from(read(prim.indices)), dir: swap(dir), claw, ao, cap, regions, joints, weights: read(at.WEIGHTS_0, 4), deltas, bones: meta.bones.map(b => ({ name: b.name, parent: b.parent, head: turn(b.head), tail: turn(b.tail) })) };
 }
 const store = new Map();
 // A part comes from its file, or from the rule that sculpts it (registry.js); nobody behind this line can tell which.

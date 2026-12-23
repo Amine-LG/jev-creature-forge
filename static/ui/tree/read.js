@@ -1,11 +1,13 @@
 // What the tree shows, read from the answers themselves. Nothing is made up: a question, its options, the winner, and how sure Jev was.
 // No browser needed.
 // Answers that decided nothing one can see on the creature: they are in "How Jev made this", the growing tree leaves them out.
-const ASIDE = /^(rate_|usual_|speaks_|group_|habitat_fits$)|_same$/;
+const ASIDE = /^(rate_|usual_|speaks_|known_|rest$|group_|habitat_fits$)|_same$/;
 const QUIET = /^(none|nothing|unspecified|not mentioned|no|false|neither|plain|ordinary)\b/i, upper = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 // Which branch a question belongs to, and with it the part of the body the branch grows into.
 const PLACES = [['place', /home|habitat|climate|light_level|medium|place|weather/], ['moves', /dance|voice|move_|walk|gait|quickness|bearing|sound/], ['mind', /purpose|feeling|temper|menace|comfort|role|character|mood|lifestyle|diet|name|feature|wrong|believ|defence|display|age|life_stage/], ['head', /head|eye|ear(?!th)|mouth|muzzle|beak|horn|face|neck|crest|sense|mane|tusk|feeler|jaw/], ['wings', /wing|fin\b|fins|extras/], ['tail', /tail|sting/], ['legs', /stands|leg|feet|foot|arm(?!our|or)|limb|hand|contact|claw/], ['skin', /colou?r|pattern|surface|made_of|growth|skin|coat|marking|accent|material|wear|condition|garment|cover|paint|make_/]];
 export const branch = item => item.part && PLACES.some(([p]) => p === item.part) ? item.part : PLACES.find(([, r]) => r.test(String(item.id).toLowerCase()))?.[0] || 'body';
+// The long options of the first question, said short.
+export const KIND = { idea: 'an idea', being: 'an invented being', mixture: 'a mixture', real: 'a real animal or person' };
 const cut = (t, most) => t.length <= most ? t : t.slice(0, most - 1).replace(/[\s,;:]+\S*$/, '') + '…', clean = t => String(t ?? '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
 // "Two arms: like a person's" is called "Two arms" here; the long form is for Jev.
 export const short = (t, most = 34) => { t = clean(t).replace(/^something halfway between them$/i, 'Halfway between them'); if (t.length <= most) return upper(t); const first = t.split(/[:;(]|,\s|\.\s/)[0].trim(); return cut(upper(first.length > 1 ? first : t), most); };
@@ -19,8 +21,8 @@ export function plainly(ask) {
 // A long question is told by the sentence that asks, and by its main part: "Whose chest does it have, directly below the neck?"
 // The tree has room for two short lines. "The head of `creature` should above all watch in darkness. Which of these does that best and suits it?" is one question here.
 function asking(t, id = '') {
-  if (/^animal_\d$/.test(id)) return id === 'animal_1' ? 'Which animal or person is it?' : 'And which is the other one?'; t = String(t || ''); const job = t.match(/^(?:This creature's|The) ([\w ]+?)(?: of `?creature`?)? (?:is there to|are there to|should above all) (.+?)\. Which of these/i), change = t.match(/^If (?:its|the) ([\w ]+?)(?: of `?creature`?)? had to change/i), part = id.replace(/^fits_/, '');
-  if (job) return cut(`Which ${job[1]} ${/s$/.test(job[1]) ? 'are' : 'is'} best to ${job[2]}`, 60).replace(/…?$/, m => m + '?'); if (change) return `Which other ${change[1]} would suit it better?`; if (/^fits_/.test(id)) return `${/s$/.test(part) ? 'Do' : 'Does'} its ${part === 'crown' ? 'crown' : part} suit such a creature?`;
+  if (/^animal_\d$/.test(id)) return id === 'animal_1' ? 'Which animal or person is it?' : 'And which is the other one?'; t = String(t || ''); const job = t.match(/^(?:This creature's|The) ([\w ]+?)(?: of `?creature`?)? (?:is there to|are there to|should above all) (.+?)\. Which of these/i), change = t.match(/^If (?:its|the) ([\w ]+?)(?: of `?creature`?)? had to change/i);
+  if (job) return cut(`Which ${job[1]} ${/s$/.test(job[1]) ? 'are' : 'is'} best to ${job[2]}`, 60).replace(/…?$/, m => m + '?'); if (change) return `Which other ${change[1]} would suit it better?`;
   t = plainly((t.split(/(?<=[.?!])\s+/).find(x => x.includes('?')) || t).replace(/\ba creature that is there to .+? (?=(?:hold|move|get|notice|sense|stand|walk)\b)/i, 'it ').replace(/, above all\?/, '?')); if (t.length <= 60) return t; const main = t.split(/[,:;]/)[0]; return main.length > 13 && /^(wh|how|is|does|do|in wh|on wh)/i.test(main) ? cut(main, 60).replace(/[?…]*$/, '?') : cut(t, 60);
 }
 const bare = t => upper(t.replace(/^(?:an?|the)\s+(?=\S)/i, ''));
@@ -28,9 +30,9 @@ const bare = t => upper(t.replace(/^(?:an?|the)\s+(?=\S)/i, ''));
 // One question as a node: { id, branch, ask, win, sure, near: [{ label, sure, second }], more, from, wait, quiet }.
 export function node(item) {
   const chance = v => Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : null, options = (item.options || []).map(o => typeof o === 'string' ? { label: o } : { label: o.label ?? o.text ?? o.id ?? o.key, id: o.id ?? o.key, sure: chance(o.sure ?? o.p) }), value = item.winner ?? item.value, text = v => clean((options.find(o => o.id === v || o.label === v) || { label: v }).label);
-  const wait = value === undefined || value === null, won = wait ? '' : text(value), sure = item.sure ?? options.find(o => o.id === String(value))?.sure, next = item.second && (typeof item.second === 'object' ? { label: text(item.second.value ?? item.second.label), sure: chance(item.second.sure ?? item.second.p) } : { label: text(item.second), sure: null });
-  const near = [...(next?.label && next.label !== won ? [{ ...next, second: true }] : []), ...options.map(o => ({ label: clean(o.label), sure: o.sure ?? null })).filter(o => o.label !== won && o.label !== next?.label).sort((a, b) => (b.sure ?? 0) - (a.sure ?? 0))], shown = near.slice(0, wait ? 3 : 2).map(n => ({ ...n, label: short(n.label, wait ? 32 : 21) }));
-  return { id: String(item.id), branch: branch(item), ask: asking(item.ask, String(item.id)), win: bare(short(won, 48)), sure: chance(sure), near: shown, more: near.length - shown.length + (Number(item.more) || 0), from: item.source || 'jev', wait, quiet: !wait && QUIET.test(won), aside: ASIDE.test(item.id) || /^not needed/i.test(item.did || '') };
+  const wait = value === undefined || value === null, took = wait ? '' : text(value), won = item.id === 'kind' && KIND[value] || took, sure = item.sure ?? options.find(o => o.id === String(value))?.sure, next = item.second && (typeof item.second === 'object' ? { label: text(item.second.value ?? item.second.label), sure: chance(item.second.sure ?? item.second.p) } : { label: text(item.second), sure: null });
+  const near = [...(next?.label && next.label !== took ? [{ ...next, second: true }] : []), ...options.map(o => ({ label: clean(o.label), sure: o.sure ?? null })).filter(o => o.label !== took && o.label !== next?.label).sort((a, b) => (b.sure ?? 0) - (a.sure ?? 0))], shown = near.slice(0, wait ? 3 : 2).map(n => ({ ...n, label: short(n.label, wait ? 32 : 21) }));
+  return { id: String(item.id), branch: branch(item), ask: asking(item.ask, String(item.id)), win: item.id === 'kind' ? short(won, 48) : bare(short(won, 48)), sure: chance(sure), near: shown, more: near.length - shown.length + (Number(item.more) || 0), from: item.source || 'jev', wait, quiet: !wait && QUIET.test(won), aside: ASIDE.test(item.id) || /^(not needed|another shape came|only one part)/i.test(item.did || '') };
 }
 // The most telling answers first: something was really chosen, and it was Jev who chose. A close call is more interesting than a sure one.
 export const worth = n => (n.aside ? -9 : n.quiet ? -2.4 : 0) + ({ jev: 3, words: 2, tap: 2 }[n.from] ?? -2) + (n.from === 'jev' && n.near[0]?.second ? .8 : 0) + ({ body: .9, head: .5, legs: .6, skin: .4, tail: .3, wings: .6, mind: .3, moves: .2, place: .35 }[n.branch] || 0);
@@ -40,7 +42,7 @@ export function choose(nodes, room, taken = new Map()) {
   while (out.length < room && left.length) { let best = 0, top = -1e9; left.forEach((x, k) => { const w = worth(x.n) - .7 * (seen.get(x.n.branch) || 0) - x.i * .001; if (w > top) { top = w; best = k; } }); const [x] = left.splice(best, 1); seen.set(x.n.branch, (seen.get(x.n.branch) || 0) + 1); out.push(x); }
   return out.sort((a, b) => ORDER.indexOf(a.n.branch) - ORDER.indexOf(b.n.branch) || a.i - b.i).map(x => x.n);
 }
-export const spoken = n => n.win ? `${n.from === 'words' ? 'You said' : n.from === 'tap' ? 'You chose' : n.from === 'code' ? 'Worked out' : 'Jev chose'}: ${n.win.toLowerCase()}` : '';
+export const spoken = n => n.win ? `${n.from === 'words' ? n.sure === null ? 'You said' : 'Jev understood' : n.from === 'tap' ? 'You chose' : n.from === 'code' ? 'Worked out' : 'Jev chose'}: ${n.win.toLowerCase()}` : '';
 
 // Creatures from before the tree was kept: the same items, read from the decisions they carry.
 export function fromDecisions(decisions = []) {

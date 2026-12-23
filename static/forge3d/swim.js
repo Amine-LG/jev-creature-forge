@@ -6,7 +6,7 @@ const NAMES = new Set(['side', 'updown', 'pulse', 'ripple', 'jet']);
 // How far each part of the body leaves the straight line, from the nose (0) to the end of the tail (1), in body lengths; and how many waves lie on it.
 const SHAPE = { fish: { a: [.020, -.034, .158], waves: .95 }, long: { a: [.018, .022, .085], waves: 1.40 }, updown: { a: [.014, -.026, .175], waves: .50 }, still: { a: [0, 0, .02], waves: .6 } };
 export function swimOf(mo, model, way) {
-  const plan = model.phenotype?.plan || {}, says = plan.swim || plan.tail?.swim, name = NAMES.has(says) ? says : plan.tail?.fin === 'flukes' ? 'updown' : 'side', tail = way.long - way.nose, tall = Math.abs(mo.span[1]) > .6, finned = mo.bones.map((b, i) => { const q = /^fin#(\d+)\.([LR])$/.exec(b.name); return q && { bones: [i], pair: +q[1], side: q[2] === 'L' ? 1 : -1, z: b.head[2] }; }).filter(Boolean), front = Math.max(-9, ...finned.map(f => f.z));
+  const plan = model.phenotype?.plan || {}, says = plan.swim || plan.float || plan.tail?.swim, name = NAMES.has(says) ? says : plan.tail?.fin === 'flukes' ? 'updown' : 'side', tail = way.long - way.nose, tall = Math.abs(mo.span[1]) > .6, finned = mo.bones.map((b, i) => { const q = /^fin#(\d+)\.([LR])$/.exec(b.name); return q && { bones: [i], pair: +q[1], side: q[2] === 'L' ? 1 : -1, z: b.head[2] }; }).filter(Boolean), front = Math.max(-9, ...finned.map(f => f.z));
   way.crest = mo.bones.map((b, i) => { const q = /^crest#(\d+)\.(\d+)$/.exec(b.name); return q && { bone: i, late: +q[1] * .8 - +q[2] * .9 }; }).filter(Boolean);
   finned.forEach(f => { f.first = f.z > front - .05 * mo.U; }); const own = way.cycle, mood = way.mood ||= moodOf(mo.m), cycle = clamp(own * { side: tall ? 1.3 : .85, updown: 1.15, ripple: 1.25, pulse: 1.7, jet: 1.7 }[name], .36, 5.5);
   // Where each bone lies between the tip of the nose and the end of the tail fin, measured along the straight body.
@@ -57,7 +57,7 @@ const dotted = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const STROKE = {
   // A bell: squeezed, it shoots ahead; released, it sinks back a little, and everything that hangs from it comes after.
   pulse(mo, w, root, p, o) {
-    const hang = o.hang, s = squeeze(p) * (.55 + .45 * o.walk) * hang, kick = squeeze(p - 1.1, .30) - .5, U = mo.U; if (mo.bell) (mo.girth ||= [])[mo.bell] = [1 - .30 * s, 1 + .10 * s, 1 - .30 * s]; root.y += .055 * U * kick * (.4 + .6 * o.walk) * hang; root.rx += (.38 + .05 * Math.sin(p - 1)) * o.walk; root.z += .05 * U * kick * o.walk; root.rz += .05 * Math.sin(mo.steady ? p : mo.t * .5) * hang;
+    const hang = o.hang, s = squeeze(p) * (.55 + .45 * o.walk) * hang, kick = squeeze(p - 1.1, .30) - .5, U = mo.U; if (mo.bell) (mo.girth ||= [])[mo.bell] = [1 - mo.give * s, 1 + mo.give * .35 * s, 1 - mo.give * s]; root.y += .055 * U * kick * (.4 + .6 * o.walk) * hang; root.rx += (.38 + .05 * Math.sin(p - 1)) * o.walk; root.z += .05 * U * kick * o.walk; root.rz += .05 * Math.sin(mo.steady ? p : mo.t * .5) * hang;
     trail(mo, w, p, o, /threads/, .10 - .22 * s, .11, 1.5); trail(mo, w, p, o, /ribbons/, .03, .10, 2.0);
   },
   // A mantle squeezed shut drives the squid off with its tail end first, arms together behind it; then it fills again and the arms loosen.
@@ -78,10 +78,17 @@ function dome(model, bones, rig) {
   for (let i = 0; i < P.length / 3; i++) if (J[i * 4] === top && W[i * 4] > .98) { on.push(i); lo = Math.min(lo, P[i * 3 + 1]); hi = Math.max(hi, P[i * 3 + 1]); x += P[i * 3]; z += P[i * 3 + 2]; } if (on.length < 50) return; const rim = rig.bell = bones.length; bones.push({ name: 'rim', parent: top, head: [x / on.length, hi, z / on.length], tail: [x / on.length, lo, z / on.length] });
   for (const i of on) { const w = smooth((hi - P[i * 3 + 1]) / (hi - lo) * 1.15), o = i * 4; if (w <= 0) continue; J[o] = w > .5 ? rim : top; W[o] = Math.max(w, 1 - w); J[o + 1] = w > .5 ? top : rim; W[o + 1] = Math.min(w, 1 - w); J[o + 2] = J[o + 3] = 0; W[o + 2] = W[o + 3] = 0; } for (const c of fringe) bones[c.bones[0]].parent = rim;
 }
+// A hollow body that floats closes in the same way. Its wall is thick and carries a head, so it gives less, and everything above the rim stays.
+function hood(model, bones, rig) {
+  if (rig.float !== 'pulse' || rig.bell !== undefined || rig.legs?.length) return; const wall = new Set(bones.flatMap((b, i) => /^(pelvis|spine\d)$/.test(b.name) ? [i] : [])), chest = bones.find(b => b.name === 'chest'), base = bones.findIndex(b => b.name === 'pelvis'); if (!chest || base < 0) return;
+  const hi = chest.head[1], P = model.skin.pos; let lo = 9e9; for (let i = 1; i < P.length; i += 3) lo = Math.min(lo, P[i]); const rim = rig.bell = bones.length; rig.give = .15; bones.push({ name: 'rim', parent: base, head: [0, hi, bones[base].head[2]], tail: [0, lo, bones[base].head[2]] });
+  for (const { pos, joints: J, weights: W } of [model.skin, model.hair, ...(model.extras || []).filter(e => e.part === 'coat')].filter(Boolean)) if (J && W) for (let i = 0; i < pos.length / 3; i++) {          // moss and hair on the wall go with it
+    const o = i * 4, w = smooth((hi - pos[i * 3 + 1]) / (hi - lo) * 1.4); if (w <= 0) continue; const all = [0, 1, 2, 3].map(k => [J[o + k], W[o + k] * (wall.has(J[o + k]) ? 1 - w : 1)]), free = 1 - all.reduce((s, e) => s + e[1], 0); if (free < .004) continue; all.sort((a, b) => b[1] - a[1]); all[3] = [rim, all[3][1] + free]; all.sort((a, b) => b[1] - a[1]); all.forEach(([j, v], k) => { J[o + k] = v > 0 ? j : 0; W[o + k] = v; }); }
+}
 // --- joints for a body that is one broad sheet --------------------------------------------------------------------------
 // A ray arrives as one flat body on a straight spine. Its wings get ribs: five on each side, each with two hinges, and the skin between two ribs follows both.
 export function ribs(model, bones, rig) {
-  dome(model, bones, rig);
+  dome(model, bones, rig); hood(model, bones, rig);
   const S = model.skin; if (!S?.joints || !S.weights || rig.legs?.length || rig.arms?.length || rig.veils) return; const trunk = new Set(), spine = []; bones.forEach((b, i) => { if (/^(pelvis|spine\d|chest|neck\d|scapula)/.test(b.name)) trunk.add(i); if (/^(pelvis|spine\d|chest|neck1)/.test(b.name)) spine.push(i); });
   const { pos: P, joints: J, weights: W } = S, n = P.length / 3, on = []; let wide = 0, lo = 9e9, hi = -9e9; for (let i = 0; i < n; i++) { let b = i * 4; for (let k = b + 1; k < i * 4 + 4; k++) if (W[k] > W[b]) b = k; if (!trunk.has(J[b])) continue; on.push([i, b]); wide = Math.max(wide, Math.abs(P[i * 3])); lo = Math.min(lo, P[i * 3 + 1]); hi = Math.max(hi, P[i * 3 + 1]); } if (!on.length || wide * 2 < 2.4 * (hi - lo)) return;
   const x0 = .30 * wide, xm = x0 + .42 * (wide - x0), N = 5; let front = -9e9, back = 9e9, y = 0, m = 0; for (const [i] of on) if (Math.abs(P[i * 3]) > x0) { front = Math.max(front, P[i * 3 + 2]); back = Math.min(back, P[i * 3 + 2]); y += P[i * 3 + 1]; m++; } if (m < 20) return; y /= m;

@@ -73,12 +73,6 @@ def mix(weights: dict[str, float], read, default: float = 1.0) -> float:
     return sum(w * float(read(library()[k]) if read(library()[k]) is not None else default) for k, w in weights.items()) if weights else default
 
 
-def special(field: str) -> dict:
-    """{animal: what is special about it here}, from library/animals.json: a trunk for a nose, a shell on its back, ears of their own shape."""
-    from .library import load
-    return {k: row[field] for k, row in load()["animals"].items() if field in row}
-
-
 @lru_cache
 def everyday() -> dict:
     """{animal: the short name people use for it}, from library/groups.json: "crocodile" for the Nile crocodile."""

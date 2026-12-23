@@ -20,6 +20,9 @@ from backend.edits import EDIT_CALL_CAP, GENES, apply_answers, first_questions, 
 from backend.phenotype import build
 from backend.revise import measure, person, there
 
+# A wish without a part in it: something is seen to change, it says what it understood, and the creature is still the same one (heads, trunk, legs and arms).
+SAME = "r['changes'] and r['understood'] and p != b and [h['part'] for h in p['plan']['heads']] == [h['part'] for h in b['plan']['heads']] and p['plan']['trunk']['part'] == b['plan']['trunk']['part'] and have(p,'legs') == have(b,'legs') and have(p,'arms') == have(b,'arms')"
+
 # name: creature, words, tapped part, what has to be true of the creature afterwards (p), compared with before (b).
 EDITS = {
     "long-tail-none": ("owl-octopus", "give it a long tail", None, "there(p,'tail') and measure(p,'tail') >= 1.5"),
@@ -39,7 +42,7 @@ EDITS = {
     "five-horns": ("shark-cat", "5 horns on its head", None, "p['parts']['horns']['kind'] == 'crown' and 'five' in r['note']"),
     "long-hair": ("mermaid", "give her long green hair", None, "'mane' in {c['part'] for c in r['changes']}"),
     "big-ears-horn": ("human-horse", "it needs big ears and one horn", None, "have(p,'horns') == 1 and there(p,'ears') and measure(p,'ears') > 1.2"),
-    "blue-mantis": ("wolf", "turn it into a blue mantis", None, "p['plan']['heads'][0]['part'] != b['plan']['heads'][0]['part'] and have(p,'legs') == 6"),
+    "blue-mantis": ("wolf", "turn it into a blue mantis", None, "p['plan']['heads'][0]['part'] != b['plan']['heads'][0]['part'] and have(p,'legs') + have(p,'arms') == 6 and len(r['changes']) == 2"),
     "tap-blue": ("wolf", "make this blue and shorter", "tail", "p['plan']['tail']['length'] < b['plan']['tail']['length'] and p['coat']['tail'] != b['coat']['tail'] and p['coat']['flank'] == b['coat']['flank']"),
     "tap-other": ("wolf", "remove the ears", "tail", "there(p,'tail') and not there(p,'ears')"),
     "tap-gold": ("griffin", "gold", "wings", "(p['parts']['wings'].get('material') == 'gold' or p['parts']['wings']['main'] != b['parts']['wings']['main']) and p['coat']['flank'] == b['coat']['flank']"),
@@ -62,6 +65,38 @@ EDITS = {
     "already": ("wolf", "give it four legs", None, "not r['changes'] and 'already' in r['note']"),
     "joke": ("wolf", "what is the capital of Peru?", None, "not r['changes'] and r['note']"),
     "headless": ("wolf", "no head at all", None, "measure(p,'head') < .8 and 'without a head' in r['note']"),
+    "secret": ("wolf", "make it look like it has a secret", None, SAME),
+    "proud": ("rabbit-deer", "it should be proud of itself", None, SAME),
+    "sweet-danger": ("shark-cat", "more dangerous but still sweet", None, SAME),
+    "woken": ("griffin", "as if it had just woken up", None, SAME),
+    "seen-too-much": ("horned-owl", "like it has seen too much", None, SAME),
+    "summer-rain": ("scorpion", "it should feel like summer rain", None, SAME),
+    "forgives": ("human-horse", "it looks as if it forgives everyone", None, SAME),
+    "grandmother": ("mermaid", "something my grandmother would be afraid of", None, SAME),
+    "lived-in": ("owl-octopus", "less perfect, more lived-in", None, SAME),
+    "deep-sea": ("wolf", "it should look born at the bottom of the sea", None, "p['habitat'] == 'water' and r['understood'] and p['plan']['trunk']['part'] == b['plan']['trunk']['part']"),      # Jev finds that this takes several new parts
+    "bat-wings": ("griffin", "swap its wings for those of a bat", None, "p['parts']['wings']['kind'] == 'bat'"),
+    "long-legs": ("wolf", "its legs should be twice as long", None, "measure(p,'legs') > 1.3*measure(b,'legs')"),
+    "only-four": ("scorpion", "only four legs, please", None, "have(p,'legs') == 4"),
+    "no-hair-neck": ("mermaid", "a longer neck and no hair", None, "not there(p,'mane') and measure(p,'neck') > measure(b,'neck')"),
+    "white-ears": ("rabbit-deer", "paint the ears white and leave everything else", None, "len([c for c in r['changes'] if 'ears' not in c['text'].lower()]) == 0 and r['changes']"),
+    "one-eye": ("horned-owl", "one big eye in the middle", None, "p['plan']['eyes']['count'] == 1 and p['plan']['eyes']['size'] > b['plan']['eyes']['size']"),
+    "no-fur": ("wolf", "take away its fur", None, "p['cover'] != b['cover']"),
+    "mouse-small": ("human-horse", "make him as small as a mouse", None, ".02 <= p['height_m'] <= .1"),
+    "turtle-shell": ("owl-octopus", "a turtle shell on its back", None, "there(p,'shell')"),
+    "promise": ("horned-owl", "it should look like it keeps its promises", None, SAME),
+    "less-serious": ("griffin", "a bit less serious", None, SAME),
+    "patient": ("scorpion", "as old as the hills and just as patient", None, SAME),
+    "hug": ("shark-cat", "something a child would want to hug", None, SAME),
+    "expensive": ("wolf", "make it look expensive", None, SAME),
+    "lost-someone": ("human-horse", "it has lost someone", None, SAME),
+    "ears-nose": ("rabbit-deer", "bigger ears but a smaller nose", None, "measure(p,'ears') > measure(b,'ears') and (any(c['part'] in {'muzzle', 'trunk'} for c in r['changes']) or 'nose' in (r['note'] or '')) and p['plan']['heads'][0]['part'] == b['plan']['heads'][0]['part']"),
+    "eagle-head": ("wolf", "give it the head of an eagle and keep everything else", None, "have(p,'legs') == 4 and there(p,'beak') and p['plan']['trunk']['part'] == b['plan']['trunk']['part'] and p['plan']['tail'] == b['plan']['tail']"),
+    "horse-legs": ("griffin", "legs of a horse and no tail", None, "not there(p,'tail') and p['plan']['limbs'] != b['plan']['limbs'] and there(p,'wings')"),
+    "flowers": ("wolf", "cover it with flowers", None, "r['changes'] and 'flower' in (' '.join(c['text'].lower() for c in r['changes']) + (r['note'] or '').lower())"),
+    "house-big": ("rabbit-deer", "as big as a house", None, "p['height_m'] >= 5"),
+    "red-eyes-six": ("mermaid", "six red eyes", None, "p['plan']['eyes']['count'] == 6"),
+    "two-tails": ("wolf", "it needs a second tail", None, "have(p,'tail') == 2"),
 }
 
 
@@ -90,13 +125,13 @@ async def ask(names: list[str], order: random.Random | None = None) -> dict:
         if not order or q["type"] != "choice": return q
         rows = list(q["criteria"].items()); order.shuffle(rows); return {**q, "criteria": dict(rows)}
     for name in names:
-        who, words, part, _ = EDITS[name]; c = creature(who); ph = build(c["genome"], c["decisions"]); state = state_of(words, ph, c["genome"], part); answers = {}
+        who, words, part, _ = EDITS[name]; c = creature(who); ph = build(c["genome"], c["decisions"]); answers = {}
         engine = SemanticEngine(ledger=BudgetLedger(LEDGER, pass_id=PASS_ID, pass_cap=PASS_SOFT_CAP), run_id="edits40-" + uuid.uuid4().hex[:8], cap=EDIT_CALL_CAP, output=Path(tempfile.mkdtemp()), api_key=get_api_key(), concurrency=1)
         try:
             for questions in (first_questions, lambda: later_questions(answers, ph), lambda: last_questions(answers)):
                 q = {k: mixed(v) for k, v in questions().items()}
                 if not q: continue
-                row = await engine.evaluate({"id": "edits40", "group": "test", "state": state, "questions": q}, MODEL)
+                row = await engine.evaluate({"id": "edits40", "group": "test", "state": state_of(words, ph, c["genome"], part, answers), "questions": q}, MODEL)
                 if row.get("status") != "ok": raise SystemExit(f"{name}: {row.get('status')} {row.get('error_type')}")
                 answers.update(row["response"]["answers"])
         finally: await engine.close()

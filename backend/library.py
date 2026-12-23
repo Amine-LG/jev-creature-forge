@@ -29,7 +29,7 @@ def load(folder: Path = FOLDER) -> dict[str, dict[str, dict]]:
 
 def version(folder: Path = FOLDER) -> str:
     """Changes with every change of the data: the same answers and the same version give the same creature."""
-    return hashlib.sha256(b"".join(f.read_bytes() for f in sorted(folder.glob("*.json")))).hexdigest()[:12]
+    return hashlib.sha256(b"".join(f.read_bytes() for f in sorted(folder.rglob("*.json")))).hexdigest()[:12]
 
 
 def regions(body: dict | None = None, lib: dict | None = None) -> dict[str, dict]:

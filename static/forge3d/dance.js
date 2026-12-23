@@ -77,7 +77,7 @@ function body(mo, crew, root, v, now, k) {
   const level = four && !mo.upper ? rear * .62 - buck * .7 - bow * .9 : crew.plan === 'two' ? -bow * .5 : 0; turnAll(neck, g('nod') * .5 + level * .6, g('shake') * .35, g('tilt') * .4);
   mo.heads.forEach((b, i) => { if (!i) { mo.bend(b, g('nod') * .5 + level * .4, g('shake') * .65, g('tilt') * .6); return; } const w = now.lag(i * .5); mo.bend(b, w[IX.nod] * .8 * k, -w[IX.shake] * .7 * k, -w[IX.tilt] * .8 * k); });
   mo.eyeing = { x: g('gx'), y: g('gy'), k }; mo.lids = Math.max(mo.lids * (1 - k), g('lid'));
-  arms(mo, v, now, k); wings(mo, v, k); if (crew.plan === 'crawl' || crew.plan === 'swim') { coil(mo, crew, root, v, now, k); if (!now.floor) above(mo, root, crew, k); } tails(mo, crew, v, now, k); if (crew.plan === 'ring') tentacles(mo, root, v, now, k); if (now.floor) onFloor(mo, crew, root, v, k); else if (mo.legs.length || crew.plan === 'ring') clear(mo, root, crew);
+  arms(mo, v, now, k); wings(mo, v, k); if (crew.plan === 'crawl' || crew.plan === 'swim') { coil(mo, crew, root, v, now, k); } tails(mo, crew, v, now, k); if ((crew.plan === 'crawl' || crew.plan === 'swim') && !now.floor) above(mo, root, crew, crew.plan === 'swim' ? k : 1); if (crew.plan === 'ring') tentacles(mo, root, v, now, k); if (now.floor) onFloor(mo, crew, root, v, k); else if (mo.legs.length || crew.plan === 'ring') clear(mo, root, crew);
   mo.ears.forEach((i, n) => { const s = mo.bones[i].name.includes('.R') ? -1 : 1, w = now.lag(.18 + .05 * n); mo.bend(i, -.6 * (w[IX.nod] - v[IX.nod]) * k, 0, s * -.5 * Math.abs(w[IX.y] - v[IX.y]) * k); });      // ears follow late
 }
 // Arms are aimed, not swung: where the upper arm points and where the forearm points, seen from the chest.

@@ -1,12 +1,14 @@
 """Who decides about a new creature: Jev, and nobody else. The answers here are authored, not Jev's."""
 import json
+from pathlib import Path
 
 import pytest
 
 from backend import forge, library as L
+from backend.compile import compile as compile_
 from backend.crosses import extras, family
 from backend.phenotype import build
-from backend.revise import LEGS, TAIL, donor, there
+from backend.revise import LEGS, TAIL, donor, facts as forged_facts, there
 from backend.special import can_lend
 from backend.species import library
 from jev_stub import Jev, collect, forged, jev, parts  # noqa: F401  (fixture)
@@ -14,10 +16,10 @@ from jev_stub import Jev, collect, forged, jev, parts  # noqa: F401  (fixture)
 GROUP = {m: g for g, row in L.load()["groups"].items() for m in row["members"]}; LEVEL, UPRIGHT = list(L.ways("stands"))[:2]
 
 
-def real(animal: str) -> dict: return dict(kind="real", group_1=GROUP[animal], animal_1=animal)
+def real(animal: str) -> dict: return dict(kind="real", meant=.95, group_1=GROUP[animal], animal_1=animal)
 
 
-def mixture(one: str, two: str, **says) -> dict: return {**dict(kind="mixture", group_1=GROUP[one], group_2=GROUP[two], animal_1=one, animal_2=two, stands=LEVEL), **says}
+def mixture(one: str, two: str, **says) -> dict: return {**dict(kind="mixture", meant=.95, group_1=GROUP[one], group_2=GROUP[two], animal_1=one, animal_2=two, stands=LEVEL), **says}
 
 
 def test_without_a_key_nothing_is_forged(monkeypatch):
@@ -51,7 +53,70 @@ def test_asking_again_from_an_early_answer_keeps_what_came_before(jev):
 
 
 def test_where_nothing_fits_the_closest_is_built_and_said(jev):
-    assert "closest one" in forged("a quokka", **real("red_kangaroo"), animal_1_same=.1)["note"] and "None of my places" in forged("a wolf", **real("grey_wolf"), habitat_fits=.1)["note"] and forged("a wolf", **real("grey_wolf"))["note"] is None
+    assert "closest one" in forged("a quokka", **real("red_kangaroo"), animal_1_same=.1)["note"] and "None of my places" in forged("a promise", kind="idea", habitat_fits=.1)["note"] and forged("a wolf", **real("grey_wolf"))["note"] is None
+
+
+SAVED = Path(__file__).parent / "fixtures" / "judged"
+
+
+def saved(name: str) -> tuple[dict, dict, dict]:
+    """A creature from answers Jev really gave."""
+    made = compile_(json.loads((SAVED / f"{name}.json").read_text())); return made["genome"], build(made["genome"], made["decisions"]), {r["id"]: r for r in made["rows"]}
+
+
+def test_borrowed_claws_leave_the_legs_alone():
+    """Jev said: the legs of the fox, 98 %. The claws are the lobster's, and they are its arms."""
+    genome, ph, rows = saved("fox_with_claws"); legs = [l for l in ph["plan"]["limbs"] if l["role"] == "leg"]
+    assert genome["owner_hind_limbs"] == "red_fox" and len(legs) == 2 and there(ph, "arms") and rows["speaks_feet"]["rule"]["name"] == "with_legs" and rows["speaks_feet"]["source"] == "code"
+
+
+def test_what_an_animal_is_known_by_never_beats_a_surer_answer():
+    genome, _, rows = saved("man_and_heron")
+    assert genome["owner_hind_limbs"] == "grey_heron" and rows["known_1"]["source"] == "jev" and "moved nothing" in rows["known_1"]["did"] and rows["whose_legs"]["source"] == "jev"
+
+
+def test_every_animal_of_a_mixture_keeps_at_least_one_part():
+    """Each question about whose part it is stands alone, so the peacock won them all. What people know a jellyfish by, its body, stays its own."""
+    genome, ph, rows = saved("jellyfish_and_peacock")
+    assert genome["owner_torso"] == "moon_jellyfish" and genome["owner_head"] == genome["owner_tail"] == "indian_peafowl" and rows["known_1"]["rule"]["name"] == "one_part" and not [l for l in ph["plan"]["limbs"] if l["role"] == "leg"]
+
+
+def test_an_animal_that_lends_one_part_leaves_the_rest_alone():
+    genome, ph, rows = saved("seal_with_antlers"); plain = build(forged_facts("harbour_seal"), [])
+    assert genome["owner_torso"] == "harbour_seal" == genome["owner_hind_limbs"] and there(ph, "horns") and ph["plan"]["trunk"]["part"] == plain["plan"]["trunk"]["part"] and [l["part"] for l in ph["plan"]["limbs"]] == [l["part"] for l in plain["plan"]["limbs"]]
+    assert not [k for k in rows if k.startswith("known_")] and "Not needed" in rows["stands"]["did"]
+
+
+@pytest.mark.parametrize("name, main, ink", [("ladybird", "crimson", "black"), ("clownfish", "orange", "white")])
+def test_a_stand_in_gets_the_looks_of_the_animal_that_was_meant(name, main, ink):
+    """Neither was ever measured. Jev knows what they look like, and the parts are there."""
+    genome, ph, rows = saved(name); orders = {(o["do"], o.get("part")): o for o in genome["built"]}
+    assert orders["paint", "coat"]["value"] == main and next(o for o in genome["built"] if o["do"] == "pattern")["color"] == ink and rows["colour"]["source"] == "jev" and rows["animal_1_same"]["winner"] == "no"
+
+
+def test_hooves_do_not_make_a_centaur_of_a_man():
+    """The man has the whole body but for his legs: then how it stands is Jev's to say, upright on two."""
+    genome, ph, rows = saved("goat_man"); assert len([l for l in ph["plan"]["limbs"] if l["role"] == "leg"]) == 1 and genome["owner_hind_limbs"] == "domestic_goat" and "put together" in rows["stands"]["did"]
+
+
+def test_whose_hooves_it_has_also_says_whose_legs(jev):
+    asked = lambda **says: forged("someone", **mixture("human", "domestic_goat", **says))["genome"]["judged"]["asked"]
+    assert "whose_legs" in asked() and "whose_legs" not in asked(speaks_feet="yes", whose_feet="second")
+
+
+@pytest.mark.parametrize("says", [dict(kind="idea"), dict(kind="being"), real("king_cobra"), mixture("human", "grey_heron")], ids=["idea", "being", "real", "mixture"])
+def test_a_new_creature_can_be_opened_tapped_and_changed(jev, says):
+    """The server takes back what it gave, its questions are short, and every row reads like a sentence."""
+    from backend.app import GenomeBody
+    done = forged("something new", **says); GenomeBody(genome=done["genome"], history=done["decisions"])
+    for q in done["genome"]["judged"]["asked"].values(): assert len(q["ask"]) < 700 and "top of its head of" not in q["ask"], q["ask"]
+    for row in (r for t in done["tree"] for r in t["items"]): assert ". ." not in row["did"] and ".." not in row["did"], row
+
+
+@pytest.mark.parametrize("way", list(L.ways("stands")))
+def test_no_job_is_asked_for_a_part_that_no_body_on_offer_has(jev, way):
+    judged = forged("something new", kind="being", stands=way)["genome"]["judged"]; lib = L.load(); could = {x for b in judged["asked"]["body"]["options"] for x in lib["bodies"][b]["has"]}
+    assert {k[4:] for k in judged["asked"] if k.startswith("job_")} <= could
 
 
 @pytest.mark.parametrize("animal", sorted(library()))

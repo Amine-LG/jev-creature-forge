@@ -152,7 +152,7 @@ const HORNS = {
   lyre: { d: [.30, .72, -.62], axis: [.55, .1, .6], turn: 1.1, back: 1, len: .60, r: [.020, .018], rings: [16, .13], fade: .8, power: .7 },
   ringed: { d: [.13, .92, -.36], axis: [-1, 0, 0], turn: .35, back: 1, len: .36, r: [.016, .015], rings: [14, .13], fade: .85, power: .7 },
   short: { d: [.92, .30, 0], axis: [0, 0, 1], turn: 1.35, len: .27, r: [.040, .036], rings: [6, .03], power: .85 },
-  cow: { d: [.95, .20, .08], axis: [-.35, .1, .9], turn: 1.25, len: .42, r: [.034, .031], rings: [7, .03], power: .8 },
+  cow: { d: [.95, .20, .08], axis: [-.35, .1, .9], turn: 1.15, len: .27, r: [.038, .034], rings: [7, .03], power: .8 },
   prong: { d: [.18, .97, .02], axis: [-1, 0, .1], turn: .55, len: .34, r: [.028, .013], rings: [0, 0], power: .55, fork: 1 },
   nubs: { d: [.18, .94, -.24], axis: [-1, 0, 0], turn: .1, len: .15, r: [.020, .020], rings: [0, 0], power: .3 },
   pincers: { d: [.55, .25, .80], axis: [0, -1, 0], turn: 1.5, len: .44, r: [.030, .024], rings: [0, 0], power: .7 },

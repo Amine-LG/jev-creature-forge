@@ -27,4 +27,4 @@ def test_the_sentence_about_horns_says_what_is_there(count, kind):
 
 def test_more_horns_asked_of_a_crown_leave_the_crown_and_say_so():
     ph = build({**WOLF["genome"], "edits": [{"do": "horns", "on": True, "kind": "crown"}]}, WOLF["decisions"])
-    with pytest.raises(Cannot, match="Three horns do not fit here, so it keeps its crown of small spikes"): DO["count"](ph, {"do": "count", "part": "horns", "n": 3})
+    with pytest.raises(Cannot, match="not three horns, so it has the crown"): DO["count"](ph, {"do": "count", "part": "horns", "n": 3})

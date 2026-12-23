@@ -7,7 +7,7 @@ import { COVERS, PART_NAMES, W, REGIONS, covering, drape, looksOf, wears, woven,
 import { KIND, NATURAL, PAINT, PLAIN, SEE, kindOf, matter, veins, warm } from './matter.js';
 import { cover as lay, grow, layer, level, mask, thick } from './over.js';
 import { SUN, Shade, lit, mood } from './light.js';
-import { hair, hairMap, trim } from './hair.js';
+import { clearing, hair, hairMap, trim } from './hair.js';
 export { PART_NAMES };
 const GLOSS = [.10, .20, .75, .42, .12, .60, .85, .05, .10];
 const ENC = new Uint8Array(4097); for (let i = 0; i <= 4096; i++) { const v = (i / 4096) ** 2; ENC[i] = Math.round(255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055)); }
@@ -41,7 +41,7 @@ export function bake(body0, ph, extras0 = [], { size = 1024, hairs = 3000, deep 
   function deepen() {
     const n = body.count, U = body.unit, head = coverH === null ? null : headOf(body0), cover = new Uint8Array(n), moist = new Float32Array(n), fur = new Float32Array(n), groom = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) { const other = coat.blend && coat.blend[i] > 0, row = other ? coat.other : coat.one, l = looks.list[look[i]], c = l.cover ?? (head && head[i] > .5 ? coverH : other ? coverB : coverA); cover[i] = c === 3 && body.grown?.[i] === 2 ? 2 : c; moist[i] = row[i * W + 11]; if (coat.worn?.cloth[i] > 0) { cover[i] = 1; moist[i] = 0; continue; } fur[i] = c === 0 && Math.abs(body.claw[i]) < .4 && !(body.grown?.[i] === 3 || body.grown?.[i] === 4) ? (len ? len[i] : row[i * W + 9]) * (laid ? 1 - laid.amount[i] : 1) : 0; }
-    trim(body, fur, U); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) groom[i * 4 + k] = body.dir[i * 3 + k]; groom[i * 4 + 3] = fur[i] * (1 - smooth(moist[i], .12, .45)); } return { groom: take(groom, 4), cover: take(cover, 1), moist: take(moist, 1), claw: take(body.claw, 1), ao: take(body.ao, 1, Float32Array) };
+    trim(body, fur, U); clearing(body, fur, U); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) groom[i * 4 + k] = body.dir[i * 3 + k]; groom[i * 4 + 3] = fur[i] * (1 - smooth(moist[i], .12, .45)); } return { groom: take(groom, 4), cover: take(cover, 1), moist: take(moist, 1), claw: take(body.claw, 1), ao: take(body.ao, 1, Float32Array) };
   }
   const cards = furry ? hair(body, coat, light, ph, vane, hairs, len, looks.list.some(l => l.color) ? i => looks.list[look[i]].color : null, looks.list.some(l => l.pattern !== undefined) ? i => looks.list[look[i]] : null) : null; lap('hair');
   if (deep) skin.deep = deepen();

@@ -1,0 +1,15 @@
+[
+ {"id": "skin_wings", "looks": "wings of bare skin", "part": "wings", "build": [{"do": "wings", "from": "large_flying_fox"}]},
+ {"id": "feather_wings", "looks": "wings with feathers", "part": "wings", "build": [{"do": "wings", "kind": "feathered"}]},
+ {"id": "clear_wings", "looks": "thin clear wings like an insect", "part": "wings", "build": [{"do": "wings", "from": "emperor_dragonfly"}]},
+ {"id": "two_horns", "looks": "two horns", "part": "horns", "build": [{"do": "horns", "kind": "curved"}]},
+ {"id": "one_horn", "looks": "one single horn in the middle of its forehead", "part": "horns", "build": [{"do": "horns", "from": "gemsbok"}, {"do": "count", "part": "horns", "n": 1}]},
+ {"id": "back_spikes", "looks": "spikes or plates along its back", "part": "back", "build": [{"do": "back", "kind": "spine"}]},
+ {"id": "back_shell", "looks": "a hard shell on its back", "part": "shell", "build": [{"do": "shell", "kind": "shell"}]},
+ {"id": "a_mane", "looks": "a mane", "part": "mane", "build": [{"do": "mane", "from": "lion"}]},
+ {"id": "a_beak", "looks": "a beak", "part": "beak", "build": [{"do": "beak", "from": "golden_eagle"}]},
+ {"id": "long_tail", "looks": "a very long tail", "part": null, "build": [{"do": "scale", "part": "tail", "by": 1.5}]},
+ {"id": "long_neck", "looks": "a very long neck", "part": null, "build": [{"do": "scale", "part": "neck", "by": 1.6}]},
+ {"id": "round_body", "looks": "a round body, nearly as wide as it is long, on short legs", "part": null, "build": [{"do": "scale", "part": "weight", "by": 1.4}, {"do": "scale", "part": "legs", "by": 0.7}]},
+ {"id": "short_legs", "looks": "very short legs", "part": null, "build": [{"do": "scale", "part": "legs", "by": 0.55}]}
+]

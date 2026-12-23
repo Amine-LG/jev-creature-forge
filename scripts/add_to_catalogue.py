@@ -49,6 +49,9 @@ def branches(tree) -> list[dict]:
         row = {"id": words(i.get("id"), 60), "ask": words(i.get("ask"), 400), "options": [option(o) for o in i.get("options") or [] if isinstance(o, (str, dict))][:250],
                "source": i.get("source") if i.get("source") in {"jev", "words", "tap", "code"} else "code"}
         if "winner" in i:
+            rule = i.get("rule") if isinstance(i.get("rule"), dict) else None
+            if rule:
+                row["rule"] = {"name": words(rule.get("name"), 40), "says": words(rule.get("says"), 300), "was": key(rule.get("was")) or None, "became": key(rule.get("became")) or None}
             return row | {"level": number(i.get("level")), "region": words(i.get("region"), 40) or None, "winner": key(i["winner"]), "second": key(i.get("second")) or None,
                           "state": i.get("state") if i.get("state") in {"clear", "close", "flat"} else "clear", "did": words(i.get("did"), 400), "part": words(i.get("part"), 40) or None}
         return row | {"more": number(i.get("more")) or 0, "value": words(i.get("value"), 200), "sure": number(i.get("sure")), "second": words(i.get("second"), 200) or None}

@@ -1,0 +1,6 @@
+[
+  {"id": "avian", "head": "bird", "grow": 1.12, "beak": 0.085, "bill": 0.86, "eyes": 1.27, "leg": "leg_bird", "fan": true, "feet": "Thin legs with long toes and claws"},
+  {"id": "ratite", "head": "bird", "grow": 1.12, "beak": 0.1, "bill": 0.86, "eyes": 1.27, "leg": "leg_bird", "fan": true, "feet": "Thin legs with long toes and claws"},
+  {"id": "penguin", "head": "penguin", "grow": 1.0, "beak": 0.09, "bill": 0.5, "long": 2.5, "eyes": 1.0, "leg": "leg_penguin", "feet": "Webbed feet"},
+  {"id": "bare_skin", "head": "bat", "grow": 1.25, "beak": null, "eyes": 1.0, "leg": "leg_bird", "feet": "Thin legs with long toes and claws", "ears": "Tall thin ears that catch an echo", "slim": true}
+]

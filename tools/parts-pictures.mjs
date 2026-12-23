@@ -49,7 +49,8 @@ async function sheets(quality = 40) {
 const waits = new Set(todo.map(t => t[0])), animals = args.includes('--described') ? described.filter(a => waits.has(a)) : [...new Set([...described, ...Object.keys(balls), ...Object.keys(jobs)])].filter(a => waits.has(a)), t0 = Date.now(); let done = 0; console.log(`${todo.length} pictures of ${animals.length} animals to draw`);
 for (const a of animals) {
   if (done >= most) break;
-  let last = '', model = null; for (const [, part, ph, to] of todo.filter(t => t[0] === a)) { try { const key = JSON.stringify({ ...ph, why: 0 }); if (key !== last) { model = await modelOf(ph, { size: 256, detail: .4 }); last = key; }
+  let last = '', model = null; for (const [, part, ph, to] of todo.filter(t => t[0] === a)) { try { const key = JSON.stringify({ ...ph, why: 0 }); if (key !== last) { const again = structuredClone(ph); model = await modelOf(ph, { size: 256, detail: .4 }).catch(() => modelOf(again, { size: 512, detail: .4 }));          // a very spiny one needs the larger sheet
+      last = key; }
     const made = part === 'ball' ? square(model, [1.35, .16, ['body', 'belly', 'back']], 64, model.height * .12) : square(model, LOOK[part], CELL); if (made) { writeFileSync(to, made); if (++done % 20 === 0) await sheets(); } else console.log('nothing to see:', a, part); } catch (e) { console.log('FAILED', a, part, e.message); } }
 }
 console.log(done, 'drawn in', ((Date.now() - t0) / 1000).toFixed(0), 's,', Math.max(0, todo.length - done), 'to go'); 

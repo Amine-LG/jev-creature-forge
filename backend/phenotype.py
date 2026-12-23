@@ -96,6 +96,9 @@ def coat_of(species_id: str) -> dict[str, dict]:
         if region in s["regions"] and isinstance(s["regions"][region], str) and len(s["regions"][region]) == 6:
             c = linear(s["regions"][region]); out[region].update(main=c, root=[x * .62 for x in c], tip=[x * .6 for x in c])
     if s["family"] == "feline" and region_size(s) > 40: out["nose"].update(main=linear("6e4038"), tip=linear("6e4038"), root=linear("5a322c"), wet=.55)
+    if s["axes"].get("face") == "bare":               # a row says that its animal has skin on its face, and hair only from the brow up
+        for region in ("bridge", "muzzle", "chin", "browspot", "eyering", "cheek", "ear_in", "ear_out"): out[region].update(length=.0006, tip=list(out[region]["main"]), root=[x * .8 for x in out[region]["main"]])
+        out["forehead"].update({k: list(v) if isinstance(v, list) else v for k, v in out["nape"].items()}, length=out["forehead"]["length"])
     if s["family"] == "equine":                       # long mane and tail, bare-looking face
         dark = linear("17110d") if s["coat"]["pattern"] != "zebra" else linear("241d18")
         for region, length in {"nape": .20, "tail": .42, "tail_tip": .46}.items(): out[region].update(length=length if s["coat"]["pattern"] == "mane_horse" else {"nape": .06, "tail": .03, "tail_tip": .20}[region], main=dark if region != "tail" or s["coat"]["pattern"] == "mane_horse" else out[region]["main"], root=[x * .6 for x in dark], tip=[x * 1.6 for x in dark], share=.3)

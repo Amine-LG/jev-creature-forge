@@ -72,7 +72,7 @@ export function mountTree(el, { onLand = () => {}, avoid = '.top' } = {}) {
   // First every option looks the same; then one lights up.
   function answer(held, data, delay) {
     held.data = data; const { line, rest, e } = held; e.dataset.from = data.from; line.className = 'tw-win'; line.dataset.long = data.win.length > 23 ? 2 : data.win.length > 17 ? 1 : 0;
-    const lit = put('b', '', data.win), dim = put('i', '', data.win), word = put('span'), sure = put('small', '', data.from === 'words' ? 'you said so' : data.from === 'tap' ? 'you chose it' : data.from === 'code' ? 'worked out' : data.sure === null ? '' : percent(data.sure) + (data.sure < .995 ? ' sure' : '')); word.append(dim, lit); line.replaceChildren(word);
+    const lit = put('b', '', data.win), dim = put('i', '', data.win), word = put('span'), sure = put('small', '', data.from === 'words' && data.sure === null ? 'you said so' : data.from === 'tap' ? 'you chose it' : data.from === 'code' ? 'worked out' : data.sure === null ? '' : percent(data.sure) + (data.sure < .995 ? ' sure' : '')); word.append(dim, lit); line.replaceChildren(word);
     const second = data.near[0]?.second; const others = data.near.map(n => put('span', n.second ? 'tw-second' : '', `${n.second ? 'or ' : ''}${n.second ? n.label[0].toLowerCase() + n.label.slice(1) : n.label}${n.sure > .02 ? ' ' + percent(n.sure) : ''}`)), pair = put('span', 'tw-pair'); pair.append(sure, ...(second ? others.splice(0, 1) : [])); rest.replaceChildren(pair, ...others, data.more > 0 ? put('em', '', `+${data.more} more`) : '');
     move(word, [{ transform: 'scale(.7)' }, { transform: 'scale(1.06)', offset: .6 }, { transform: 'scale(1)' }], { delay, duration: 420 }); move(dim, [{ opacity: 1 }, { opacity: 0 }], { delay, duration: 200 }); move(lit, [{ opacity: 0 }, { opacity: 1 }], { delay, duration: 200 }); move(sure, [{ opacity: 0 }, { opacity: 1 }], { delay: delay + 160, duration: 240 });
     if (held.lines) { if (second) move(held.lines[1], [{ opacity: 0 }, { opacity: 1 }], { delay, duration: 300 }); held.lines[0].classList.add('tw-lit'); }
@@ -90,7 +90,8 @@ export function mountTree(el, { onLand = () => {}, avoid = '.top' } = {}) {
   function clear() { on = false; timers.forEach(clearTimeout); timers = []; for (const a of el.getAnimations({ subtree: true })) a.cancel(); crown.replaceChildren(); frame.replaceChildren(crown); el.hidden = true; bud = trunk = null; }
   function replay(items, { words = '', free = {} } = {}) { 
     start(words, { free, replay: true }); swell(.5); const order = i => Number.isFinite(i.level) ? i.level : LEVELS.findIndex(l => l[0] === levelOf(i)), levels = new Map(); for (const i of items) if (worth(node(i)) > 0) levels.set(order(i), [...(levels.get(order(i)) || []), i]);
-    let at = 450; const most = two ? 8 : phone ? 6 : 4; for (const [, l] of [...levels].sort((a, b) => a[0] - b[0])) for (let k = 0; k < l.length; k += most) { const part = l.slice(k, k + most); later(() => { if (on) add({ type: 'decisions', items: part }); }, at); at += part.length * 70 + 700 + HOLD; }
+    const most = two ? 8 : phone ? 6 : 4, parts = [...levels].sort((a, b) => a[0] - b[0]).flatMap(([, l]) => Array.from({ length: Math.ceil(l.length / most) }, (_, k) => l.slice(k * most, (k + 1) * most)));
+    const next = () => { const part = parts.shift(); if (!on || !part) return; add({ type: 'decisions', items: part }); later(next, part.length * 70 + 700 + HOLD); }; later(next, 450);      // one after the other, so a slow computer holds them just as long
   }
   return { start, add, forming, finish, stop: clear, replay, get shown() { return on ? [...nodes.values()].map(h => h.data) : []; } };
 }

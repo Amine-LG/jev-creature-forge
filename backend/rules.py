@@ -11,21 +11,29 @@ from pathlib import Path
 QUIET = ("unsaid", "none")           # "the words do not say": one option against all the others together
 NEAR = .6                            # the second option is close when it has at least this share of the first
 FLAT = .15                           # with three or more options: the winner stands less than this above pure chance
+LEAD = .15                           # so far ahead of the present shape another one must be at the second look
 
 RULES = {
     "tap": "What you tapped counts, whatever was judged before.",
     "words": "What you wrote about a part counts more than what would suit it.",
     "only": "Only one answer was possible, so nobody was asked.",
     "known": "An animal gives the part people know it by.",
+    "meant": "The words name no animal, so it is an invented being or an idea.",
+    "one_part": "Every animal of a mixture keeps at least one part, so this one gives what people know it by.",
+    "halves": "One half stands on top of the other, so the whole upper half comes from one animal.",
     "one_each": "Two animals cannot both be known by the same part.",
     "attach": "This part needs something this body does not have.",
     "count": "The body can only carry so many.",
     "size": "A part can only grow or shrink so far before it stops working.",
     "smaller_part": "One colour was meant for one place: the smaller part takes it, not everything around it.",
+    "covered": "What covers it was much surer than its colour, so the covering is what you see.",
+    "seen_first": "Its smaller part was named more surely, so the whole around it stays as it is.",
     "with_body": "What nobody spoke of comes with the body.",
     "same_part": "Two words for one part: it is changed once.",
+    "rest_of": "The words take single parts from another animal. Everything else stays with the first.",
+    "with_legs": "Feet grow with their legs, so whoever gives the legs gives the feet.",
     "goes_along": "It goes together with the part it sits on.",
-    "once": "The part that suited least is exchanged, and only once.",
+    "once": "At a second look another shape suited better. Only one part changes, and only once.",
     "decent": "People here are grown up and stay dressed.",
     "with_owner": "What is borrowed comes with its own skin.",
     "there": "It is like that already.",

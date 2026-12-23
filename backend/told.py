@@ -88,6 +88,7 @@ def runner(genome: dict, decisions: list[dict], d: dict, drawing) -> dict | None
     if len(p) < 2 or d.get("origin") in {"explicit", "derived", "edit"}: return None
     now = {True: "true", False: "false"}[genome[gene]] if isinstance(genome.get(gene), bool) else str(answer({"value": genome.get(gene)}))
     second = max((k for k in p if k != now), key=p.get, default=None)
+    if second is None or gene not in GENES or GENES[gene].primitive == "score" and not second.replace(".", "", 1).isdigit(): return None      # an answer in words, such as "as big as a person": the tree offers its second place
     if second is None or p[second] < .03 or second in {"none"} and gene in {"species_like"} or drawing(gene, second) == drawing(): return None
     return {"value": second, "label": label(gene, int(second) if GENES[gene].primitive == "score" else typed(gene, second)), "sure": round(p[second], 3)}
 

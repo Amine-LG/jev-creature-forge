@@ -9,13 +9,16 @@ An order that asks for what is already there raises Cannot with one kind sentenc
 """
 from __future__ import annotations
 
+import logging
 import re
 from copy import deepcopy
 from functools import lru_cache
 
 from .crosses import EARS, FLIERS, HUMAN, LEATHER, body as anatomy, family
 from .bodies_land import ALIENS
-from .species import everyday, library, special
+from .species import everyday, families, having, library
+
+log = logging.getLogger("creature")
 
 PARTS = ("head", "muzzle", "eyes", "ears", "neck", "body", "legs", "feet", "tail", "coat", "wings", "horns", "arms", "belly", "back", "beak", "fin", "mane", "trunk", "tusks", "shell")      # the names every file of this app shares
 PLACES = {p: p for p in PARTS} | {"size": "body", "weight": "body", "nose": "muzzle", "all": "coat", "clothes": "body"}      # which part of `why` an order belongs to
@@ -31,7 +34,7 @@ MADE = {"stone", "bark", "metal", "gold", "glass", "crystal", "ice", "slime", "e
 LOCKS = .05                                                                                     # hair longer than this, a mane or a tail, is still there in stone or gold
 OVERS = ("moss", "frost", "crystals", "armour", "flowers")
 WHOLE_HEADS = {"head_owl", "head_dinosaur", "head_serpent", "head_crocodile", "head_turtle", "head_elephant"}      # sculpted in one piece, with their own mouth and no place for other ears
-OWLS = {k for k, v in special("shape").items() if v == "round_owl"}
+OWLS = set(having("figure"))
 SPREAD = {"spread": .16, "shift": 0.0}
 WORD = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 10: "ten", 12: "twelve"}
 SCALES = ("head", "ears", "eyes", "muzzle", "neck", "body", "legs", "arms", "tail", "wings", "horns", "size", "weight", "feet", "belly", "back", "beak", "fin", "mane", "trunk", "tusks", "shell", "coat")
@@ -501,7 +504,7 @@ def coat(ph: dict, o: dict) -> tuple[str, str | None]:
 
 # --- parts that are there or not -----------------------------------------------------------------------------------
 
-BROAD = {k for k, v in special("wings").items() if v == "broad"}                                                   # insects whose wings are wide sails
+BROAD = {k for k, v in having("wings").items() if v == "broad"}                                                   # insects whose wings are wide sails
 
 
 def wings(ph: dict, o: dict) -> tuple[str, str | None]:
@@ -531,7 +534,7 @@ def plucked(ph: dict) -> tuple[str, str | None]:
     ph["why"].pop("wings", None); return "No wings", "Its wings were part of its body, so it got a plain round one in the same feathers."
 
 
-RHINO = set(special("horns"))
+RHINO = {k for k, v in having("horns").items() if v == "rhino"}
 
 
 def horns(ph: dict, o: dict) -> tuple[str, str | None]:
@@ -551,7 +554,7 @@ def horns(ph: dict, o: dict) -> tuple[str, str | None]:
 
 PEOPLE = {"head_human", "head_woman"}
 CROWN = 1.8                          # the size at which its spikes stand clear of fur and ears
-GREAT = special("ears")                                                          # ears with a shape of their own
+GREAT = having("ears")                                                          # ears with a shape of their own
 
 
 def ears(ph: dict, o: dict) -> tuple[str, str | None]:
@@ -582,7 +585,7 @@ SCULPTED_EARS = {"head_canine", "head_feline", "head_bear", "head_ungulate", "he
 def ear_shape(source: str) -> str:
     """The outline of an animal's ear, from its family and its measured length. The assembler draws it as soon as it knows more than the flat one."""
     if source in {HUMAN, "woman"}: return "round"
-    kind, long = family(source), library()[source]["axes"].get("ear_length", 1.0)
+    kind, long = family(source), library()[source]["axes"].get("ear_length", 1.0) if source in library() else 1.0
     return "long" if isinstance(long, (int, float)) and long >= 1.5 else "pointed" if kind in {"canine", "feline", "ungulate", "equine", "bovine", "hyena"} else "round"
 
 
@@ -595,10 +598,16 @@ def ear_size(source: str) -> float:
 STAYS = {"muzzle": "A face needs a mouth, so I made it as small as I can.", "neck": "Its head sits on its neck, so I made it as short as I can.", "body": "Everything else hangs on its body, so I made it as small as I can.", "belly": "The belly is part of the body, so I made it as flat as I can.", "feet": "It stands on its feet, so I made them as small as I can."}
 
 
-NECKS = {"canine": (1.0, 1.0), "feline": (.9, 1.05), "bear": (.75, 1.5), "ungulate": (1.4, .9), "equine": (1.6, 1.3)}      # how long and how thick the sculpted trunks carry their necks
+NECKS = {k: tuple(v) for k, v in families("neck").items()}                                    # how long and how thick the sculpted trunks carry their necks
 
 
 NECKLESS, STUB = {"trunk_owl", "trunk_arachnid", "trunk_penguin"}, "Its head sits right on its body, so there is little neck to stretch."
+
+
+def snout(ph: dict, scale: float) -> None:
+    DO["trunk"](ph, {"do": "trunk", "kind": "snout"}); row = ph["parts"].get("trunk")
+    if not row: raise Cannot("The mouth and nose of this face are sculpted in one piece, so I left them as they are.")
+    row["scale"] = scale
 
 
 def borrow(part: str):
@@ -614,7 +623,7 @@ def borrow(part: str):
             if other.get("beak"): return beak(ph, o)
             from .bodyplan import FEATURES
             if source in {HUMAN, "woman"}: h.pop("beak", None); ph["parts"].pop("beak", None); h.setdefault("axes", {}).update(muzzle_length=-.8, muzzle_width=-.2); lend(ph, skins(ph)[-1 if h.get("owner") else 0], d["coat"], PAINTED["muzzle"]); ph["why"]["muzzle"] = []; return "A flat face with a person's mouth", "I made its face as flat as I can, because a sculpted human mouth does not fit this head."
-            if h["part"] in {*WHOLE_HEADS, "head_human", "head_woman", "head_arachnid"}: DO["trunk"](ph, {"do": "trunk", "kind": "snout"}); ph["parts"]["trunk"]["scale"] = .6; ph["why"]["muzzle"] = []; return f"A snout like that of {a(name)}", f"I grew a snout on its own face, because the sculpted mouth of {a(name)} does not fit there."
+            if h["part"] in {*WHOLE_HEADS, "head_human", "head_woman", "head_arachnid"}: snout(ph, .6); ph["why"]["muzzle"] = []; return f"A snout like that of {a(name)}", f"I grew a snout on its own face, because the sculpted mouth of {a(name)} does not fit there."
             h.pop("beak", None); ph["parts"].pop("beak", None); long, broad, _ = FEATURES.get(family(source), {}).get("head", (.6, .5, 0)); shape = other.get("axes") or {"muzzle_length": round((long - .6) * 1.75, 3), "muzzle_width": round(broad - .5, 3)}
             for k in ("muzzle_length", "muzzle_width"): h["axes"][k] = shape.get(k, 0.0)
         if part == "neck":
@@ -776,7 +785,7 @@ def count(ph: dict, o: dict, source: str | None = None) -> tuple[str, str | None
         if row["kind"] == "crown" and n <= 2: row["kind"], row["scale"] = "curved", 1.0; row.pop("count", None)                                          # a comb of spikes is not a pair of horns
         elif row.get("count", 2) == want: raise Cannot(f"It already has {WORD.get(want, want)} horn{'s' if want > 1 else ''}.")
         if row["kind"] == "crown" and n == 8: raise Cannot("It already has a crown of eight spikes.")
-        if row["kind"] == "crown": raise Cannot(f"{str(WORD.get(n, n)).capitalize()} horns do not fit here, so it keeps its crown of small spikes.")
+        if row["kind"] == "crown": raise Cannot(f"I can build one horn, two horns or a crown of eight spikes so far, not {WORD.get(n, n)} horns, so it has the crown.")
         if want > 2: row["kind"], row["scale"] = "crown", CROWN; row.pop("count", None); ph["why"]["horns"] = []; return "A crown of eight spikes", f"I can build one horn, two horns or a crown of eight spikes so far, not {WORD.get(n, n)} horns, so I made the crown." if n != 8 else None
         row["count"] = want; ph["why"]["horns"] = []; return f"{WORD[want].capitalize()} horn{'s' if want > 1 else ''}", None
     if part == "wings":
@@ -854,7 +863,7 @@ def scale(ph: dict, o: dict) -> tuple[str, str | None]:
     if part == "coat" and (ph["material"] or ph["cover"] not in {"fur", "wool", "feathers"} or max(c["flank"][3] for c in skins(ph)) <= 0): cover(ph, {"value": "fur"})
     if part == "ears" and plan["heads"][0]["part"] not in {*SCULPTED_EARS, "head_elephant"} and not isinstance(plan["heads"][0].get("ears"), dict): plan["heads"][0]["ears"] = {"kind": "elephant", "scale": .4}      # sculpted ears of a person cannot grow; new ones can
     if part == "muzzle" and not plan["heads"][0].get("beak") and plan["heads"][0]["part"] not in SCULPTED_EARS:
-        if not ph["parts"].get("trunk"): DO["trunk"](ph, {"do": "trunk", "kind": "snout"}); ph["parts"]["trunk"]["scale"] = .4
+        if not ph["parts"].get("trunk"): snout(ph, .4)
         text, note = scale(ph, {**o, "part": "trunk"}); return ("A longer nose" if o.get("by", o.get("to", 1)) > 1 else "A shorter nose"), note or "The mouth of this face is sculpted, so I grew a small snout on it instead."
     if "to" in o:                                                    # "a long tail": against what is usual, whatever it has now
         was = max(measure(ph, part), .05); by = min(max(o["to"] / was, .2), 5.0)
@@ -1114,8 +1123,8 @@ def mark(part: str):
             if ph["parts"].pop(part, None) is None: raise Cannot(f"It has no {name}, so there is nothing to take away.")
             return f"No {name}", None
         lent = donor(o["from"])["parts"].get(part) if o.get("from") else None
-        if not lent: raise Cannot(f"I could not find an animal that lends {name}.")
-        if not ph["plan"]["heads"]: raise Cannot(f"It has no head for {name}.")
+        if not lent: raise Cannot(f"{a(called(o['from'])).capitalize()} has no {name} to lend." if o.get("from") else f"I do not know which animal should lend its {name}.")
+        if not ph["plan"]["heads"]: raise Cannot(f"It has no head to carry {name}.")
         ph["parts"][part] = dress(ph, deepcopy(lent)); ph["why"].setdefault("head", []); return f"The {name} of {a(called(o['from']))}", None
     return do
 
@@ -1153,6 +1162,10 @@ def revise(ph: dict, orders: list[dict] | None, report: list | None = None) -> d
         try: text, note = DO[o["do"]](trial, {**o, "part": "arms"} if tips else o); follow(trial); note = "It stands on the tips of its arms, so I changed the arms." if tips and not note else note
         except Cannot as no:
             if report is not None: report.append({"order": o, "done": False, "note": str(no)})
+            continue
+        except (KeyError, IndexError, TypeError, AttributeError, ValueError, ZeroDivisionError):                # the order needs something this body does not have (any more): said, and the creature stays whole. The log keeps the place.
+            log.exception("An order could not be carried out: %s", {k: v for k, v in o.items() if k != "id"})
+            if report is not None: report.append({"order": o, "done": False, "note": "That does not fit this body any more, so I left it as it was.", "broken": True})
             continue
         part = belongs(o); kind = (trial["parts"].get(part) or {}).get("kind") if part in {"trunk", "shell"} else None
         if kind in {"snout", "bill", "snail", "hump", "quills", "plates"} and o["do"] != part:                                          # said by its own name: a hump is not a shell

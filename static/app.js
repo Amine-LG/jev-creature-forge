@@ -49,7 +49,7 @@ const behind = mountHow($('how'), {
   onWhatIf: exchange,
 });
 // One saved answer exchanged for another. Refused, or nothing to see: an error with the reason.
-async function exchange({ id, option, text, again }) { const { prompt, genome, decisions } = state; await run(async signal => ({ prompt, same: 'That answer changes nothing you can see here.', ...await whatif({ genome, history: decisions, id, option, again }, signal) }), { first: 1, parts: [flat(rows()).find(r => r.id === id)?.part].filter(Boolean), words: text, kind: 'whatif' }); if (state.genome === genome) throw new Error(state.error || state.note); behind.refresh(story()); }
+async function exchange({ id, option, text, again }) { const { prompt, genome, decisions } = state, part = flat(rows()).find(r => r.id === id)?.part; await run(async signal => ({ prompt, same: 'That answer changes nothing you can see here.', changes: [{ part, text }], ...await whatif({ genome, history: decisions, id, option, again }, signal) }), { first: 1, parts: [part].filter(Boolean), words: text, kind: 'whatif' }); if (state.genome === genome) throw new Error(state.error || state.note); behind.refresh(story()); }
 // Why a part is as it is: the shape that was chosen for it, by whom, and what came second. Creatures from before bring their own reasons.
 function because(part, own) {
   const old = reason(state, part); if (old) return { text: sentence(old.text), origin: origin(old), second: old.runner && old.gene ? { label: old.runner.label, take: () => swap(old, part) } : null };
@@ -57,7 +57,7 @@ function because(part, own) {
 }
 function beside(side) { room.side = side; document.body.toggleAttribute('data-panel', !!(side.right || side.bottom)); document.body.style.setProperty('--panel', `${side.right}px`); room.measure(); }
 const rows = () => state.tree?.length ? state.tree : fromDecisions(state.decisions), story = () => ({ tree: rows(), words: state.prompt, change: state.change, raw: state.raw?.length ? state.raw : null, ...state.facts });
-function explain(at) { panel.close(); shut(); behind.open(story(), at); }
+function explain(at) { panel.close(); shut(); if (progress.box.dataset.kind === 'note') { state.note = ''; progress.clear(); } behind.open(story(), at); }
 // What an edit did: the words, what Jev understood, what is different now, and what was left alone.
 function changed(got, words) { const list = got.changes || []; return { words, rows: got.tree || [], changes: list, note: got.note || '', stayed: settled(list, [...new Set(flat(rows()).map(r => r.part).filter(Boolean))]) }; }
 // What this creature has cost so far: counted by the server, never guessed. Nothing is known for creatures from elsewhere.

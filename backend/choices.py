@@ -294,21 +294,27 @@ def pictures() -> dict:
             if not R.there(ph, part) or part == "wings" and not lends(s, part, attempt(R.donor(s), {"do": part, "from": s})[1].get("note") or ""): continue
             bodies[part, s] = ph; kind = tone(ph, ("ruff",), 2) if part == "mane" else shape(ph, part); groups.setdefault((part, 0, kind), []).append(s)
             if part == "head": groups.setdefault((part, 1, (kind, tone(ph, ("bridge", "cheek"), 3), ph["pattern"])), []).append(s)
-    first = R.donor(next(iter(library())))
-    for panel in R.PARTS:
-        for key, (_, e) in described(panel).items():                  # a described shape is drawn on the animal it comes from
-            made = e.get("build") or []; own = panel in {R.belongs(o) for o in made if isinstance(o, dict)}; part = PICTURED.get(panel if own else "head") if R.valid(made) else None; source = next((o["from"] for o in made if o.get("from")), None); ph, _ = together(R.donor(source) if source else first, made)
-            if part and part != "eyes" and ph and (part, key) not in bodies: bodies[part, key] = ph; groups.setdefault((part, 0, shape(ph, part) if own else key), []).append(key)
-    subjects = [*everybody(), *dict.fromkeys(k for _, k in bodies if k not in everybody())]; jobs: dict = {}; shared: dict = {}; firsts: list = []
-    named = {k for _, k in bodies} - set(everybody()); first_ones = {k for k, g in groups.items() if k[1] == 0 and named & set(g)}
-    for need in (first_ones, {k for k in groups if k[1] == 0} - first_ones, {k for k in groups if k[1] == 1}):          # the described shapes, then every other shape, then the heads that differ in colour only
-        need = {k: g for k, g in groups.items() if k in need}; firsts = firsts or list(jobs)
-        for (part, _, _), g in list(need.items()):
-            if drawn := next((s for s in g if part in jobs.get(s, {})), None): shared.setdefault(part, {}).update({s: [drawn, *shared.get(part, {}).get(s, [])] for s in g}); need = {k: v for k, v in need.items() if v is not g}
+    jobs: dict = {}; shared: dict = {}; first = R.donor(next(iter(library())))
+    def stand(part: str, subject: str, ph: dict, group: list[str]) -> None:
+        """This drawing of a part stands for everybody in the group, before the ones named earlier."""
+        jobs.setdefault(subject, {}).setdefault(part, ph)
+        for s in group: shared.setdefault(part, {})[s] = [subject, *(x for x in shared.get(part, {}).get(s, []) if x != subject)]
+    for panel in R.PARTS:                                             # a described shape is drawn on the animal it comes from, and one of no animal on a plain one
+        for key, (_, e) in described(panel).items():
+            made = e.get("build") or []; own = any(R.belongs(o) == panel for o in made if isinstance(o, dict)); part = PICTURED.get(panel if own else "head"); source = made[0].get("from") if len(made) == 1 else None
+            if not R.valid(made) or part in {"eyes", "coat"} or key in shared.get(part, {}): continue
+            if (part, source) in bodies: stand(part, source, bodies[part, source], [*groups.pop((part, 0, shape(bodies[part, source], part)), []), key]); continue
+            other = next((o["from"] for o in made if o.get("from")), None); ph, _ = together(R.donor(other) if other else first, made)
+            if ph: stand(part, key, ph, [key])
+    firsts = list(jobs)
+    for tier in (0, 1):                                               # then every other shape, then the heads that differ in colour only
+        need = {k: g for k, g in groups.items() if k[1] == tier}
+        for k, g in list(need.items()):
+            if drawn := next((s for s in g if k[0] in jobs.get(s, {})), None): stand(k[0], drawn, jobs[drawn][k[0]], g); del need[k]
         while need:
-            best = max(subjects, key=lambda s: sum(s in g for g in need.values()))
-            for key, g in list(need.items()):
-                if best in g: part = key[0]; jobs.setdefault(best, {})[part] = bodies[part, best]; shared.setdefault(part, {}).update({s: [best, *shared.get(part, {}).get(s, [])] for s in g}); del need[key]
+            best = max(everybody(), key=lambda s: sum(s in g for g in need.values()))
+            for k, g in list(need.items()):
+                if best in g: stand(k[0], best, bodies[k[0], best], g); del need[k]
     plain = next(ph for s in library() if (ph := R.donor(s))["cover"] == "skin"); balls = {v: attempt(plain, {"do": "cover", "part": "coat", "value": v})[0] or plain for v in R.MATERIALS} | {v: attempt(plain, {"do": "over", "part": "all", "value": v})[0] or plain for v in R.OVERS}
     return {"jobs": jobs, "shared": shared, "balls": balls, "described": firsts}
 

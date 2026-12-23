@@ -89,9 +89,9 @@ def test_a_changed_plan_never_says_that_nothing_changed_and_an_unchanged_one_doe
 @pytest.mark.parametrize("asked,source,part", (("muzzle", "african_elephant", "trunk"), ("tusks", "walrus", "tusks"), ("shell", "green_sea_turtle", "shell"), ("ears", "african_elephant", "ears"), ("horns", "narwhal", "tusks")))
 def test_a_borrowed_part_is_ordered_once_and_nobody_says_it_was_there(asked, source, part):
     """The whole way from Jev's answers, also when the part goes by the name of another one: the nose of an elephant is a trunk."""
-    from backend.edits import steps
+    from backend.edits import apply_answers
     ph, _ = creature("wolf"); sure = lambda v: {"probabilities": {v: 1.0}}
-    got, _, notes = steps({f"has_{asked}": sure("yes"), f"whose_{asked}": sure("first"), "first": sure(source), "first_fits": {"noul": .95}}, ph, BASES["wolf"]["genome"]); assert [o["do"] for o in got] == [part] and not notes, got
+    r = apply_answers(BASES["wolf"]["genome"], {f"has_{asked}": sure("yes"), f"whose_{asked}": sure("first"), "first": sure(source), "first_fits": {"noul": .95}}, history=BASES["wolf"]["decisions"]); got = [x["order"] for x in r["changes"]]; assert [o["do"] for o in got] == [part] and "already" not in (r["note"] or ""), got
     _, report = creature("wolf", got); assert all(r.get("note") != AGAIN for r in report) and any(r["done"] for r in report)
 
 

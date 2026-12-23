@@ -12,6 +12,7 @@ No name of an animal, a part or an entry decides anything here: entries say them
 """
 from __future__ import annotations
 
+import logging
 import re
 from copy import deepcopy
 
@@ -21,9 +22,11 @@ from .clothes import dressed
 from .crosses import HUMAN
 from .errors import InvalidOperation
 from .revise import COUNTS, PARTS, SCALES, WHOSE, a as an, called, facts, hard, really, revise, there, valid
-from .rules import RULES, acts, policy
+from .questions import ANIMALS, BY_NAME, REAL, kind_of, near, the, whole
+from .rules import LEAD, RULES, acts, policy
 from .species import library as animals
 
+log = logging.getLogger("creature")
 QUIET = {"unsaid", "none", "nobody", "not_mentioned", None}
 PEOPLE = {HUMAN, "woman"}
 OWNER = {"head": "head", "body": "torso", "arms": "front_limbs", "legs": "hind_limbs", "skin": "skin", "coat": "skin", "tail": "tail"}      # what a mixture is made of from the start; the rest is put on afterwards
@@ -32,7 +35,7 @@ TOUCH = {"blended": 4, "stacked": 2, "swapped": 1}                              
 SIZE = {"large": 1.6, "very_large": 2.4, "small": .6}; STEP = {"bit_more": 1.2, "more": 1.45, "much_more": 2.0, "bit_less": 1 / 1.2, "less": 1 / 1.45, "much_less": .5}
 NUMBERS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
 GROWN, WIDER = {"small": .5, "large": 1.6, "very_large": 2.6}, {"small": .72, "large": 1.38, "very_large": 1.7}
-GROWN_SKIN = {"fur", "wool", "feathers", "scales", "bare_skin"}                                 # what an animal wears by itself; everything else is a wish of its own
+GROWN_SKIN = {"fur", "wool", "feathers", "scales", "bare_skin", "shell"}                               # what an animal wears by itself; everything else is a wish of its own
 DETAIL = {"colour", "made", "size", "count", "kind", "whose"}
 DID = {"purpose": "Every later question was asked with this in mind.", "job": "Then Jev was asked which shape does this best.", "stands": "Only bodies that stand like this were offered.", "moves": "The body was chosen with this in mind.", "senses": "The body was chosen with this in mind.",
        "temper": "It moves and looks at you like this.", "voice": "This is how it sounds.", "movement": "This is how it walks.", "dance": "This is how it dances.", "habitat": "This is where it stands.", "age": "Its skin and its shape show this.", "size": "It stands this tall.", "weight": "Its body is this heavy.",
@@ -61,11 +64,16 @@ class Judged:
 
 def animal(j: Judged, key: str | None) -> str | None:
     """An answer that names an animal: directly, or as the first, second or third one of the words."""
-    n = {"first": 1, "second": 2, "third": 3}.get(key); key = j.pick(f"animal_{n}") if n else key
+    n = {"first": 1, "second": 2, "third": 3}.get(key); key = (None if j.pick("body") and j.pick(f"animal_{n}_same") == "no" else j.pick(f"animal_{n}")) if n else key          # an invented being takes a part only from an animal that is really meant
     return key if key in PEOPLE or key in animals() else None
 
 
-def named(j: Judged) -> list[str]: return [x for x in dict.fromkeys(animal(j, j.pick(f"animal_{n}")) for n in (1, 2, 3)) if x]
+def counts(j: Judged, n: int) -> bool:
+    """Whether the nth animal gives this creature anything. Beside one real animal, another one only counts when the words take a part from it."""
+    return n == 1 or kind_of(j.judged) != REAL or any(j.pick(id) == ANIMALS[n - 1] for id in j.all if id.startswith("whose_"))
+
+
+def named(j: Judged) -> list[str]: return [x for x in dict.fromkeys(animal(j, j.pick(f"animal_{n}")) for n in (1, 2, 3) if counts(j, n)) if x]
 
 
 def blend(one: list[dict], two: list[dict], share: float) -> list[dict] | None:
@@ -84,7 +92,7 @@ def blend(one: list[dict], two: list[dict], share: float) -> list[dict] | None:
 
 class Site:
     """The creature while it is being put together."""
-    edited = False                                              # see edits.py: there a creature stands already, and the words can be about it as it is now
+    edited, whole = False, None                                              # see edits.py: there a creature stands already, and the words can be about it as it is now
     def __init__(self, j: Judged, genome: dict, decisions: list[dict]):
         from .phenotype import described
         self.j, self.genome, self.ph, self.orders = j, genome, described(genome, decisions), []
@@ -94,7 +102,7 @@ class Site:
         done = False
         for o in orders:
             o = {**o, "who": "you" if id in self.j.instead else who, "id": id}
-            if not valid([o]): raise InvalidOperation(f"The library asks for something that cannot be built: {o}")
+            if not valid([o]): log.error("The library asks for something that cannot be built: %s", o); self.j.did.setdefault(id, []).append("I cannot build that yet, so I left it out."); continue
             report: list[dict] = []; ph = revise(self.ph, [o], report); r = report[-1]; told = self.j.did.setdefault(id, [])
             if r["done"]: self.ph = ph; self.orders.append(o); self.j.part.setdefault(id, r["part"]); done = True
             if who == "words": told += [t for t in (r.get("text"), r["note"]) if t]; self.j.notes += [r["note"]] if r["done"] and r["note"] else []
@@ -114,14 +122,21 @@ def places(region: str, ph: dict, lib: dict) -> list[str]:
 
 
 def known(j: Judged) -> dict[int, str]:
-    """The part each animal of a mixture is recognised by. No two get the same one: the more certain answer has it, the other takes its next. What the words say about a part stands."""
-    said = {id[6:] for id, q in j.asked.items() if id.startswith("whose_") and q.get("level") == 2 and j.pick(id)}; out: dict[int, str] = {}
-    for n in sorted((n for n in (1, 2, 3) if f"known_{n}" in j.all), key=lambda n: (-max(j.all[f"known_{n}"].values(), default=0), n)):
-        id = f"known_{n}"; first = j.policy(id)["winner"]; ranked = [first, *sorted((k for k in j.all[id] if k != first), key=lambda k: (-j.all[id][k], k))]
-        if first in said: j.did[id] = ["Your words already say whose this part is."]; continue
-        if part := next((k for k in ranked if k not in out.values() and k not in said), None):
+    """The part each animal of a mixture is recognised by. It moves a part only when the answer is clear and no surer answer says whose
+    that part is, unless nothing else of this animal would be seen. What the words say about a part stands. No two animals get the same one: the more certain answer has it."""
+    said = {id[6:] for id, q in j.asked.items() if id.startswith("whose_") and q.get("level") == 2 and j.pick(id)}; who = named(j); out: dict[int, str] = {}
+    gives = {animal(j, j.pick(id)) for id in j.all if id.startswith("whose_")}
+    for n in sorted((n for n in range(1, len(who) + 1) if f"known_{n}" in j.all), key=lambda n: (who[n - 1] in gives, -max(j.all[f"known_{n}"].values(), default=0), n)):      # who would not be seen at all chooses first
+        id = f"known_{n}"; p = j.policy(id); part = p["winner"]; sure = j.all[id].get(part, 0); whose = j.all.get(f"whose_{part}") or {}; rival = j.pick(f"whose_{part}"); unseen = who[n - 1] not in gives
+        if unseen: part = next((k for k in sorted(j.all[id], key=lambda k: (k != part, -j.all[id][k], k)) if k not in said and k not in out.values()), part)
+        if p.get("tapped"): out[n] = part
+        elif part in said: j.did[id] = ["Your words already say whose this part is."]
+        elif not unseen and (p["state"] != "clear" or sure < .5): j.did[id] = ["No single part stands out, so this moved nothing."]
+        elif not unseen and rival and animal(j, rival) != who[n - 1] and whose.get(rival, 0) > sure: j.did[id] = ["The answer about whose part this is was surer, so that one counts."]
+        elif part in out.values(): j.rule[id] = ("one_each", part, None); j.did[id] = []
+        else:
             out[n] = part
-            if part != first: j.rule[id] = ("one_each", first, part)
+            if unseen: j.rule[id] = ("one_part", None, part)
     return dict(sorted(out.items()))
 
 
@@ -131,24 +146,49 @@ def base(j: Judged) -> tuple[list[dict], str]:
     who = named(j)
     if not who: return [], "animal_1"
     if len(who) == 1: return [{"do": "whole", "from": who[0]}], "animal_1"
-    owners = dict.fromkeys(WHOSE, animal(j, j.pick("whose_body")) or who[0])
+    mine = animal(j, whole(j.judged)); moved = next((who[n - 1] for n, part in known(j).items() if part == "body"), None); owners = dict.fromkeys(WHOSE, moved or animal(j, j.pick("whose_body")) or mine or who[0])      # what nobody was named for comes with the body
+    if mine: j.did["rest"] = [f"So everything the words do not name is that of {the(mine)}."]
     for region, owner in OWNER.items():
         if x := animal(j, j.pick(f"whose_{region}")): owners[owner] = x
     if x := animal(j, j.pick("whose_back")) or animal(j, j.pick("whose_crown")): owners["extras"] = x
+    halves(j, owners)
     for n, part in known(j).items():
         if n <= len(who) and (place := OWNER.get(part) or ("extras" if part in {"wings", "horns"} else None)):
-            if (was := animal(j, j.pick(f"whose_{part}"))) not in {None, who[n - 1]}: j.rule[f"whose_{part}"] = ("known", was, who[n - 1]); j.did[f"whose_{part}"] = [""]
+            if (was := animal(j, j.pick(f"whose_{part}"))) not in {None, who[n - 1]}: j.rule[f"whose_{part}"] = ("known", was, who[n - 1]); j.did[f"whose_{part}"] = []
             owners[place] = who[n - 1]; j.did[f"known_{n}"] = ["So this part comes from it."]
     other = next((x for x in owners.values() if x != owners["torso"]), None); return [{"do": "whole", "from": owners["torso"], **({"with": other, "owners": owners} if other else {})}], "joined" if "joined" in j.all else "animal_1"
+
+
+def halves(j: Judged, owners: dict) -> None:
+    """What "one half on top of another" and "it has no legs" mean for the body: the upper half has one owner, and what stands instead of legs belongs to the tail."""
+    top, sure = owners["head"], lambda id: j.pick(id) and j.policy(id)["state"] == "clear"
+    if j.pick("joined") == "stacked" and sure("joined") and top != owners["hind_limbs"]:
+        for region in ("body", "arms"):
+            if (was := owners[OWNER[region]]) != top and not sure(f"whose_{region}"): owners[OWNER[region]] = top; j.rule[f"whose_{region}"] = ("halves", was, top); j.did[f"whose_{region}"] = []
+    if j.pick("whose_legs") == library.WITHOUT and sure("whose_legs") and owners["tail"] != owners["torso"]: owners["hind_limbs"] = owners["tail"]; j.did["whose_legs"] = ["It has no legs. What carries it comes with its tail."]
+
+
+def ways(lib: dict, way: str | None) -> list[dict]:
+    """The builder's plans that stand like this. A measured body without legs shows by itself what it lies or swims on."""
+    out = []
+    for b in lib["bodies"].values():
+        first = b["build"][0]
+        if b["stands"][0] != way: continue
+        if first.get("scheme"): out.append({"body_scheme": first["scheme"], "leg_count": first["legs"]})
+        elif first["do"] == "whole" and (f := facts(first["from"]))["leg_count"] == "none": out.append({k: f[k] for k in ("body_scheme", "leg_count")})
+    return out
 
 
 def start(j: Judged, orders: list[dict]) -> tuple[dict, list[dict]]:
     """The first order lays the body down: a measured one, or one the builder makes from a plan. The rest is done to it."""
     first, rest = orders[0], orders[1:]
     if first["do"] == "whole":
-        genome = facts(first["from"], first.get("with"), first.get("owners")); way = j.pick("stands") if first.get("with") else None       # how a mixture stands follows from none of its animals: a centaur has four legs, a goat man two
-        plans = [b["build"][0] for b in j.lib["bodies"].values() if b["stands"][0] == way and b["build"][0].get("scheme")]
-        if plans and genome["body_scheme"] not in {p["scheme"] for p in plans}: genome |= {"body_scheme": plans[0]["scheme"], "leg_count": plans[0]["legs"]}
+        genome = facts(first["from"], first.get("with"), first.get("owners")); alone = whole(j.judged) and (first.get("owners") or {}).get("hind_limbs", first["from"]) == first["from"]; way = j.pick("stands") if first.get("with") and not alone else None       # how a mixture stands follows from none of its animals: a centaur has four legs, a goat man two
+        said = j.pick("stance") if len(named(j)) == 1 else None; plans = ways(j.lib, way or said)
+        if plans and genome["body_scheme"] not in {p["body_scheme"] for p in plans}:
+            genome |= plans[0]
+            if said: j.did["stance"] = ["So it stands like this, and not in its usual way."]
+        if alone: j.did["stands"] = [f"Not needed: {the(first['from'])} stands in its own way."]
         if way: j.did["stands"] = ["Its body is put together so that it stands like this."]
         if (how := j.pick("joined")) in TOUCH and first.get("with"): genome["cross_spread"] = TOUCH[how]; j.did["joined"] = ["The two skins run deep into each other." if TOUCH[how] == 4 else "The two skins meet in a sharp line." if not TOUCH[how] else "The two skins meet where the bodies are joined."]
         return genome, rest
@@ -156,21 +196,33 @@ def start(j: Judged, orders: list[dict]) -> tuple[dict, list[dict]]:
     raise InvalidOperation("The first order of a body has to lay it down.")
 
 
+def second_look(j: Judged) -> str | None:
+    """The one region that changes at the second look: a clear answer for another shape, ahead of the present one by LEAD or more. A tap decides."""
+    gain = {}
+    for r in j.lib["regions"]:
+        id = f"again_{r}"; now, new = j.pick(f"shape_{r}"), j.pick(id)
+        if new in {None, now} or f"shape_{r}" in j.instead: continue
+        if id in j.instead: return r
+        lead = j.all[id].get(new, 0) - j.all[id].get(now, 0)
+        if j.policy(id)["state"] == "clear" and lead >= LEAD: gain[r] = lead
+    return max(sorted(gain), key=gain.get) if gain else None
+
+
 def shapes(j: Judged, site: Site) -> None:
-    """The shape Jev chose for each region. The one that suits least is exchanged once, unless somebody tapped it."""
-    lib = j.lib; weak = sorted((j.all[f"fits_{r}"].get("yes", 0), r) for r in lib["regions"] if f"fits_{r}" in j.all and not {f"shape_{r}", f"fits_{r}"} & set(j.instead)); worst = weak[0][1] if weak and weak[0][0] < .5 and j.pick(f"better_{weak[0][1]}") else None
+    """The shape Jev chose for each region. One part may change at the second look: where another shape leads by the most."""
+    lib = j.lib; other = second_look(j)
     for region, row in lib["regions"].items():
-        for id in (f"shape_{region}", f"better_{region}"):
+        for id in (f"shape_{region}", f"again_{region}"):
             key = j.pick(id)
             if key is None: continue
-            if id.startswith("better_") and region != worst: j.did[id] = ["Not needed: another part suited less." if weak and weak[0][0] < .5 else "Not needed: it suits."]; continue
-            if region == worst and id.startswith("shape_"): j.rule[id] = ("once", key, j.pick(f"better_{region}")); continue
+            if id.startswith("again_") and region != other: j.did[id] = ["Jev chose it again." if key == j.pick(f"shape_{region}") else "Another shape came first, but not by enough to change it." if other is None else "Only one part is changed, and another one gained more."]; continue
+            if region == other and id.startswith("shape_"): j.rule[id] = ("once", key, j.pick(f"again_{region}")); continue
             if key == library.OWN: j.did[id] = ["It keeps the one this body has by nature."]; continue
             if key == library.WITHOUT:
                 site.do(id, [{"do": p, "on": False} for p in places(region, site.ph, lib) if there(site.ph, p)], did=f"So there is nothing on its {row['called']}."); j.did.setdefault(id, ["This body has none by nature."]); continue
             if key not in lib[row["file"]]: raise InvalidOperation(f"The library has no {key} any more.")
             site.do(id, lib[row["file"]][key]["build"], did=f"{'These are' if row.get('many') else 'This is'} its {row['called']} now.")
-    if worst: j.did[f"fits_{worst}"] = ["It suited least of all, so it was exchanged once."]
+    if other and not j.policy(f"again_{other}").get("tapped"): j.did[f"again_{other}"] = ["At a second look, Jev chose this instead.", *j.did.get(f"again_{other}", [])]
 
 
 def surface(j: Judged, site: Site) -> None:
@@ -180,6 +232,7 @@ def surface(j: Judged, site: Site) -> None:
         orders, did = deepcopy(rows[first].get("build") or []), DID.get(id)
         if id in {"pattern", "growth"} and not any(o.get("value") != "none" for o in orders): did = "So it was left plain."
         if second in rows and (both := blend(orders, rows[second].get("build") or [], share)) and both != orders: orders, did = both, f"Two answers were nearly equal, so it is between them. {did}"
+        if id == "second_colour" and "body" not in j.all and any(o.get("value") != "none" for o in (j.lib["patterns"].get(j.pick("pattern")) or {}).get("build", [])): j.did[id] = ["This is the colour of its pattern."]; continue
         if id == "second_colour": orders = [{**o, "part": "belly"} if o.get("part") == "coat" else o for o in orders]                    # the second colour is the one below
         ink = next((o["value"] for o in (j.lib.get("colours") or {}).get(j.pick("second_colour"), {}).get("build", []) if o["do"] == "paint"), None)
         if id == "pattern" and ink: orders = [{**o, "color": ink} if o["do"] == "pattern" and o["value"] != "none" else o for o in orders]
@@ -187,6 +240,20 @@ def surface(j: Judged, site: Site) -> None:
     if (x := j.pick("usual_size")) in GROWN: by = GROWN[x]; site.do("usual_size", [{"do": "scale", "part": "size", "by": by}, *lean(by)], did="Smaller than others of its kind, with a larger head on lighter legs." if by < 1 else "Bigger than others of its kind, with a smaller head on heavier legs.")
     if (x := j.pick("usual_weight")) in WIDER: site.do("usual_weight", [{"do": "scale", "part": "weight", "by": WIDER[x]}], did=f"It is {'thinner' if WIDER[x] < 1 else 'heavier'} than others of its kind.")
     if site.genome.get("metres"): site.do("size", lean(site.genome["metres"]), did=DID["size"])
+
+
+def lacking(j: Judged, site: Site) -> None:
+    """What the animal that was meant has and its stand-in has not. Of two kinds of the same part only the surer one is put on."""
+    for n in (1, 2, 3):
+        id, done = f"lacks_{n}", set()
+        if id not in j.all or not counts(j, n): continue
+        for key in near(j.judged, id):
+            entry = (j.lib.get("traits") or {}).get(key); part = (entry or {}).get("part") or key
+            if not entry: j.did.setdefault(id, ["So nothing was added."]); continue
+            if part in done: continue
+            done.add(part)
+            if part in PARTS and there(site.ph, part): j.did[id] = ["It has that already."]
+            else: site.do(id, entry["build"])
 
 
 def lean(by: float) -> list[dict]:
@@ -219,33 +286,49 @@ def words(j: Judged, site: Site) -> None:
     lib, mixture, gone = j.lib, len(named(j)) > 1 and not site.edited, set(); spoken = dict.fromkeys(x for kind, _, x in (id.partition("_") for id in j.all) if x and (kind in DETAIL or kind == "speaks" and j.pick(f"speaks_{x}")))
     where = lambda x: ["clothes"] if x == "clothes" else [x] if x in PARTS else places(x, site.ph, lib); place = lambda x: ORDER.index(x) if x in ORDER else ORDER.index((lib["regions"][x].get("parts") or [x])[0]) if x in lib["regions"] else 0
     said = lambda x: j.pick(f"speaks_{x}"); sure = lambda x: 1 - (j.all.get(f"speaks_{x}") or {}).get("unsaid", 0); asked = lambda x: [k for k in ("size", "colour", "made", "count") if j.pick(f"{k}_{x}")]
-    def rule(name: str, x: str, was=None, became=None) -> None: gone.add(x); id = f"speaks_{x}"; j.rule[id] = (name, was or "yes", became); j.did.setdefault(id, [])
-    if said("body") == "yes" and animal(j, j.pick("whose_body")) in PEOPLE:
-        for x in COMES:
-            if said(x) == "yes" and animal(j, j.pick(f"whose_{x}")) in {None, animal(j, j.pick("whose_body"))} and not asked(x): rule("with_body", x)
-    if said("head") == "no": [rule("goes_along", x) for x in HOLDS["head"] if said(x)]
-    if said("beak") == "yes" == said("muzzle"): rule("same_part", "muzzle")
-    for x in sorted((x for x in spoken if x not in gone), key=lambda x: (x not in {"clothes", "body"} and j.pick(f"kind_{x}") is None, place(x))):
-        parts, says, n = where(x), said(x), j.policy(f"count_{x}")["winner"]; who, kind = animal(j, j.pick(f"whose_{x}")), j.pick(f"kind_{x}"); id = f"count_{x}" if n == "none" else f"speaks_{x}"
+    whose = lambda x: animal(j, j.pick(f"whose_{x}")); along: dict[str, str] = {}; body = site.whole or (whose("body") if said("body") == "yes" and whose("body") in PEOPLE else None)
+    if mixture and (giver := whose("feet")) and j.policy("whose_legs")["state"] == "clear" and whose("legs") not in {None, giver}: along["feet"] = "with_legs"
+    for x in [x for x in spoken if x in PARTS and x not in {"body", *along} and (said(x) or site.whole)]:                            # what comes with something bigger is no order of its own; what was said about its looks still counts
+        holder = next((y for y in HOLDS if x in HOLDS[y] and said(y)), None)
+        if holder and said(holder) == "no": gone.add(x); along[x] = "goes_along"
+        elif said(x) != "yes" and not site.whole: continue
+        elif site.whole == "mixture" or body and (site.whole or x in COMES) and whose(x) in {None, body}: along[x] = "with_body"
+        elif holder and whose(x) and whose(x) == whose(holder): along[x] = "goes_along"
+        elif x == "muzzle" and (said("beak") == "yes" or whose(x) and really(x, whose(x)) != x and said(really(x, whose(x))) == "yes"): along[x] = "same_part"
+    for x, name in along.items():
+        for id in {f"speaks_{x}", f"whose_{x}"} & set(j.all): j.rule[id] = (name, j.policy(id)["winner"], whose("legs") if name == "with_legs" else None); j.did.setdefault(id, [])
+    for x in sorted((x for x in spoken if x not in along), key=lambda x: (x not in {"clothes", "body"} and j.pick(f"kind_{x}") is None, place(x))):
+        parts, says, n = where(x), said(x), j.policy(f"count_{x}")["winner"]; who, kind = whose(x), j.pick(f"kind_{x}"); id = f"count_{x}" if n == "none" and says != "no" else f"speaks_{x}"
         if not parts: continue
         if x == "clothes":
             if says or j.pick("colour_clothes"): site.do("speaks_clothes", [{"do": "dress", **({"on": False} if says == "no" else {})}], "words")
         elif says == "no" or n == "none" and says != "yes": gone.add(x); site.do(id, [{"do": p, "on": False} for p in parts if there(site.ph, p)] or [{"do": parts[0], "on": False}], "words")
         elif who and not (mixture and x in OWNER): site.do(f"whose_{x}", [{"do": really(parts[0], who), "from": who}], "words")
-        elif kind and x in lib["regions"]: site.do(f"kind_{x}", lib[lib["regions"][x]["file"]][kind]["build"], "words")
+        elif kind and x in lib["regions"]:
+            if site.edited and (lent := next((y for y in lib["regions"][x].get("parts") or [x] if said(y) == "yes" and whose(y)), None)): j.did[f"kind_{x}"] = [f"This part comes from the animal you named: {lent}."]; continue
+            if any(j.pick(f"kind_{y}") and j.policy(f"kind_{y}")["state"] == "clear" and sure(y) - sure(x) > LEAD for y in HOLDS.get(x, ())) and not j.policy(f"kind_{x}").get("tapped"): j.rule[f"kind_{x}"] = ("seen_first", kind, None); j.did[f"kind_{x}"] = []; continue
+            site.do(f"kind_{x}", lib[lib["regions"][x]["file"]][kind]["build"], "words")
         elif says == "yes" and n not in NUMBERS and not there(site.ph, parts[0]): site.do(id, [{"do": parts[0], "on": True}], "words")
-        elif says == "yes" and site.edited and there(site.ph, parts[0]) and not asked(x) and not any(j.pick(f"kind_{r}") for r, row in lib["regions"].items() if x in (row.get("parts") or [])) and not any(said(y) for y in HOLDS.get(x, ())): site.same(id, parts[0])
+        elif says == "yes" and there(site.ph, parts[0]) and not asked(x) and not any(j.pick(f"kind_{r}") for r, row in lib["regions"].items() if x in (row.get("parts") or [r])) and not any(said(y) for y in HOLDS.get(x, ())): site.same(id, parts[0])
     for id, n in (j.judged.get("numbers") or {}).items():
         if (x := j.pick(id)) and (part := next((p for p in where(x) if p in COUNTS), None)): site.do(id, [{"do": "count", "part": part, "n": int(n)}], "words")
     values = lambda x: {j.pick(f"made_{x}"), j.pick(f"colour_{x}")} - {None}; ink = {j.pick("pattern_colour")} - {None}
     for x in sorted((x for x in spoken if x not in gone), key=lambda x: (x != "coat", place(x))):
         if not (parts := where(x)): continue
         part, n, who = parts[0], j.policy(f"count_{x}")["winner"], animal(j, j.pick(f"whose_{x}")); part = really(part, who) if who and part in PARTS else part; number = NUMBERS.index(n) + 1 if n in NUMBERS else 20 if n == "more" else None
-        if number and part in COUNTS and number != have(site.ph, part): site.do(f"count_{x}", [{"do": "count", "part": part, "n": number}], "words")
-        if (size := j.pick(f"size_{x}")) and part in SCALES: site.do(f"size_{x}", [{"do": "scale", "part": part, **({"to": SIZE[size]} if size in SIZE else {"by": round(STEP[size], 4)})}], "words")
+        if x in along and site.whole and number == (have(site.ph, "legs") or 0) + (have(site.ph, "arms") or 0): j.did[f"count_{x}"] = ["Its arms and legs together are that many."]; continue
+        if number and part in COUNTS:
+            if number != have(site.ph, part): site.do(f"count_{x}", [{"do": "count", "part": part, "n": number}], "words")
+            elif x not in along and not who: site.same(f"count_{x}", part)
+        if (size := j.pick(f"size_{x}")) and x == "coat" and site.edited and j.pick("grow"): j.rule[f"size_{x}"] = ("same_part", size, None); j.did[f"size_{x}"] = []      # "small" was heard once for all of it
+        elif size and part in SCALES: site.do(f"size_{x}", [{"do": "scale", "part": part, **({"to": SIZE[size]} if size in SIZE else {"by": round(STEP[size], 4)})}], "words")
         for id, files in ((f"made_{x}", ("skins", "growths")), (f"colour_{x}", ("colours",))):
             key = j.pick(id); file = next((f for f in files if key in (lib.get(f) or {})), None); build = lib[file][key]["build"] if file else site.relative(id.partition("_")[0], part, key)
+            if key == BY_NAME: j.did[id] = ["So it keeps the colour this animal has."]; continue
             if not key or not build: continue
+            made = f"made_{x}"
+            if not site.edited and id.startswith("colour") and j.pick(made) and j.policy(made)["state"] == "clear" and j.all[made][j.pick(made)] - j.all[id].get(key, 0) > LEAD and not j.policy(id).get("tapped"): j.rule[id] = ("covered", key, None); j.did[id] = []; continue
+            if site.edited and x != "coat" and said("coat") == "yes" and key == j.pick(f"{id.partition('_')[0]}_coat"): j.rule[id] = ("goes_along", key, None); j.did[id] = []; continue
             if site.edited and (any(key in values(y) and said(y) and sure(x) < sure(y) for y in HOLDS.get(x, ())) or x == "coat" and id.startswith("colour") and key in ink): j.rule[id] = ("smaller_part", key, None); j.did[id] = []; continue
             if file == "skins" and (who and key in GROWN_SKIN or key == "fur" and part == "mane"): j.rule[id] = ("with_owner", key, None); j.did[id] = []; continue
             site.do(id, [{**o, **({"part": "all" if part == "coat" and o["do"] == "over" else part} if o["do"] in {"paint", "cover", "over"} else {})} for o in build], "words")
@@ -261,14 +344,15 @@ def decent(j: Judged, site: Site) -> None:
 
 def rows(judged: dict, level: int | None = None, lib: dict | None = None, j: Judged | None = None) -> list[dict]:
     """The decisions as the page shows them. Without a finished creature `did` says only what is certain already."""
-    lib = lib or library.load(); j = j or Judged(judged, lib); out = []
+    lib = lib or library.load(); j = j or Judged(judged, lib); out = []; body, idle = lib["bodies"].get(j.pick("body")), "The body that was chosen has no such part, so this answer was not needed."
+    if "meant" in j.all and "kind" not in j.instead and (kind := kind_of(judged)) not in {j.policy("kind")["winner"], REAL}: j.rule["kind"] = ("meant", j.policy("kind")["winner"], kind); j.did["kind"] = []
     for id, q in j.asked.items():
         if id not in j.all or level is not None and q.get("level") != level: continue
-        p = j.policy(id); stem, _, x = id.partition("_"); written = q["words"] if "words" in q else stem in {"kind", "group", "animal", "speaks", "number"} or stem in DETAIL and x
+        p = j.policy(id); stem, _, x = id.partition("_"); written = q["words"] if "words" in q else stem in {"kind", "group", "animal", "speaks", "number"} or stem in DETAIL and x and not (stem == "whose" and q.get("level") == 3 and "joined" in j.all)               # whose part a mixture has is judged, not written
         if p["winner"] in QUIET and written and id not in {"kind", "group_1", "animal_1"}: continue                  # what the words do not mention is no decision
         texts = q.get("options") or {}; top = sorted(j.all[id].items(), key=lambda kv: (-kv[1], kv[0])); shown = [kv for kv in top[:6] if kv[1] >= .01 or kv[0] == p["winner"]]
         row = {"id": id, "level": q.get("level"), "region": q.get("region"), "ask": q["ask"], "options": [{"key": k, "text": texts.get(k, k), "p": round(v, 3)} for k, v in shown], "winner": p["winner"], "second": p["second"], "state": p["state"],
-               "source": "tap" if p.get("tapped") else "words" if written else "jev", "did": " ".join(dict.fromkeys(f"{t.rstrip('.')}." for t in j.did.get(id, []))) or DID.get(id) or DID.get(stem if stem == "job" else "", ""), "part": j.part.get(id)}
+               "source": "tap" if p.get("tapped") else "words" if written else "jev", "did": " ".join(dict.fromkeys(f"{t.rstrip('.')}." for t in j.did.get(id, []) if t.strip(" ."))) or DID.get(id) or (idle if stem == "job" and body and x not in body["has"] else DID["job"] if stem == "job" else ""), "part": j.part.get(id)}
         if q.get("only"): acts(row, "only", None, p["winner"]); row["did"] = f"{RULES['only']} {row['did']}".strip()
         if id in j.rule: acts(row, *j.rule[id]); row["did"] = f"{RULES[j.rule[id][0]]} {row['did']}".strip()
         out.append(row)
@@ -279,19 +363,20 @@ def rows(judged: dict, level: int | None = None, lib: dict | None = None, j: Jud
 
 def nearly(j: Judged) -> None:
     """Where Jev said that no place on offer is really the right one, the closest was taken, and the visitor is told."""
-    if j.policy("habitat_fits")["winner"] == "no": text = "None of my places is really where it belongs, so I chose the closest."; j.did["habitat_fits"] = [text]; j.notes.append(text)
+    if j.policy("habitat_fits")["winner"] == "no": text = "None of my places is really where it belongs, so I chose the closest."; j.did["habitat_fits"] = [text]; j.notes += [text] if j.policy("habitat_fits")["state"] == "clear" else []
 
 
 def compile(judged: dict, lib: dict | None = None) -> dict:
     """{"genome", "decisions", "rows", "notes"}: everything the builder needs, and what became of every decision."""
     lib = lib or library.load(); j = Judged(judged, lib); orders, by = base(j)
-    if not orders: raise InvalidOperation("Nothing in these answers can carry a body.")
+    if not orders: body = next(iter(lib["bodies"].values())); orders, by = body["build"], "body"; j.notes.append("Nothing in the answers could carry a body, so I started from the simplest one.")
     plan, rest = start(j, orders); made, decisions = genes(j); genome = {**plan, **made}; site = Site(j, genome, decisions)
     if made.get("metres"): site.ph["height_m"] = made["metres"]
     for n in (1, 2, 3):
+        if (j.pick("body") or not counts(j, n)) and j.pick(f"animal_{n}_same") == "no": j.did[f"animal_{n}_same"] = ["So nothing was taken from this animal."]; continue
         if (x := animal(j, j.pick(f"animal_{n}"))) and x in animals() and j.pick(f"animal_{n}_same") == "no": j.did[f"animal_{n}_same"] = [f"I do not know that animal well, so the closest one I have measured stands in: {an(called(x))}"]; j.notes.append(f"{j.did[f'animal_{n}_same'][0]}.")
     site.do(by, rest); j.did[by] = ["Everything else sits on this body." if by == "body" else "It starts from the measured body."]; j.part[by] = "body"
-    shapes(j, site); surface(j, site)
+    shapes(j, site); surface(j, site); lacking(j, site)
     for n, part in known(j).items():                                 # a trunk, a beak or a shell is no region of its own: it is put on the finished body
         if part not in OWNER and part not in {"wings", "horns"} and n <= len(named(j)): site.do(f"known_{n}", [{"do": part, "from": named(j)[n - 1]}], did="So this part comes from it.")
     words(j, site); decent(j, site); nearly(j)

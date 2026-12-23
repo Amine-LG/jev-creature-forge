@@ -398,9 +398,15 @@
      "winner": "lantern_jaw",
      "second": "round_watcher",
      "state": "close",
-     "source": "jev",
-     "did": "The head grew to the width of the neck.",
-     "part": "head"
+     "source": "code",
+     "did": "At a second look another shape suited better. Only one part changes, and only once.",
+     "part": "head",
+     "rule": {
+      "name": "once",
+      "says": "At a second look another shape suited better. Only one part changes, and only once.",
+      "was": "lantern_jaw",
+      "became": "round_watcher"
+     }
     },
     {
      "id": "shape_back",
@@ -580,52 +586,57 @@
    "level": 5,
    "items": [
     {
-     "id": "fits_head",
+     "id": "again_head",
      "level": 5,
      "region": "head",
-     "ask": "People should feel safe, and it is there to carry the tired home. Does a head that is nearly all mouth suit such a creature?",
-     "options": [
-      {
-       "key": "no",
-       "text": "no",
-       "p": 0.69
-      },
-      {
-       "key": "yes",
-       "text": "yes",
-       "p": 0.31
-      }
-     ],
-     "winner": "no",
-     "second": "yes",
-     "state": "clear",
-     "source": "jev",
-     "did": "This was the weakest part, so it was exchanged once.",
-     "part": "head"
-    },
-    {
-     "id": "better_head",
-     "level": 5,
-     "region": "head",
-     "ask": "If its head had to change, which of these would suit it better?",
+     "ask": "`creature` is now known as a whole. Which head suits it best, so that it does what it is there for and people feel what they should?",
      "options": [
       {
        "key": "round_watcher",
        "text": "A round flat face with two enormous eyes that look straight ahead, and a small hooked beak",
-       "p": 0.77
+       "p": 0.7
+      },
+      {
+       "key": "lantern_jaw",
+       "text": "A round dark head that is nearly all mouth, with needle teeth and a small light on a stalk",
+       "p": 0.17
       },
       {
        "key": "blunt",
        "text": "A broad blunt head with small eyes",
-       "p": 0.23
+       "p": 0.13
       }
      ],
      "winner": "round_watcher",
-     "second": "blunt",
+     "second": "lantern_jaw",
      "state": "clear",
      "source": "jev",
-     "did": "Its head became a round flat face with two enormous eyes.",
+     "did": "At a second look, Jev chose this instead. This is its head now.",
      "part": "head"
+    },
+    {
+     "id": "again_back",
+     "level": 5,
+     "region": "back",
+     "ask": "`creature` is now known as a whole. Which back suits it best, so that it does what it is there for and people feel what they should?",
+     "options": [
+      {
+       "key": "saddle",
+       "text": "A broad flat back with a soft hollow in the middle",
+       "p": 0.81
+      },
+      {
+       "key": "hump",
+       "text": "Two humps with a seat between them",
+       "p": 0.19
+      }
+     ],
+     "winner": "saddle",
+     "second": "hump",
+     "state": "clear",
+     "source": "jev",
+     "did": "Jev chose it again.",
+     "part": null
     }
    ]
   }

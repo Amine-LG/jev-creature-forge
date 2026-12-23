@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from .crosses import EARS, HUMAN, MIX, SPECIAL, body as anatomy_of, family
 from .schemes import LEAPERS, OWLS, hard_bodied, human_build, low_and_long, restage, sculpted_head
-from .species import NONE, families, library
+from .species import NONE, families, library, measures
 from . import bodies_land, bodies_water
 
 # What each sculpted part is good at. Parts are chosen by these numbers, not by a name.
@@ -377,6 +377,10 @@ def design(genome: dict, decisions: list[dict] | None = None) -> tuple[dict, Ans
     trunk["neck"] = neck; head["size"] = round(clamp(head["size"], .55, 1.75), 3); limit = {"muzzle_length": (-1.0, .7), "muzzle_width": (-.45, .8), "cheek_width": (-.4, .8), "ear_length": (-.6, 2.2), "ear_width": (-.45, 1.3)}
     head["axes"] = {k: round(clamp(v, *limit[k]), 3) for k, v in axes.items()}
     if whole: head.update(part=whole, axes={"ear_length": 0.0}, size=round(head["size"] * (.95 if whole == "head_owl" else .88 if whole == "head_dinosaur" else {"head_elephant": 1.14, "head_crocodile": 1.0, "head_turtle": 1.0, **{k: v for book in BOOKS for k, v in book.HEAD_SIZE.items()}}.get(whole, 1.0)), 3)); head.pop("beak", None); head.pop("ears", None); eyes["disc"] = 0.0; eyes["size"] = round(1.0 * a.factor("eye_scale"), 3) if whole == "head_owl" else round(clamp(a.factor("eye_scale"), .6, 2.1), 3)
+    if made := measures("heads").get(whole or "", {}).get("ears"):          # ears sculpted with the head: `ears` in heads.json is the length they were made to, the animal's row says its own
+        own = head_from["axes"].get("ear_length", 1.0) if head_from else made; much = round(clamp(own / made * (a.factor("ear_scale") if a.said("ear_scale") else 1), .3, 2.2), 3)
+        if a.said("has_ears") and not a["has_ears"]: head["ears"] = 0
+        elif abs(much - 1) > .03: head["ears"] = {"scale": much, **{k: v for k, v in measures("heads")[whole].items() if k == "kind"}}; note("ears", f"{'Smaller' if much < 1 else 'Larger'} ears than others with this head", "owner_head" if a["concept_type"] == "hybrid" else "species_like")
     restage(plan, a, state); hard_bodied(plan, a, state); low_and_long(plan, a, state); [book.shape(plan, a, state) for book in BOOKS]; person(plan, a, state); leaping(plan, a, state); standing(plan, a, state); perched(plan, a, state); two_skins(plan, a, state)
     if plan["heads"][0]["part"] in {"head_human", "head_woman", "head_owl", "head_dinosaur", "head_arachnid", "head_serpent", "head_crocodile", "head_turtle", "head_elephant"} or plan["heads"][0]["part"] in {h for book in BOOKS for h in book.HEAD_SIZE}: whiskers = None
     state.update(whiskers=whiskers, stinger=parts.get("stinger", False), soft=soft, natural=natural)

@@ -1,6 +1,7 @@
 [
   {"id": "head_hammerhead", "size": 1.0},
-  {"id": "head_ape", "size": 1.12},
-  {"id": "head_bovine", "size": 1.08},
-  {"id": "head_pig", "size": 1.0}
+  {"id": "head_ape", "size": 1.12, "ears": 1.0},
+  {"id": "head_bovine", "size": 1.08, "ears": 1.0},
+  {"id": "head_pig", "size": 1.0, "ears": 1.7},
+  {"id": "head_elephant", "ears": 1.0, "kind": "elephant"}
 ]

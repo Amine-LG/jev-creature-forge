@@ -3447,7 +3447,8 @@
   "axes": {
    "neck_length": 2.6,
    "leg_length": 1.5,
-   "horns": "nubs"
+   "horns": "nubs",
+   "known": "neck+coat"
   },
   "regions": {},
   "ecology": {
@@ -4214,7 +4215,7 @@
     "3a281a",
     "c8a030",
     "a87a3e",
-    "8a6430",
+    "4c331e",
     "0",
     "2e2118",
     "17110d"
@@ -5273,7 +5274,8 @@
    "beak": 1.3,
    "hook": 0.0,
    "bill": "d9b13a",
-   "nose": "bill"
+   "nose": "bill",
+   "known": "trunk+wings"
   },
   "regions": {},
   "ecology": {
@@ -5338,7 +5340,8 @@
    "head_size": 0.7,
    "beak": 0.8,
    "hook": 0.2,
-   "tail_length": 3.2
+   "tail_length": 3.2,
+   "known": "tail+wings"
   },
   "regions": {},
   "ecology": {
@@ -5455,7 +5458,8 @@
    "pupil": "round"
   },
   "axes": {
-   "form": ":ape"
+   "form": ":ape",
+   "face": "bare"
   },
   "regions": {},
   "ecology": {
@@ -5511,7 +5515,8 @@
    "pupil": "round"
   },
   "axes": {
-   "form": ":ape"
+   "form": ":ape",
+   "face": "bare"
   },
   "regions": {},
   "ecology": {
@@ -5567,7 +5572,8 @@
    "pupil": "round"
   },
   "axes": {
-   "form": ":ape"
+   "form": ":ape",
+   "face": "bare"
   },
   "regions": {},
   "ecology": {
@@ -5621,7 +5627,8 @@
    "pupil": "round"
   },
   "axes": {
-   "form": ":ape"
+   "form": ":ape",
+   "face": "bare"
   },
   "regions": {},
   "ecology": {
@@ -5681,7 +5688,8 @@
    "pupil": "round"
   },
   "axes": {
-   "form": ":ape"
+   "form": ":ape",
+   "face": "bare"
   },
   "regions": {},
   "ecology": {
@@ -5741,7 +5749,8 @@
    "pupil": "round"
   },
   "axes": {
-   "form": ":ape"
+   "form": ":ape",
+   "face": "bare"
   },
   "regions": {},
   "ecology": {
@@ -6290,7 +6299,9 @@
    "iris": "4a3018",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "build": "standing_on_legs+four+none+whip+scales"
+  },
   "regions": {},
   "ecology": {
    "habitat": "savanna",
@@ -6736,7 +6747,8 @@
    "neck_length": 0.4,
    "neck_thickness": 1.3,
    "leg_length": 0.4,
-   "leg_thickness": 0.6
+   "leg_thickness": 0.6,
+   "build": "standing_on_legs+four+none+fish+skin"
   },
   "regions": {},
   "ecology": {
@@ -6783,7 +6795,9 @@
    "iris": "8aa850",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "wings": "hidden"
+  },
   "regions": {},
   "ecology": {
    "habitat": "grassland",
@@ -6829,7 +6843,9 @@
    "iris": "14100e",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "wings": "hidden"
+  },
   "regions": {},
   "ecology": {
    "habitat": "forest",
@@ -6922,7 +6938,9 @@
    "iris": "14100e",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "wings": "broad"
+  },
   "regions": {},
   "ecology": {
    "habitat": "grassland",
@@ -6970,7 +6988,9 @@
    "iris": "14100e",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "build": "standing_on_legs+eight+none+none+fur"
+  },
   "regions": {},
   "ecology": {
    "habitat": "forest",
@@ -7018,7 +7038,9 @@
    "iris": "14100e",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "build": "standing_on_legs+eight+two+scorpion+chitin"
+  },
   "regions": {},
   "ecology": {
    "habitat": "forest",
@@ -7210,7 +7232,9 @@
    "iris": "8a5a28",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "build": "standing_on_legs+four+none+whip+scales"
+  },
   "regions": {},
   "ecology": {
    "habitat": "forest",
@@ -7266,7 +7290,9 @@
   },
   "axes": {
    "nose": "trunk",
-   "tusks": "elephant"
+   "tusks": "elephant",
+   "ears": "elephant",
+   "known": "trunk+tusks+ears"
   },
   "regions": {},
   "ecology": {
@@ -7322,7 +7348,8 @@
    "pupil": "horizontal"
   },
   "axes": {
-   "horns": "rhino"
+   "horns": "rhino",
+   "known": "horns"
   },
   "regions": {},
   "ecology": {
@@ -7376,7 +7403,8 @@
    "pupil": "horizontal"
   },
   "axes": {
-   "stance": "leaps"
+   "stance": "leaps",
+   "known": "legs+tail"
   },
   "regions": {},
   "ecology": {
@@ -7448,7 +7476,8 @@
    "tail_thickness": 1.9,
    "neck_length": 0.6,
    "torso_length": 0.85,
-   "bulk": 1.1
+   "bulk": 1.1,
+   "known": "ears"
   },
   "regions": {},
   "ecology": {
@@ -8165,7 +8194,8 @@
    "neck_length": 0.6,
    "neck_thickness": 1.2,
    "tusks": "boar",
-   "form": ":pig"
+   "form": ":pig",
+   "known": "tusks+head"
   },
   "regions": {
    "nape": "1e1814"
@@ -8317,7 +8347,8 @@
    "leg_length": 0.55,
    "leg_thickness": 1.1,
    "neck_length": 0.55,
-   "neck_thickness": 1.4
+   "neck_thickness": 1.4,
+   "known": "head"
   },
   "regions": {},
   "ecology": {
@@ -8593,7 +8624,8 @@
    "leg_thickness": 0.6,
    "tail_length": 1.25,
    "tail_thickness": 0.4,
-   "neck_length": 0.5
+   "neck_length": 0.5,
+   "known": "ears+tail"
   },
   "regions": {},
   "ecology": {
@@ -8732,7 +8764,9 @@
    "head_size": 1.35,
    "leg_length": 0.75,
    "leg_thickness": 0.9,
-   "neck_length": 0.6
+   "neck_length": 0.6,
+   "known": "ears+head",
+   "build": "standing_on_legs+four+none+none+fur"
   },
   "regions": {
    "ear_in": "f2eee6",
@@ -8875,7 +8909,8 @@
    "head_size": 1.05,
    "leg_length": 0.42,
    "leg_thickness": 0.75,
-   "neck_length": 0.5
+   "neck_length": 0.5,
+   "known": "tail+head"
   },
   "regions": {},
   "ecology": {
@@ -9013,7 +9048,8 @@
    "leg_length": 0.38,
    "leg_thickness": 0.6,
    "neck_length": 0.5,
-   "load": "quills"
+   "load": "quills",
+   "known": "shell"
   },
   "regions": {},
   "ecology": {
@@ -9200,7 +9236,9 @@
    "head_size": 1.1,
    "leg_length": 0.5,
    "leg_thickness": 0.6,
-   "neck_length": 0.6
+   "neck_length": 0.6,
+   "wings": "bare_skin",
+   "build": "winged_two_legs+two+none+none+fur"
   },
   "regions": {
    "nape": "b8702f",
@@ -9336,7 +9374,8 @@
    "muzzle_width": 1.35,
    "head_size": 0.95,
    "leg_thickness": 1.35,
-   "load": "hump"
+   "load": "hump",
+   "known": "shell+neck"
   },
   "regions": {},
   "ecology": {
@@ -9392,7 +9431,8 @@
    "ear_length": 0.1,
    "ear_width": 0.1,
    "muzzle_length": 0.8,
-   "form": "seal"
+   "form": "seal",
+   "build": "swimmer+none+none+flukes+fur"
   },
   "regions": {},
   "ecology": {
@@ -9449,7 +9489,9 @@
    "ear_width": 0.1,
    "muzzle_width": 1.5,
    "form": "seal",
-   "tusks": "walrus"
+   "tusks": "walrus",
+   "known": "tusks",
+   "build": "swimmer+none+none+flukes+skin"
   },
   "regions": {},
   "ecology": {
@@ -9522,7 +9564,8 @@
    "tail_length": 1.6,
    "tail_thickness": 2.6,
    "neck_length": 0.8,
-   "nose": "snout"
+   "nose": "snout",
+   "known": "trunk+tail"
   },
   "regions": {
    "throat": "14110f"
@@ -9727,7 +9770,8 @@
    "ear_length": 0.35,
    "ear_width": 0.35,
    "nose": "trunk",
-   "tusks": "elephant"
+   "tusks": "elephant",
+   "known": "tusks+trunk+coat"
   },
   "regions": {},
   "ecology": {
@@ -9794,7 +9838,9 @@
    "ear_length": 0.55,
    "ear_width": 0.55,
    "nose": "trunk",
-   "tusks": "elephant"
+   "tusks": "elephant",
+   "ears": "elephant",
+   "known": "trunk+tusks+ears"
   },
   "regions": {},
   "ecology": {
@@ -9848,7 +9894,8 @@
   },
   "axes": {
    "shell": 1.0,
-   "load": "shell"
+   "load": "shell",
+   "known": "shell+head"
   },
   "regions": {},
   "ecology": {
@@ -9902,7 +9949,8 @@
   },
   "axes": {
    "shell": 1.0,
-   "load": "shell"
+   "load": "shell",
+   "known": "shell+head"
   },
   "regions": {},
   "ecology": {
@@ -9954,7 +10002,8 @@
   },
   "axes": {
    "shell": 1.0,
-   "load": "shell"
+   "load": "shell",
+   "known": "shell+head"
   },
   "regions": {},
   "ecology": {
@@ -10026,7 +10075,8 @@
    "neck_thickness": 1.1,
    "tail_length": 1.1,
    "tail_thickness": 2.2,
-   "nose": "bill"
+   "nose": "bill",
+   "known": "trunk+tail"
   },
   "regions": {},
   "ecology": {
@@ -10101,7 +10151,8 @@
    "tail_length": 1.3,
    "tail_thickness": 1.6,
    "neck_length": 0.7,
-   "nose": "snout"
+   "nose": "snout",
+   "known": "trunk+ears"
   },
   "regions": {},
   "ecology": {
@@ -10169,7 +10220,9 @@
    "leg_thickness": 0.75,
    "tail_length": 1.6,
    "tail_thickness": 2.4,
-   "neck_length": 0.6
+   "neck_length": 0.6,
+   "known": "coat+tail",
+   "build": "standing_on_legs+four+none+armored+scales"
   },
   "regions": {},
   "ecology": {
@@ -10238,7 +10291,8 @@
    "tail_length": 1.4,
    "tail_thickness": 0.9,
    "neck_length": 0.5,
-   "load": "shell"
+   "load": "shell",
+   "known": "shell+ears"
   },
   "regions": {},
   "ecology": {
@@ -10307,7 +10361,8 @@
    "leg_length": 0.45,
    "leg_thickness": 0.75,
    "neck_length": 0.5,
-   "load": "quills"
+   "load": "quills",
+   "known": "shell"
   },
   "regions": {},
   "ecology": {
@@ -10358,7 +10413,8 @@
   },
   "axes": {
    "form": "orca",
-   "tusks": "narwhal"
+   "tusks": "narwhal",
+   "known": "tusks"
   },
   "regions": {},
   "ecology": {
@@ -10530,7 +10586,8 @@
    "head_size": 0.95,
    "leg_thickness": 1.35,
    "load": "hump",
-   "humps": 2.0
+   "humps": 2.0,
+   "known": "shell+neck"
   },
   "regions": {},
   "ecology": {
@@ -10604,7 +10661,8 @@
    "tail_length": 0.5,
    "neck_length": 0.7,
    "neck_thickness": 1.2,
-   "nose": "snout"
+   "nose": "snout",
+   "known": "trunk+coat"
   },
   "regions": {},
   "ecology": {
@@ -10678,7 +10736,8 @@
    "neck_length": 0.55,
    "neck_thickness": 1.15,
    "tusks": "boar",
-   "form": ":pig"
+   "form": ":pig",
+   "known": "tusks+head"
   },
   "regions": {
    "nape": "2a201a"
@@ -10874,7 +10933,8 @@
    "pupil": "round"
   },
   "axes": {
-   "load": "plates"
+   "load": "plates",
+   "known": "shell+tail"
   },
   "regions": {},
   "ecology": {
@@ -10937,7 +10997,8 @@
    "head_size": 0.9,
    "beak": 2.6,
    "hook": 0.25,
-   "bill": "e6b450"
+   "bill": "e6b450",
+   "known": "neck+wings"
   },
   "regions": {},
   "ecology": {
@@ -11575,7 +11636,9 @@
    "iris": "14100e",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "wings": "hidden"
+  },
   "regions": {},
   "ecology": {
    "habitat": "forest",

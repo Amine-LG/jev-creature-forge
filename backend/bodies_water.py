@@ -14,7 +14,7 @@ NEAR: dict = {}
 
 FORMS = measures("forms")                                 # library/measures/forms.json: every row is one body, in shares of its own size
 SMOOTH = {k for k, F in FORMS.items() if F.get("smooth")}  # fish whose skin shows no scales
-HEAD_SIZE: dict = {**{f"head_{F['head']}": 1.0 for F in FORMS.values()}, **{k: row["size"] for k, row in measures("heads").items()}}
+HEAD_SIZE: dict = {**{f"head_{F['head']}": 1.0 for F in FORMS.values()}, **{k: row["size"] for k, row in measures("heads").items() if "size" in row}}
 TAILS = {"updown": "Flat flukes that beat up and down", "side": "An upright fin that beats from side to side", "ripple": "A thin whip"}
 STEER = {"updown": "No legs: two flippers steer", "jet": "No legs: it shoots backwards on a jet of water", "pulse": "No legs: it swims by closing its bell", "ripple": "No legs: the wings carry it through the water", "side": "No legs: paired fins steer"}
 

@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]; sys.path[:0] = [str(ROOT)]
 from backend import questions as Q  # noqa: E402
+from backend.forge import card_of
 from backend.compile import compile  # noqa: E402
 from backend.errors import InvalidOperation  # noqa: E402
 from backend.phenotype import build  # noqa: E402
@@ -56,7 +57,7 @@ def judged(description: str, reply) -> dict:
 
 def creature(j: dict) -> dict:
     """{"genome", "decisions", "rows", "notes", "phenotype"} from saved answers."""
-    made = compile(j); return {**made, "phenotype": build(made["genome"], made["decisions"])}
+    made = compile(j); made["genome"]["card"] = card_of(j); return {**made, "phenotype": build(made["genome"], made["decisions"])}
 
 
 def swapped(j: dict, key: str, option: str) -> dict:
@@ -75,12 +76,6 @@ def steers(j: dict, key: str, option: str) -> bool:
     """Whether the very next round that is asked would be another one: other questions, other options or another state."""
     level = j["asked"][key]["level"]; was, now = leaning(j, key, Q.policy(j["answers"][key], len(j["asked"][key]["options"]))["winner"]), leaning(j, key, option)
     return any(text(Q.ask(n, was)) != text(Q.ask(n, now)) for n in Q.ROUNDS if n == level + 1)
-
-
-async def again(new: dict | None, j: dict, key: str, option: str, level: int, ask) -> tuple[dict, int]:
-    """One round after an exchanged answer, asked again as "What if?" does it: (the answers so far, how many questions). `ask(level, state, questions)` gives the answers."""
-    new = new or Q.back_to(j, key, option)[0]; state, asked = Q.ask(level, new); new = Q.settle(level, new)
-    return ({**new, "answers": {**new["answers"], **await ask(level, state, asked)}, "asked": {**new["asked"], **asked}}, len(asked)) if asked else (new, 0)
 
 
 def exchanges(j: dict, seed: str = "0") -> list[tuple[str, str, str, str]]:

@@ -47,10 +47,14 @@ def test_without_and_own():
     r, ph, row = made(body="round_perch", shape_back="without", shape_tail="own"); assert not there(ph, "wings") and "nothing on its back" in row["shape_back"]["did"] and "by nature" in row["shape_tail"]["did"]
 
 
-def test_only_the_weakest_part_is_exchanged_and_only_once():
-    r, ph, row = made(body="grey_mountain", shape_head="round_watcher", shape_tail="fluke", fits_head={"yes": .3, "no": .7}, better_head="lantern_jaw", fits_tail={"yes": .4, "no": .6}, better_tail="own")
-    assert ph["plan"]["heads"][0]["part"] == made(body="grey_mountain", shape_head="lantern_jaw")[1]["plan"]["heads"][0]["part"] and row["shape_head"]["rule"]["name"] == "once" and row["shape_head"]["source"] == "code" and "rule" not in row["shape_tail"]
-    fine = made(body="grey_mountain", shape_head="round_watcher", fits_head={"yes": .8, "no": .2}, better_head="lantern_jaw"); assert "rule" not in fine[2]["shape_head"] and "Not needed" in fine[2]["better_head"]["did"]
+def test_one_part_changes_at_the_second_look_and_only_with_a_clear_lead():
+    look = lambda **a: made(body="grey_mountain", shape_head="round_watcher", shape_legs="own", **a)
+    lantern = made(body="grey_mountain", shape_head="lantern_jaw")[1]["plan"]["heads"][0]["part"]; watcher = made(body="grey_mountain", shape_head="round_watcher")[1]["plan"]["heads"][0]["part"]
+    _, ph, row = look(again_head={"lantern_jaw": .6, "round_watcher": .3}, again_legs={"silent_paws": .9, "own": .1})
+    assert ph["plan"]["heads"][0]["part"] == watcher and row["shape_legs"]["rule"]["name"] == "once" and "At a second look" in row["again_legs"]["did"] and "another one gained more" in row["again_head"]["did"]
+    _, ph, row = look(again_head={"lantern_jaw": .8, "round_watcher": .1}, again_legs={"own": .9, "silent_paws": .1})
+    assert ph["plan"]["heads"][0]["part"] == lantern and row["shape_head"]["source"] == "code" and row["again_legs"]["did"] == "Jev chose it again."
+    _, ph, row = look(again_head={"lantern_jaw": .5, "round_watcher": .4}); assert ph["plan"]["heads"][0]["part"] == watcher and "rule" not in row["shape_head"] and "not by enough" in row["again_head"]["did"]
 
 
 def test_words_win_over_taste():
@@ -89,7 +93,7 @@ def test_half_the_answers_already_give_rows():
 
 
 def test_nothing_to_stand_on_is_said():
-    with pytest.raises(InvalidOperation): compile(judged(purpose="guard"))
+    r = compile(judged(purpose="guard")); assert r["genome"]["built"] is not None and any("simplest one" in n for n in r["notes"]) and build(r["genome"], r["decisions"])["plan"]
 
 
 def test_what_if_over_the_wire():
@@ -118,3 +122,28 @@ def test_a_long_question_does_not_lock_its_creature():
     from backend.compile import sound
     judged = {"library": "x", "description": "a fox", "answers": {"habitat": {"forest": .9}}, "asked": {"habitat": {"level": 3, "region": None, "ask": "Where? " * 250, "options": {"forest": "a forest"}}}}
     assert sound(judged) and not sound({**judged, "asked": {"habitat": {**judged["asked"]["habitat"], "ask": "x" * 5000}}})
+
+
+def test_half_on_half_gives_the_whole_upper_half_to_one_animal():
+    mix = {"kind": "mixture", "animal_1": "human", "animal_2": "goliath_birdeater", "joined": "stacked", "whose_head": "human", "whose_legs": "goliath_birdeater", "whose_arms": {"goliath_birdeater": .6, "human": .4}}
+    r, ph, row = made(**mix, whose_body={"goliath_birdeater": .53, "human": .47}); g = r["genome"]
+    assert (g["owner_torso"], g["owner_front_limbs"], g["owner_hind_limbs"]) == ("human", "human", "goliath_birdeater") and row["whose_body"]["source"] == "code" and row["whose_body"]["rule"]
+    assert made(**mix, whose_body="goliath_birdeater")[0]["genome"]["owner_torso"] == "goliath_birdeater"                # a clear answer stands
+
+
+def test_a_mixture_without_legs_swims_on_the_tail_it_was_given():
+    water = "Held up by the water around it"; assert water in library.ways("stands")
+    r, ph, row = made(kind="mixture", animal_1="human", animal_2="goldfish", stands=water, joined="stacked", whose_head="human", whose_body="human", whose_arms="human", whose_legs=library.WITHOUT, whose_tail="goldfish")
+    assert r["genome"]["body_scheme"] == "swimmer" and r["genome"]["owner_hind_limbs"] == "goldfish" and not there(ph, "legs") and "tail" in row["whose_legs"]["did"]
+
+
+def test_words_can_make_an_animal_stand_in_another_way():
+    up = "Upright on two legs"; assert up in library.ways("stands")
+    r, ph, row = made(kind="real", animal_1="tiger", stance=up); assert r["genome"]["leg_count"] == "two" and row["stance"]["did"]
+    assert made(kind="real", animal_1="tiger", stance="unsaid")[0]["genome"]["leg_count"] == "four"
+
+
+def test_a_size_in_words_has_no_runner_up_in_the_old_scale():
+    from backend.told import runner
+    d = {"gene": "size", "value": 2, "origin": "inferred", "probabilities": {"house": .7, "person": .3}}
+    assert runner({"size": 2}, [d], d, lambda *key: key) is None

@@ -5,41 +5,26 @@ So a mantis lends its grasping arms to a horse, a dragonfly its wings to a cat, 
 from __future__ import annotations
 
 from .crosses import HUMAN, MIX, family
-from .species import library, special
+from .species import having, library, measures
 
 COUNT = {k: i for i, k in enumerate(("none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"))} | {"many": 8}
-# The anatomy of the insects in the library, region by region. head: jaws, tube, pads and eyes as sculpted; body: how thorax, waist and
-# abdomen are built; legs: [length, girth]; front, hind: a pair that is not made for walking; wings: how they are held; feelers: their shape.
-INSECTS = {
-    "red_wood_ant": {"head": "ant", "body": "ant", "legs": (1.05, .85), "feelers": "elbowed", "wings": None, "words": ("strong jaws that close sideways", "three clear sections, with a waist as thin as a thread")},
-    "western_honey_bee": {"head": "bee", "body": "bee", "legs": (.86, 1.05), "feelers": "elbowed", "wings": "clear", "words": ("large eyes at the sides and a sucking tongue", "a round chest and a banded abdomen that ends in a point")},
-    "housefly": {"head": "fly", "body": "fly", "legs": (.92, .85), "feelers": "short", "wings": "fly", "words": ("huge eyes and a mouth like a sponge", "a humped chest and a short round abdomen")},
-    "stag_beetle": {"head": "beetle", "body": "beetle", "legs": (.86, 1.15), "feelers": "clubbed", "wings": None, "words": ("jaws like antlers", "a broad shield and two hard wing cases over the abdomen")},
-    "emperor_dragonfly": {"head": "dragonfly", "body": "dragonfly", "legs": (.80, .7), "feelers": "short", "wings": "long", "words": ("two eyes so large that they meet on top", "a strong chest and an abdomen as long and thin as a stick")},
-    "meadow_grasshopper": {"head": "grasshopper", "body": "grasshopper", "legs": (.80, .8), "hind": "leg_grasshopper", "feelers": "thread", "wings": "folded", "words": ("a long upright face with chewing jaws", "a saddle over the chest and a long ringed abdomen")},
-    "monarch_butterfly": {"head": "butterfly", "body": "butterfly", "legs": (.72, .6), "feelers": "clubbed", "wings": "broad", "words": ("round eyes and a rolled-up tongue", "a small chest and a slim abdomen between great wings")},
-    "praying_mantis": {"head": "mantis", "body": "mantis", "legs": (1.0, .8), "front": "arm_mantis", "feelers": "thread", "wings": "folded", "words": ("a three-cornered face with an eye at each upper corner", "a long chest that stands up, far in front of the walking legs")},
-}
-# Other land animals with parts of their own. legs: hind and fore; on: how much longer they grow under a foreign body.
-LAND = {
-    "common_frog": {"kind": "frog", "legs": ("leg_frog", "leg_frogfore"), "on": 1.75, "tail": None, "words": ("a wide mouth and two bulging eyes on top", "a squat body without a neck"), "stance": "long hind legs folded like springs, with skin between the toes"},
-    "panther_chameleon": {"kind": "chameleon", "legs": ("leg_chameleon", "leg_chameleon"), "on": 1.0, "tail": {"part": "tail_chameleon", "length": 1.0, "thick": 1.0}, "words": ("a high casque, and eyes in turrets that turn on their own", "a tall narrow body with a crest along the back"), "stance": "thin legs that end in grasping mittens"},
-    "axolotl": {"kind": "axolotl", "legs": ("leg_newt", "leg_newt"), "on": 2.4, "tail": {"part": "tail_axolotl", "length": 1.0, "thick": 1.0}, "gills": True, "words": ("a broad flat smile and feathery gills", "a long soft body with a low fin along the back"), "stance": "four short legs held out to the sides"},
-    "garden_snail": {"kind": "snail", "legs": None, "on": 1.0, "tail": None, "shell": True, "stand": .0934, "words": ("eyes at the tips of two long stalks", "one long foot that glides over the ground"), "stance": "no legs: one broad foot"},
-}
-# Bodies that no animal has. Jev chooses one for a being that is no animal; surface, colours, material and size stay Jev's own answers.
-ALIENS = {
-    "alien_tripod": {"kind": "stilt", "called": "three-legged alien", "legs": [("leg_stilt", 1.0, 42, False), ("leg_stilt", 0.0, 180, True)], "words": ("a stalk with eight eyes in a ring, so it sees all round", "a round body carried high above the ground"), "stance": "three long thin legs, one of them at the back"},
-    "alien_bell": {"kind": "lantern", "called": "floating alien", "legs": [], "floats": "pulse", "lamp": True, "words": ("one great eye under a soft hood", "a hollow bell that floats, with a light hanging inside"), "stance": "no legs: it floats"},
-    "alien_crawler": {"kind": "prism", "called": "crawling alien", "legs": [("leg_prism", s, f, False) for s, f in ((1.0, 40), (.75, 65), (.5, 90), (.25, 115), (0.0, 140))], "tail": "tail_prism", "words": ("a blunt face under a hard brow", "a low body under rows of hard plates"), "stance": "ten short legs, bent outward"},
-    "alien_worm": {"kind": "maw", "called": "standing alien", "legs": [], "stand": .2134, "words": ("a round mouth that opens like a flower, with four small eyes on its rim", "a standing column with a mouth on every side"), "stance": "no legs: it stands on the end of its own body"},
-    "alien_coral": {"kind": "coral", "called": "branching alien", "legs": [("leg_coral", 1.0, 35, False), ("leg_coral", .5, 92, False), ("leg_coral", 0.0, 150, False)], "words": ("a ring of petals round a single eye", "a body that grows branches with a cup at every tip"), "stance": "six knotted legs like roots"},
-}
-FEATURES: dict = {"gastropod": {"head": (.2, .6, .2), "cover": "skin"}}
-NEAR: dict = {"gastropod": ("bear", "bear", .5)}
-HEAD_SIZE: dict = {f"head_{k['head']}": 1.15 for k in INSECTS.values()} | {"head_frog": 1.0, "head_chameleon": 1.15, "head_axolotl": 1.35, "head_snail": 1.5}
-# Birds share one skull, one kind of foot and many bills: (size of the skull, how long and slim the bill is). Owls keep their own.
-BIRDS, OWLS, LEATHER = {"avian", "ratite", "penguin"}, {k for k, v in special("shape").items() if v == "round_owl"}, {k for k, v in special("wings").items() if v == "bare_skin"}
+# What each animal is made of stands in library/measures, region by region; this file only knows how to lay parts out.
+# insects  head: jaws, tube, pads and eyes as sculpted; body: how thorax, waist and abdomen are built; legs: [length, girth]; front, hind: a pair
+#          that is not made for walking; wings: how they are held; feelers: their shape; rises: the chest a person can rise from; walkers: how far
+#          along the chest the walking legs reach
+# land     legs: hind and fore; on: how much longer they grow under a foreign body; stand: how high a body without legs is carried
+# fliers   head and foot of each kind of flier. grow: size of the skull; beak: length; bill, long: how small and slim the bill is
+# ideas    bodies that no animal has. Jev chooses one for a being that is no animal; surface, colours, material and size stay Jev's own answers
+# lent_head everywhere: the size of the head on a foreign body
+INSECTS, LAND, FLIERS, ALIENS = (measures(k) for k in ("insects", "land", "fliers", "ideas"))
+FEATURES, NEAR = {}, {}                                     # its families stand in library/measures/families.json
+HEAD_SIZE: dict = {f"head_{row.get('head') or row['kind']}": row["lent_head"] for book in (INSECTS, LAND) for row in book.values()}
+# Fliers with a sculpted face of their own keep it.
+FACED, LEATHER = set(having("figure")), {k for k, v in having("wings").items() if v == "bare_skin"}
+# Parts of ordinary warm-blooded bodies, which a flier's own head and feet take the place of; and how long and thick the flier's legs are sculpted.
+WARM = {"head_feline", "head_canine", "head_bear"}
+WARM_LEGS = {"hind_canine", "hind_feline", "hind_bear", "hind_ungulate", "fore_ungulate", "fore_canine", "fore_feline", "fore_bear"}
+LEG_OF, STUMP = {"leg_bird": (.56, .62), "leg_penguin": (.24, .52)}, "tail_canine"
 INSECT_WINGS = {"clear", "fly", "long", "folded", "broad"}
 
 
@@ -76,7 +61,7 @@ def insects(plan: dict, a, state: dict, who: dict) -> None:
     said = a.said("leg_count"); n = COUNT.get(a["leg_count"], 6); long, thick = a.factor("leg_length"), a.factor("bulk") ** .5; head_, rise = plan["heads"][0], plan.get("rise"); body = kin["torso"] or (kin["hind_limbs"] if rise else None)
     old = [l for l in plan["limbs"] if l["role"] == "leg"]; arms = [l for l in plan["limbs"] if l["role"] == "arm"]; mark = old[0].get("owner", 0) if old else 0
     if body:
-        form = body["body"] if not (rise and body["body"] == "mantis") else "grasshopper"          # a person does not rise from the thin upright chest of a mantis
+        form = rise and body.get("rises") or body["body"]          # a person does not rise from a thin upright chest
         wide = max(.75, min(1.4, a.factor("bulk") * a.factor("torso_width") ** .5)); trunk = {k: v for k, v in plan["trunk"].items() if k == "owner"}
         plan["trunk"] = {"part": f"trunk_{form}", "length": round(a.factor("torso_length"), 3), "width": round(wide, 3), "depth": round(wide ** .6, 3), "chest": 1.0, "hips": 1.0, "arch": 0.0, "pitch": 0.0, "neck": {"length": round(a.factor("neck_length"), 3), "girth": 1.0, "pitch": 0.0}, **trunk}
         plan["back"] = [b for b in plan["back"] if a.said("adaptation")]; plan.pop("stand", None)
@@ -85,7 +70,7 @@ def insects(plan: dict, a, state: dict, who: dict) -> None:
     walkers = kin["hind_limbs"] or (body if not old else None)
     if walkers and (body or any(l["part"] == "fore_arthropod" for l in old)):
         ln, th = walkers["legs"]; grasp = walkers.get("front") and not said and body and kin["front_limbs"] is walkers; pairs = max(1, (n + 1) // 2) if said else 2 if grasp else 3; spots = [1.0] if pairs == 1 else [1 - i / (pairs - 1) for i in range(pairs)]
-        if body and body["body"] == "mantis": spots = [s * .42 for s in spots]                                    # the walking legs keep to the back of that long chest
+        if body and body.get("walkers"): spots = [s * body["walkers"] for s in spots]                                    # the walking legs keep to the back of a long chest
         scale = 1.0 if body else 1.18
         plan["limbs"] = [leg(walkers["hind"] if walkers.get("hind") and i == pairs - 1 else "leg_insect", s, ln * long * scale * (1.15 if walkers.get("hind") and i == pairs - 1 else 1), th * thick * (1.25 if not body else 1), mark) for i, s in enumerate(spots)] + arms
         a.why["legs"] = []; a.because("legs", f"{len(spots) * 2} thin jointed legs" + (", all on the chest" if body else "") + (", the last two folded high for jumping" if walkers.get("hind") else ""), "leg_count"); a.why["feet"] = []; a.because("feet", "Each leg ends in two small hooks", "contact"); state["crouch"] = 0.0
@@ -118,7 +103,7 @@ def land(plan: dict, a, state: dict, who: dict) -> None:
         plan["back"] = [b for b in plan["back"] if a.said("adaptation")]; plan.pop("stand", None); a.why["body"] = []; a.because("body", f"{body['words'][1][0].upper()}{body['words'][1][1:]}", gene("torso"))
         if not a.said("tail_style") and (natural_tail := who["torso"] == who["hind_limbs"] or not plan.get("tail")):
             plan.pop("tail", None)
-            if body["tail"]: plan["tail"] = {**body["tail"], "length": round(a.factor("tail_length"), 3)}; a.why["tail"] = []; a.because("tail", {"chameleon": "A long tail rolled up like a watch spring", "axolotl": "A flat swimming tail with a fin above and below"}[body["kind"]], gene("torso"))
+            if body["tail"]: plan["tail"] = {**body["tail"], "length": round(a.factor("tail_length"), 3)}; a.why["tail"] = []; a.because("tail", body["tail_words"], gene("torso"))
     lender = kin["hind_limbs"] or (body if not legs and not arms else None)
     if body and body["legs"] is None and not said and (who["hind_limbs"] == who["torso"] or kin["hind_limbs"]):
         plan["limbs"] = arms; plan["stand"] = body["stand"]; a.why["legs"] = []; a.because("legs", body["stance"][0].upper() + body["stance"][1:], gene("torso")); a.why.pop("feet", None)
@@ -149,38 +134,43 @@ def aliens(plan: dict, a, state: dict, idea: dict) -> None:
 
 
 def feathered(animal: str | None) -> str | None:
-    """The kind of bird this library animal is, or None. The bat has the same kind of rule: its own head, small feet, a slim body."""
+    """The kind of flier this library animal is, or None. Wings of bare skin come with the same kind of rule: their own head, small feet, a slim body."""
     if animal in {None, "none", MIX} or animal not in library(): return None
-    return "bat" if animal in LEATHER else family(animal) if family(animal) in BIRDS and animal not in OWLS else None
+    return "bare_skin" if animal in LEATHER else family(animal) if family(animal) in FLIERS and animal not in FACED else None
 
 
 def birds(plan: dict, a, state: dict, who: dict) -> None:
     from .special import NOSES
-    kin = {k: feathered(v) for k, v in who.items()}; h = plan["heads"][0]
-    if kin["head"] and not plan.get("rise") and h["part"] in {"head_feline", "head_canine", "head_bear"}:
-        kind = kin["head"]; own_axes = {k: v for k, v in library()[who["head"]]["axes"].items() if isinstance(v, (int, float))}
-        flat = NOSES.get(who["head"]) == "bill"          # a duck: its broad bill is set on later
+    kin = {k: feathered(v) for k, v in who.items()}; h = plan["heads"][0]; mixed = a["concept_type"] == "hybrid"
+    if kin["head"] and not plan.get("rise") and h["part"] in WARM:
+        kind = FLIERS[kin["head"]]; own_axes = {k: v for k, v in library()[who["head"]]["axes"].items() if isinstance(v, (int, float))}; bird = kind["beak"] is not None
+        flat = NOSES.get(who["head"]) == "bill"          # a broad flat bill is set on later
         if flat: h.pop("beak", None)
-        elif kind != "bat" and not h.get("beak"): h["beak"] = {"size": round({"avian": .085, "ratite": .10, "penguin": .09}[kind] * own_axes.get("beak", 1.0), 3), "hook": own_axes.get("hook", .45), "depth": 1.05}
-        slim = kind != "bat" and not flat and h["beak"]["hook"] < .5; old = h["size"]; own = kin["torso"] == kind
-        h.update(part=f"head_{ {'penguin': 'penguin', 'bat': 'bat'}.get(kind, 'bird')}", axes={}, size=round(min(1.75, old * (1.0 if kind == "penguin" else 1.25 if kind == "bat" else 1.12)), 3)); h.pop("ears", None)
-        plan["eyes"] = {**plan["eyes"], "size": round(a.factor("eye_scale") * (1.27 if kind not in {"penguin", "bat"} and not a.said("eye_scale") else 1.0), 3), "disc": 0.0, "forward": 0.0}
-        if h.get("beak"): b = h["beak"]; b["size"] = round(b["size"] * (.50 if kind == "penguin" else .72 if slim else .86), 3); b["long"] = 2.5 if kind == "penguin" else 1.55 if slim else 1.0; b["hook"] = max(.12, b["hook"])
+        elif bird and not h.get("beak"): h["beak"] = {"size": round(kind["beak"] * own_axes.get("beak", 1.0), 3), "hook": own_axes.get("hook", .45), "depth": 1.05}
+        slim = bird and not flat and h["beak"]["hook"] < .5
+        h.update(part=f"head_{kind['head']}", axes={}, size=round(min(1.75, h["size"] * kind["grow"]), 3)); h.pop("ears", None)
+        plan["eyes"] = {**plan["eyes"], "size": round(a.factor("eye_scale") * (kind["eyes"] if not a.said("eye_scale") else 1.0), 3), "disc": 0.0, "forward": 0.0}
+        if h.get("beak"): b = h["beak"]; b["size"] = round(b["size"] * (kind["bill"] if kind.get("long") or not slim else .72), 3); b["long"] = kind.get("long") or (1.55 if slim else 1.0); b["hook"] = max(.12, b["hook"])
         state["bill"] = next((v for k in ("bill", "beak") if isinstance(v := library()[who["head"]]["axes"].get(k), str)), None)          # its own colour, where the bird is known for it
-        if kind == "bat": state["bare_face"] = False; a.why["ears"] = []; a.because("ears", "Tall thin ears that catch an echo", "owner_head" if a["concept_type"] == "hybrid" else "species_like")
+        if kind.get("ears"): state["bare_face"] = False; a.why["ears"] = []; a.because("ears", kind["ears"], "owner_head" if mixed else "species_like")
     if kin["hind_limbs"]:
-        kind = kin["hind_limbs"]
+        kind = FLIERS[kin["hind_limbs"]]; long, girth = LEG_OF[kind["leg"]]
         for l in plan["limbs"]:
-            if l["role"] != "leg" or l["part"] not in {"hind_canine", "hind_feline", "hind_bear", "hind_ungulate", "fore_ungulate", "fore_canine", "fore_feline", "fore_bear"}: continue
-            if kind == "penguin": l.update(part="leg_penguin", length=round(l["length"] / .24, 3), thick=round(l["thick"] / .52, 3), foot=1); l.pop("round", None)
-            else: l.update(part="leg_bird", length=round(l["length"] / .56, 3), thick=round(max(.6, l["thick"] / .62), 3), foot=1)
-        a.why["feet"] = []; a.because("feet", "Webbed feet" if kind == "penguin" else "Thin legs with long toes and claws", "owner_hind_limbs" if a["concept_type"] == "hybrid" else "species_like")
-    if kin["torso"] == "bat":          # a light body under wide wings; the skin between them needs no tail
+            if l["role"] != "leg" or l["part"] not in WARM_LEGS: continue
+            l.update(part=kind["leg"], length=round(l["length"] / long, 3), thick=round(l["thick"] / girth if girth < .6 else max(.6, l["thick"] / girth), 3), foot=1)
+            if girth < .6: l.pop("round", None)
+        a.why["feet"] = []; a.because("feet", kind["feet"], "owner_hind_limbs" if mixed else "species_like")
+    if kin["torso"] and FLIERS[kin["torso"]].get("slim"):          # a light body under wide wings; the skin between them needs no tail
         plan["trunk"].update(length=.62, width=.80, depth=.78, pitch=.80); plan["trunk"]["neck"].update(length=.35, girth=.9)
         if not a.said("tail_style"): plan.pop("tail", None); a.why.pop("tail", None)
         for l in plan["limbs"]: l.update(length=round(max(.35, l["length"] * .75), 3))
     tail = a["owner_tail"] if a["owner_tail"] not in {None, "none", MIX} else who["torso"] if feathered(who["torso"]) else None
-    if feathered(tail) in {"avian", "ratite"} and not a.said("tail_style"):          # a bird's tail is a stump with a fan of long feathers
-        eyed = library()[tail]["coat"].get("pattern") == "train"; state["fan"] = tail; plan["tail"] = {"part": "tail_canine", "length": .30, "thick": 1.1, "lift": .9 if eyed else .5}
-        a.why["tail"] = []; a.because("tail", "A great fan of feathers with an eye on every tip" if eyed else "A fan of long feathers", "owner_tail" if a["concept_type"] == "hybrid" else "species_like")
-    if who["head"] == "indian_peafowl": state["crest"] = True
+    if (kind := feathered(tail)) and FLIERS[kind].get("fan") and not a.said("tail_style"):          # a bird's tail is a stump with a fan of long feathers
+        eyed = trained(tail); state["fan"] = tail; plan["tail"] = {"part": STUMP, "length": .30, "thick": 1.1, "lift": .9 if eyed else .5}
+        a.why["tail"] = []; a.because("tail", "A great fan of feathers with an eye on every tip" if eyed else "A fan of long feathers", "owner_tail" if mixed else "species_like")
+    if who["head"] in library() and trained(who["head"]): state["crest"] = True
+
+
+def trained(animal: str) -> bool:
+    """Its pattern is a train of feathers with eyes; such a bird also wears a small crest."""
+    return library()[animal]["coat"].get("pattern") == "train"

@@ -1,0 +1,7 @@
+[
+  {"id": "alien_tripod", "kind": "stilt", "called": "three-legged alien", "legs": [["leg_stilt", 1.0, 42, false], ["leg_stilt", 0.0, 180, true]], "words": ["a stalk with eight eyes in a ring, so it sees all round", "a round body carried high above the ground"], "stance": "three long thin legs, one of them at the back"},
+  {"id": "alien_bell", "kind": "lantern", "called": "floating alien", "legs": [], "floats": "pulse", "lamp": true, "words": ["one great eye under a soft hood", "a hollow bell that floats, with a light hanging inside"], "stance": "no legs: it floats"},
+  {"id": "alien_crawler", "kind": "prism", "called": "crawling alien", "legs": [["leg_prism", 1.0, 40, false], ["leg_prism", 0.75, 65, false], ["leg_prism", 0.5, 90, false], ["leg_prism", 0.25, 115, false], ["leg_prism", 0.0, 140, false]], "tail": "tail_prism", "words": ["a blunt face under a hard brow", "a low body under rows of hard plates"], "stance": "ten short legs, bent outward"},
+  {"id": "alien_worm", "kind": "maw", "called": "standing alien", "legs": [], "stand": 0.2134, "words": ["a round mouth that opens like a flower, with four small eyes on its rim", "a standing column with a mouth on every side"], "stance": "no legs: it stands on the end of its own body"},
+  {"id": "alien_coral", "kind": "coral", "called": "branching alien", "legs": [["leg_coral", 1.0, 35, false], ["leg_coral", 0.5, 92, false], ["leg_coral", 0.0, 150, false]], "words": ["a ring of petals round a single eye", "a body that grows branches with a cup at every tip"], "stance": "six knotted legs like roots"}
+]

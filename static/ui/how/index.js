@@ -32,13 +32,13 @@ export function mountHow(el, { onLight = () => {}, onWhatIf, onUndo, onReplay, o
   const tell = (text, undo) => said.replaceChildren(...(text ? [make('p', { text }), undo && onUndo && make('button', { onclick: async () => { said.replaceChildren(); await onUndo(); } }, icon('undo'), make('span', { text: 'Undo' }))].filter(Boolean) : []));
 
   // What your words mean is Jev's judgment too: such a row says both.
-  const judged = r => r.source === 'jev' || r.source === 'words' && r.win.p !== null;
+  const judged = r => r.source === 'jev' || r.source !== 'tap' && r.win.p !== null;
   // One decision. Closed: question, winner, how sure, and one bar that shows how the options shared Jev's vote. Open: every option by name.
   function share(r) {
     const known = r.options.filter(o => o.p !== null); if (!judged(r) || known.length < 2) return null; const bar = make('span', { class: 'hw-share', 'aria-hidden': 'true' }); let rest = 0, n = 0;
     for (const o of known) { if (o.p < .012 || n > 6) { rest += o.p; continue; } const s = make('i', { class: o === r.win ? 'win' : o === r.second ? 'second' : undefined }); s.style.flexGrow = o.p; bar.append(s); n++; } if (rest > .012) { const s = make('i'); s.style.flexGrow = rest; bar.append(s); } return bar;
   }
-  const how_sure = r => !judged(r) ? '' : r.source === 'words' ? `as Jev read them${r.win.p >= .93 ? ', certain' : `, ${percent(r.win.p)} sure`}` : r.state === 'flat' ? 'no clear favourite' : r.win.p === null ? '' : r.win.p >= .93 ? 'certain' : r.state === 'close' ? `${percent(r.win.p)}, a close call` : `${percent(r.win.p)} sure`;
+  const how_sure = r => !judged(r) ? '' : r.source === 'code' ? `after Jev’s choice, ${percent(r.win.p)}` : r.source === 'words' ? `as Jev read them${r.win.p >= .93 ? ', certain' : `, ${percent(r.win.p)} sure`}` : r.state === 'flat' ? 'no clear favourite' : r.win.p === null ? '' : r.win.p >= .93 ? 'certain' : r.state === 'close' ? `${percent(r.win.p)}, a close call` : `${percent(r.win.p)} sure`;
   const mark = r => make('span', { class: 'hw-mark' }, r.source !== 'jev' && icon({ words: 'words', tap: 'tap', code: 'rule' }[r.source]), make('b', { text: SOURCE[r.source] }), make('span', { text: how_sure(r) }));
   function entry(r) {
     const on = open.has(r.id), id = `hw-of-${r.id}`, more = make('div', { class: 'hw-more', id, hidden: !on }), li = make('li', { 'data-row': r.id, 'data-from': r.source, 'data-on': on }, make('button', { class: 'hw-row', 'aria-expanded': String(on), 'aria-controls': id, onclick: () => pick(r.id) }, make('span', { class: 'hw-ask', text: r.ask }), make('span', { class: 'hw-win', text: r.win.text }), share(r), mark(r)), more); if (on) details(r, more); return li;
@@ -50,8 +50,10 @@ export function mountHow(el, { onLight = () => {}, onWhatIf, onUndo, onReplay, o
       return make('li', { class: o === r.win ? 'win' : o === r.second ? 'second' : undefined }, make('span', { text: o.text }), make('em', { text: percent(o.p) }), o.p !== null && make('u', { 'aria-hidden': 'true' }, bar), o === r.second && onWhatIf && make('button', { class: 'hw-if', disabled: busy, onclick: () => whatIf(r, o) }, make('b', { text: 'What if?' }), make('span', { text: r.again ? 'Ask Jev again from here' : 'See it with this instead' })));
     }));
     const line = [r.source === 'tap' && best && best !== r.win && best.p !== null ? `Jev had chosen: ${best.text} (${percent(best.p)}).` : '', r.state === 'flat' ? 'No answer stood out, so this question said little here.' : ''].filter(Boolean).join(' ');
-    box.replaceChildren(...[r.options.length > 1 && names, left > 0 && make('p', { class: 'hw-left', text: `and ${left} more` }), line && make('p', { text: line }), r.did && make('p', {}, make('b', { text: r.source === 'code' ? 'The rule: ' : 'What code did with it: ' }), make('span', { text: r.did })), (r.part || r.region) && make('p', {}, make('b', { text: 'Shaped: ' }), make('span', { text: called(r.part || r.region) }))].filter(Boolean));
+    box.replaceChildren(...[r.options.length > 1 && names, left > 0 && make('p', { class: 'hw-left', text: `and ${left} more` }), line && make('p', { text: line }), r.did && r.did !== r.rule?.says && make('p', {}, make('b', { text: r.source === 'code' && !r.rule ? 'The rule: ' : 'What code did with it: ' }), make('span', { text: r.did })), r.rule && make('p', {}, make('b', { text: 'The rule: ' }), make('span', { text: r.rule.says })), became(r) && make('p', {}, make('b', { text: 'It became: ' }), make('span', { text: became(r) })), (r.part || r.region) && make('p', {}, make('b', { text: 'Shaped: ' }), make('span', { text: called(r.part || r.region) }))].filter(Boolean));
   }
+  // The answer a rule put in place of this one, by the name it has among the options of the same part.
+  const became = r => { const k = r.rule?.became; if (k === null || k === undefined || String(k) === r.win.key) return ''; return rows.filter(x => x.region === r.region).flatMap(x => x.options).find(o => o.key === String(k))?.text || ''; };
   const seat = id => [...body.querySelectorAll('[data-row]')].find(e => e.dataset.row === id);
   function pick(id, { show = false } = {}) {
     const r = rows.find(r => r.id === id); if (!r) return; if (!seat(id)) { only = null; draw(); } const li = seat(id); if (!li) return;

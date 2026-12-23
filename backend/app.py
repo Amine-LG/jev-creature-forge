@@ -18,7 +18,7 @@ from .card import valid as valid_card
 from .choices import choices
 from .compile import exchanged, sound
 from .told import explain
-from .edits import edit, switch
+from .edits import RESTORES, edit, exchanged as in_an_edit, switch
 from .forge import generate
 from .looks import decode_image, look
 from .migrations import migrate_genome
@@ -76,7 +76,7 @@ class GenomeBody(BaseModel):
     @field_validator("genome")
     @classmethod
     def genome_valid(cls, v):
-        if not v or set(v) - set(GENES) - {"scoped_properties", "likeness", "sources", "human_build", "edits", "card", "said", "built", "judged", "metres", "carriage"}:
+        if not v or set(v) - set(GENES) - {"scoped_properties", "likeness", "sources", "human_build", "edits", "card", "said", "built", "judged", "metres", "carriage", "changes"}:
             raise ValueError("Unknown or empty genome")
         if v.get("hands") == "hooves":                    # creatures forged before this was fixed must stay editable
             v = {**v, "hands": "human"}
@@ -99,6 +99,13 @@ class GenomeBody(BaseModel):
             if key == "card":
                 if not valid_card(value):
                     raise ValueError("Invalid card")
+                continue
+            if key == "changes":                          # the answers of every edit, for "What if?"
+                if not isinstance(value, list) or len(value) > 100 or not all(isinstance(c, dict) and not set(c) - {"judged", "was", "rows", "about", "part"} and sound(c.get("judged")) and isinstance(c.get("rows"), int) and 0 <= c["rows"] <= 2000 and isinstance(c.get("was"), dict) and not set(c["was"]) - set(RESTORES)
+                                                                              and (c.get("part") is None or c["part"] in PARTS) and c.get("about") in {None, "look", "act", "other"} for c in value):
+                    raise ValueError("Invalid changes")
+                for c in value:
+                    if was := {k: x for k, x in c["was"].items() if x is not None}: cls.genome_valid(was)
                 continue
             if key == "judged":
                 if not sound(value):
@@ -373,6 +380,7 @@ async def what_if(settings: WhatIfRequest, request: Request):
         except KeyError: raise HTTPException(409, "Jev did not weigh that answer, so nothing can be asked from there.") from None
         return await begin(generate(judged["description"], judged, last), request)
     try:
+        if settings.id.startswith("edit"): new = await asyncio.to_thread(in_an_edit, settings.genome, settings.history, settings.id, settings.option); return {**{k: v for k, v in new.items() if k != "rows"}, "tree": new["rows"]}
         new = exchanged(settings.genome, settings.id, settings.option)
     except InvalidOperation as error:
         raise HTTPException(409, str(error)) from None

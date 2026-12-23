@@ -7,13 +7,14 @@
 
 What a name can be:
   rule      code decides with it: a comparison, a lookup, a value a function picks
+  piece     a piece of geometry is called so ("head_owl", "hind_feline"): a name of a shape, wherever it stands
   table     an entry of a table that stands in the code
   file      the name of a file, or the path of one
   wording   part of a text that people or Jev read
   name      a function, a variable or a key is called so
   comment   a comment or a docstring
 
-A line that has to stay is explained in tools/test/names.json: {"path": {"word or *": "why"}}. Explained lines are counted apart.
+A line that has to stay is explained in tools/test/names.json: {"path or *": {"word, @kind, ~piece of the line, or *": "why"}}. Explained lines are counted apart.
 The words come from backend/species.json (ids, names, the last word of a name), plus general names, animal groups and beings of legend.
 """
 from __future__ import annotations
@@ -28,7 +29,8 @@ import tokenize
 from collections import Counter, defaultdict
 from pathlib import Path
 
-KINDS = ("rule", "table", "file", "wording", "name", "comment")
+KINDS = ("rule", "table", "piece", "file", "wording", "name", "comment")
+PIECE = re.compile(r"^[\"'`]?(head|trunk|barrel|leg|hind|fore|arm|tail|wing|foot|neck)_[a-z_]+[\"'`]?$")
 GENERAL = """cat dog wolf bear lion tiger elephant mammoth rhino hippo horse pony donkey mule zebra cow bull ox buffalo bison ram lamb sheep goat deer stag doe elk moose antelope gazelle camel giraffe
  mouse rat hamster hare rabbit bunny squirrel mole hedgehog bat fox jackal hyena monkey ape gorilla chimp lemur whale dolphin porpoise orca seal walrus otter beaver shark ray fish salmon trout carp koi eel seahorse
  snake serpent viper python cobra lizard gecko iguana chameleon crocodile alligator dinosaur trex raptor turtle tortoise frog toad newt salamander axolotl bird eagle hawk falcon owl raven crow parrot macaw toucan duck goose swan heron crane
@@ -150,11 +152,13 @@ def search(root: Path) -> list[dict]:
         path = str(f.relative_to(root)); source = f.read_text("utf-8"); lines = source.split("\n"); said = set()
         for w in found(f.stem, known, f.stem): out.append({"path": path, "line": 0, "kind": "file", "word": w, "of": known[w], "text": path})
         for line, kind, text in (python if f.suffix == ".py" else javascript)(source):
+            if kind in {"rule", "table"} and PIECE.match(text): kind = "piece"
             for w in found(text, known, text if kind in {"comment", "wording"} else lines[line - 1]):
                 if (line, kind, w) in said: continue
                 said.add((line, kind, w)); out.append({"path": path, "line": line, "kind": kind, "word": w, "of": known[w], "text": lines[line - 1].strip()})
     for h in out:
-        reasons = why.get(h["path"]) or {}; h["why"] = reasons.get(h["word"]) or reasons.get("*")
+        for reasons in (why.get(h["path"]) or {}, why.get("*") or {}):
+            h["why"] = h.get("why") or next((v for k, v in reasons.items() if k[:1] == "~" and k[1:] in h["text"]), None) or reasons.get(h["word"]) or reasons.get("@" + h["kind"]) or reasons.get("*")
     return out
 
 
