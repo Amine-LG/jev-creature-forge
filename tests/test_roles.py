@@ -63,3 +63,21 @@ def test_a_thing_this_body_cannot_carry_is_said_and_never_swapped_for_another():
 def test_what_happened_to_it_is_about_the_creature():
     _, got = made("wolf", about="other", turns="role", turns_again="role", role_head="crown")
     assert [w["id"] for w in got["phenotype"]["worn"]] == ["crown"]
+
+
+def test_a_thing_can_be_put_down_even_when_that_was_not_heard_at_first():
+    """"Put the balloon down" was once answered with "I cannot make a thing like that yet"."""
+    genome, history = creature("wolf"); held = apply_answers(genome, answers(thing="none", worn_add="balloon"), history=history, instruction="words")
+    assert "worn_off" in later_questions(answers(thing="none"), held["phenotype"]) and "worn_off" not in later_questions(answers(wearing="yes"), held["phenotype"])
+    gone = lambda **said: apply_answers(held["genome"], answers(thing="none", **said), history=history, instruction="words")
+    put = gone(worn_off="balloon"); assert not put["phenotype"].get("worn") and not put["note"]
+    kept = gone(worn_off="none", worn_add="none"); assert [w["id"] for w in kept["phenotype"]["worn"]] == ["balloon"]
+    green = gone(worn_off="balloon", worn_add="balloon", worn_tint="emerald"); assert green["phenotype"]["worn"][0]["colour"] == "emerald"
+
+
+def test_a_person_with_hair_can_be_painted_all_over():
+    """"Make him blue" dyes the hair too, and once ended with an error."""
+    genome, history = creature("wolf"); man = apply_answers(genome, answers(whole="first", first="human", turns="kind", turns_again="kind"), history=history, instruction="words")
+    curly = apply_answers(man["genome"], answers(hair="curly"), history=history, instruction="words"); assert curly["phenotype"]["hair"]
+    blue = apply_answers(curly["genome"], answers(hair_colour="cobalt", has_coat="yes", colour_coat="cobalt", open=1.0), history=history, instruction="words")
+    assert blue["phenotype"]["hair"]["color"] != curly["phenotype"]["hair"]["color"]

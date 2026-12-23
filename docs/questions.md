@@ -248,6 +248,18 @@ Options: "Nothing: it is only itself, and needs nothing of this kind to be known
 
 Options: "Yes: `description` names such a thing, whatever kind it is" / "No: `description` names nothing of the kind".
 
+**`beyond`** · 1 wording
+
+> The creature in `description` can get all parts of animals and people, any colour and material, clothes, plants, ice, fire, light, and: knight's helmet, top hat, bowler, flat cap, crown, party hat, wizard's hat, chef's hat, hard hat, headphones, dark glasses, round glasses, monocle, moustache, bow tie, tie, scarf, medal, walking stick, umbrella, lantern, briefcase, eye patch, three-cornered hat, bandana, beret, headset, space helmet, judge's wig, stethoscope, sash, sword, cape, backpack, magnifying glass, bucket, book, alarm clock, phone, cup, letter, balloon, bunch of flowers. Which word of `description` names an object that an artist would have to draw on the creature or in its hands, and that is not among these?
+
+Options: "None: everything it should have can be made, or the words only tell what it is, does, feels, likes or where it lives" / ""thing"" / ""two"".
+
+**`on_it`** · 1 wording
+
+> Does `description` itself say that an object is on the creature: that it wears it, holds it, carries it, plays or uses it, rides on it, or has it in place of a part of its body?
+
+Options: "Yes: the object is on the creature, as in a robe, a lamp in its hand, or keys for teeth" / "No: `description` names no object, or only one that it wants, waits for, makes, takes, guards, sees, uses at its work, or is".
+
 **`tint_head` … one each for: head, neck, hand** · 1 wording
 
 > If `creature` had a *thing*, which colour would it be?
@@ -509,6 +521,18 @@ Options: "Nothing: it is only itself, and needs nothing of this kind to be known
 
 Options: "Yes: `description` names such a thing, whatever kind it is" / "No: `description` names nothing of the kind".
 
+**`beyond`** · 1 wording
+
+> The creature in `description` can get all parts of animals and people, any colour and material, clothes, plants, ice, fire, light, and: knight's helmet, top hat, bowler, flat cap, crown, party hat, wizard's hat, chef's hat, hard hat, headphones, dark glasses, round glasses, monocle, moustache, bow tie, tie, scarf, medal, walking stick, umbrella, lantern, briefcase, eye patch, three-cornered hat, bandana, beret, headset, space helmet, judge's wig, stethoscope, sash, sword, cape, backpack, magnifying glass, bucket, book, alarm clock, phone, cup, letter, balloon, bunch of flowers. Which word of `description` names an object that an artist would have to draw on the creature or in its hands, and that is not among these?
+
+Options: "None: everything it should have can be made, or the words only tell what it is, does, feels, likes or where it lives" / ""thing"" / ""two"".
+
+**`on_it`** · 1 wording
+
+> Does `description` itself say that an object is on the creature: that it wears it, holds it, carries it, plays or uses it, rides on it, or has it in place of a part of its body?
+
+Options: "Yes: the object is on the creature, as in a robe, a lamp in its hand, or keys for teeth" / "No: `description` names no object, or only one that it wants, waits for, makes, takes, guards, sees, uses at its work, or is".
+
 **`tint_head` … one each for: head, neck, hand** · 1 wording
 
 > If `creature` had a *thing*, which colour would it be?
@@ -632,9 +656,11 @@ Options: entries of `library/colours.json`
 
 Options: entries of `library/patterns.json`
 
-**`growth`** · 1 wording
+**`growth`** · 2 wordings
 
-> What, if anything, grows on `creature` or lies on its body?
+> Is there something on the body of `creature` that a stranger would miss if it were left out? If so, what?
+>
+> *also:* Which of these does the body of `creature` need, so that a stranger does not miss something about it?
 
 Options: entries of `library/growths.json`
 
@@ -799,6 +825,18 @@ Options: "Nothing: it is only itself, and needs nothing of this kind to be known
 
 Options: "Yes: `description` names such a thing, whatever kind it is" / "No: `description` names nothing of the kind".
 
+**`beyond`** · 1 wording
+
+> The creature in `description` can get all parts of animals and people, any colour and material, clothes, plants, ice, fire, light, and: knight's helmet, top hat, bowler, flat cap, crown, party hat, wizard's hat, chef's hat, hard hat, headphones, dark glasses, round glasses, monocle, moustache, bow tie, tie, scarf, medal, walking stick, umbrella, lantern, briefcase, eye patch, three-cornered hat, bandana, beret, headset, space helmet, judge's wig, stethoscope, sash, sword, cape, backpack, magnifying glass, bucket, book, alarm clock, phone, cup, letter, balloon, bunch of flowers. Which word of `description` names an object that an artist would have to draw on the creature or in its hands, and that is not among these?
+
+Options: "None: everything it should have can be made, or the words only tell what it is, does, feels, likes or where it lives" / ""thing"" / ""two"".
+
+**`on_it`** · 1 wording
+
+> Does `description` itself say that an object is on the creature: that it wears it, holds it, carries it, plays or uses it, rides on it, or has it in place of a part of its body?
+
+Options: "Yes: the object is on the creature, as in a robe, a lamp in its hand, or keys for teeth" / "No: `description` names no object, or only one that it wants, waits for, makes, takes, guards, sees, uses at its work, or is".
+
 **`tint_head` … one each for: head, neck, hand** · 1 wording
 
 > If `creature` had a *thing*, which colour would it be?
@@ -905,9 +943,9 @@ Options: "`request` says nothing about scars, wounds or water" / "Scarred or wou
 
 **`wearing`** · 1 wording
 
-> After `request`, should what the creature wears on its head, face or neck, or holds in its hand, be another than now: a hat, a helmet, a crown, glasses, a moustache, a tie, a scarf, a medal, headphones, an umbrella, a bag?
+> After `request`, should what the creature wears on its head, face or neck, or holds in its hand, be another than now: a hat, a helmet, a crown, glasses, a moustache, a tie, a scarf, a medal, headphones, an umbrella, a bag? What it wears and holds now is in `creature_now`.
 
-Options: "`request` does not speak of such a thing" / "Yes: `request` gives it such a thing, or says which one or which colour it should be" / "No: `request` takes such a thing away".
+Options: "`request` does not speak of such a thing" / "Yes: `request` gives it such a thing, or says which one or which colour it should be" / "No: `request` takes such a thing away, or wants it put down or gone".
 
 **`wears`** · 1 wording
 
@@ -1160,11 +1198,17 @@ Options: "Leave it as it is" / entries of `library/tempers.json`
 
 Options: entries of `library/colours.json`
 
+**`worn`** · 1 wording
+
+> The creature should become what `request` asks for, or show what has happened to it, as in `what_it_should_become`. Does what it wears on its head, face or neck, or holds in its hand have to change so that people see that, and to which of these?
+
+Options: "Leave it as it is" / entries of `library/worn.json`
+
 **`worn_off`** · 1 wording
 
 > Which of the things the creature wears or holds should it lose after `request`?
 
-Options: "All of them" / "None of these: `request` names a thing that it does not wear" / entries of `library/worn.json`
+Options: "All of them" / "None of these: `request` takes nothing away, or names a thing that it does not wear" / entries of `library/worn.json`
 
 **`role_head` … one each for: head, back** · 1 wording
 

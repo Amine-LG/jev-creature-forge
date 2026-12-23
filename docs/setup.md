@@ -28,6 +28,8 @@ python3 -m venv .venv
 
 On Windows the second and third line begin with `.\.venv\Scripts\python.exe`.
 
+**To keep it running**, start it with `.venv/bin/python -m backend.keep` instead. It starts the app again if it stops or no longer answers, and gives up after six quick crashes in a row. It writes what happened to `keeper.log` in the data folder (`artifacts/` by default, at most about 4 MB), without keys or what you typed. Ctrl+C stops both. In Docker, `compose.yaml` restarts the container and `docker compose logs` shows its output.
+
 To update, download the new version or run `git pull`, then start again. New packages are installed by themselves. Do not copy `.venv` to another computer.
 
 **What was tried:** a fresh copy in an empty folder on Linux (Red Hat family, Python 3.12). The Windows and macOS start files are written with care but have not been run on those systems yet.

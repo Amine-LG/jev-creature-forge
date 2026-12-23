@@ -109,7 +109,7 @@ def test_a_new_creature_can_be_opened_tapped_and_changed(jev, says):
     """The server takes back what it gave, its questions are short, and every row reads like a sentence."""
     from backend.app import GenomeBody
     done = forged("something new", **says); GenomeBody(genome=done["genome"], history=done["decisions"])
-    for q in done["genome"]["judged"]["asked"].values(): assert len(q["ask"]) < 700 and "top of its head of" not in q["ask"], q["ask"]
+    for q in done["genome"]["judged"]["asked"].values(): assert len(q["ask"]) < 800 and "top of its head of" not in q["ask"], q["ask"]
     for row in (r for t in done["tree"] for r in t["items"]): assert ". ." not in row["did"] and ".." not in row["did"], row
 
 

@@ -20,3 +20,28 @@ test('an octopus holds a thing in an arm, not in its mouth, and its scarf shows'
   const ph = JSON.parse(readFileSync(new URL('octopus-with-bucket-and-scarf.json', folder))), body = await assemble(ph.plan, load, .2), more = extras(body, ph).filter(Boolean), pail = more.find(e => e.name === 'worn_bucket'); assert.ok(pail && more.some(e => /^worn_scarf/.test(e.name)));
   assert.ok(/^arm#/.test(body.bones[pail.joints[0]].name)); const y = []; for (let i = 1; i < pail.pos.length; i += 3) y.push(pail.pos[i]); assert.ok(Math.max(...y) < body.bones.find(b => b.name === 'head').head[1]);
 });
+
+test('the arms of an animal fit a person: from the shoulder, as long as an arm, the hands in front', async () => {
+  const ph = JSON.parse(readFileSync(new URL('person-with-the-arms-of-a-bear.json', folder))), arm = ph.plan.limbs.find(l => l.role === 'arm');
+  for (const part of ['fore_bear', 'fore_feline', 'fore_ungulate', 'fore_canine']) {
+    const body = await assemble({ ...ph.plan, limbs: ph.plan.limbs.map(l => l === arm ? { ...l, part } : l) }, load, .2), H = body.height, chest = body.bones[0].head;
+    for (const a of body.arms) {
+      const b = a.bones.map(i => body.bones[i]), root = b[0].head, tip = b.at(-1).tail, long = b.reduce((n, q) => n + Math.hypot(...q.tail.map((v, k) => v - q.head[k])), 0);
+      assert.ok(long < .55 * H, `${part} is ${(long / H).toFixed(2)} long`); assert.ok(root[1] > tip[1] && root[1] > .5 * H, `${part} starts at the shoulder`);
+      assert.ok(tip[2] > root[2] && Math.abs(tip[0]) > .6 * Math.abs(root[0]) && Math.sign(tip[0]) === Math.sign(root[0]), `${part}: the hand is in front, on its own side`);
+      let thick = 0; for (let i = 0; i < body.count; i++) if (body.joints[i * 4] === a.bones[0]) thick = Math.max(thick, Math.abs(body.pos[i * 3 + 2] - root[2])); assert.ok(thick < .2 * H, `${part}: shoulder ${(thick / H).toFixed(2)} deep`);
+    }
+  }
+});
+
+test('what is held touches the hand or the mouth that holds it', async () => {
+  const worn = JSON.parse(readFileSync(new URL('../library/worn.json', import.meta.url))).filter(w => w.at === 'hand' && ['alarm_clock', 'phone', 'cup', 'letter', 'balloon', 'flowers'].includes(w.id)); assert.equal(worn.length, 6);
+  for (const file of ['fox-with-a-letter.json', 'teacher-with-a-cup.json']) {
+    const ph = JSON.parse(readFileSync(new URL(file, folder))), body = await assemble(ph.plan, load, .2);
+    for (const w of worn) {
+      const made = extras(body, { ...ph, worn: [{ ...ph.worn[0], id: w.id, shape: w.shape }] }).filter(e => e?.name?.startsWith(`worn_${w.shape}`)); assert.ok(made.length, `${file} ${w.id}`); let near = 1e9;
+      for (const e of made) for (let i = 0; i < e.pos.length; i += 9) for (let j = 0; j < body.count; j += 5) near = Math.min(near, Math.hypot(e.pos[i] - body.pos[j * 3], e.pos[i + 1] - body.pos[j * 3 + 1], e.pos[i + 2] - body.pos[j * 3 + 2]));
+      assert.ok(near < .03 * body.height, `${file} ${w.id} ${near / body.height}`);
+    }
+  }
+});

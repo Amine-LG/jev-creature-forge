@@ -389,5 +389,6 @@ def design(genome: dict, decisions: list[dict] | None = None) -> tuple[dict, Ans
     restage(plan, a, state); hard_bodied(plan, a, state); low_and_long(plan, a, state); [book.shape(plan, a, state) for book in BOOKS]; person(plan, a, state); leaping(plan, a, state); standing(plan, a, state); perched(plan, a, state); two_skins(plan, a, state)
     if plan["heads"][0]["part"] in {"head_human", "head_woman", "head_owl", "head_dinosaur", "head_arachnid", "head_serpent", "head_crocodile", "head_turtle", "head_elephant"} or plan["heads"][0]["part"] in {h for book in BOOKS for h in book.HEAD_SIZE}: whiskers = None
     if head_from and a["owner_head"] not in {None, NONE, MIX} and (key := forms.of_animal(next((k for k, v in library().items() if v is head_from), None))) and plan["heads"]: forms.wear(plan, key)
+    if plan["heads"] and plan["heads"][0]["part"] in {"head_human", "head_woman"}: a.why["head"] = [row for row in a.why.get("head", []) if row["gene"] != "mouth"]          # what an animal's mouth would look like is not said of a person
     state.update(whiskers=whiskers, stinger=parts.get("stinger", False), soft=soft, natural=natural)
     return plan, a, state

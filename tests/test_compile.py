@@ -191,6 +191,24 @@ def test_something_or_nothing_comes_before_which_thing():
     assert pick(nothing=.40, round_glasses=.20, dark_glasses=.20, monocle=.20) == "nothing"                    # nobody can say which
 
 
+def test_a_thing_whose_colour_the_words_name_is_put_on():
+    """For a morning every red scarf was refused, because the order said that the visitor had written its colour."""
+    for name, thing in (("wolf_in_a_red_scarf", "scarf"), ("clown_with_a_red_balloon", "balloon")):
+        r = compile(json.loads((Path(__file__).parent / f"fixtures/judged/{name}.json").read_text())); worn = {w["id"]: w["colour"] for w in build(r["genome"], r["decisions"])["worn"]}
+        assert worn[thing] == "crimson"
+
+
+def test_every_order_a_judged_creature_gives_can_be_carried_out(caplog):
+    for f in sorted((Path(__file__).parent / "fixtures/judged").glob("*.json")): compile(json.loads(f.read_text()))
+    assert not [r for r in caplog.records if "cannot be built" in r.getMessage()]
+
+
+def test_a_guitar_that_cannot_be_made_does_not_become_a_book():
+    from backend.compile import Judged
+    hand = lambda **missing: Judged({"answers": {"worn_hand": {"nothing": .99, "book": .01}, "names_hand": {"yes": .9, "no": .1}, "beyond": missing}, "asked": {"worn_hand": {"of": 9}}}, {}).pick("worn_hand")
+    assert hand(nothing=.01, guitar=.99) == "nothing" and hand(nothing=.9, guitar=.1) == "book"
+
+
 def test_what_cannot_be_made_is_said_by_its_own_word():
     from backend.compile import Judged, beyond
     from backend.questions import worn
@@ -203,7 +221,7 @@ def test_what_cannot_be_made_is_said_by_its_own_word():
 
 def test_an_animal_that_can_be_made_is_never_missing():
     from backend.questions import can_be_made
-    assert all(map(can_be_made, ("butterfly", "butterflies", "owl", "owls", "octopus", "shark", "penguin", "wings", "armour"))) and not any(map(can_be_made, ("guitar", "wheels", "submarine", "horseshoe")))
+    assert all(map(can_be_made, ("butterfly", "butterflies", "owl", "owls", "octopus", "shark", "penguin", "wings", "armour"))) and not any(map(can_be_made, ("guitar", "wheels", "submarine", "horseshoe", "shield", "hammer", "drums", "fan")))
 
 
 def test_the_name_of_an_animal_says_nothing_about_its_parts():
@@ -289,3 +307,26 @@ def test_three_questions_together_say_whether_an_animal_is_meant():
     from backend.questions import IDEA, REAL, kind_of
     def said(real, meant, group): return kind_of({"answers": {"kind": {"real": real, "idea": 1 - real}, "meant": {"yes": meant, "no": 1 - meant}, "group_1": {"fish": group, "none": 1 - group}}, "asked": {k: {"options": dict.fromkeys(o, "")} for k, o in {"kind": ("real", "idea"), "meant": ("yes", "no"), "group_1": ("fish", "none")}.items()}})
     assert said(.94, .42, .96) == REAL and said(.7, .05, .6) == IDEA
+
+
+def test_a_person_of_tales_is_a_person():
+    """A dwarf is read as a role or an invented being, and yet as a person: it once got the head of a fox. Who only has a job at the end of the universe stays an invention."""
+    from backend.questions import BEING, REAL, ROLE, kind_of
+    dwarf = json.loads((Path(__file__).parent / "fixtures/judged/grumpy_dwarf.json").read_text()); r = compile(dwarf); ph = build(r["genome"], r["decisions"])
+    assert kind_of(dwarf) == REAL and ph["plan"]["heads"][0]["part"].startswith("head_human") and ph.get("beard")
+    asked = {"kind": {"options": dict.fromkeys("abcdef")}, "group_1": {"options": dict.fromkeys("abcd")}, "meant": {"options": dict.fromkeys("ab")}}
+    say = lambda kind, meant, people=.9: kind_of({"answers": {"kind": kind, "meant": {"yes": meant, "no": 1 - meant}, "group_1": {"people": people, "none": 1 - people}}, "asked": asked})
+    assert say({ROLE: .97, BEING: .03}, .83) == ROLE and say({ROLE: .53, BEING: .44}, .4) == ROLE and say({BEING: .65, ROLE: .35}, .5) == BEING and say({BEING: .6, REAL: .3}, .99) == REAL
+
+
+def test_a_person_is_not_told_to_have_a_muzzle():
+    """The panel of the dwarf's head once said: a tearing mouth, strong jaw, medium muzzle."""
+    judged = json.loads((Path(__file__).parent / "fixtures/judged/grumpy_dwarf.json").read_text()); r = compile(judged); ph = build(r["genome"], r["decisions"])
+    assert ph["plan"]["heads"][0]["part"].startswith("head_human") and "muzzle" not in json.dumps(ph["why"]["head"]) and "human face" in json.dumps(ph["why"]["head"])
+
+
+def test_what_grows_all_over_a_body_needs_more_than_half():
+    """Moss won one idea in four or five with a third of the answers behind it."""
+    most = lambda ph: (ph.get("growth"), json.dumps(ph.get("over")), json.dumps(ph.get("state")), json.dumps(ph.get("looks")))
+    bare, sure, split = (made(body="grey_mountain", growth=g) for g in ("clean", {"moss": .7, "clean": .3}, {"moss": .45, "clean": .3, "scars": .25}))
+    assert most(split[1]) == most(bare[1]) != most(sure[1]); assert "left clean" in json.dumps(split[2]["growth"])

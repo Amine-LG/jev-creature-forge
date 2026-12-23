@@ -40,7 +40,16 @@ export function measure(body, others = []) {
   const ahead = (list, p, rx, ry) => { let best = null; for (const e of list) for (let i = 0; i < e.pos.length; i += 3) { if (Math.abs(e.pos[i + 1] - p[1]) > ry) continue; const q = [e.pos[i], e.pos[i + 1], e.pos[i + 2]]; if (Math.abs(dot(sub(q, p), X)) > rx) continue; const f = dot(q, F); if (best === null || f > best) best = f; } return best; };
   // What a thing at the neck moves with: the skin or the clothes under it, never the head, which turns and nods on its own.
   const skullOf = named(/^(head|ear|nose|jaw)/), own = (k, i) => { if (k && !sets[k].cloth) return false; const J = k ? sets[k].joints : body.joints, V = k ? sets[k].weights : body.weights; if (!J) return false; let w = 0; for (let j = 0; j < 4; j++) if (skullOf[J[i * 4 + j]]) w += V[i * 4 + j]; return w < .35; };
-  const under = p => { const hit = nearest(p, 3, own) || nearest(p, 9, own) || nearest(p, 4); if (!hit) return null; const [k, i] = hit, J = k ? sets[k].joints : body.joints, V = k ? sets[k].weights : body.weights; return J ? [J, V, i * 4] : null; };
+  // Further away, the nearest corner that is its own, as nearest(p, 9, own) finds it: in the first shell of cells that holds one. Only the cells that hold one are
+  // listed, once, in the order the shells are walked: searching the many empty cells around a hat took half a second.
+  let owned = null;
+  const within = (p, reach) => {
+    owned ||= [...grid].map(([, l]) => { const of = []; for (let j = 0; j < l.length; j += 2) if (own(l[j], l[j + 1])) of.push(l[j], l[j + 1]); if (!of.length) return null; const P = sets[of[0]].pos, i = of[1] * 3; return [Math.floor(P[i] / cell), Math.floor(P[i + 1] / cell), Math.floor(P[i + 2] / cell), of]; }).filter(Boolean).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+    const x = Math.floor(p[0] / cell), y = Math.floor(p[1] / cell), z = Math.floor(p[2] / cell); let shell = reach + 1, best = null, far = 1e9;
+    for (const [a, b, c, of] of owned) { const r = Math.max(1, Math.abs(a - x), Math.abs(b - y), Math.abs(c - z)); if (r > shell || r > reach) continue; if (r < shell) { shell = r; best = null; far = 1e9; } for (let j = 0; j < of.length; j += 2) { const s = sets[of[j]], i = of[j + 1], q = (s.pos[i * 3] - p[0]) ** 2 + (s.pos[i * 3 + 1] - p[1]) ** 2 + (s.pos[i * 3 + 2] - p[2]) ** 2; if (q < far) { far = q; best = [of[j], i]; } } }
+    return best;
+  };
+  const under = p => { const hit = nearest(p, 3, own) || within(p, 9) || nearest(p, 4); if (!hit) return null; const [k, i] = hit, J = k ? sets[k].joints : body.joints, V = k ? sets[k].weights : body.weights; return J ? [J, V, i * 4] : null; };
   return { fore, covered, under, clothed: cloths.length > 0, body, names, dom, at, head, skull, ears, eyes: seeing, c, F, X, W, top, eyeY, eyeR, clear, nearest, front, named, id, others };
 }
 

@@ -71,8 +71,9 @@ def valid(orders) -> bool:
     animal = lambda x: x in {None, HUMAN, "woman"} or isinstance(x, str) and (x in library() or x in ALIENS)
     if not isinstance(orders, list) or len(orders) > 120: return False
     for o in orders:
-        if not isinstance(o, dict) or not isinstance(o.get("do"), str) or set(o) - {"do", "part", "from", "on", "kind", "n", "by", "to", "value", "near", "color", "stuff", "and", "with", "owners", "who", "id"} or o.get("who") not in {None, "you", "jev", "words", "code"} or not NAME.fullmatch(str(o.get("id", "x"))) or o.get("and") not in {None, *COLORS}: return False
+        if not isinstance(o, dict) or not isinstance(o.get("do"), str) or set(o) - {"do", "part", "from", "on", "kind", "n", "by", "to", "value", "near", "color", "stuff", "and", "with", "owners", "who", "id", "named"} or o.get("who") not in {None, "you", "jev", "words", "code"} or not NAME.fullmatch(str(o.get("id", "x"))) or o.get("and") not in {None, *COLORS}: return False
         do, part = o["do"], o.get("part")
+        if "named" in o and (do != "don" or o["named"] is not True): return False                                      # the visitor wrote this colour
         if not animal(o.get("from")) or not animal(o.get("with")) or not isinstance(o.get("owners", {}), dict) or not all(isinstance(k, str) and k in WHOSE and animal(v) for k, v in o.get("owners", {}).items()) or not isinstance(o.get("on", True), bool) or o.get("kind") not in {None, "feathered", "bat", "insect", "curved", "straight", "branching", "spiral", "crown", "spine", "plate", "sail", "trunk", "snout", "bill", "elephant", "walrus", "narwhal", "boar", "shell", "snail", "hump", "quills", "plates", "rhino"} and not (o["do"] == "neck" and o["kind"] in neck_entries()) and not (o["do"] == "fin" and o["kind"] == "dorsal") or o.get("color") not in {None, *COLORS}: return False
         if do in {*PARTS, *MARKS, "scars", "wet"} or do == "whole" and o.get("from") or do == "wear" and part in PAINTED and o.get("from"): continue
         if do == "count" and part in COUNTS and isinstance(o.get("n"), int) and not isinstance(o["n"], bool) and 0 <= o["n"] <= 100: continue

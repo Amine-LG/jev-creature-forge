@@ -9,7 +9,7 @@ const upper = t => t ? t[0].toUpperCase() + t.slice(1) : '', sentence = t => /[.
 
 export async function card({ picture, name, prompt, manner, ratings, said }) {
   await Promise.all([document.fonts.load('800 60px Forge'), document.fonts.load('500 30px Forge')]).catch(() => {});
-  const image = await createImageBitmap(picture), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), rate = (Array.isArray(ratings) ? ratings : []).filter(r => r?.label && Number.isFinite(r.value)).slice(0, 5), css = getComputedStyle(document.documentElement), tone = k => css.getPropertyValue('--' + k).trim() || '#888';
+  const image = picture, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), rate = (Array.isArray(ratings) ? ratings : []).filter(r => r?.label && Number.isFinite(r.value)).slice(0, 5), css = getComputedStyle(document.documentElement), tone = k => css.getPropertyValue('--' + k).trim() || '#888';
   const type = (weight, size, narrow) => { g.font = `${weight} ${size}px ${FACE}`; if ('fontStretch' in g) g.fontStretch = narrow ? 'condensed' : 'normal'; if ('letterSpacing' in g) g.letterSpacing = narrow ? `${-.03 * size}px` : '0px'; };
   // The room, and the window with the creature
   const tall = rate.length ? 710 : 940, x = 40, y0 = 40, w = W - 80, wall = g.createRadialGradient(W / 2, 420, 100, W / 2, 420, 1050); wall.addColorStop(0, tone('wall')); wall.addColorStop(1, tone('shade')); g.fillStyle = wall; g.fillRect(0, 0, W, H); const floor = g.createLinearGradient(0, y0 + tall, 0, H); floor.addColorStop(0, tone('shade')); floor.addColorStop(1, tone('deep')); g.fillStyle = floor; g.fillRect(0, y0 + tall - 60, W, H);

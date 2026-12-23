@@ -76,23 +76,23 @@ export function garments(body, ph, make) {
   const middle = hips.head, solid = i => (!above || above[i] > .5) && tail[i] < .3 && hand[i] < .2 && !arms.some(q => q.on[i] > .4) && head[i] < .5;
   const round = (y, sides, band) => { const r = new Array(sides).fill(0); for (let i = 0; i < n; i++) { if (Math.abs(P[i * 3 + 1] - y) > band || !solid(i)) continue; const x = P[i * 3] - middle[0], z = P[i * 3 + 2] - middle[2], a = Math.round((Math.atan2(z, x) / TAU + 1) * sides) % sides; r[a] = Math.max(r[a], Math.hypot(x, z)); }
     for (let a = 0; a < sides; a++) if (!r[a]) r[a] = Math.max(r[(a + 1) % sides], r[(a + sides - 1) % sides], r[(a + 2) % sides], r[(a + sides - 2) % sides]); return r.map((v, a) => Math.max(v, (r[(a + 1) % sides] + r[(a + sides - 1) % sides]) / 2)); };
-  const nearest = (p, ok) => { let best = 0, far = 1e9; for (let i = 0; i < n; i += 2) { if (!ok(i)) continue; const d = (P[i * 3] - p[0]) ** 2 + (P[i * 3 + 1] - p[1]) ** 2 + (P[i * 3 + 2] - p[2]) ** 2; if (d < far) { far = d; best = i; } } return best; };
+  const nearest = (p, ok) => { let best = 0, far = 1e9; for (let i = 0; i < n; i += 2) { const d = (P[i * 3] - p[0]) ** 2 + (P[i * 3 + 1] - p[1]) ** 2 + (P[i * 3 + 2] - p[2]) ** 2; if (d < far && ok(i)) { far = d; best = i; } } return best; };
   const bindTo = (e, ok, loose = () => 1) => { const pel = names.indexOf('pelvis' + up) >= 0 ? names.indexOf('pelvis' + up) : 0; for (let i = 0; i < e.pos.length / 3; i++) { const p = [e.pos[i * 3], e.pos[i * 3 + 1], e.pos[i * 3 + 2]], j = nearest(p, ok), m = loose(p); const list_ = new Map([[pel, 1 - m]]); for (let q = 0; q < 4; q++) list_.set(body.joints[j * 4 + q], (list_.get(body.joints[j * 4 + q]) || 0) + body.weights[j * 4 + q] * m); [...list_].sort((a, b) => b[1] - a[1]).slice(0, 4).forEach(([b, w], q) => { e.joints[i * 4 + q] = b; e.weights[i * 4 + q] = w; }); } };
 
-  // A skirt or the tails of a coat: the hips above, the two thighs below, the shins under the knees, each passing evenly into the next round the
-  // whole ring. (Taken from the nearest skin, neighbours followed a knee and a hip and the cloth was torn into points.)
-  const swing = (e, from, to) => { const pel = Math.max(0, names.indexOf('pelvis' + up)), pair = legs.slice(0, 2).map(l => ({ b: l.bones, x: body.bones[l.bones[0]].head[0], hip: body.bones[l.bones[0]].head[1], knee: body.bones[l.bones[Math.min(1, l.bones.length - 1)]].head[1] })).sort((a, b) => a.x - b.x), [a, b] = [pair[0], pair.at(-1)], half = Math.max(.02 * H, .5 * Math.abs(b.x - a.x)), mid = (a.x + b.x) / 2;
-    for (let i = 0; i < e.pos.length / 3; i++) { const x = e.pos[i * 3], y = e.pos[i * 3 + 1], m = .94 * smooth(from, Math.max(to, a.hip - .3 * (a.hip - a.knee)), y), s = smooth(mid - half, mid + half, x), row = [[pel, 1 - m]]; for (const [l, w] of [[a, 1 - s], [b, s]]) { const low = .7 * smooth(l.knee + .04 * H, l.knee - .08 * H, y); row.push([l.b[0], m * w * (1 - low)], [l.b[Math.min(1, l.b.length - 1)], m * w * low]); }
-      const best = row.sort((p, q) => q[1] - p[1]).slice(0, 4), sum = best.reduce((t, q) => t + q[1], 0); best.forEach(([j, w], q) => { e.joints[i * 4 + q] = j; e.weights[i * 4 + q] = w / sum; }); } };
-
   const waist = hips.head[1] + .05 * k, foot = legs.length ? ankle : 0;
+  // What hangs free is told how thick each leg under it is; motion.js hangs it on the hips and lets the legs push it (drape.js).
+  const drape = legs.length ? { id: 'skirt', root: Math.max(0, names.indexOf('pelvis' + up)), waist, centre: [middle[0], middle[2]], legs: legs.map(l => { const bones = l.bones.slice(0, 3), on = share(new Set(l.bones)), thick = bones.map((b, j) => {
+    const from = body.bones[b].head, along_ = unit(sub(body.bones[l.bones[Math.min(j + 1, l.bones.length - 1)]].head, body.bones[l.bones[Math.max(0, j - 1)]].head)), far = [];
+    for (let i = 0; i < n; i++) { if (on[i] < .5) continue; const v = sub(at(i), from), a = dot(v, along_); if (Math.abs(a) < .03 * H) far.push(len(add(v, along_, -a))); }
+    far.sort((a, b) => a - b); return far.length ? far[Math.floor(far.length * .97)] : .04 * H; }); return { bones, thick }; }) } : null;
+  const hangs = e => { if (e && drape) { e.drape = drape; for (let i = 0; i < e.pos.length / 3; i++) { e.joints.set([drape.root, 0, 0, 0], i * 4); e.weights.set([1, 0, 0, 0], i * 4); } } };
   if (who && upright && cloth.skirt && legs.length) {
     const end = waist - (waist - foot) * cloth.skirt, levels = 12, sides = 48, rows = []; let was = null;
     for (let l = 0; l <= levels; l++) { const u = l / levels, y = waist + (end - waist) * u, r = round(y, sides, Math.max(.02 * H, (waist - end) / levels)); const out = r.map((v, a) => Math.max(v + t * 1.25, was ? was[a] : 0) + (cloth.flare || .5) * .0065 * H * (u ? 1 : 0) * (1 + .5 * Math.sin(a / sides * TAU * 9) * u)); was = out;
       rows.push(out.map((v, a) => [middle[0] + Math.cos(a / sides * TAU) * v, y, middle[2] + Math.sin(a / sides * TAU) * v])); }
     const m = make(); m.loft(rows, (v, w) => weave(main, rows[Math.round(v * levels)][Math.round(w * sides) % sides]));
-    const e = piece('skirt', m, 'legs'); if (e) swing(e, waist, end);
-    const edge = make(); edge.sweep([...rows[levels], rows[levels][0]], () => [.005 * H, .005 * H], () => trim, { sides: 6 }); const h = piece('skirt_hem', edge, 'legs'); if (h) swing(h, waist, end);
+    hangs(piece('skirt', m, 'legs'));
+    const edge = make(); edge.sweep([...rows[levels], rows[levels][0]], () => [.005 * H, .005 * H], () => trim, { sides: 6 }); hangs(piece('skirt_hem', edge, 'legs'));
   }
   if (who && upright) {
     const front = (y, x) => { let z = null; for (let i = 0; i < n; i++) if (Math.abs(P[i * 3 + 1] - y) < .018 * H && Math.abs(P[i * 3] - x) < .018 * H && solid(i)) z = Math.max(z ?? -9, P[i * 3 + 2]); return z; };
@@ -106,7 +106,7 @@ export function garments(body, ph, make) {
       let held = first ? Math.max(...first) : middle[2] + wide;          // where nothing lies behind the first row it starts as far out as the next one that touches the body
       for (const { y, half, zs } of at) { const most = Math.max(...zs.filter(z => z !== null), held - .004 * H); held = most;
         rows.push(zs.map((z, i) => [middle[0] + (i / 6 - 1) * half, y, (z === null ? most : Math.max(z, most - .035 * H * Math.abs(i / 6 - 1))) + t * 1.8])); }
-      const m = make(); m.loft(rows, (v, w) => weave(col, rows[Math.round(v * 16)][Math.round(w * 13) % 13]), { closed: false }); const e = piece('apron', m, 'body', { gloss: .05, mat: 0 }); if (e) bindTo(e, solid);
+      const m = make(); m.loft(rows, (v, w) => weave(col, rows[Math.round(v * 16)][Math.round(w * 13) % 13]), { closed: false }); const e = piece('apron', m, 'body', { gloss: .05, mat: 0 }); if (e) { bindTo(e, solid); if (drape) e.drape = { ...drape, id: 'apron' }; }          // above the hips on the body, below them hanging
       const straps = make(); for (const s of [0, 12]) straps.sweep([rows[0][s], [rows[0][s][0] * .7, chest, rows[0][s][2] - .02 * H], [middle[0] + (s ? 1 : -1) * .025 * H, chest + .012 * H, neck.head[2]]], () => [.006 * H, .003 * H], () => shade(col, .7), { sides: 8 }); for (const l of [rows.findIndex(r => r[0][1] < waist)]) { const r = round(waist, 48, .02 * H), pts = r.map((v, a) => [middle[0] + Math.cos(a / 48 * TAU) * (v + t * 1.6), waist, middle[2] + Math.sin(a / 48 * TAU) * (v + t * 1.6)]); if (l >= 0) straps.sweep([...pts, pts[0]], () => [.008 * H, .003 * H], () => shade(col, .7), { sides: 8, up: [0, 1, 0] }); }
       const s = piece('straps', straps, 'body', { gloss: .05, mat: 0 }); if (s) bindTo(s, solid);
     }

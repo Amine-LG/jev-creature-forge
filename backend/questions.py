@@ -43,6 +43,8 @@ WAYS = {"kind": ("Somebody draws exactly what `description` names. What is on th
         "body": ("An artist turns `description` into one living body. In which of these would people recognise what it is about?", "Which of these bodies makes people feel and think what `description` is about?"),
         "shape": ("An artist turns `description` into a living body. Which {called} would tell people most about it?", "Which {called} would people remember, because it says what `description` is about?"),
         "design": ("A stranger sees only one of these creatures. For which would they come closest to saying `description`?", "Which of these creatures would an artist be proud to call `description`?"),
+        # Asked what grows on a creature, Jev named moss again and again. So growth is asked by what would be missed, in both orders of the options.
+        "growth": ("Which of these does the body of `creature` need, so that a stranger does not miss something about it?",),
         "surprise": ("Which of these creatures would nobody have expected, although it says very well what `description` is about?",)}
 WAY = "_way"                # kind_way2 is the second wording of kind
 OFFER, MANY = 8, 24         # at least so many bodies, or shapes for one part, are on offer where the library has them, and more for a main part: a choice among two is no choice
@@ -56,7 +58,7 @@ SURFACE = (("skin", "skins", "What should the body of `creature` be covered with
            ("colour", "colours", "Which colour should most of `creature` have, so that people feel what they should feel?"),
            ("second_colour", "colours", "Which second colour should `creature` have on its details, one that people remember?"),
            ("pattern", "patterns", "Which pattern suits the body of `creature` best?"),
-           ("growth", "growths", "What, if anything, grows on `creature` or lies on its body?"),
+           ("growth", "growths", "Is there something on the body of `creature` that a stranger would miss if it were left out? If so, what?"),
            ("size", "sizes", "How big is `creature`?"), ("weight", "weights", "How heavily is `creature` built?"))
 # How big and how heavy an imagined creature is follows from what it is, so both are asked before its body is chosen, and the choice of the body knows them.
 MASS = tuple(row for row in SURFACE if row[0] in {"size", "weight"})
@@ -100,6 +102,7 @@ def kind_of(judged: dict) -> str:
     p = {own: 1.0} if (own := (judged.get("instead") or {}).get("kind")) else dict(judged["answers"].get("kind") or {}); p[IDEA] = p.get(IDEA, 0) + p.pop(NOTHING, 0); kind = max(p, key=p.get); n = len(named(judged, "group"))
     three = (p.get(REAL, 0) + p.get(MIXTURE, 0), (judged["answers"].get("meant") or {}).get(YES, 0), max((v for k, v in (judged["answers"].get("group_1") or {}).items() if k != NONE), default=0) if n else 0)          # three questions about one thing: is it an animal?
     if not own and kind in {REAL, MIXTURE} and "meant" in judged["answers"] and sum(three) <= 2 and (won(judged, "meant") == NO or not sure(judged, "meant") or p.get(REAL, 0) + p.get(MIXTURE, 0) <= p.get(BEING, 0) + p[IDEA]): return BEING if p.get(BEING, 0) > p[IDEA] else IDEA
+    if not own and kind in {ROLE, BEING} and p.get(BEING, 0) >= .25 and n == 1 and people(judged, L.load()) and won(judged, "meant") == YES and sure(judged, "meant"): return REAL                  # a dwarf, a vampire: a person, though only tales tell of one
     if kind == ROLE and n and sure(judged, "group_1") and not people(judged, L.load()) and won(judged, "meant") == YES and sure(judged, "meant"): return REAL                 # a bee with a job is still a bee
     return BEING if kind in {REAL, MIXTURE} and not n else REAL if kind == MIXTURE and n < 2 and not animals(judged) else kind
 
@@ -470,7 +473,7 @@ def worn(level: int, judged: dict) -> dict:
     if words:                                                    # what the words ask for and nobody here can build is said, not passed over
         out["beyond"] = q(level, f"The creature in `description` can get all parts of animals and people, any colour and material, clothes, plants, ice, fire, light, and: {shelf_of_things()}. Which word of `description` names an object that an artist would have to draw on the creature or in its hands, and that is not among these?",
                           {NOTHING: "None: everything it should have can be made, or the words only tell what it is, does, feels, likes or where it lives", **{w: f'"{w}"' for w in words}})
-        out["on_it"] = yes_no(level, "Does `description` itself say that an object is on the creature: that it wears it, holds it, carries it, rides on it, or has it in place of a part of its body?",
+        out["on_it"] = yes_no(level, "Does `description` itself say that an object is on the creature: that it wears it, holds it, carries it, plays or uses it, rides on it, or has it in place of a part of its body?",
                               "Yes: the object is on the creature, as in a robe, a lamp in its hand, or keys for teeth", "No: `description` names no object, or only one that it wants, waits for, makes, takes, guards, sees, uses at its work, or is")
     for place, what in TINTED.items():
         out[f"tint_{place}"] = q(level, f"If `creature` had a {what}, which colour would it be?", {"usual": "The usual colour of such a thing", **L.texts("colours")})

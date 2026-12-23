@@ -56,7 +56,7 @@ class Judged:
 
     def policy(self, id: str) -> dict:
         q = self.asked.get(id) or {}; answer = self.all.get(id) or {}
-        if id.startswith("worn_") and (self.all.get(f"names_{id[5:]}") or {}).get("yes", 0) > .5: answer = {k: v for k, v in answer.items() if k != NOTHING} or answer          # the words name such a thing: "nothing" is no answer any more
+        if id.startswith("worn_") and (self.all.get(f"names_{id[5:]}") or {}).get("yes", 0) > .5 and (self.all.get("beyond") or {NOTHING: 1}).get(NOTHING, 0) > .5: answer = {k: v for k, v in answer.items() if k != NOTHING} or answer          # the words name such a thing: "nothing" is no answer any more. Unless what they name cannot be made here: a guitar is not a book
         bare = id.startswith("worn_") and max((v for k, v in answer.items() if k != NOTHING), default=0) >= (LIKED if answer.get(NOTHING, 0) >= 1 / 3 else 0)      # "something or nothing?" comes before "which?"
         p = policy(answer, q.get("of") or len(q.get("options") or {}), (NOTHING,) if bare else QUIET); own = self.instead.get(id)
         return {**p, "winner": own, "second": p["winner"] if own != p["winner"] else p["second"], "state": "clear", "tapped": True} if own else {**p, "winner": mine, "second": p["winner"], "state": "clear", "design": True} if (mine := self.design.get(id)) and mine != p["winner"] else p
@@ -277,6 +277,7 @@ def surface(j: Judged, site: Site) -> None:
     for id in ("skin", "colour", "second_colour", "pattern", "growth", "size", "weight", "age"):
         first, second, share = j.pair(id); rows = j.lib.get(LISTS[id]) or {}
         if first in QUIET or first not in rows: continue
+        if id == "growth" and first != "clean" and not j.policy(id).get("tapped") and (j.all.get(id) or {}).get(first, 0) <= .5: j.did[id] = ["Fewer than half were for it, and what grows all over a body needs more than half. So it was left clean."]; continue
         orders, did = deepcopy(rows[first].get("build") or []), DID.get(id)
         if id in {"pattern", "growth"} and not any(o.get("value") != "none" for o in orders): did = "So it was left plain."
         if second in rows and (both := blend(orders, rows[second].get("build") or [], share)) and both != orders: orders, did = both, f"Two answers were nearly equal, so it is between them. {did}"

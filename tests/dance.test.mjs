@@ -44,3 +44,20 @@ test('Rest in the middle of a rear, a jump or a turn: back in a second, and noth
     if (process.env.DANCE_STOPS) console.log('S', name, style, beat, worst.toFixed(3), who); else assert.ok(worst < .1, `${name} ${style} ${beat}: ${who} snaps by ${worst.toFixed(2)}`); last.forEach((p, b) => assert.ok(far(p, home[b]) / U < .06, `${name} ${style} ${beat}: ${mo.bones[b].name} is not back after a second, ${(far(p, home[b]) / U).toFixed(2)} away`));
   }
 });
+
+// High shows the finer creature seconds after the page is ready. A dance begun meanwhile must go on in it, not stop with the music playing.
+test('a dance goes on in the finer body that takes the place of the first one', async () => {
+  const { Viewer } = await import('../static/forge3d/viewer.js'), a = make('wolf'), b = make('wolf'); a.play('dance', { style: 'stomp' }); for (let i = 0; i < 120; i++) a.update(1 / 60);
+  Viewer.prototype.carry(a, b); assert.ok(b.dancer?.playing); const at = b.dancer.beat, was = b.P.map(p => [...p]); let far = 0; for (let i = 0; i < 60; i++) { b.update(1 / 60); b.P.forEach((p, j) => { far = Math.max(far, Math.hypot(...p.map((v, k) => v - was[j][k]))); }); }
+  assert.ok(b.dancer.beat > at + .5); assert.ok(far > .05 * b.U, `moved ${far}`);
+});
+test('the music is written far enough ahead for a page that is busy for half a second', async () => {
+  const { Sound } = await import('../static/sound/index.js'), heard = [], node = () => new Proxy(() => {}, { get: (_, k) => k === 'start' ? t => heard.push(t ?? 0) : k === Symbol.toPrimitive ? () => 0 : node(), set: () => true, apply: () => node() });
+  const ctx = new Proxy({}, { get: (_, k) => k === 'currentTime' ? 10 : k === 'sampleRate' ? 8000 : k === 'state' ? 'running' : k === 'createBuffer' ? (n, size) => ({ getChannelData: () => new Float32Array(size), copyToChannel() {} }) : () => node() });
+  const s = new Sound(); s.wire(ctx); const m = make('wolf'); let score; m.hear = (e, d) => { if (d.score) score = d.score; }; m.play('dance', { style: 'groovy' }); s.follow({ score, start: performance.now() + 100 }); s.stop(); assert.ok(Math.max(...heard) > 10.45, `written up to ${Math.max(...heard) - 10} s ahead`);
+});
+// While a picture is made the creature holds still; before and after it lives. (A counter once had the name of a method, and nothing ever moved.)
+test('the creature moves unless a picture is being made', async () => {
+  const { Viewer } = await import('../static/forge3d/viewer.js'), v = Object.create(Viewer.prototype); let asked = 0; Object.assign(v, { actor: { model: {} } }); const own = ['document', 'requestAnimationFrame', 'cancelAnimationFrame'].map(k => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
+  Object.assign(globalThis, { document: { hidden: false }, requestAnimationFrame: () => ++asked, cancelAnimationFrame: () => {} }); try { v.wake(); assert.equal(asked, 1); const a = v.hold(), b = v.hold(); v.wake(); a(); a(); assert.equal(asked, 1, 'still held'); b(); assert.equal(asked, 2, 'and on it goes'); assert.equal(typeof v.held, 'function'); } finally { for (const [k, d] of own) d ? Object.defineProperty(globalThis, k, d) : delete globalThis[k]; }
+});

@@ -7,6 +7,7 @@ import { LEVELS, current, drawn, use } from './quality.js';
 import { Actor, Change, partOf } from './actor.js';
 import { feather, mix } from './morph.js';
 import { mannerOf } from './motion.js';
+import { inherit } from './dance.js';
 import { Follow, HOME, TAN, area, axes, corners, frame, need, posed } from './frame.js';
 const nap = ms => new Promise(r => setTimeout(r, ms)), PLAIN = { high: [.16, .15, .13], low: [.34, .31, .27], ground: [.38, .34, .28] };          // for the blink of an eye before the first scenery is there
 const V3 = (a, k) => a.map(v => v * k), add = (a, b) => a.map((v, i) => v + b[i]), sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => V3(a, 1 / (Math.hypot(...a) || 1)), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -19,6 +20,7 @@ function stamp(bits, W, H, a, b, c, px) {
   const ax = a[0] / px, ay = a[1] / px, bx = b[0] / px, by = b[1] / px, cx = c[0] / px, cy = c[1] / px, y0 = Math.max(0, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(H - 1, Math.floor(Math.max(ay, by, cy)));
   for (let y = y0; y <= y1; y++) { let lo = 1e9, hi = -1e9; const v = Math.min(Math.max(y + .5, Math.min(ay, by, cy)), Math.max(ay, by, cy)), cut = (px, py, qx, qy) => { if (py > v === qy > v && py !== v && qy !== v) return; const x = py === qy ? px : px + (qx - px) * (v - py) / (qy - py); if (x < lo) lo = x; if (x > hi) hi = x; }; cut(ax, ay, bx, by); cut(bx, by, cx, cy); cut(cx, cy, ax, ay); const x1 = Math.min(W - 1, Math.floor(hi)); for (let x = Math.max(0, Math.floor(lo)), o = y * W; x <= x1; x++) bits[o + x] = 0xff000000; }
 }
+const png = own => new Promise((yes, no) => own.toBlob(b => b ? yes(b) : no(new Error('The picture could not be saved.')), 'image/png'));
 export class Viewer {
   constructor(canvas, { onPart = null } = {}) {
     this.canvas = canvas; this.onPart = onPart; this.view = { ...HOME, shift: [0, 0] }; this.stats = { fps: 0, ms: 0, sharp: 0, scale: 1 }; this.level = null; this.costs = new Map(); this.ears = new Map(); this.back = 'full'; this.follow = new Follow(); this.goal = null; this.off = []; this.times = []; this.air = PLAIN; this.job = 0; this.playing = 'rest'; this.turnedAt = -1e9; this.touchedAt = 0; this.last = 0; this.calm = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -103,7 +105,7 @@ export class Viewer {
   }
   // The finer model takes the place of the one on stage without a visible change: the same pose, the same moment.
   adopt(model) { this.settle(); const was = this.actor, same = was.model?.phenotype === model.phenotype && was.model.bones.length === model.bones.length, next = this.other.load(model, same ? was.motion : null); if (same) next.sight = was.sight; else { sighted(next); this.carry(was.motion, next.motion); } [this.actor, this.other] = [next, this.actor]; this.other.drop(); this.hear(); this.floor = shadowOf(this.actor); this.widest = null; }
-  carry(a, b) { if (!a) return; for (const k of ['t', 'phase', 'travel', 'beat', 'air', 'mode', 'settle', 'blinkAt', 'flickAt', 'wavelet', 'last', 'speed', 'wary', 'poise', 'score', 'dance', 'start']) if (k in a) b[k] = a[k]; Object.assign(b.w, a.w); Object.assign(b.look, a.look); b.glance = a.glance; }
+  carry(a, b) { if (!a) return; for (const k of ['t', 'phase', 'travel', 'beat', 'air', 'mode', 'settle', 'blinkAt', 'flickAt', 'wavelet', 'last', 'speed', 'wary', 'poise']) if (k in a) b[k] = a[k]; Object.assign(b.w, a.w); Object.assign(b.look, a.look); b.glance = a.glance; inherit(a, b); }          // a dance goes on in the new body, from the same beat
   // An edit in High: the new creature is made ready behind the old one, then the two cross over.
   exchange(model) { this.glow(null); this.waiting = model === this.model ? null : model; this.stand(model.habitat ?? this.habitat); this.touch(); this.wake(); this.refine(); }
   // The picture as it stands, kept for a cross-over.
@@ -133,14 +135,18 @@ export class Viewer {
   leave() { this.cover(false); this.waiting = this.worn = this.glide = null; this.settle(); this.actor.drop(); this.other.drop(); this.glowing = null; this.stop(); this.draw(); }
   reset() { this.view.yaw -= Math.round((this.view.yaw - HOME.yaw) / 6.283185) * 6.283185; this.goal = { ...HOME, shift: [0, 0], slow: true }; if (this.calm) this.arrive(1); this.still(); }
   // A picture to keep, drawn beside the screen: as it is seen now, or framed for another size. Without a background it is see-through.
-  picture({ width, height } = {}) {
-    this.job++; const c = this.canvas, own = document.createElement('canvas'), keep = this.framing(), view = this.view, sway = this.follow; if (!width) { const k = this.dpr(); own.width = Math.max(1, Math.round(c.clientWidth * k)); own.height = Math.max(1, Math.round(c.clientHeight * k)); } else { own.width = width; own.height = height ||= width; this.view = { ...HOME, shift: [0, 0] }; this.follow = new Follow(); const a = this.actor.sight; this.base = frame(posed(a, this.motion.M), HOME, area(width, height), .88); }
-    if (this.high?.on) return this.portrait(own, () => { this.frameFrom(keep); this.view = view; this.follow = sway; this.wake(); });
-    const all = [this.actor.soft, this.other.soft]; for (const s of all) s.solid = true; try { this.paint(2, own.getContext('2d')); } finally { for (const s of all) s.solid = false; this.frameFrom(keep); this.view = view; this.follow = sway; this.wake(); }
-    return new Promise((yes, no) => own.toBlob(b => b ? yes(b) : no(new Error('The picture could not be saved.')), 'image/png'));
+  // raw: the drawing itself instead of a file.
+  async picture({ width, height, raw = false } = {}) { const go = this.hold(); try { const own = this.pictured(width, height); return raw ? own : await png(own); } finally { go(); } }
+  // Browsers turn a drawing into a file only while the page does nothing else. A creature that goes on moving kept them waiting for seconds.
+  hold() { this.holds = (this.holds || 0) + 1; this.stop(); let once = false; return () => { if (once) return; once = true; if (!--this.holds && this.model) this.wake(); }; }
+  pictured(width, height) {
+    const c = this.canvas, own = document.createElement('canvas'), keep = this.framing(), view = this.view, sway = this.follow; if (!width) { const k = this.dpr(); own.width = Math.max(1, Math.round(c.clientWidth * k)); own.height = Math.max(1, Math.round(c.clientHeight * k)); } else { own.width = width; own.height = height ||= width; this.view = { ...HOME, shift: [0, 0] }; this.follow = new Follow(); const a = this.actor.sight; this.base = frame(posed(a, this.motion.M), HOME, area(width, height), .88); }
+    if (this.high?.on) return this.portrait(own, () => { this.frameFrom(keep); this.view = view; this.follow = sway; });
+    const all = [this.actor.soft, this.other.soft]; for (const s of all) s.solid = true; try { this.paint(2, own.getContext('2d')); } finally { for (const s of all) s.solid = false; this.frameFrom(keep); this.view = view; this.follow = sway; }
+    return own;
   }
   // The same picture from the graphics card; in Simple a plain studio stands behind it, in Off nothing does.
-  portrait(own, after) { const m = this.motion, h = this.high, ctx = own.getContext('2d'), cam = this.lens(own.width, own.height); try { h.pose(m.M, { look: m.look, lids: m.lids, travel: m.travel }); if (this.back === 'simple') { const s = this.actor.soft; s.backdrop(s.back, { ...cam, lift: cam.lift || 0 }, PLAIN, { ...this.floor, data: new Float32Array(this.floor.data.length) }); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(s.back, 0, 0, own.width, own.height); } ctx.drawImage(h.picture({ width: own.width, height: own.height, transparent: this.back !== 'full', cam, time: performance.now() / 1000 }), 0, 0); } finally { after(); } return new Promise((yes, no) => own.toBlob(b => b ? yes(b) : no(new Error('The picture could not be saved.')), 'image/png')); }
+  portrait(own, after) { const m = this.motion, h = this.high, ctx = own.getContext('2d'), cam = this.lens(own.width, own.height); try { h.pose(m.M, { look: m.look, lids: m.lids, travel: m.travel }); if (this.back === 'simple') { const s = this.actor.soft; s.backdrop(s.back, { ...cam, lift: cam.lift || 0 }, PLAIN, { ...this.floor, data: new Float32Array(this.floor.data.length) }); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(s.back, 0, 0, own.width, own.height); } ctx.drawImage(h.picture({ width: own.width, height: own.height, transparent: this.back !== 'full', cam, time: performance.now() / 1000 }), 0, 0); } finally { after(); } return own; }
   // Where the ground meets the feet: 0 at the top of the picture, 1 at the bottom.
   horizon() { const c = this.camera(), H = this.canvas.clientHeight || 1, f = this.floor, p = sub([f?.x ?? 0, f?.y ?? 0, f?.z ?? 0], c.eye), w = -dot(p, c.Z); return w < .01 ? 1 : clamp(.5 - c.lift / 2 - dot(p, c.Y) / w / TAN / 2, 0, 1); }
   dispose() { this.off.forEach(f => f()); this.stop(); this.drop(); clearTimeout(this.sparing); this.high?.dispose(); this.high?.canvas.remove(); this.high = null; this.matcher?.terminate(); this.actor.drop(); this.other.drop(); }
@@ -219,7 +225,7 @@ export class Viewer {
   touch() { this.touchedAt = performance.now(); if (this.motion && !this.calm) this.motion.settle = false; }
   // The camera moved: draw at once.
   still() { this.turnedAt = performance.now(); this.touch(); this.wake(); }
-  wake() { this.job++; clearTimeout(this.rest); if (!this.ticket && !document.hidden) { this.last = 0; this.ticket = requestAnimationFrame(t => this.tick(t)); } }
+  wake() { this.job++; clearTimeout(this.rest); if (!this.ticket && !document.hidden && !this.holds) { this.last = 0; this.ticket = requestAnimationFrame(t => this.tick(t)); } }
   // A change that is still under way jumps to its end.
   settle() { const c = this.change; if (!c) return; this.change = null; if (this.glowing && !c.start) { this.actor.dim(); this.glowing = null; } c.end(); [this.actor, this.other] = [this.other, this.actor]; this.other.drop(); this.frameFrom(c.cam[1]); this.floor = shadowOf(this.actor); }
   tick(now) {

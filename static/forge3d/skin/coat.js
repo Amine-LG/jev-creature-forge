@@ -47,10 +47,33 @@ export function seam(ph) {
   const { spread = .1, shift = 0 } = ph.second?.edge || {}, plan = ph.plan || {}, lent = !plan.rise && (plan.heads?.[0]?.owner || 0) !== (plan.trunk?.owner || 0), mixed = COVERS[ph.cover] !== COVERS[ph.second?.cover], clean = ph.clothes || mixed;
   return { spread: clean ? Math.min(spread, .022) : spread, shift: lent ? Math.max(-.02, Math.min(.02, shift)) : shift };
 }
-function ramp({ count: n, tri }, rows, passes = 120, keep = .6) {
-  let A = new Float32Array(n * 9), B = new Float32Array(n * 9); for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) A[i * 9 + k] = rows[i * W + k];
-  const c = new Float32Array(n); for (const v of tri) c[v] += 2;
-  for (let pass = 0; pass < passes; pass++) { B.fill(0); for (let t = 0; t < tri.length; t += 3) for (let j = 0; j < 3; j++) { const a = tri[t + j] * 9, b = tri[t + (j + 1) % 3] * 9, d = tri[t + (j + 2) % 3] * 9; for (let k = 0; k < 9; k++) B[a + k] += A[b + k] + A[d + k]; } for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) B[i * 9 + k] = c[i] ? B[i * 9 + k] / c[i] : A[i * 9 + k]; [A, B] = [B, A]; }
+// Who lies next to whom, and in how many triangles. Found once for a body: smoothing then visits each neighbour once.
+const rings = new WeakMap();
+function ringOf(body) {
+  let r = rings.get(body); if (r) return r; const { count: n, tri } = body, start = new Int32Array(n + 1); for (const v of tri) start[v + 1] += 2; for (let i = 0; i < n; i++) start[i + 1] += start[i];
+  const all = new Int32Array(start[n]), fill = start.slice(0, n); for (let t = 0; t < tri.length; t += 3) for (let j = 0; j < 3; j++) { const a = tri[t + j]; all[fill[a]++] = tri[t + (j + 1) % 3]; all[fill[a]++] = tri[t + (j + 2) % 3]; }
+  const at = new Int32Array(n + 1), to = new Int32Array(start[n]), times = new Float64Array(start[n]), seen = new Int32Array(n).fill(-1); let m = 0;
+  for (let i = 0; i < n; i++) { at[i] = m; for (let e = start[i]; e < start[i + 1]; e++) { const b = all[e]; if (seen[b] >= at[i]) times[seen[b]]++; else { seen[b] = m; to[m] = b; times[m++] = 1; } } } at[n] = m;
+  rings.set(body, r = { at, to, times }); return r;
+}
+// Every corner takes the mean of its neighbours, 120 times over. The same power of the same step is a short sum of Chebyshev polynomials,
+// x^n = sum of c[k] T[k](x), whose terms die out like exp(-k*k/2n): 44 steps give what 120 give, to less than a thousandth.
+const POWER = new Map();
+function chebyshev(n) { let c = POWER.get(n); if (c) return c; const last = Math.min(n, Math.ceil(4 * Math.sqrt(n))); let a = Float64Array.of(1); for (let p = 0; p < n; p++) { const b = new Float64Array(p + 2); for (let k = 0; k <= p; k++) { if (!k) b[1] += a[0]; else { b[k + 1] += a[k] / 2; b[k - 1] += a[k] / 2; } } a = b; } c = a.slice(0, last + 1); POWER.set(n, c); return c; }
+function ramp(body, rows, passes = 120, keep = .6) {
+  const n = body.count, { at, to, times } = ringOf(body), c = chebyshev(passes); let was = new Float32Array(n * 9), now = new Float32Array(n * 9); const A = new Float32Array(n * 9), part = new Float64Array(times.length);
+  for (let i = 0; i < n; i++) { let sum = 0; for (let e = at[i]; e < at[i + 1]; e++) sum += times[e]; for (let e = at[i]; e < at[i + 1]; e++) part[e] = times[e] / sum; for (let k = 0; k < 9; k++) was[i * 9 + k] = rows[i * W + k]; }
+  for (let q = 0; q < A.length; q++) A[q] = c[0] * was[q];
+  for (let pass = 1; pass < c.length; pass++) {
+    const twice = pass > 1 ? 2 : 1, less = pass > 1 ? 1 : 0, much = c[pass], next = pass > 1 ? was : now, from = pass > 1 ? now : was;          // T[k+1] = 2 x T[k] - T[k-1], written over the one before
+    for (let i = 0; i < n; i++) {
+      const o = i * 9, end = at[i + 1]; let e = at[i], s0 = 0, s1 = 0, s2 = 0, s3 = 0, s4 = 0, s5 = 0, s6 = 0, s7 = 0, s8 = 0; if (e === end) { s0 = from[o]; s1 = from[o + 1]; s2 = from[o + 2]; s3 = from[o + 3]; s4 = from[o + 4]; s5 = from[o + 5]; s6 = from[o + 6]; s7 = from[o + 7]; s8 = from[o + 8]; }
+      for (; e < end; e++) { const j = to[e] * 9, w = part[e]; s0 += w * from[j]; s1 += w * from[j + 1]; s2 += w * from[j + 2]; s3 += w * from[j + 3]; s4 += w * from[j + 4]; s5 += w * from[j + 5]; s6 += w * from[j + 6]; s7 += w * from[j + 7]; s8 += w * from[j + 8]; }
+      next[o] = s0 = twice * s0 - less * next[o]; next[o + 1] = s1 = twice * s1 - less * next[o + 1]; next[o + 2] = s2 = twice * s2 - less * next[o + 2]; next[o + 3] = s3 = twice * s3 - less * next[o + 3]; next[o + 4] = s4 = twice * s4 - less * next[o + 4]; next[o + 5] = s5 = twice * s5 - less * next[o + 5]; next[o + 6] = s6 = twice * s6 - less * next[o + 6]; next[o + 7] = s7 = twice * s7 - less * next[o + 7]; next[o + 8] = s8 = twice * s8 - less * next[o + 8];
+      if (much) { A[o] += much * s0; A[o + 1] += much * s1; A[o + 2] += much * s2; A[o + 3] += much * s3; A[o + 4] += much * s4; A[o + 5] += much * s5; A[o + 6] += much * s6; A[o + 7] += much * s7; A[o + 8] += much * s8; }
+    }
+    if (pass > 1) [was, now] = [now, was];
+  }
   const all = new Float64Array(9); for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) all[k] += A[i * 9 + k] / n;
   for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) rows[i * W + k] = mix(all[k], A[i * 9 + k], keep);
 }

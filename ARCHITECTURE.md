@@ -189,7 +189,7 @@ Every decision is one row: `{id, level, region, ask, options: [{key, text, p}], 
 3. **Two steps to the body.** First how it stands, moves and senses, then only the bodies that can do that.
 4. **Surface and character share round 4 with the shapes.** They follow from the essence, not from the exact horn.
 5. **The check comes before the choice.** Each design is checked for contradictions while the three are compared, so only a contradiction costs a sixth request.
-6. **A real animal skips the regions.** Someone who asks for a wolf wants a wolf.
+6. **A real animal skips the regions.** Someone who asks for a wolf wants a wolf. Whether one is meant is asked three ways (`kind`, `meant`, `group_1`); together they decide, so one doubtful answer does not turn "a glass seahorse filled with warm light" into an idea. Somebody from a tale (a dwarf, a witch) is a person too, when Jev is sure that the words mean a person and partly calls it an invented being.
 7. **A question with one possible answer is not asked.** The tree shows it as a code rule, "only one possible".
 8. **The part an animal is known by moves something only on a clear answer** (at least one half), and not against a surer answer about whose part it is. One exception: every animal of a mixture keeps at least one part. When it won none, it gives what people know it by, and the tree names the rule.
 9. **Feet go with their legs.** Our legs and feet are one shape. When the words say whose hooves it has, nobody asks whose legs; when both were answered, the legs decide and the tree says so.

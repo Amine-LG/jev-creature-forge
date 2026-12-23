@@ -4,6 +4,7 @@ services:
     build: .
     image: creature-forge
     init: true
+    restart: unless-stopped                       # comes back after a crash or a restart of the computer
     ports:
       - "127.0.0.1:${FORGE_PORT:-8050}:8050"      # only this computer can reach it
     environment:

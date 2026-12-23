@@ -1624,7 +1624,213 @@
      }
     }
    ]
+  },
+  "new, ideas, second list": {
+   "sentences": {
+    "o01": "The last sock hiding from its partner",
+    "o02": "Monday morning pretending it's still Sunday",
+    "o03": "My courage, which only shows up after midnight",
+    "o04": "A lighthouse keeper who is scared of the dark",
+    "o05": "The awkward silence after nobody laughs",
+    "o06": "Forgetting why I walked into this room",
+    "o07": "A wedding planner for people who argue constantly",
+    "o08": "The first warm day after a long winter",
+    "o09": "Grandma's recipe that nobody can quite get right",
+    "o10": "An unsent apology growing heavier every year",
+    "o11": "The phone battery bravely surviving at one percent",
+    "o12": "Waving back at someone who wasn't waving at me"
+   },
+   "sheets": [
+    {
+     "answers": "Jev",
+     "round": 6,
+     "score": 8,
+     "creatures": [
+      "o01",
+      "o07",
+      "o03",
+      "o04",
+      "o12",
+      "o08",
+      "o06",
+      "o02",
+      "o09",
+      "o11",
+      "o05",
+      "o10"
+     ],
+     "right": {
+      "1": "j",
+      "2": "g",
+      "3": "a",
+      "4": "k",
+      "5": "f",
+      "6": "c",
+      "7": "b",
+      "8": "d",
+      "9": "l",
+      "10": "e",
+      "11": "i",
+      "12": "h"
+     },
+     "said": {
+      "1": "b",
+      "2": "g",
+      "3": "e",
+      "4": "k",
+      "5": "f",
+      "6": "c",
+      "7": "j",
+      "8": "d",
+      "9": "l",
+      "10": "a",
+      "11": "i",
+      "12": "h"
+     }
+    },
+    {
+     "answers": "code alone",
+     "round": 6,
+     "score": 3,
+     "creatures": [
+      "o09",
+      "o03",
+      "o12",
+      "o07",
+      "o10",
+      "o04",
+      "o05",
+      "o11",
+      "o02",
+      "o06",
+      "o08",
+      "o01"
+     ],
+     "right": {
+      "1": "l",
+      "2": "a",
+      "3": "f",
+      "4": "g",
+      "5": "h",
+      "6": "k",
+      "7": "i",
+      "8": "e",
+      "9": "d",
+      "10": "b",
+      "11": "c",
+      "12": "j"
+     },
+     "said": {
+      "1": "g",
+      "2": "a",
+      "3": "b",
+      "4": "c",
+      "5": "d",
+      "6": "k",
+      "7": "f",
+      "8": "e",
+      "9": "h",
+      "10": "i",
+      "11": "j",
+      "12": "l"
+     }
+    },
+    {
+     "answers": "default answers",
+     "round": 6,
+     "score": 0,
+     "creatures": [
+      "o09",
+      "o08",
+      "o12",
+      "o05",
+      "o06",
+      "o04",
+      "o03",
+      "o11",
+      "o01",
+      "o02",
+      "o10",
+      "o07"
+     ],
+     "right": {
+      "1": "l",
+      "2": "c",
+      "3": "f",
+      "4": "i",
+      "5": "b",
+      "6": "k",
+      "7": "a",
+      "8": "e",
+      "9": "j",
+      "10": "d",
+      "11": "h",
+      "12": "g"
+     },
+     "said": {
+      "1": "a",
+      "2": "b",
+      "3": "c",
+      "4": "d",
+      "5": "e",
+      "6": "f",
+      "7": "g",
+      "8": "h",
+      "9": "i",
+      "10": "j",
+      "11": "k",
+      "12": "l"
+     }
+    },
+    {
+     "answers": "random answers",
+     "round": 6,
+     "score": 2,
+     "creatures": [
+      "o08",
+      "o03",
+      "o04",
+      "o11",
+      "o07",
+      "o10",
+      "o09",
+      "o06",
+      "o12",
+      "o02",
+      "o01",
+      "o05"
+     ],
+     "right": {
+      "1": "c",
+      "2": "a",
+      "3": "k",
+      "4": "e",
+      "5": "g",
+      "6": "h",
+      "7": "l",
+      "8": "b",
+      "9": "f",
+      "10": "d",
+      "11": "j",
+      "12": "i"
+     },
+     "said": {
+      "1": "b",
+      "2": "l",
+      "3": "a",
+      "4": "c",
+      "5": "d",
+      "6": "f",
+      "7": "e",
+      "8": "h",
+      "9": "g",
+      "10": "k",
+      "11": "j",
+      "12": "i"
+     }
+    }
+   ]
   }
  },
- "final": "Round 4 was made with the final version of the app and a fresh judge for every sheet. Before it, code alone got about 200 more words for people and animals (bouncer, librarian, duck, hippo), because code can know those too. The sentences are the same as in the earlier rounds, so the builders had seen them. Round 5 is the fairest one: 24 sentences written by helpers who had seen nothing of the project, forged once, with the answers of that first time. Bodies were repaired after the forging (the tail of the puffin, the patches of the giraffe), for all four kinds of answers alike."
+ "final": "Round 4 was made with the final version of the app and a fresh judge for every sheet. Before it, code alone got about 200 more words for people and animals (bouncer, librarian, duck, hippo), because code can know those too. The sentences are the same as in the earlier rounds, so the builders had seen them. Round 5 is the fairest one: 24 sentences written by helpers who had seen nothing of the project, forged once, with the answers of that first time. Bodies were repaired after the forging (the tail of the puffin, the patches of the giraffe), for all four kinds of answers alike. Round 6: twelve more ideas, judged without any repair in between, but with six things to hold (clock, phone, cup, letter, balloon, flowers) that were tried that morning and taken out again. It is kept here and not counted in the README."
 }

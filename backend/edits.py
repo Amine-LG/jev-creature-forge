@@ -96,7 +96,7 @@ def end_questions() -> dict:
     ask["pattern_colour"] = choice("Which colour should the creature's stripes or spots have after `request`?", **{NOT: "`request` names no colour for stripes or spots"}, **shades)
     ask["place"] = choice("Which of these comes closest to the place where the creature should stand after `request`?", **{NOT: "`request` names no place, climate or season"}, **shelf.texts("habitats"))
     ask["skin_state"] = choice("In which condition should the creature's skin or coat be after `request`?", **{NOT: "`request` says nothing about scars, wounds or water"}, scars="Scarred or wounded", wet="Wet or soaked", dry="Dry again")
-    ask["wearing"] = choice("After `request`, should what the creature wears on its head, face or neck, or holds in its hand, be another than now: a hat, a helmet, a crown, glasses, a moustache, a tie, a scarf, a medal, headphones, an umbrella, a bag?", **{NOT: "`request` does not speak of such a thing"}, yes="Yes: `request` gives it such a thing, or says which one or which colour it should be", no="No: `request` takes such a thing away")
+    ask["wearing"] = choice("After `request`, should what the creature wears on its head, face or neck, or holds in its hand, be another than now: a hat, a helmet, a crown, glasses, a moustache, a tie, a scarf, a medal, headphones, an umbrella, a bag? What it wears and holds now is in `creature_now`.", **{NOT: "`request` does not speak of such a thing"}, yes="Yes: `request` gives it such a thing, or says which one or which colour it should be", no="No: `request` takes such a thing away, or wants it put down or gone")
     ask["wears"] = choice("What should the creature wear on its body after `request`?", **{NOT: "`request` does not speak of clothes; hats, glasses and things in the hand do not count"}, clothes="Clothes, such as a shirt, a jacket, a dress, a robe or a cape", nothing="No clothes: `request` takes them off")
     ask["wears_colour"] = choice("Which colour should the creature's clothes have after `request`?", **{NOT: "`request` names no colour for clothes"}, **shades)
     ask["wears_kind"] = choice("Which kind of clothes should the creature wear after `request`?", **{NOT: "`request` names no kind of clothes"}, **shelf.texts("garments"))
@@ -198,8 +198,8 @@ def later_questions(answers: dict, ph: dict) -> dict:
         have = {w["id"] for w in ph.get("worn") or []}
         ask["worn_add"] = choice("`request` speaks of something the creature should wear or hold. Which of these is it, or comes closest? When `request` does not say which kind, which one suits the creature in `creature_now` best? A thing it wears already is the answer only when `request` asks for that very thing in another colour.", none="Something else: `request` names a thing that none of these comes close to", **{k: v + (" (it wears this one already)" if k in have else "") for k, v in can.items()})
         ask["worn_tint"] = choice("Which colour should the thing on its head, face, neck or in its hand have after `request`?", **{NOT: "`request` names no colour for it"}, **shelf.texts("colours"))
-    elif wearing == "no" and ph.get("worn"):
-        ask["worn_off"] = choice("Which of the things the creature wears or holds should it lose after `request`?", all="All of them", none="None of these: `request` names a thing that it does not wear", **{w["id"]: lib["worn"][w["id"]]["looks"] for w in ph["worn"]})
+    if wearing != "yes" and ph.get("worn") and (wearing == "no" or "worn_add" in ask):               # a thing of its own may be meant to go, also where that was not heard at first
+        ask["worn_off"] = choice("Which of the things the creature wears or holds should it lose after `request`?", all="All of them", none="None of these: `request` takes nothing away, or names a thing that it does not wear", **{w["id"]: lib["worn"][w["id"]]["looks"] for w in ph["worn"]})
     elif felt(answers) and can: ask["worn"] = choice(express("what it wears on its head, face or neck, or holds in its hand"), own=KEEP, **can)
     return ask
 
@@ -405,7 +405,8 @@ def locks(j: Judged, site: Edited) -> None:
 def things(j: Judged, site: Edited) -> None:
     """What the words say it should wear, hold or take off."""
     wearing = j.pick("wearing")
-    what = j.pick("worn_add") if wearing == "yes" or wearing != "no" and j.pick("thing") == "nothing_like_it" else None
+    lost = wearing != "yes" and wearing != "no" and j.pick("worn_off") in {w["id"] for w in site.ph.get("worn") or []} and not j.pick("worn_tint")         # "put the balloon down"
+    what = None if lost else j.pick("worn_add") if wearing == "yes" or wearing != "no" and j.pick("thing") == "nothing_like_it" else None
     if what:
         tint = j.pick("worn_tint")
         order = lambda k: {"do": "don", "value": k, **({"color": tint} if tint in j.lib["colours"] else {})}
@@ -413,7 +414,7 @@ def things(j: Judged, site: Edited) -> None:
         # Words that name two things ("glasses and a moustache") are heard in the odds: a second one at another place with a good share.
         p = j.all["worn_add"]; rest = [k for k, v in sorted(p.items(), key=lambda kv: -kv[1]) if k not in {what, "none"} and v >= .22 and j.lib["worn"][k]["at"] != j.lib["worn"][what]["at"]]
         if rest: j.all["worn_add_too"] = p; j.asked["worn_add_too"] = j.asked["worn_add"]; site.do("worn_add_too", [order(rest[0])], "words")
-    elif wearing == "no" and site.ph.get("worn"):
+    elif (wearing == "no" or lost) and site.ph.get("worn"):
         if (off := j.pick("worn_off")) or "worn_off" not in j.all: site.do("worn_off", [{"do": "don", "value": off or "all", "on": False}], "words")
         else: j.did["worn_off"] = ["It wears no such thing."]; j.notes += j.did["worn_off"]
 
@@ -421,7 +422,7 @@ def things(j: Judged, site: Edited) -> None:
 def stand_in(j: Judged, site: Edited) -> None:
     """A thing that is no part of a body: what comes closest to it, with a sentence that says so. It has to be likelier than that no thing was meant at all."""
     if j.pick("wears_kind") and j.pick("thing") == "armour": return                                        # armour is clothes here, and they are built
-    if j.pick("worn_add") and j.pick("thing") == "nothing_like_it" or j.pick("wearing") == "no" and j.pick("thing") not in j.lib["stand_ins"]: return                             # the thing asked for is one it can wear, hold or lose
+    if (j.pick("worn_add") or "worn_off" in j.did) and j.pick("thing") == "nothing_like_it" or j.pick("wearing") == "no" and j.pick("thing") not in j.lib["stand_ins"]: return                             # the thing asked for is one it can wear, hold or lose
     if j.pick("thing") and (j.all["thing"].get(j.pick("thing"), 0) <= j.all["thing"].get("unsaid", 0)) and "thing" not in j.instead: j.did["thing"] = ["Your words probably ask for no thing."]; return
     if entry := j.lib["stand_ins"].get(j.pick("thing")):
         if site.do("thing", entry["build"], "words"): j.notes.append(entry["says"])
@@ -549,7 +550,7 @@ def shown(j: Judged, site: Edited) -> None:
 SAME_AGAIN = "It already looks like that."
 def expressed(j: Judged, site: Edited) -> None:
     """An open wish: what Jev chose to show it. What the words ask for outright counts more."""
-    said = {c["part"] for c in site.changes if j.asked[c["id"].removeprefix(site.prefix)]["words"]}; lib = j.lib
+    said = {c["part"] for c in site.changes if (j.asked.get(c["id"].removeprefix(site.prefix)) or {"words": True})["words"]}; lib = j.lib          # hair is dyed under the name of the hair, also where only a colour was asked about
     def show(id: str, orders: list[dict], text: str | None = None) -> None:
         if said & {belongs(o) for o in orders}: j.rule[id] = ("words", j.policy(id)["winner"], None); j.did[id] = []; return
         site.do(id, orders, "jev", text)

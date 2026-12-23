@@ -3,6 +3,7 @@ import { clamp, dice, hiss, note, osc, room, rustle, shape, strike, thump } from
 import { PLAIN, call, step, voiceOf } from './voice.js';
 import { sixteenth } from './music.js';
 import { seedOf } from '../forge3d/score.js';
+const AHEAD = 600;       // how far ahead the music is written, in ms: a page that is busy for half a second does not leave a hole in it
 const REST = { submit: .25, landed: .06, tap: .05, edit: .08, menu: .06, poke: .28, error: .3, step: .035 }, AIR = { forest: [[420, .5, .012]], swamp: [[230, .8, .014], [900, 3, .003]], desert: [[520, 1.1, .014]], snow: [[760, 1.6, .012]], water: [[190, .6, .03]], cave: [[150, 1.5, .016]], ruins: [[340, 1.2, .011]], volcano: [[58, 1.1, .05], [130, 1.4, .02], [2600, .7, .0012]], studio: [] };
 
 export class Sound {
@@ -74,7 +75,7 @@ export class Sound {
   follow({ score, start }) {
     const from = this.dance?.score && this.beats ? start : -1; if (from > performance.now() + 30) { clearTimeout(this.later); this.until = start; this.coming = { score, start }; this.later = setTimeout(() => this.follow({ score, start: start }), Math.max(0, start - performance.now() - 40)); return; }      // another style: the old one plays to its bar line
     this.stop(); this.coming = null; this.dance = { score, start }; if (!this.ctx || this.away) return; const gap = 15000 / score.bpm; let k = Math.max(0, Math.ceil((performance.now() - start) / gap));
-    const tick = () => { if (!this.dance || this.dance.start !== start) return; const now = performance.now(); if (!this.live) { k = Math.max(k, Math.ceil((now - start) / gap)); return; } if ((now - start) / gap - k > 2) k = Math.ceil((now - start) / gap); for (let n = 0; n < 24 && start + k * gap < now + 160 && !(this.until > start && start + k * gap >= this.until - 5); n++, k++) sixteenth(this.band, score, k, start, this.voice, ms => this.audio(ms)); };
+    const tick = () => { if (!this.dance || this.dance.start !== start) return; const now = performance.now(); if (!this.live) { k = Math.max(k, Math.ceil((now - start) / gap)); return; } if ((now - start) / gap - k > 2) k = Math.ceil((now - start) / gap); for (let n = 0; n < 24 && start + k * gap < now + AHEAD && !(this.until > start && start + k * gap >= this.until - 5); n++, k++) sixteenth(this.band, score, k, start, this.voice, ms => this.audio(ms)); };
     tick(); this.beats = setInterval(tick, 40); this.beats.unref?.();
   }
   // The music ends with the dance, at once: also the notes that are already on their way. The next dance gets a clean channel.
