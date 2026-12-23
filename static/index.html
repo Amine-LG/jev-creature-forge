@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="/static/ui/library/library.css">
   <link rel="stylesheet" href="/static/ui/tree/tree.css">
   <link rel="stylesheet" href="/static/ui/how/how.css">
+  <link rel="stylesheet" href="/static/ui/versus.css">
   <script type="importmap">{"imports":{"three":"/static/vendor/three/three.module.js","three/addons/":"/static/vendor/three/addons/"}}</script>
 </head>
 <body data-view="empty" data-mode="new">
@@ -47,6 +48,8 @@
     <p id="manner"></p>
     <p class="asked" id="asked" hidden><q id="prompt"></q><button class="bare" id="copy" type="button" aria-label="Copy these words" title="Copy these words"><svg class="i" aria-hidden="true"><use id="copy-icon" href="#i-copy"/></svg></button></p>
     <button id="why" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-why"/></svg><span>How Jev made this<small id="judged"></small></span></button>
+    <button id="versus" type="button" hidden>Why Jev?</button>
+    <p class="cost" id="cost" hidden></p>
   </section>
   <div class="slot" id="slot">
     <section class="shelf" id="shelf-panel" aria-labelledby="shelf-title" hidden><h2 id="shelf-title">Or open one of these</h2><div id="shelf"></div></section>
@@ -115,6 +118,7 @@
       <button id="settings" type="button"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg><span>Jev key</span></button>
       <button id="credits" type="button"><svg class="i" aria-hidden="true"><use href="#i-credits"/></svg><span>Credits</span></button>
     </div>
+    <p class="hint" id="spend"></p>
   </section>
 
   <dialog id="card-dialog" aria-labelledby="card-title">

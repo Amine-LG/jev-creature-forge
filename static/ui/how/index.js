@@ -12,7 +12,7 @@
 //                                      asked after it, so Jev is asked again from there (POST /api/whatif with again: true, a stream like generate).
 //                                      Return a promise; a rejection's message is shown.
 //   onUndo()                           take the "What if?" back.
-//   onReplay()                         "Watch it grow".        onSpace({ right, bottom })   what the panel covers, for viewer.free().
+//   onVersus()                         "Why Jev?", when state.versus. onReplay() "Watch it grow".        onSpace({ right, bottom })   what the panel covers, for viewer.free().
 import { make } from '../library/icons.js';
 import { NAMES } from '../words.js';
 import { facts, flat, forPart, levels, percent, summary } from './rows.js';
@@ -22,7 +22,7 @@ const icon = k => { const s = document.createElementNS('http://www.w3.org/2000/s
 const LIT = { crown: ['horns', 'ears'], back: ['back', 'wings', 'shell'], legs: ['legs', 'feet'], skin: ['coat'], place: null }, lit = r => { const p = r.part || r.region; return !p || p === 'place' ? null : r.part ? [r.part] : p in LIT ? LIT[p] : [p]; }, called = p => NAMES[p] || (p === 'crown' ? 'Top of its head' : p === 'skin' ? 'Skin' : p[0].toUpperCase() + p.slice(1));
 const SOURCE = { jev: 'Jev', words: 'Your words', tap: 'Your tap', code: 'Code rule' }, list = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`, calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function mountHow(el, { onLight = () => {}, onWhatIf, onUndo, onReplay, onSpace = () => {}, onClose = () => {} } = {}) {
+export function mountHow(el, { onLight = () => {}, onWhatIf, onUndo, onReplay, onVersus, onSpace = () => {}, onClose = () => {} } = {}) {
   let state = null, rows = [], open = new Set(), only = null, busy = false, from = null;
   const title = make('h2', { id: 'hw-title', tabindex: '-1' }), shut = make('button', { class: 'hw-bare', 'aria-label': 'Close', onclick: () => close() }, icon('close')), body = make('div', { class: 'hw-body' }), said = make('div', { class: 'hw-said', role: 'status' }), foot = make('footer', { class: 'hw-foot' });
   el.classList.add('how'); el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-labelledby', 'hw-title'); el.replaceChildren(make('header', {}, title, shut), body, said, foot);
@@ -82,7 +82,7 @@ export function mountHow(el, { onLight = () => {}, onWhatIf, onUndo, onReplay, o
     const at = body.scrollTop, mine = state.change ? flat(state.change.rows) : [], own = new Set(mine.map(r => r.id)); el.dataset.view = only ? 'part' : 'all'; title.textContent = only ? `${called(only)}: how Jev decided` : 'How Jev made this';
     const part = only && forPart(rows, only), page = only ? [part.length ? make('ol', { class: 'hw-rows' }, ...part.map(entry)) : make('p', { class: 'hw-none', text: 'No decision was only about this part. It follows from the rest of the body.' }), make('button', { class: 'hw-all', onclick: () => { only = null; open.clear(); onLight(null); draw(); body.scrollTop = 0; title.focus({ preventScroll: true }); }, text: 'Show how all of it was made' })]
       : [tale(), make('p', { class: 'hw-facts', text: facts(state, rows) }), state.change && change(state.change, mine), ...levels(rows.filter(r => !own.has(r.id))).map(l => make('section', { 'data-level': l.level }, make('h3', { text: l.title }), make('p', { class: 'hw-says', text: l.says }), make('ol', { class: 'hw-rows' }, ...l.rows.map(entry)))), !rows.length && make('p', { class: 'hw-none', text: 'This creature was kept without its decisions.' })];
-    body.replaceChildren(...page.filter(Boolean)); body.scrollTop = at; foot.replaceChildren(...[onReplay && rows.length > 0 && make('button', { onclick: () => { close(); onReplay(); } }, icon('grow'), make('span', { text: 'Watch it grow' })), state.raw && make('button', { class: 'hw-dev', onclick: raw }, icon('code'), make('span', { text: 'For developers' }))].filter(Boolean)); foot.hidden = !foot.childNodes.length;
+    body.replaceChildren(...page.filter(Boolean)); body.scrollTop = at; foot.replaceChildren(...[onVersus && state.versus && make('button', { class: 'hw-versus', onclick: onVersus }, make('span', { text: 'Why Jev?' })), onReplay && rows.length > 0 && make('button', { onclick: () => { close(); onReplay(); } }, icon('grow'), make('span', { text: 'Watch it grow' })), state.raw && make('button', { class: 'hw-dev', onclick: raw }, icon('code'), make('span', { text: 'For developers' }))].filter(Boolean)); foot.hidden = !foot.childNodes.length;
   }
 
   // Exactly what was sent and what came back.

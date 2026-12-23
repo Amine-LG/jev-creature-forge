@@ -739,12 +739,13 @@ def pairs(ph: dict) -> int | None:
 
 def stand(ph: dict, n: int, models: list[dict], keep: bool = True) -> None:
     """n pairs of legs spread evenly under the trunk, each a copy of the nearest of `models`, which go from front to back. The trunk changes only
-    when it has to be carried differently: upright on two legs, level on more."""
+    when it has to be carried differently: upright on two legs, level on more. The trunk of a person is upright already: reared once more it would
+    fall over backwards, with its tail in front and its arms behind."""
     plan = ph["plan"]; T = plan["trunk"]; neck = T.get("neck") or {}
     if n > 1 and T is person(plan):                             # a person on many legs: the same trunk rises from a body long enough to carry them
         figure = {**T, "size": 1.42, "seat": [-.03, .03], "arms": {"drop": .42, "bend": .35}, "owner": T.get("owner", 0)}; plan["rise"] = figure; plan["trunk"] = {"part": "barrel_equine", "length": 1.0, "width": 1.0, "depth": 1.0, "hips": 1.0, "arch": 0.0, "pitch": 0.0, "neck": {}}; head_of(ph)["size"] = round(head_of(ph).get("size", 1.0) * 1.42, 3)
     elif n > 1 and T.get("pitch", 0) > .3 and T["part"] != "trunk_owl": T["pitch"] = 0.0; neck.update(pitch=0.0)
-    elif n == 1 and T.get("pitch", 0) < .3 and T["part"].startswith("trunk_") and T["part"] != "trunk_owl": T["pitch"] = .35 if ph["parts"].get("wings") else .75; neck.update(pitch=round(neck.get("pitch", 0) - .25, 3))
+    elif n == 1 and T.get("pitch", 0) < .3 and T["part"].startswith("trunk_") and T["part"] not in {"trunk_owl", "trunk_human", "trunk_woman"}: T["pitch"] = .35 if ph["parts"].get("wings") else .75; neck.update(pitch=round(neck.get("pitch", 0) - .25, 3))
     old = [l for l in plan["limbs"] if l["role"] == "leg"]; others = [l for l in plan["limbs"] if l["role"] != "leg" and l["part"] != "flipper"]; rows = []
     splay = min(.55, round(.09 * (2 * n - 4), 3)) if n > 2 else 0.0
     for i in range(n):
@@ -862,6 +863,8 @@ def scale(ph: dict, o: dict) -> tuple[str, str | None]:
     if part == "beak" and plan["heads"][0]["part"] == "head_owl": text, _ = scale(ph, {**o, "part": "head"}); return text, "Its beak is part of its face, so the whole head changed with it."
     if part == "coat" and (ph["material"] or ph["cover"] not in {"fur", "wool", "feathers"} or max(c["flank"][3] for c in skins(ph)) <= 0): cover(ph, {"value": "fur"})
     if part == "ears" and plan["heads"][0]["part"] not in {*SCULPTED_EARS, "head_elephant"} and not isinstance(plan["heads"][0].get("ears"), dict): plan["heads"][0]["ears"] = {"kind": "elephant", "scale": .4}      # sculpted ears of a person cannot grow; new ones can
+    if part == "muzzle" and not plan["heads"][0].get("beak") and plan["heads"][0]["part"] not in {*SCULPTED_EARS, "head_human", "head_woman"} and not ph["parts"].get("trunk"):      # a crocodile has its big mouth already: the head grows with it, nothing is put on top
+        scale(ph, {**o, "part": "head"}); return ("A larger mouth" if o.get("by", o.get("to", 1)) > 1 else "A smaller mouth"), "Its mouth is the shape of its whole head, so the head changed with it."
     if part == "muzzle" and not plan["heads"][0].get("beak") and plan["heads"][0]["part"] not in SCULPTED_EARS:
         if not ph["parts"].get("trunk"): snout(ph, .4)
         text, note = scale(ph, {**o, "part": "trunk"}); return ("A longer nose" if o.get("by", o.get("to", 1)) > 1 else "A shorter nose"), note or "The mouth of this face is sculpted, so I grew a small snout on it instead."

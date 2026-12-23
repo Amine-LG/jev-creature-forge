@@ -1,0 +1,40 @@
+{
+  "note": "For the comparison in \"Why Jev?\" only (words_only.py). No creature is made from this. Animal names, colours, skins and growths also come from the library by themselves; here stand the other words an honest programmer would add, and the plain body for what no word says.",
+  "animals": {
+    "human": ["human", "human being", "man", "men", "person", "guy", "boy", "gentleman", "humanoid"],
+    "woman": ["woman", "women", "girl", "lady"]
+  },
+  "colour": {"red": "crimson", "grey": "gray", "blue": "cobalt", "green": "emerald", "purple": "violet", "golden": "gold", "sandy": "tan", "beige": "tan", "scarlet": "crimson", "turquoise": "cyan", "maroon": "deep_red"},
+  "skin": {"furry": "fur", "woolly": "wool", "feathered": "feathers", "feathery": "feathers", "scaly": "scales", "rock": "stone", "rocky": "stone", "wood": "bark", "wooden": "bark", "iron": "metal", "steel": "metal", "metallic": "metal", "icy": "ice", "slimy": "slime", "smoky": "smoke", "glassy": "glass"},
+  "growth": {"mossy": "moss", "frosty": "frost", "frosted": "frost", "flowery": "flowers", "armor": "armour", "armored": "armour", "armoured": "armour", "scar": "scars", "scarred": "scars", "crystal covered": "crystals"},
+  "pattern": {"stripes": "stripes", "striped": "stripes", "stripy": "stripes", "spots": "spots", "spotted": "spots", "spotty": "spots"},
+  "size": {"small": "small", "little": "small", "short": "small", "mini": "small", "tiny": "tiny", "big": "large", "large": "large", "long": "large", "tall": "large", "huge": "very_large", "giant": "very_large", "gigantic": "very_large", "enormous": "very_large", "colossal": "very_large", "massive": "very_large"},
+  "whole_size": {"tiny": "hand", "small": "cat", "large": "elephant", "very_large": "house"},
+  "weight": {"thin": ["small", "spindly"], "skinny": ["small", "spindly"], "slim": ["small", "lean"], "fat": ["large", "heavy"], "heavy": ["large", "heavy"], "strong": ["large", "heavy"], "muscular": ["large", "heavy"], "chubby": ["large", "heavy"]},
+  "part": {
+    "head": "head", "face": "head", "muzzle": "muzzle", "snout": "muzzle", "mouth": "muzzle", "nose": "muzzle", "beak": "beak", "bill": "beak", "trunk": "trunk", "tusk": "tusks", "eye": "eyes", "ear": "ears",
+    "horn": "horns", "antler": "horns", "mane": "mane", "hair": "mane", "neck": "neck", "throat": "neck", "body": "body", "belly": "belly", "stomach": "belly", "tummy": "belly", "arm": "arms", "hand": "arms", "tentacle": "arms", "claw": "arms", "pincer": "arms",
+    "leg": "legs", "foot": "feet", "feet": "feet", "paw": "feet", "hoof": "feet", "hooves": "feet", "talon": "feet", "tail": "tail", "sting": "tail", "wing": "wings", "shell": "shell", "hump": "shell", "quill": "shell",
+    "fin": "fin", "flipper": "fin", "sail": "fin", "spike": "back", "spine": "back", "plate": "back", "coat": "coat",
+    "clothes": "clothes", "shirt": "clothes", "dress": "clothes", "hat": "clothes", "suit": "clothes", "jacket": "clothes", "trousers": "clothes", "robe": "clothes", "uniform": "clothes"
+  },
+  "suffixed": {"headed": "head", "faced": "head", "eyed": "eyes", "eared": "ears", "horned": "horns", "necked": "neck", "armed": "arms", "handed": "arms", "legged": "legs", "footed": "feet", "tailed": "tail", "winged": "wings", "beaked": "beak", "nosed": "muzzle", "mouthed": "muzzle", "bellied": "belly"},
+  "kind": {"antler": ["crown", "branching"], "spike": ["back", "thorn_row"], "spine": ["back", "thorn_row"], "sail": ["back", "sail"], "quill": ["back", "needles"], "hump": ["back", "hump"], "shell": ["back", "dome"], "pincer": ["arms", "pincers"], "tentacle": ["arms", "endless_arms"], "sting": ["tail", "raised_sting"], "hoof": ["legs", "running_hooves"], "hooves": ["legs", "running_hooves"], "talon": ["legs", "scaly_talons"]},
+  "not": ["no", "without", "not"],
+  "wings": {"bat": "bare_wings", "insect": "paper_wings", "feathered": "feathered_wings"},
+  "stands": {"upright": "Upright on two legs", "two legged": "Upright on two legs", "on two legs": "Upright on two legs", "four legged": "On four legs, its back level", "on four legs": "On four legs, its back level"},
+  "moves": {"fly": "It flies", "flies": "It flies", "flying": "It flies", "swim": "It swims with strong strokes", "swims": "It swims with strong strokes", "swimming": "It swims with strong strokes", "run": "It runs fast over open ground", "runs": "It runs fast over open ground", "running": "It runs fast over open ground", "jump": "It leaps in great bounds", "jumps": "It leaps in great bounds", "leaps": "It leaps in great bounds", "hops": "It leaps in great bounds", "climbs": "It climbs and clings to steep places", "climbing": "It climbs and clings to steep places", "crawls": "It creeps low and without a sound", "creeps": "It creeps low and without a sound", "drifts": "It drifts wherever it is carried", "floats": "It drifts wherever it is carried", "slithers": "It winds or glides along the ground", "walks": "It walks with long even steps"},
+  "temper": {"calm": "serene", "shy": "timid", "proud": "noble", "angry": "fierce", "sneaky": "cunning", "spooky": "eerie"},
+  "age": {"baby": "young", "young": "young", "old": "old", "ancient": "ancient"},
+  "habitat": {"swamp": "swamp", "marsh": "swamp", "desert": "desert", "forest": "forest", "woods": "forest", "jungle": "forest", "snow": "snow", "arctic": "snow", "winter": "snow", "sea": "water", "ocean": "water", "water": "water", "underwater": "water", "cave": "cave", "ruins": "ruins", "volcano": "volcano", "lava": "volcano"},
+  "lives": {"forest": "forest", "desert": "desert", "swamp": "swamp", "tundra": "snow", "mountain": "snow", "ocean": "water", "coast": "water", "lake": "water", "river": "swamp", "grassland": "desert", "savanna": "desert", "urban": "studio"},
+  "purpose": {"guards": "guard", "guarding": "guard", "guardian": "guard", "hunts": "hunt", "hunting": "hunt", "hunter": "hunt", "comforts": "comfort", "warns": "warn", "guides": "guide", "carries": "carry", "gathers": "gather", "grows": "grow", "plays": "play", "chases": "chase", "destroys": "destroy", "waits": "wait", "waiting": "wait", "seeks": "seek", "remembers": "remember"},
+  "feeling": {"scary": "afraid", "frightening": "afraid", "cute": "tender", "funny": "amused", "happy": "joyful", "beautiful": "charmed", "disgusting": "disgusted"},
+  "plain": {
+    "job_crown": "without", "job_back": "without", "job_arms": "without",
+    "purpose": "live", "feeling": "calm", "feature": "its_colour", "believable": "real_stuff",
+    "stands": "On four legs, its back level", "moves": "It walks with long even steps", "senses": "With sharp eyes that see far", "body": "level_beast",
+    "shape_head": "small_soft_face", "shape_eyes": "soft_dark",
+    "skin": "fur", "colour": "gray", "second_colour": "white", "pattern": "plain", "growth": "clean", "size": "person", "weight": "medium", "age": "grown", "temper": "serene", "voice": "purr", "movement": "strolls", "dance": "groovy", "habitat": "studio", "garment": "gray"
+  }
+}

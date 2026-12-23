@@ -1,0 +1,8 @@
+{
+  "source": "https://docs.typesafe.ai/models.md",
+  "read_on": "2026-12-23",
+  "note": "TypeSafe's published price in US dollars per million input tokens; output tokens are free. A new price starts at 00:00 UTC on its date. Jev 1.16 is half price through 31 December 2026.",
+  "usd_per_million_input_tokens": {
+    "jev-1.16.0": {"2026-12-16": 0.021, "2027-01-01": 0.042}
+  }
+}

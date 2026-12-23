@@ -14,21 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]; sys.path[:0] = [str(ROOT)]
 from backend import questions as Q  # noqa: E402
-from backend.forge import card_of
-from backend.compile import compile  # noqa: E402
-from backend.errors import InvalidOperation  # noqa: E402
-from backend.phenotype import build  # noqa: E402
-
-NEUTRAL = (Q.UNSAID, Q.NONE)                            # "the words do not say it", "none": the neutral option where a question has one
-REFUSED = {("kind", Q.NOTHING)}                         # neither dice nor defaults say that this is no creature
-
-
-def options(key: str, row: dict) -> list[str]: return [o for o in row["options"] if (key, o) not in REFUSED]
-
-
-def neutral(key: str, row: dict) -> dict:
-    """The first neutral option of the question, or else its first option."""
-    all_ = options(key, row); return {next((o for o in NEUTRAL if o in all_), all_[0]): 1.0}
+from backend.defaults import NEUTRAL, creature, judged, neutral, options  # noqa: E402,F401  (the default answers are the app's: "Why Jev?")
+from backend.errors import InvalidOperation  # noqa: E402,F401  (matching.py takes it from here)
 
 
 def dice(seed: str):
@@ -44,20 +31,6 @@ def weighed(seed: str):
         first = r.uniform(.45, .9); second = (1 - first) * r.uniform(.5, .95) if len(all_) > 2 else 1 - first; rest = 1 - first - second
         return {o: round(p, 4) for o, p in zip(all_, (first, second, *(rest / max(1, len(all_) - 2),) * (len(all_) - 2)))}
     return reply
-
-
-def judged(description: str, reply) -> dict:
-    """All rounds of one creature, answered by `reply(key, question)`."""
-    j = Q.begin(description)
-    for level in Q.ROUNDS:
-        _, asked = Q.ask(level, j); j = Q.settle(level, j)
-        if asked: j = {**j, "answers": {**j["answers"], **{k: reply(k, row) for k, row in asked.items()}}, "asked": {**j["asked"], **asked}}
-    return j
-
-
-def creature(j: dict) -> dict:
-    """{"genome", "decisions", "rows", "notes", "phenotype"} from saved answers."""
-    made = compile(j); made["genome"]["card"] = card_of(j); return {**made, "phenotype": build(made["genome"], made["decisions"])}
 
 
 def swapped(j: dict, key: str, option: str) -> dict:

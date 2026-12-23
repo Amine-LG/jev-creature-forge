@@ -14,7 +14,7 @@ from pathlib import Path
 
 from typesafe_sdk import AsyncTypeSafeClient, Choice, Image, Noul, Score, RetryPolicy
 
-PHASE_CAP = 5000
+PHASE_CAP = 20000
 
 
 def utc_now():

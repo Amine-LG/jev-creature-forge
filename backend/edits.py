@@ -492,7 +492,7 @@ STAGES = {"wish": "What your words touch", "express": "How it should be", "lende
 
 
 async def edit(prompt: str, instruction: str, genome: dict, history: list[dict], part: str | None = None):
-    from .forge import public_receipt, totals
+    from .forge import public_receipt, spent, totals
     api_key = get_api_key()
     if not api_key: raise RuntimeError("A TypeSafe API key is not configured")
     yield {"type": "stage", "stage": "understanding"}
@@ -507,7 +507,7 @@ async def edit(prompt: str, instruction: str, genome: dict, history: list[dict],
             row = await engine.evaluate({"id": stage, "group": "forge-edit", "state": state_of(instruction, now_, genome, part, answers), "questions": ask}, MODEL)
             if row.get("status") != "ok": raise JevRequestError(row)
             answers.update(row["response"]["answers"]); receipts.append(public_receipt(row)); items = [{**r, "id": prefix + r["id"]} for r in worth_telling(told_rows(heard(answers, asked, instruction))) if r["id"] not in sent]; sent |= {r["id"].removeprefix(prefix) for r in items}
-            yield {"type": "decisions", "level": level, "stage": stage, "title": STAGES[stage], "items": items}
+            yield {"type": "decisions", "level": level, "stage": stage, "title": STAGES[stage], "items": items, "spent": spent(receipts[-1])}
         yield {"type": "stage", "stage": "choosing"}
         result = await asyncio.to_thread(apply_answers, genome, answers, history=history, instruction=instruction, part=part, asked=asked); tree = result.pop("rows")
         for d in result["decisions"]:

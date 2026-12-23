@@ -23,6 +23,8 @@ from .forge import generate
 from .looks import decode_image, look
 from .migrations import migrate_genome
 from .phenotype import alternatives, build, without_jev
+from .compile import sound
+from .words_only import versus
 from .revise import PARTS, SETTINGS, valid as valid_edits
 from .runtime_settings import api_key_status, clear_runtime_api_key, set_runtime_api_key
 from .schema import GENES, LIKENESS_GENE_IDS, PRESENCE_GENE_IDS
@@ -356,6 +358,15 @@ async def phenotype(settings: PhenotypeRequest):
         genome = {**genome, "edits": [*(o for o in genome.get("edits") or [] if o.get("do") != "place"), {"do": "place", "value": settings.habitat}]}
     ph = build(genome, settings.history)
     return {"genome": genome, "genome_schema_version": version, "phenotype": ph, "alternatives": alternatives(genome, settings.history), "explain": explain(genome, settings.history, ph, build)}
+
+
+@app.post("/api/versus")
+def why_jev(settings: GenomeBody):
+    """"Why Jev?": the same sentence built twice by the same code, from what code alone finds in the words and from Jev's saved answers. No Jev call."""
+    judged = migrate_genome(settings.genome)[0].get("judged")
+    if not sound(judged) or not judged.get("answers") or not judged.get("description"):
+        raise HTTPException(409, "This creature was kept without Jev's answers.")
+    return versus(judged)
 
 
 @app.post("/api/switch")

@@ -1,4 +1,5 @@
-"""Can a stranger tell which creature belongs to which words? With Jev's answers, with neutral answers, and with dice. Same questions, same builder, same camera.
+"""Can a stranger tell which creature belongs to which words? With Jev's answers, with neutral answers, with dice, and with what code alone finds
+in the words (backend/words_only.py). Same questions, same builder, same camera.
 
   .venv/bin/python tests/proof/matching.py make PROMPTS.json DIR --jev FORGED_DIR --key KEY.json [--seed 7]
         PROMPTS.json [{"name", "prompt"}]; FORGED_DIR/<name>.json from tools/test/forge.py. Without --jev made-up answers stand in, to try it out.
@@ -19,6 +20,7 @@ from math import comb, factorial
 from pathlib import Path
 
 from answers import InvalidOperation, ROOT, apart, creature, dice, judged, mark, neutral, saved, weighed
+from backend.words_only import Reading
 
 LETTERS = "abcdefghijklmnopqrstuvwxyz"
 TASK = """You see one sheet with {n} numbered creatures. Each is shown from the front and from the side.
@@ -38,6 +40,7 @@ def answered(version: str, job: dict, args) -> dict:
         if not j: raise SystemExit(f"{job['name']}: no saved answers")
         return creature(j)
     if version == "neutral": return creature(judged(job["prompt"], neutral))
+    if version == "words": return creature(judged(job["prompt"], Reading(job["prompt"]).reply))
     for turn in range(9):
         try: return creature(judged(job["prompt"], dice(f"{args.seed}/{job['name']}/{turn}")))
         except InvalidOperation as e: print(f"dice for {job['name']} thrown again: {str(e)[:120]}")
@@ -57,7 +60,7 @@ def named(prompt: str) -> list[str]:
 def make(args) -> None:
     jobs = json.loads(args.prompts.read_text("utf-8")); r = random.Random(f"matching/{args.seed}"); n = len(jobs); show = args.dir / "for-the-judge"; bodies = args.dir / "bodies"; [d.mkdir(parents=True, exist_ok=True) for d in (show, bodies)]
     texts = r.sample(range(n), n); letter = {jobs[i]["name"]: LETTERS[k] for k, i in enumerate(texts)}; words = "".join(f"{LETTERS[k]}. {jobs[i]['prompt']}\n" for k, i in enumerate(texts))
-    kinds = [(v, "plain") for v in ("jev", "neutral", "dice")] + ([(v, "home") for v in ("jev", "neutral", "dice")] if args.places else []); sheets = dict(zip(r.sample(kinds, len(kinds)), "ABCDEF"))
+    versions = ("jev", "neutral", "dice", "words"); kinds = [(v, "plain") for v in versions] + ([(v, "home") for v in versions] if args.places else []); sheets = dict(zip(r.sample(kinds, len(kinds)), "ABCDEFGH"))
     key = {"free": [job["name"] for job in jobs if not named(job["prompt"])], "seed": args.seed, "made_up": not args.jev, "sheets": {}}; plan = {}; kept: dict[tuple, str] = {}
     for (version, view), sheet in sorted(sheets.items(), key=lambda kv: kv[1]):
         order = r.sample(range(n), n); names = [jobs[i]["name"] for i in order]; plan[sheet] = {"view": view, "bodies": []}

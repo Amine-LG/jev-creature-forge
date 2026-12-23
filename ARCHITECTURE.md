@@ -136,6 +136,8 @@ Every decision is one row: `{id, level, region, ask, options: [{key, text, p}], 
 - "How Jev made this": a summary made of the real rows, then the whole tree. A row lights up its part; a part shows its rows.
 - "What if?": the saved answers with one winner exchanged go through `compile` again. No call. Later answers stay as they were, and the page says so.
 - One line of facts: model, calls, time, cost. The raw requests and answers are behind the developer view.
+- The cost is the tokens of Jev's answers times the published price of that day (`backend/price.json`, both prices with their dates and source). A choice by hand makes no call and says Free; Settings keeps the session's total.
+- "Why Jev?" shows the same sentence through the same code twice: from what code alone finds in the words (`backend/words_only.py`: names of animals, colours, materials, sizes, numbers and parts; a plain default for every question no word answers) and from Jev's saved answers. No call. When both look alike it says so. `words_only.py` makes no creature. Only for creatures that kept their answers.
 
 ## Where I left the order of the plan
 

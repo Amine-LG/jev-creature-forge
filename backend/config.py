@@ -7,5 +7,5 @@ DATA = Path(os.environ.get("FORGE_DATA_DIR", str(ROOT / "artifacts"))).expanduse
 ARTIFACTS = DATA / "runs"
 LEDGER = DATA / "budget.sqlite3"
 MODEL = "jev-1.16.0"
-PASS_ID = "2026-12-23"          # a new limit needs a new name: the ledger keeps every limit it was started with
-PASS_SOFT_CAP = 7000
+PASS_ID = "2026-12-23-night"         # a new limit needs a new name: the ledger keeps every limit it was started with
+PASS_SOFT_CAP = 15000

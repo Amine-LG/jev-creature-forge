@@ -7,6 +7,7 @@
 //   forPart(rows, part)       → the rows that made this part, the most telling first
 //   facts({ model, calls, ms, cost }, rows) → 'Jev 1 · 5 calls · 41 decisions · 3.2 s · $0.004'; what is not known is left out
 //   settled(changes, parts)   → the parts an edit left alone
+import { money } from '../money.js';
 import { KIND, plainly } from '../tree/read.js';
 export const LEVELS = [['asked', 'What you asked for', 'Your words, read closely.'], ['about', 'What it is about', 'Before any shape: what it is for, and how it should feel.'], ['lives', 'How it lives', 'How it stands, moves and senses. Then the body that can do that.'], ['parts', 'Its parts', 'First the job of each part. Then the shape that does this job best.'], ['surface', 'Skin and character', 'What covers it, and what it is like to meet.'], ['second_look', 'A second look', 'Does it all belong together? The weakest part may change once.']];
 const NAMED = { 1: 'asked', 2: 'lives', 3: 'parts', 4: 'surface', 5: 'second_look', request: 'asked', intent: 'asked', essence: 'about', words: 'asked', body: 'lives', regions: 'parts', region: 'parts', person: 'surface', check: 'second_look', coherence: 'second_look' };
@@ -52,7 +53,7 @@ export function summary(rows, words = '') {
 
 export const forPart = (rows, part) => rows.filter(r => r.part === part || r.region === part).sort((a, b) => (b.source === 'jev') - (a.source === 'jev') || LEVELS.findIndex(l => l[0] === b.level) - LEVELS.findIndex(l => l[0] === a.level));
 export function facts({ model, calls, ms, cost } = {}, rows = []) {
-  const n = rows.filter(r => r.source === 'jev').length, money = c => c < .001 ? 'under\u00a0$0.001' : c < .1 ? `$${c.toFixed(3)}` : `$${c.toFixed(2)}`;
+  const n = rows.filter(r => r.source === 'jev').length;
   return [model && String(model).replace(/^jev-?/i, 'Jev ').replace(/^Jev $/, 'Jev'), calls > 0 && `${calls} ${calls === 1 ? 'call' : 'calls'}`, n && `${n} ${n === 1 ? 'decision' : 'decisions'} by Jev`, ms > 0 && `${(ms / 1000).toFixed(1)} s`, Number.isFinite(cost) && cost > 0 && money(cost)].filter(Boolean).join(' · ');
 }
 export const settled = (changes = [], parts = []) => { const touched = new Set(changes.flatMap(c => c.part ? [c.part] : [])); return parts.filter(p => !touched.has(p)); };

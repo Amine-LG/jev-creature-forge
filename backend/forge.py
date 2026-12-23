@@ -8,19 +8,17 @@ from typing import AsyncIterator
 
 from jev_lab.core import BudgetLedger, JevRequestError, SemanticEngine, utc_now
 
-from . import compile, questions as Q
+from . import compile, price, questions as Q
 from .config import MODEL
 from .migrations import CURRENT_GENOME_VERSION
 from .phenotype import build as build_phenotype
 from .rules import note_flat
 from .visitors import folder, get_api_key, ledger as open_ledger
 
-INPUT_PRICE_PER_MILLION_USD = 0.042
-
 
 def public_receipt(row: dict) -> dict:
     usage = row["response"].get("usage", {})
-    estimate = (usage.get("input_tokens") or 0) * INPUT_PRICE_PER_MILLION_USD / 1_000_000
+    estimate = price.cost(row["requested_model"], usage.get("input_tokens"), row.get("timestamp"))
     return {
         "request_id": f"{row.get('spec_id', 'call')}:{row.get('timestamp', '')}",
         "request": {"state": row["state"], "questions": row["questions"],
@@ -36,6 +34,11 @@ def public_receipt(row: dict) -> dict:
         "estimated_cost_usd": estimate,
         "cache_hit": False,
     }
+
+
+def spent(receipt: dict) -> dict:
+    """What one answered call cost, told at once: a run that is stopped later has still paid it."""
+    return {"calls": 1, "cost_usd": receipt["reported_cost_usd"] if receipt["reported_cost_usd"] is not None else receipt["estimated_cost_usd"]}
 
 
 def totals(receipts: list[dict], ledger: BudgetLedger, run_id: str) -> dict:
@@ -71,7 +74,7 @@ async def generate(prompt: str, judged: dict | None = None, after: int = 0) -> A
             if row.get("status") != "ok": raise JevRequestError(row)
             receipts.append(public_receipt(row)); judged = Q.add(judged, asked, row["response"]["answers"])
             raw.append({"name": f"Round {level}", "ms": round((time.monotonic() - began) * 1000), **{k: receipts[-1].get(k) for k in ("input_tokens", "output_tokens")}, "cost_usd": receipts[-1]["reported_cost_usd"] or receipts[-1]["estimated_cost_usd"], "request": request, "response": row["response"]["answers"]})
-            items = compile.rows(judged, level); note_flat(folder(run_id).parent, items); tree_rows.append({"level": level, "title": Q.TITLES[level], "items": items}); yield {"type": "decisions", **tree_rows[-1]}
+            items = compile.rows(judged, level); note_flat(folder(run_id).parent, items); tree_rows.append({"level": level, "title": Q.TITLES[level], "items": items}); yield {"type": "decisions", **tree_rows[-1], "spent": spent(receipts[-1])}
             if level == 1: yield {"type": "stage", "stage": "choosing"}
         made = compile.compile(judged); genome = made["genome"]; genome["card"] = card_of(judged); rows, decisions = made["rows"], made["decisions"]; phenotype = build_phenotype(genome, decisions)
         tree_rows = [{"level": level, "title": Q.TITLES[level], "items": [r for r in rows if r["level"] == level]} for level in Q.ROUNDS if any(r["level"] == level for r in rows)]
