@@ -13,6 +13,7 @@
 //        onOpen(c): c = { id, version, prompt, words, name, genome, decisions, landed, tree, change, facts, phenotype, thumb, ready }. Put c.prompt into the input, build it, then at(c).
 //   catalogue()                                → the ready-made creatures: [{ id, file, shelf, prompt, edits, name, picture }]; loadReady(c) fetches one of them, frozen, when it is opened
 //   forCatalogue({ prompt, name, genome, decisions, landed, tree, facts, picture })      downloads one file for scripts/add-to-catalogue.
+import { file as ours } from '../files.js';
 import { CATALOGUE, LIBRARY, LIMITS, fresh, picture as safe, plain, read, tree as safeTree, change as safeChange, facts as safeFacts } from './clean.js';
 import { Store } from './store.js';
 import { thumb, quiet } from './thumb.js';
@@ -60,8 +61,8 @@ export async function versions() {
 }
 export function back() { const b = here?.before; if (!b) return null; here = b; store.stand(b.id, b.version).then(tell); return { id: b.id, version: b.version }; }
 let ready = null;
-export function catalogue() { return ready ??= fetch('/static/gallery/index.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(l => l.map(c => ({ ...c, ready: true }))).catch(() => { ready = null; return []; }); }
-export async function loadReady(c) { const r = await fetch(`/static/gallery/${c.file}`).catch(() => { throw new Error('The app cannot reach its server right now.'); }); if (!r.ok) throw new Error('This creature could not be loaded.'); const d = await r.json(); return { ...d, id: c.id, version: null, name: d.name || c.name, prompt: d.prompt || c.prompt, words: d.prompt || c.prompt, decisions: d.decisions || [], landed: d.landed || [], tree: d.tree || [], picture: c.picture, thumb: '', ready: true }; }
+export function catalogue() { return ready ??= fetch(ours('gallery/index.json')).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(l => l.map(c => ({ ...c, picture: ours(c.picture.replace('/static/', '')), ready: true }))).catch(() => { ready = null; return []; }); }
+export async function loadReady(c) { const r = await fetch(ours(`gallery/${c.file}`)).catch(() => { throw new Error('The app cannot reach its server right now.'); }); if (!r.ok) throw new Error('This creature could not be loaded.'); const d = await r.json(); return { ...d, id: c.id, version: null, name: d.name || c.name, prompt: d.prompt || c.prompt, words: d.prompt || c.prompt, decisions: d.decisions || [], landed: d.landed || [], tree: d.tree || [], picture: c.picture, thumb: '', ready: true }; }
 
 export function save(name, blob) { const url = URL.createObjectURL(blob), a = Object.assign(document.createElement('a'), { href: url, download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(url), 20000); }
 const file = t => String(t || 'creature').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'creature';

@@ -1,0 +1,22 @@
+/* Only the hosted site loads this (ui/hosted.js). */
+.site-note { grid-column: 1 / -1; grid-row: 6; order: 1; justify-self: center; max-width: 100%; margin: 0; padding: 7px 8px 2px; font-size: 14px; font-weight: 500; line-height: 1.35; text-align: center; color: var(--soft); text-wrap: pretty; }
+.site-note strong { color: var(--text); font-weight: 750; }
+.site-note button { min-width: 44px; padding: 11px 8px; margin: -11px -2px; font-weight: 700; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+[data-calm] .site-note { display: none; }
+.site-panel { grid-area: 2 / 1 / 3 / 3; align-self: end; justify-self: center; position: relative; z-index: 3; width: min(520px, 100%); margin-bottom: 12px; padding: 16px 18px; border-radius: 24px; background: var(--paper); color: var(--ink); box-shadow: var(--lift); }
+.site-panel h2 { margin-bottom: 4px; } .site-panel :focus-visible { outline-color: var(--ink); }
+.site-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.site-acts > * { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 15px; background: var(--sunk); color: var(--ink); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.site-acts > :first-child { background: var(--ink); color: var(--spark); } .site-acts .site-close { margin-left: auto; background: none; text-decoration: underline; text-underline-offset: 3px; }
+[data-view="busy"] .site-panel, [data-tree] .site-panel, [data-keyboard] .site-panel, [data-asking] .site-panel { display: none; }
+#site-more .back { padding-inline: 14px; }
+.site-check { position: fixed; z-index: 10; left: 50%; top: 50%; translate: -50% -50%; width: min(340px, 100vw - 24px); pointer-events: none; }
+.site-check p { display: none; margin: 0 0 10px; }
+.site-check[data-asking] { pointer-events: auto; padding: 16px 16px 18px; border-radius: 22px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 100vmax rgb(0 0 0 / .45), var(--lift); }
+.site-check[data-asking] p { display: block; }
+@media (max-width: 899px) and (not ((max-height: 520px) and (min-aspect-ratio: 7/5))) { .site-panel { grid-area: 3 / 1; margin-bottom: 10px; } .site-note { font-size: 13px; padding: 6px 2px 0; } }
+@media (max-height: 520px) and (min-aspect-ratio: 7/5) { .site-panel { grid-area: 1 / 1 / 4 / 2; margin-bottom: 4px; } .site-note { font-size: 12px; padding-top: 4px; } }
+/* The notice takes three lines there: one idea less, so that the ideas do not reach the ready-made creatures. */
+@media (max-width: 899px) and (not ((max-height: 520px) and (min-aspect-ratio: 7/5))) and (max-height: 740px) { .ideas button:nth-child(3) { display: none; } }
+/* Sideways with nothing here yet, the dock takes the whole bottom row: what is said stands above it, not under it. */
+@media (max-height: 520px) and (min-aspect-ratio: 7/5) { [data-view="empty"] .progress[data-kind] { grid-area: 2 / 1 / 3 / 3; } [data-view="empty"] .site-panel { grid-area: 1 / 1 / 3 / 3; } }

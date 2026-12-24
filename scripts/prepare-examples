@@ -1,0 +1,7 @@
+#!/bin/sh
+# Asks Jev once for each example sentence the hosted page offers, so that later they are free. Run it on the server.
+#   ./scripts/prepare-examples          what is new and the most it can cost; asks Jev nothing
+#   ./scripts/prepare-examples --yes    makes them
+# In the container, which has no scripts folder:  python -m backend.saved prepare [--yes]
+cd "$(dirname "$0")/.." || exit 1; py=.venv/bin/python; [ -x "$py" ] || py=python3
+exec "$py" -m backend.saved prepare "$@"

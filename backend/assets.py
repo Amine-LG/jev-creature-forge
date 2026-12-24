@@ -1,18 +1,23 @@
-"""The files of the page: compressed once, kept in memory, and asked again only when they have changed."""
+"""The files of the page: compressed once, kept in memory, and asked again only when they have changed.
+
+On a public site every state of the files has an address of its own, /static/v-<sum of all files>/…, and the page names only that one. What a browser or
+Cloudflare keeps can then never be taken for a file of another version. Files of a version that is gone are refused, not replaced by newer ones."""
 from __future__ import annotations
 
 import gzip
+import hashlib
 import os
 import zlib
 from pathlib import Path
 
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import Headers, MutableHeaders
-from starlette.responses import Response
+from starlette.responses import JSONResponse, Response
 from starlette.staticfiles import StaticFiles
 
 SMALLER = {".js", ".css", ".html", ".json", ".svg", ".glb", ".bin", ".wasm", ".txt"}      # pictures, sound and fonts are compressed already
-HEAVY = ("assets3d/", "fonts/", "pictures/")                    # changes with a release only
+OUTSIDE = {"ui/preview.jpg"}                                    # asked for by other sites that show a link to this one: its address stays the same
+UPDATED = "Creature Forge was just updated. Reload the page to go on. Your creatures are kept."
 LIMIT = 64 * 1024 * 1024
 _packed: dict[str, tuple[str, bytes]] = {}
 
@@ -49,12 +54,24 @@ class Smaller:
         await self.app(scope, receive, smaller)
 
 
+def state_of(folder: Path) -> str:
+    """One name for all files as they are now. Another byte in one of them, another name."""
+    whole = hashlib.sha256()
+    for f in sorted(p for p in folder.rglob("*") if p.is_file()): whole.update(f"{f.relative_to(folder).as_posix()}\0{f.stat().st_size}\0".encode()); whole.update(f.read_bytes())
+    return f"v-{whole.hexdigest()[:12]}"
+
+
 class Assets(StaticFiles):
-    def __init__(self, *, long: bool = False, **rest): super().__init__(**rest); self.long = long
+    def __init__(self, *, public: bool = False, **rest): super().__init__(**rest); self.state = state_of(Path(rest["directory"])) if public else ""
 
     async def get_response(self, path: str, scope):
+        keep = "no-cache"
+        if self.state:
+            state, _, inside = path.replace(os.sep, "/").partition("/")
+            if state == self.state and inside != "index.html": path, keep = inside, "public, max-age=31536000, immutable"
+            elif path.replace(os.sep, "/") in OUTSIDE: keep = "public, max-age=86400"
+            else: return JSONResponse({"detail": UPDATED, "code": "updated"}, status_code=410, headers={"Cache-Control": "no-store"})
         reply = await super().get_response(path, scope); file = getattr(reply, "path", None); asked = Headers(scope=scope)
-        keep = "public, max-age=604800" if self.long and path.replace(os.sep, "/").startswith(HEAVY) else "no-cache"
         if file and reply.status_code == 200 and Path(file).suffix in SMALLER and "gzip" in asked.get("accept-encoding", "") and "range" not in asked:
             seen = os.stat(file); stamp = f'"{seen.st_mtime_ns:x}-{seen.st_size:x}-g"'; heads = {"ETag": stamp, "Cache-Control": keep, "Vary": "Accept-Encoding"}
             if stamp in asked.get("if-none-match", ""): return Response(status_code=304, headers=heads)

@@ -149,6 +149,7 @@ class SemanticEngine:
         self.output, self.secret = Path(output), api_key
         self.output.mkdir(parents=True, exist_ok=True)
         self.lock = asyncio.Semaphore(concurrency)
+        self.late = set()                                        # calls whose visitor left before the answer: they still get their price
         self.last_dispatch = 0.0
         logging.getLogger("typesafe_sdk").disabled = True
         self.client = AsyncTypeSafeClient(api_key=api_key, base_url="https://api.typesafe.ai",
@@ -167,14 +168,20 @@ class SemanticEngine:
         row = {"spec_id": spec["id"], "group": spec["group"], "state": described,
                "questions": spec["questions"], "requested_model": model, "provider_route": "typesafe-direct",
                "cache_hit": False, "timestamp": utc_now()}
+        # A ledger that counts money can also bring answers it was given before, and wants to know each price.
+        recall, settle = getattr(self.ledger, "recall", None), getattr(self.ledger, "settle", None)
+        if recall and not images and (kept := recall(spec["state"], spec["questions"], model)):
+            return {**row, "status": "ok", "response": kept, "cache_hit": True, "attempt": 0, "latency_ms": 0}
         for attempt in range(2):
             async with self.lock:
                 await asyncio.sleep(max(0, .125-(time.perf_counter()-self.last_dispatch)))
-                self.ledger.reserve(self.run_id, self.cap)
+                ticket = self.ledger.reserve(self.run_id, self.cap)
                 self.last_dispatch = start = time.perf_counter()
                 try:
-                    response = await self.client.system_one(payload, questions, model=model, **extra)
+                    call = self.client.system_one(payload, questions, model=model, **extra)
+                    response = await (self.to_the_end(call, ticket) if settle else call)
                     raw = response.raw_http_response.json()
+                    if settle: settle(ticket, (raw.get("usage") or {}).get("input_tokens"))
                     row.update(status="ok", response=raw, sdk_response=response.model_dump(mode="json"))
                     if raw.get("model") != model or set(raw.get("answers", {})) != set(questions):
                         raise ValueError("Returned model/question set does not match the request")
@@ -182,6 +189,7 @@ class SemanticEngine:
                     status = getattr(error, "status", None)
                     row.update(status="error", error_type=type(error).__name__, http_status=status,
                                error=str(error), error_body=getattr(error, "body", None))
+                    if settle: self.ledger.failed(ticket)
                     delay = retry_delay(getattr(error, "headers", {}) or {})
                     retry = attempt == 0 and status in {408,429,500,502,503,504} and delay <= 30
                 else:
@@ -190,10 +198,22 @@ class SemanticEngine:
                 with (self.output / "results.jsonl").open("a", encoding="utf-8") as stream:
                     stream.write(json.dumps(redact(row, self.secret), ensure_ascii=False, allow_nan=False)+"\n")
                 if not retry:
+                    if recall and row["status"] == "ok" and not images: self.ledger.remember(spec["state"], spec["questions"], model, row["response"])
                     return row
             await asyncio.sleep(delay)
             for key in ("error_type", "http_status", "error", "error_body"):
                 row.pop(key, None)
 
+    async def to_the_end(self, call, ticket):
+        """Jev is paid for a question once it is sent, so its price is waited for, also when nobody waits for the answer."""
+        call = asyncio.ensure_future(call)
+        try: return await asyncio.shield(call)
+        except asyncio.CancelledError:
+            async def price():
+                try: self.ledger.settle(ticket, ((await call).raw_http_response.json().get("usage") or {}).get("input_tokens"))
+                except Exception: pass                           # no price: the highest one stays written down
+            self.late.add(asyncio.ensure_future(price())); raise
+
     async def close(self):
+        if self.late: await asyncio.wait(self.late, timeout=26)
         await self.client.aclose()

@@ -10,7 +10,8 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def creature(name: str) -> tuple[dict, list]:
-    c = json.loads(next(FIXTURES.glob(f"*/{name}.json")).read_text(encoding="utf-8"))
+    # The same name can be in two folders, and every disk lists them in its own order: the saved creature is the one with a genome.
+    c = next(c for f in sorted(FIXTURES.glob(f"*/{name}.json")) if "genome" in (c := json.loads(f.read_text(encoding="utf-8"))))
     return c["genome"], [d for d in c.get("decisions") or c.get("history") or [] if d.get("gene") in GENES]
 
 

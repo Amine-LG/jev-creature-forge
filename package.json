@@ -15,7 +15,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test tests/transport.test.mjs tests/genome.test.mjs tests/scopes.test.mjs tests/readme.test.mjs tests/export.test.mjs tests/glb.test.mjs tests/credits.test.mjs tests/motion.test.mjs tests/score.test.mjs tests/dance.test.mjs tests/auto.test.mjs tests/modules.test.mjs tests/clothes.test.mjs tests/hard.test.mjs tests/words.test.mjs tests/input.test.mjs tests/prefs.test.mjs tests/accent.test.mjs tests/wings.test.mjs tests/library.test.mjs tests/high.test.mjs tests/frame.test.mjs tests/switch.test.mjs tests/joins.test.mjs tests/outfits.test.mjs tests/catalogue.test.mjs",
+    "test": "node --test tests/transport.test.mjs tests/hosted-page.test.mjs tests/genome.test.mjs tests/scopes.test.mjs tests/readme.test.mjs tests/export.test.mjs tests/glb.test.mjs tests/credits.test.mjs tests/motion.test.mjs tests/score.test.mjs tests/dance.test.mjs tests/auto.test.mjs tests/modules.test.mjs tests/clothes.test.mjs tests/hard.test.mjs tests/words.test.mjs tests/input.test.mjs tests/prefs.test.mjs tests/accent.test.mjs tests/wings.test.mjs tests/library.test.mjs tests/high.test.mjs tests/frame.test.mjs tests/switch.test.mjs tests/joins.test.mjs tests/outfits.test.mjs tests/catalogue.test.mjs",
     "test:matrix": "node tests/gallery/matrix.mjs",
     "test:dance": "DANCE_FULL=1 node --test tests/dance.test.mjs",
     "test:page": "node tests/page.test.mjs",
@@ -25,6 +25,7 @@
     "test:phone": "node tests/phone-browser.mjs",
     "test:outfits": "node --test-timeout=7200000 tests/outfits.test.mjs --all",
     "test:build": "node tests/build-browser.mjs",
+    "test:hosted": "node tests/hosted-browser.mjs && node tests/hosted-site.mjs && node tests/update-browser.mjs",
     "test:catalogue": "node tests/catalogue-browser.mjs"
   },
   "devDependencies": {

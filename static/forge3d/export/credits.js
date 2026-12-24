@@ -2,7 +2,7 @@
 // forgotten when it takes one by itself, such as the arms of an octopus. The parts the plan names are read as well.
 // Horns, antlers, wings and clothes are drawn by our own code (skin/extras.js).
 import { about as app } from '../../about.js';
-const LIST = '/static/assets3d/credits.json';
+const LIST = new URL('../../assets3d/credits.json', import.meta.url);
 let list; export const loadCredits = () => list ??= fetch(LIST).then(r => { if (!r.ok) throw new Error('The list of credits is missing'); return r.json(); }).catch(e => { list = null; throw e; });
 
 export function usedParts(ph, used = []) {

@@ -1,6 +1,6 @@
 # Security policy
 
-Creature Forge normally runs on your own computer and listens only on `127.0.0.1:8050`. It also has a public mode, which is off unless you switch it on. Nobody outside this project has reviewed that mode yet.
+Creature Forge normally runs on your own computer and listens only on `127.0.0.1:8050`. It also has a public mode, which is off unless you switch it on. Nobody outside this project has reviewed that mode yet. Hosted mode builds on it.
 
 ## Reporting a problem
 
@@ -29,5 +29,16 @@ The app keeps what it needs to explain and count its work in `artifacts` (or `FO
 - When something breaks, the log gets the kind of error and the place in the code. It never gets the words of the error, because these can quote a visitor.
 - A visitor's words and questions go to TypeSafe with the visitor's own key.
 - A shared key with a daily limit is prepared and switched off (`FORGE_SHARED_PER_DAY`). To count, the server then writes down how many creatures each visitor made that day, under a scrambled form of their network address that nobody can turn back after a restart. The counts of earlier days are deleted at the next use.
+
+## Hosted mode
+
+`FORGE_HOSTED=1` is public mode paid by the owner of the site ([docs/setup.md](docs/setup.md#one-key-for-everybody-hosted-mode)).
+
+- A key sent by a visitor is refused and never read further.
+- Before each single question, the highest price it can have is written to disk. Only if that still fits the limits is Jev asked. The real price takes its place when the answer comes. After a crash, a timeout or a lost answer the highest price stays. `tests/test_money.py` and `tests/test_hosted.py` prove it with many visitors at once and a server killed in the middle.
+- It trusts two things: that only this site uses the key, and that TypeSafe bills what it reports. Set a limit at TypeSafe as well, and never bring back an old copy of the ledger.
+- One signed cookie holds a random number and the time of the robot check. It is set when a visitor first types a creature, not before. Addresses are kept only scrambled, and those older than two days are deleted at the next creation.
+- Answers of Jev are kept so that the same sentence costs nothing twice: numbers only, found again only by somebody who types the same sentence. No sentence is written down.
+- Plainly hateful or sexual sentences are refused by a short list of words. No such list is complete, and no visitor ever sees what another one made.
 
 You still have to bring HTTPS, a proxy in front, and an eye on how it runs. Your proxy may keep a log of its own, with network addresses. There are no accounts, and against a flood of requests there is only a limit on how many creatures are made at once.

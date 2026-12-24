@@ -7,6 +7,7 @@ export async function responseError(response) {
     : `Request failed (${response.status}). Check the local server and try again.`;
   const error = new Error(message);
   error.status = response.status;
+  if (body?.code) Object.assign(error, { code: body.code, back_at: body.back_at, wait: body.wait });
   return error;
 }
 
@@ -22,6 +23,7 @@ export async function readEvents(response, onEvent) {
     if (event.type === 'error') {
       const error = new Error(event.message || 'The forge operation failed.');
       error.code = event.code;
+      error.back_at = event.back_at;
       throw error;
     }
     terminal ||= event.type === 'done' || event.type === 'rejected';

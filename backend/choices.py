@@ -6,10 +6,15 @@ not offered. So a new entry or a new animal shows up by itself. First come the a
 """
 from __future__ import annotations
 
+import json
+import os
+import pickle
 import re
+from collections import OrderedDict
 from functools import lru_cache
-from hashlib import sha1
+from hashlib import sha1, sha256
 from pathlib import Path
+from threading import Lock, local
 
 from .clothes import what_it_is
 from .hair import SHADES, human_head, styles as hair_styles
@@ -37,13 +42,13 @@ BACKWARDS = {"back": "Spines, sail and growth", "shell": "Shell, hump and plates
 
 
 @lru_cache(maxsize=20000)
-def _hash(path: Path, stamp: tuple) -> str: return sha1(path.read_bytes()).hexdigest()[:8]
+def _hash(path: str, stamp: tuple) -> str: return sha1(Path(path).read_bytes()).hexdigest()[:8]
 
 
 def pic(part: str, key: str) -> str | None:
     """Where the picture of this part and id is, from static/parts, with a hash of the picture so that an old one is never shown."""
-    path = SHOTS / part / f"{key}.webp"
-    try: st = path.stat()
+    path = f"{SHOTS}/{part}/{key}.webp"
+    try: st = os.stat(path)
     except FileNotFoundError: return None
     return f"{part}/{key}.webp?v={_hash(path, (st.st_mtime_ns, st.st_size))}"
 
@@ -89,10 +94,22 @@ def word(key: str) -> str:
 def title(ph: dict, part: str) -> str: return part if part != "coat" else ph["cover"] if ph["cover"] in {"fur", "feathers", "scales"} else "skin"
 
 
+_now = local()                                                  # the creatures already packed for the panel this thread is working on
+
+
+def frozen(ph: dict) -> bytes | None:
+    """This creature packed once, for all the orders that are tried on it. Only while a panel is made: nothing here changes a creature
+    after it was tried."""
+    memo = getattr(_now, "memo", None)
+    if memo is None: return None
+    if id(ph) not in memo: memo[id(ph)] = ph, R.dumps(ph)          # the creature is held too, so that its number is not given away
+    return memo[id(ph)][1]
+
+
 def attempt(ph: dict, order: dict) -> tuple[dict | None, dict]:
     """The creature with this order carried out, or None, and what revise.py says about it."""
     report: list = []
-    try: after = R.revise(ph, [order], report)
+    try: after = R.revise(ph, [order], report, frozen(ph))
     except (LookupError, TypeError, ValueError): return None, {"done": False, "note": ""}            # not offered: a choice must never break the creature
     row = report[0] if report else {"done": False, "note": ""}
     return (after if row["done"] else None), row
@@ -100,7 +117,7 @@ def attempt(ph: dict, order: dict) -> tuple[dict | None, dict]:
 
 def lends(source: str, part: str, note: str) -> bool:
     """Whether this animal has such a part itself. The wings of a cat are not a kind of wing, nor the legs of a cobra a kind of leg."""
-    return " has no " not in note and (part == "wings" or all(R.there(x, part) for x in (R.donor(source), *([R.born(source)] if source in library() and part in {"legs", "feet"} else []))))
+    return " has no " not in note and (part == "wings" or all(R.there(x, part) for x in (R.donor(source) if source in {HUMAN, "woman"} else R._donor(source), *([R._born(source, None, ())] if source in library() and part in {"legs", "feet"} else []))))      # only looked at, so the cached ones need no copy
 
 
 def already(row: dict) -> bool: return not row["done"] and str(row.get("note") or "").startswith("It already")
@@ -291,12 +308,12 @@ def counts(part: str, ph: dict) -> dict | None:
     return {"now": now, "fits": fits} if len(fits) > 1 else None
 
 
-def sizes(part: str, genome: dict, decisions: list[dict]) -> list[dict]:
+def sizes(part: str, genome: dict, decisions: list[dict], ph: dict | None = None) -> list[dict]:
     """Sliders. The middle is the size the creature was born with, so the same step always means the same size."""
     out = []; edits = genome.get("edits") or []
     for key, title in SIZES.get(part, ((part, "Length" if part in LONG else "Size"),)):
         if key not in R.SCALES: continue
-        rest = [o for o in edits if not (o["do"] == "scale" and o.get("part") == key)]; base = build({**genome, "edits": rest}, decisions); steps, before = [], None
+        rest = [o for o in edits if not (o["do"] == "scale" and o.get("part") == key)]; base = ph if ph and rest == edits else build({**genome, "edits": rest}, decisions); steps, before = [], None
         for by, word in STEPS:
             order = {"do": "scale", "part": key, "by": by}; after = base if by == 1 else attempt(base, order)[0]
             if after is None: continue
@@ -369,14 +386,43 @@ def clothing(part: str, ph: dict, lib: dict) -> dict:
     return {"clothes": rows, "stuffs": stuffs, "dyes": [{"id": c, "name": word(c), "hex": "#" + h, "now": False, "order": marked({"do": "paint", "part": "clothes", "value": c})} for c, h in COLORS.items()] if had else []}
 
 
+# Whole answers, kept in memory only, never on disk and never in a log. Pickled, so every caller gets an object of its own.
+CACHE_BYTES = 32 * 1024 * 1024
+_answers: OrderedDict[bytes, bytes] = OrderedDict()
+_held, _lock = 0, Lock()
+
+
 def choices(part: str, genome: dict, decisions: list[dict] | None, phenotype: dict | None = None, lib: dict | None = None) -> dict:
+    """`everything`, remembered for the same part, genome and history. With a creature or a library of the caller's own, nothing is remembered."""
+    global _held
+    if phenotype is not None or lib is not None: return everything(part, genome, decisions, phenotype, lib)
+    key = sha256(json.dumps([part, genome, decisions or []]).encode()).digest()          # keys stay in their order: it can decide a tie
+    with _lock:
+        kept = _answers.get(key)
+        if kept is not None: _answers.move_to_end(key)
+    if kept is not None: return pickle.loads(kept)
+    out = everything(part, genome, decisions); kept = pickle.dumps(out, -1); size = len(key) + len(kept)
+    with _lock:
+        if key not in _answers and size <= CACHE_BYTES:
+            _answers[key] = kept; _held += size
+            while _held > CACHE_BYTES: old, gone = _answers.popitem(last=False); _held -= len(old) + len(gone)
+    return out
+
+
+def everything(part: str, genome: dict, decisions: list[dict] | None, phenotype: dict | None = None, lib: dict | None = None) -> dict:
+    _now.memo = {}
+    try: return panel(part, genome, decisions, phenotype, lib)
+    finally: _now.memo = None
+
+
+def panel(part: str, genome: dict, decisions: list[dict] | None, phenotype: dict | None, lib: dict | None) -> dict:
     """All a visitor can do to this part without asking anybody. `reset` names the edits to leave out."""
     decisions = decisions or []; ph = phenotype or build(genome, decisions); gone = {"do": part, "on": False}; made, grows = stuffs(part, genome, decisions, ph)
     mark = {k: v for k, v in marked({"do": "tail"}).items() if k != "do"}
     here = lambda p: p == "back" or R.there(ph, p)                     # every body has a back
     off = bare_back(ph) if part == "back" else [marked(gone)] if R.there(ph, part) and part in R.DO and attempt(ph, gone)[0] else []
     return {"part": part, "name": title(ph, part), "mark": mark, "there": here(part), "parts": [{"part": p, "name": title(ph, p), "there": here(p)} for p in R.PARTS],
-            "shapes": shapes(part, genome, decisions, ph, lib), "sizes": sizes(part, genome, decisions) if R.there(ph, part) else [], "colours": colours(part, genome, decisions, ph), "materials": made, "coverings": grows, "count": counts(part, ph),
+            "shapes": shapes(part, genome, decisions, ph, lib), "sizes": sizes(part, genome, decisions, None if phenotype else ph) if R.there(ph, part) else [], "colours": colours(part, genome, decisions, ph), "materials": made, "coverings": grows, "count": counts(part, ph),
             "remove": off or None, "reset": orders_of(genome, part), **things(part, ph, lib)}
 
 

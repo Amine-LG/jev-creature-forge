@@ -6,7 +6,6 @@ then Jev's answers; then rules and defaults written here. Every visible choice r
 """
 from __future__ import annotations
 
-from copy import deepcopy
 
 from .bodies import built
 from .bodyplan import BOOKS, WORDS_ORIGIN, Answers, clamp, design, interpolate, lead
@@ -15,7 +14,7 @@ from .clothes import dressed, stand_out, wear
 from .card import dance, manner, ratings
 from .crosses import body as anatomy
 from .plainly import spoken_plainly
-from .revise import BROAD, PARTS, count, paint as repaint, person, spoken as called_colour, MADE, MATERIAL_TONE, SETTING, SETTINGS, Cannot, called, dress, look, made_of, over, revise, say, skins, spoken, there, tint
+from .revise import BROAD, PARTS, copied, count, paint as repaint, person, spoken as called_colour, MADE, MATERIAL_TONE, SETTING, SETTINGS, Cannot, called, dress, look, made_of, over, revise, say, skins, spoken, there, tint
 from .schemes import edge
 from .special import both_show, born, mirror
 from .species import NONE, blend_weights, library
@@ -229,7 +228,7 @@ def imagined_coat(a: Answers) -> dict:
 
 def build(genome: dict, decisions: list[dict] | None = None, report: list | None = None) -> dict:
     """The complete, deterministic description the renderer draws: the described creature, then every edit in order."""
-    ph = described(genome, decisions); ph["height_m"] = genome.get("metres") or ph["height_m"]; ph = revise(ph, genome.get("built")); first = stand_out(deepcopy(ph), named({**genome, "edits": []})) if genome.get("edits") else None; ph = revise(ph, genome.get("edits"), report); stand_out(ph, named(genome), first); readable(ph); a = Answers(genome, decisions); body = lead(a, "species_like") if a["concept_type"] in {"ordinary", "modified"} else None
+    ph = described(genome, decisions); ph["height_m"] = genome.get("metres") or ph["height_m"]; ph = revise(ph, genome.get("built")); first = stand_out(copied(ph), named({**genome, "edits": []})) if genome.get("edits") else None; ph = revise(ph, genome.get("edits"), report); stand_out(ph, named(genome), first); readable(ph); a = Answers(genome, decisions); body = lead(a, "species_like") if a["concept_type"] in {"ordinary", "modified"} else None
     ph["manner"] = manner(a, ph, body["measures"].get("mass_kg") if body else 70 if genome.get("sources") == ["human"] else None); ph["manner"].update(dance(a, decisions)); genome.get("voice") and ph["manner"].update(voice=genome["voice"]); ph["ratings"] = ratings(genome, decisions); ph["name"] = (genome.get("card") or {}).get("name")
     return spoken_plainly(ph)
 

@@ -11,7 +11,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import about, quiet, visitors
+from . import about, door, hosted, money, quiet, visitors
 from .assets import Assets, Smaller
 from .config import ROOT, MODEL, LEDGER, PASS_ID, PASS_SOFT_CAP
 from .card import valid as valid_card
@@ -26,6 +26,7 @@ from .phenotype import alternatives, build, without_jev
 from .compile import sound
 from .words_only import versus
 from .revise import PARTS, SETTINGS, valid as valid_edits
+from .saved import tidy
 from .runtime_settings import api_key_status, clear_runtime_api_key, set_runtime_api_key
 from .schema import GENES, LIKENESS_GENE_IDS, PRESENCE_GENE_IDS
 from .errors import InvalidOperation
@@ -35,12 +36,12 @@ from jev_lab.core import BudgetExceeded, BudgetLedger, JevRequestError
 app = FastAPI(
     title=about.ABOUT["name"],
     description=f"Describe a creature. Jev, a model by TypeSafe, decides what it is; code builds it. By {about.ABOUT['author']}, {about.ABOUT['repo']}",
-    version=about.VERSION,
+    version=about.VERSION, **({"docs_url": None, "redoc_url": None, "openapi_url": None} if hosted.ON else {}),
 )
 if visitors.PUBLIC: quiet.hush(); visitors.sweep()
 app.add_middleware(Smaller)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver", *visitors.HOSTS])
-app.mount("/static", Assets(directory=ROOT / "static", long=visitors.PUBLIC), name="static")
+FILES = Assets(directory=ROOT / "static", public=visitors.PUBLIC); app.mount("/static", FILES, name="static")
 
 
 class Turns:
@@ -186,13 +187,45 @@ class LookRequest(GenomeBody):
     image: str = Field(max_length=9_000_000)
 
 
+class Closed(Exception):
+    """The hosted site says no, before anything is asked or built: a code of hosted.SAYS."""
+    def __init__(self, code: str, wait: int = 0): self.code, self.wait = code, wait; super().__init__(code)
+    def answer(self) -> JSONResponse:
+        return JSONResponse({"detail": hosted.says(self.code), "code": self.code, "back_at": money.midnight() if self.code in hosted.REFILLS else None, **({"wait": self.wait} if self.wait else {})},
+                            status_code=hosted.STATUS.get(self.code, 503), headers={**SAFE, "Cache-Control": "no-store", **({"Retry-After": str(self.wait)} if self.wait else {})})
+
+
+def at_the_door(request: Request) -> None:
+    """For every request to the hosted site, files too: no keys, nothing that is only for home, and a limit for each minute."""
+    path = request.url.path
+    if seconds := door.wait(request, "ask" if path in ASKS else "check" if path == "/api/check" else "work" if path in OPENS else "read"): raise Closed("too_fast", seconds)
+    if request.headers.get("x-jev-key"): raise Closed("own_key")
+    if path in {"/api/look", "/api/settings/api-key"}: raise Closed("not_here")
+    if request.method == "POST" and path.startswith("/api/") and request.headers.get("x-creature-files") != FILES.state: raise Closed("updated")      # a page from before the last update: its questions and our answers may not fit any more
+
+
+def typed(request: Request, *texts: str) -> "money.Purse | None":
+    """Before a sentence goes to Jev on the hosted site: a person typed it, and it is one we make. At home nothing is asked here."""
+    if not hosted.ON: return None
+    from .polite import refuses
+    if not visitors.paid_for(): raise Closed("opens_soon")
+    visitor = door.who(request)
+    if not visitor.checked: raise Closed("check_needed")
+    if refuses(*texts): raise Closed("not_allowed")
+    return money.Purse(visitor.id, visitor.address)
+
+
 DAMAGED = "This creature is damaged or too old, so it cannot be opened."
 OPENS = {"/api/phenotype", "/api/choices", "/api/versus", "/api/switch", "/api/whatif"}      # pure code: what breaks there is the creature that was sent
+ASKS = {"/api/generate", "/api/edit"}
 SAFE = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY"}
 
 
 @app.middleware("http")
 async def local_guard(request: Request, call_next):
+    if hosted.ON:
+        try: at_the_door(request)
+        except Closed as no: return no.answer()
     if request.method == "POST":
         origin = request.headers.get("origin")
         allowed_origins = {"http://127.0.0.1:8050", "http://localhost:8050", *(f"{scheme}://{h}" for h in visitors.HOSTS for scheme in ("https", "http"))}
@@ -201,7 +234,7 @@ async def local_guard(request: Request, call_next):
         if request.headers.get("x-creature-forge") != "1" or (origin and origin not in allowed_origins):
             return JSONResponse({"detail": "Local request header/origin required"}, status_code=403)
         size = request.headers.get("content-length", "")
-        if not size.isdigit() or int(size) > (9_500_000 if request.url.path == "/api/look" else 2_000_000):
+        if not size.isdigit() or int(size) > (800_000 if hosted.ON else 9_500_000 if request.url.path == "/api/look" else 2_000_000):
             return JSONResponse({"detail": "This request is too large."}, status_code=413)
     try: response = await call_next(request)
     except (OSError, sqlite3.Error): response = JSONResponse({"detail": STORAGE_ERROR}, status_code=503)
@@ -209,7 +242,9 @@ async def local_guard(request: Request, call_next):
         quiet.log.error("%s %s", request.url.path, quiet.places(error))
         response = JSONResponse({"detail": DAMAGED}, status_code=422) if request.url.path in OPENS else JSONResponse({"detail": "Something went wrong. Try again."}, status_code=500)
     response.headers.update(SAFE)
+    if hosted.ON: response.headers["Referrer-Policy"] = "strict-origin"      # the robot check has to see which site it stands on; never more than that
     if request.url.path == "/": response.headers["Cache-Control"] = "no-cache"
+    if request.url.path.startswith("/api/") or "set-cookie" in response.headers: response.headers["Cache-Control"] = "no-store"          # one visitor's answer is never kept for the next, by nobody on the way
     return response
 
 
@@ -223,7 +258,11 @@ async def invalid_request(request: Request, error: RequestValidationError):
 
 @app.get("/")
 async def index(request: Request):
-    return HTMLResponse(about.page(f"https://{visitors.HOSTS[0]}" if visitors.HOSTS else str(request.base_url).rstrip("/")), headers={"Cache-Control": "no-cache"})
+    return HTMLResponse(about.page(f"https://{visitors.HOSTS[0]}" if visitors.HOSTS else str(request.base_url).rstrip("/"), FILES.state, not hosted.ON), headers={"Cache-Control": "no-cache"})
+
+
+@app.exception_handler(Closed)
+async def closed(request: Request, no: Closed): return no.answer()
 
 
 @app.exception_handler(OSError)
@@ -235,10 +274,28 @@ async def storage_error(request: Request, error: Exception):
 @app.get("/api/info")
 async def info(request: Request, response: Response):
     response.headers["Cache-Control"] = "no-store"
+    if hosted.ON:
+        visitor = door.who(request)
+        return {"model": MODEL, "key_configured": False, "key_source": "none", "public": True,
+                "hosted": {**money.Purse(visitor.id, visitor.address).left(), **({} if visitors.paid_for() else {"why": "opens_soon", "back_at": None}), "site_key": hosted.TURNSTILE_SITE, "checked": visitor.checked, "repo": hosted.REPO, "files": FILES.state}}
     if visitors.PUBLIC:                                              # nothing about the owner's key or calls, to anybody
         return {"model": MODEL, "key_configured": False, "key_source": "none", **visitors.status(request)}
     return {"model": MODEL, **api_key_status(),
             "budget": BudgetLedger(LEDGER, pass_id=PASS_ID, pass_cap=PASS_SOFT_CAP).counts()}
+
+
+class CheckRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    token: str = Field(min_length=1, max_length=2048)
+
+
+@app.post("/api/check")
+async def person(settings: CheckRequest, request: Request, response: Response):
+    """The hosted site asks once for each visit whether somebody is a person. The cookie begins here, not before."""
+    if not hosted.ON: raise HTTPException(404)
+    if not await door.verify(settings.token, request): raise Closed("check_failed")
+    visitor = door.who(request); door.give(response, visitor, checked=True); response.headers["Cache-Control"] = "no-store"
+    return {"checked": True, "left": money.Purse(visitor.id, visitor.address).left()["left"]}
 
 
 @app.get("/api/schema")
@@ -279,7 +336,7 @@ def page_of(request: Request) -> str:
     return f"{visitors.visitor(request)} {page}" if visitors.PUBLIC else page
 
 
-async def begin(iterator, request: Request):
+async def begin(iterator, request: Request, purse: "money.Purse | None" = None):
     page = page_of(request)
     if visitors.PUBLIC and not run_lock.of(page)["lock"].locked() and (run_lock.busy() >= visitors.AT_ONCE or run_lock.busy(page.split()[0]) >= 3):
         raise HTTPException(503, "Many creatures are being made right now. Try again in a moment.")
@@ -297,7 +354,7 @@ async def begin(iterator, request: Request):
     except ValueError as error:
         lock.release(); run_lock.tidy(page)
         raise HTTPException(503, str(error)) from None
-    stop = running["stop"] = asyncio.Event(); run_id = None
+    stop = running["stop"] = asyncio.Event(); run_id, done = None, False
     line = lambda event: json.dumps(event, ensure_ascii=False, allow_nan=False) + "\n"
 
     async def clean_up(step):
@@ -306,14 +363,15 @@ async def begin(iterator, request: Request):
             if step and not step.done(): step.cancel()
             if step: await asyncio.gather(step, return_exceptions=True)
             await iterator.aclose()
+            if purse and run_id and not done: purse.excuse(run_id)
         finally:
             if running["stop"] is stop: running["stop"] = None
             visitors.forget(run_id)
             lock.release(); run_lock.tidy(page)
 
     async def events():
-        nonlocal run_id
-        visitors.use(key, shared); step, halt = None, asyncio.ensure_future(stop.wait())
+        nonlocal run_id, done
+        visitors.use(key, shared, purse); step, halt = None, asyncio.ensure_future(stop.wait())
         try:
             while True:
                 step = asyncio.ensure_future(anext(iterator))
@@ -325,8 +383,12 @@ async def begin(iterator, request: Request):
                 except StopAsyncIteration:
                     return
                 run_id = event.get("run_id") or run_id
+                if purse and event["type"] == "done": done = True; event = {**event, "left": purse.left()["left"], "free": not purse.counts(run_id)["run_reserved"]}
                 yield line(event)
+        except money.Refused as no:
+            yield line({"type": "error", "message": str(no), **no.told()})
         except JevRequestError as error:
+            if purse: quiet.log.error("Jev did not answer: %s", error.code); yield line({"type": "error", "code": "jev_down", "message": hosted.says("jev_down"), "back_at": None}); return
             yield line({"type": "error", "code": error.code, "message": str(error)})
         except BudgetExceeded:
             yield line({"type": "error", "code": "budget", "message": "Jev has answered as many questions as this app allows, so I stopped here. Changing API keys will not reset it."})
@@ -343,12 +405,13 @@ async def begin(iterator, request: Request):
 
 @app.post("/api/generate")
 async def create(settings: GenerateRequest, request: Request):
-    return await begin(generate(settings.prompt.strip()), request)
+    purse = typed(request, settings.prompt); return await begin(generate(tidy(settings.prompt) if hosted.ON else settings.prompt.strip()), request, purse)
 
 
 @app.post("/api/edit")
 async def plain_edit(settings: EditRequest, request: Request):
-    return await begin(edit(settings.prompt.strip(), settings.instruction.strip(), settings.genome, settings.history, settings.part), request)
+    purse = typed(request, settings.prompt, settings.instruction)
+    return await begin(edit(settings.prompt.strip(), settings.instruction.strip(), settings.genome, settings.history, settings.part), request, purse)
 
 
 @app.post("/api/choices")
@@ -398,7 +461,8 @@ async def what_if(settings: WhatIfRequest, request: Request):
         judged = settings.genome.get("judged") or {}
         try: judged, last = back_to(judged, settings.id, settings.option)
         except KeyError: raise HTTPException(409, "Jev did not weigh that answer, so nothing can be asked from there.") from None
-        return await begin(generate(judged["description"], judged, last), request)
+        if hosted.ON and (seconds := door.wait(request, "ask")): raise Closed("too_fast", seconds)
+        purse = typed(request, str(judged["description"])); return await begin(generate(judged["description"], judged, last), request, purse)
     try:
         if settings.id.startswith("edit"): new = await asyncio.to_thread(in_an_edit, settings.genome, settings.history, settings.id, settings.option); return {**{k: v for k, v in new.items() if k != "rows"}, "tree": new["rows"]}
         new = exchanged(settings.genome, settings.id, settings.option)

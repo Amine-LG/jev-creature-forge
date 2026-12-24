@@ -6,6 +6,8 @@ Without a key the ready-made creatures work, and everything that asks Jev says t
 
 A shared key is prepared and switched off. FORGE_SHARED_PER_DAY=30 lets visitors without a key use the key of the server for
 that many creatures and edits a day in all, FORGE_SHARED_PER_VISITOR (5) for each of them.
+
+The hosted site (FORGE_HOSTED=1, hosted.py) takes no key from anybody: the site pays, and money.py keeps the limits.
 """
 from __future__ import annotations
 
@@ -21,11 +23,11 @@ from pathlib import Path
 
 from jev_lab.core import BudgetExceeded, BudgetLedger
 
-from . import config
+from . import config, hosted
 from .runtime_settings import get_api_key as own_key, normalize_api_key
 
 number = lambda name, default: max(0, int(os.environ.get(name) or default))
-PUBLIC = os.environ.get("FORGE_PUBLIC") == "1"
+PUBLIC = os.environ.get("FORGE_PUBLIC") == "1" or hosted.ON
 HOSTS = [h.strip() for h in os.environ.get("FORGE_HOSTS", "").split(",") if h.strip()]
 PER_DAY, PER_VISITOR = number("FORGE_SHARED_PER_DAY", 0), number("FORGE_SHARED_PER_VISITOR", 5)
 BEHIND_PROXY = os.environ.get("FORGE_BEHIND_PROXY") == "1"      # only then is X-Forwarded-For believed
@@ -35,12 +37,19 @@ USED_UP = "The shared key has made all its creatures for today. Add your own key
 
 _key: ContextVar[str | None] = ContextVar("visitor_key", default=None)       # of this request only
 _shared: ContextVar[bool] = ContextVar("visitor_shared", default=False)
+_purse: ContextVar[object] = ContextVar("visitor_purse", default=None)      # on the hosted site: what this visitor may spend
 _salt = secrets.token_bytes(16)                                 # new at every start, so a stored visitor can never be traced back
 
 
 def get_api_key() -> str:
     """The key for the request that is being answered. On a public site never the key of somebody else."""
     return own_key() if not PUBLIC else _key.get() or ""
+
+
+def paid_for() -> bool:
+    """Whether the hosted site has a key of its own yet."""
+    try: return bool(own_key())
+    except ValueError: return False                              # something that cannot be a key was given
 
 
 def visitor(request) -> str:
@@ -79,6 +88,9 @@ def day() -> Day: return Day(config.DATA / "shared.sqlite3")
 
 def pays(request) -> tuple[str, bool]:
     """The key for this request and whether it is the shared one. Raises ValueError with a sentence for the visitor."""
+    if hosted.ON:                                                # whatever key a visitor sends is not even read
+        if key := own_key(): return key, True
+        raise ValueError(hosted.says("jev_down"))
     if not PUBLIC:
         if key := own_key(): return key, False
         raise ValueError(NEEDS_KEY)
@@ -88,9 +100,9 @@ def pays(request) -> tuple[str, bool]:
     return own_key(), True
 
 
-def use(key: str, shared: bool) -> None:
+def use(key: str, shared: bool, purse: object = None) -> None:
     """Called inside the task that answers one request. Tasks started from there see the same key, no other task does."""
-    _key.set(key); _shared.set(shared)
+    _key.set(key); _shared.set(shared); _purse.set(purse)
 
 
 class OwnLedger:
@@ -103,6 +115,9 @@ class OwnLedger:
 
 
 def ledger():
+    if hosted.ON:
+        if purse := _purse.get(): return purse
+        raise BudgetExceeded("On the hosted site nothing reaches Jev without the money ledger")
     return OwnLedger() if PUBLIC and not _shared.get() else BudgetLedger(config.LEDGER, pass_id=config.PASS_ID, pass_cap=config.PASS_SOFT_CAP)
 
 

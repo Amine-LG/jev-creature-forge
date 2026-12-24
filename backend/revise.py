@@ -13,6 +13,7 @@ import logging
 import re
 from copy import deepcopy
 from functools import lru_cache
+from marshal import dumps, loads
 
 from .hair import NONE, grow, styles as hair_styles
 from .crosses import EARS, FLIERS, HUMAN, LEATHER, body as anatomy, family
@@ -50,6 +51,13 @@ SETTINGS = ("swamp", "desert", "forest", "snow", "water", "cave", "ruins", "volc
 
 class Cannot(Exception):
     """One plain sentence that says why nothing had to change: it is already so."""
+
+
+def copied(x):
+    """copy.deepcopy for a creature, which is plain data: the same result, shared rows stay shared, many times faster. Trying every
+    choice of a part copies the creature hundreds of times."""
+    try: return loads(dumps(x))
+    except ValueError: return deepcopy(x)                  # something in it is not plain data
 
 
 def a(word: str) -> str: return f"{'an' if word[0] in 'aeiou' else 'a'} {word}"
@@ -138,21 +146,21 @@ def shared(part: str) -> bool:
 
 def lent(part: str, source: str) -> bool:
     """Whether what this animal gives for this part is not its own shape: the kit only has one that many animals share, or it has none and a
-    plain one is made. Read from the plans and families, so the sentence that is told and the part panel say the same."""
+    plain one is made. Read from the plans and families, so the sentence that is told and the part panel say the same. Only reads, so no copies."""
     if source in {HUMAN, "woman"} or source in ALIENS or part not in {"head", "muzzle", "body", "legs", "feet", "arms", "tail", "ears"}: return False
     kind = family(source); borrowed = lambda p: shared(p) and p.split("_", 1)[1] != kind
     if part == "head":
-        p = rows_from(source, "head")[0]["part"]
+        p = _rows(source, "head")[0]["part"]
         return p == "head_dinosaur" and kind != "dinosaur" or kind in {"avian", "ratite", "penguin"} and source not in OWLS and shared(p) or borrowed(p) and p.split("_", 1)[1] not in {HUMAN, "woman"} and kind != "dinosaur"
     if part == "muzzle":                                          # a face sculpted in one piece has no mouth of its own to give away
         from .special import NOSES
-        head = donor(source)["plan"]["heads"][0]; return source not in NOSES and not head.get("beak") and head["part"] in {*WHOLE_HEADS, "head_arachnid"}
-    if part == "body": return source not in OWLS and borrowed(donor(source)["plan"]["trunk"]["part"])
+        head = _donor(source)["plan"]["heads"][0]; return source not in NOSES and not head.get("beak") and head["part"] in {*WHOLE_HEADS, "head_arachnid"}
+    if part == "body": return source not in OWLS and borrowed(_donor(source)["plan"]["trunk"]["part"])
     if part == "ears": return kind not in EARS
     if part == "tail":
-        rows = rows_from(source, "tail")
+        rows = _rows(source, "tail")
         if not rows or anatomy(source)["tail"] == "none" and shared(rows[0]["part"]): return True
-        return borrowed(rows[0]["part"]) and not (donor(source)["parts"].get("tail") or rows[0].get("fin") or anatomy(source)["tail"] in {"fish", "flukes"} or kind in {"avian", "ratite"})
+        return borrowed(rows[0]["part"]) and not (_donor(source)["parts"].get("tail") or rows[0].get("fin") or anatomy(source)["tail"] in {"fish", "flukes"} or kind in {"avian", "ratite"})
     if kind == "cephalopod": return False
     rows = rows_from(source, "legs") if part != "arms" else rows_from(source, "arms") or rows_from(source, "legs")[:1]
     if not rows: return True
@@ -169,7 +177,7 @@ def _rows(source: str, what: str) -> tuple:
 
 def rows_from(source: str, what: str) -> list[dict]:
     """The rows of a part as the lender's own plan holds them, so that a new kind of body needs no code here."""
-    return deepcopy(list(_rows("human" if source == "woman" else source, what)))
+    return copied(list(_rows("human" if source == "woman" else source, what)))
 
 
 @lru_cache(maxsize=1024)
@@ -179,12 +187,17 @@ def _native(trunk: str) -> str | None:
 
 
 def donor(source: str) -> dict:
-    """The plain animal a part is taken from, built by the same rules as every other creature."""
-    d = deepcopy(_donor("human" if source == "woman" else source))
-    if source in {HUMAN, "woman"}:
+    """The plain animal a part is taken from, built by the same rules as every other creature. A copy each time."""
+    return loads(_packed_donor("human" if source == "woman" else source, source in {HUMAN, "woman"}))
+
+
+@lru_cache(maxsize=1024)
+def _packed_donor(source: str, as_person: bool) -> bytes:
+    d = _donor(source)
+    if as_person:
         from .phenotype import human_coat, packed
-        d["coat"] = packed(human_coat())
-    return d
+        d = {**d, "coat": packed(human_coat())}
+    return dumps(d)
 
 
 @lru_cache(maxsize=1024)
@@ -202,7 +215,7 @@ def _facts(source: str, other: str | None, owners: tuple) -> dict:
 
 def facts(source: str, other: str | None = None, owners: dict | None = None) -> dict:
     """The genome of a plain animal, person or mixture: what is known about it, and nothing anybody judged."""
-    return deepcopy(_facts(source, other, tuple(sorted((owners or {}).items()))))
+    return copied(_facts(source, other, tuple(sorted((owners or {}).items()))))
 
 
 @lru_cache(maxsize=1024)
@@ -216,7 +229,7 @@ def _born(source: str, other: str | None, owners: tuple) -> dict:
 
 def born(source: str, other: str | None = None, owners: dict | None = None) -> dict:
     """A plain animal, person or mixture of two, from facts alone: nobody has judged anything about it yet."""
-    return deepcopy(_born(source, other, tuple(sorted((owners or {}).items()))))
+    return copied(_born(source, other, tuple(sorted((owners or {}).items()))))
 
 
 def person(plan: dict) -> dict | None:
@@ -508,12 +521,12 @@ def head(ph: dict, o: dict) -> tuple[str, str | None]:
     if d["parts"].get("whiskers") and not hard(ph): ph["parts"]["whiskers"] = d["parts"]["whiskers"]
     for part in MARKS:
         ph["parts"].pop(part, None)
-        if d["parts"].get(part): ph["parts"][part] = dress(ph, deepcopy(d["parts"][part]))
-    if d["parts"].get("beak"): ph["parts"]["beak"] = dress(ph, deepcopy(d["parts"]["beak"]))
+        if d["parts"].get(part): ph["parts"][part] = dress(ph, copied(d["parts"][part]))
+    if d["parts"].get("beak"): ph["parts"]["beak"] = dress(ph, copied(d["parts"]["beak"]))
     if source in ALIENS: pass
     elif ph["second"] is None:
-        coat = deepcopy(d["coat"])
-        if hard(ph): own = deepcopy(ph["coat"]); lend(ph, own, d["coat"], [r for r in own if r not in {"nose", "lid", "lip", "pad"}]); coat = own
+        coat = copied(d["coat"])
+        if hard(ph): own = copied(ph["coat"]); lend(ph, own, d["coat"], [r for r in own if r not in {"nose", "lid", "lip", "pad"}]); coat = own
         ph["second"] = {"coat": coat, "cover": ph["cover"] if hard(ph) else d["cover"], "edge": dict(SPREAD)}
     else:                                                       # two skins already: the head takes its own colours inside the nearer one
         skin = ph["second"]["coat"] if new["owner"] else ph["coat"]; bare = {"nose", "lid", "lip"} if hard(ph) else set(); lend(ph, skin, d["coat"], [r for r in HEAD if r not in bare])
@@ -552,8 +565,8 @@ def figure(ph: dict, source: str) -> tuple[str, str | None]:
     from .phenotype import human_coat, packed
     plan, build = ph["plan"], "woman" if source == "woman" else "human"; h = head_of(ph) or {"part": "head_human"}; theirs = born(source); before = measure(ph, "head"); was = person(plan)
     if was and was is plan["trunk"] and not was.get("beast"): was["part"] = was["part"].rsplit("_", 1)[0] + "_" + build; ph["why"]["body"] = []; return "A woman's body" if build == "woman" else "A man's body", None
-    skin = deepcopy(ph["second"]["coat"] if ph["second"] and h.get("owner") else ph["coat"]); cover = ph["second"]["cover"] if ph["second"] and h.get("owner") else ph["cover"]; mine = h["part"] in {"head_human", "head_woman"}
-    for k in ("trunk", "limbs"): plan[k] = deepcopy(theirs["plan"][k])
+    skin = copied(ph["second"]["coat"] if ph["second"] and h.get("owner") else ph["coat"]); cover = ph["second"]["cover"] if ph["second"] and h.get("owner") else ph["cover"]; mine = h["part"] in {"head_human", "head_woman"}
+    for k in ("trunk", "limbs"): plan[k] = copied(theirs["plan"][k])
     for k in ("ring", "rise", "stand", "tail", "tails", "relief"): plan.pop(k, None)
     plan["back"] = []; ph["parts"].pop("tail", None); ph["parts"].pop("shell", None); ph["material"] = None
     if mine: ph["second"] = None; h["owner"] = 0; h["size"] = 1.0
@@ -566,7 +579,7 @@ def figure(ph: dict, source: str) -> tuple[str, str | None]:
 def least(ph: dict, part: str, why: str) -> tuple[str, str | None]:
     """A part that cannot go becomes as small as it can be."""
     if not there(ph, part): raise Cannot(f"It has no {called_part(part)}, so there is nothing to take away.")
-    old = deepcopy(ph["plan"]); text, _ = scale(ph, {"part": part, "by": .1})
+    old = copied(ph["plan"]); text, _ = scale(ph, {"part": part, "by": .1})
     if ph["plan"] == old: raise Cannot(why.replace("I made it", "it is already"))
     return text, why
 
@@ -777,7 +790,7 @@ def neck_shape(ph: dict, kind: str) -> tuple[str, str | None]:
 def neck_coat(ph: dict, d: dict) -> None:
     """A borrowed neck wears its own animal's colours and pattern from end to end; the rest of the creature keeps its own."""
     rows = {r: list(ph["coat"][r]) for r in PAINTED["neck"]}; lend(ph, rows, d["coat"], rows); own = look(ph, "neck"); own["coat"] = rows
-    if not hard(ph) and (d["pattern"] or ph["pattern"]): own.update(pattern=d["pattern"], ink=deepcopy(d.get("ink")))
+    if not hard(ph) and (d["pattern"] or ph["pattern"]): own.update(pattern=d["pattern"], ink=copied(d.get("ink")))
 
 
 def borrow(part: str):
@@ -854,7 +867,7 @@ def fin(ph: dict, o: dict) -> tuple[str, str | None]:
     if not source:
         if fins(ph): raise Cannot("It already has fins.")
         plan["back"] = [*(plan.get("back") or []), {"kind": "sail", "from": .15, "to": .70, "size": .26}]; ph["why"]["fin"] = []; return "A fin along its back", None
-    lent = donor(source)["plan"] if source not in {HUMAN, "woman"} else {}; walks = any(l["role"] == "leg" for l in plan["limbs"]); rows = deepcopy(lent.get("fins") or []); paddles = [deepcopy(l) for l in lent.get("limbs") or [] if l["part"] == "flipper"]
+    lent = donor(source)["plan"] if source not in {HUMAN, "woman"} else {}; walks = any(l["role"] == "leg" for l in plan["limbs"]); rows = copied(lent.get("fins") or []); paddles = [copied(l) for l in lent.get("limbs") or [] if l["part"] == "flipper"]
     if walks: rows, paddles = [f for f in rows if f["kind"] not in {"pectoral", "pelvic"}] or rows, []          # legs stand where the side fins would be
     end = {k: v for k, v in (lent.get("tail") or {}).items() if k in {"fin", "fan"}}; ph["why"]["fin"] = []
     if not rows and not paddles and not end.get("fin"):
@@ -872,8 +885,8 @@ def back(ph: dict, o: dict) -> tuple[str, str | None]:
     plan = ph["plan"]; rough = [b for b in plan.get("back") or [] if b["kind"] != "sail"]
     if o.get("from"):                                                 # its colours, and whatever stands on its back: quills, a hump, plates
         text, note = borrow("back")(ph, o); d = donor(o["from"]); theirs = d["plan"].get("back") or []; shell = d["parts"].get("shell")
-        if theirs: plan["back"] = [*[b for b in sails(ph) if not any(t["kind"] == "sail" for t in theirs)], *deepcopy(theirs)]
-        if shell: ph["parts"]["shell"] = dress(ph, deepcopy(shell)); ph["why"]["shell"] = []
+        if theirs: plan["back"] = [*[b for b in sails(ph) if not any(t["kind"] == "sail" for t in theirs)], *copied(theirs)]
+        if shell: ph["parts"]["shell"] = dress(ph, copied(shell)); ph["why"]["shell"] = []
         return text, note
     if o.get("on") is False:
         if not rough: raise Cannot("Its back is already smooth.")
@@ -944,13 +957,13 @@ def follow(ph: dict) -> None:
     from .special import mirror
     mirror(ph); plan = ph["plan"]; heads = plan.get("heads") or []; many = plan.get("tails") or []
     if len(heads) > 1:
-        turn = {2: (-24, 24), 3: (0, -38, 38)}[len(heads)]; plan["heads"] = [{**deepcopy(heads[0]), "neck": {**(heads[0].get("neck") or {}), "yaw": y, "k": .92}} for y in turn]
+        turn = {2: (-24, 24), 3: (0, -38, 38)}[len(heads)]; plan["heads"] = [{**copied(heads[0]), "neck": {**(heads[0].get("neck") or {}), "yaw": y, "k": .92}} for y in turn]
     elif heads and "yaw" in (heads[0].get("neck") or {}):
         left = {k: v for k, v in heads[0].pop("neck").items() if k not in {"yaw", "k"}}
         if left: heads[0]["neck"] = left
     if not plan.get("tail"): plan.pop("tails", None)
     elif many:
-        n = len(many) + 1; spread = min(16 * (n - 1), 84); places = sorted((round(-spread + 2 * spread * i / (n - 1), 1) for i in range(n)), key=abs); rows = [{**deepcopy(plan["tail"]), "yaw": y} for y in places]; plan["tail"], plan["tails"] = rows[0], rows[1:]
+        n = len(many) + 1; spread = min(16 * (n - 1), 84); places = sorted((round(-spread + 2 * spread * i / (n - 1), 1) for i in range(n)), key=abs); rows = [{**copied(plan["tail"]), "yaw": y} for y in places]; plan["tail"], plan["tails"] = rows[0], rows[1:]
     elif "tails" in plan: plan.pop("tails"); plan["tail"].pop("yaw", None)
 
 
@@ -1338,7 +1351,7 @@ def mark(part: str):
         lent = donor(o["from"])["parts"].get(part) if o.get("from") else None
         if not lent: raise Cannot(f"{a(called(o['from'])).capitalize()} has no {name} to lend." if o.get("from") else f"I do not know which animal should lend its {name}.")
         if not ph["plan"]["heads"]: raise Cannot(f"It has no head to carry {name}.")
-        ph["parts"][part] = dress(ph, deepcopy(lent)); ph["why"].setdefault("head", []); return f"The {name} of {a(called(o['from']))}", None
+        ph["parts"][part] = dress(ph, copied(lent)); ph["why"].setdefault("head", []); return f"The {name} of {a(called(o['from']))}", None
     return do
 
 
@@ -1361,11 +1374,12 @@ def say(ph: dict, part: str, text: str, who: str | None = None, id: str | None =
     ph["why"].setdefault(part, []).append({"text": text, "kind": who if who in {"jev", "code"} else "words", "gene": None, **({"who": who} if who else {}), **({"id": id} if id else {})})
 
 
-def revise(ph: dict, orders: list[dict] | None, report: list | None = None) -> dict:
-    """Carry out every order. One that no longer makes sense leaves the creature as it was and is reported."""
+def revise(ph: dict, orders: list[dict] | None, report: list | None = None, saved: bytes | None = None) -> dict:
+    """Carry out every order. One that no longer makes sense leaves the creature as it was and is reported.
+    `saved` is `ph` already packed, for a caller that tries many orders on one creature."""
     if not orders or not ph.get("plan"): return ph
     for o in orders:
-        trial = deepcopy(ph)
+        trial = loads(saved) if saved else copied(ph); saved = None
         if o.get("part") == "shell" and ph["plan"]["trunk"]["part"] == "trunk_turtle": o = {**o, "part": "back"}                      # the shell of a turtle is its back
         tips = o.get("part") == "feet" and ph["plan"].get("ring"); back_on = not ph["plan"]["heads"] and o["do"] != "head" and (o.get("part") in ON_HEAD or o["do"] in ON_HEAD) and o.get("on") is not False
         if back_on: with_head(trial)

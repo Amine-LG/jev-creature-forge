@@ -18,7 +18,8 @@ from .visitors import folder, get_api_key, ledger as open_ledger
 
 def public_receipt(row: dict) -> dict:
     usage = row["response"].get("usage", {})
-    estimate = price.cost(row["requested_model"], usage.get("input_tokens"), row.get("timestamp"))
+    free = bool(row.get("cache_hit"))                            # an answer the hosted site was given before
+    estimate = 0.0 if free else price.cost(row["requested_model"], usage.get("input_tokens"), row.get("timestamp"))
     return {
         "request_id": f"{row.get('spec_id', 'call')}:{row.get('timestamp', '')}",
         "request": {"state": row["state"], "questions": row["questions"],
@@ -30,9 +31,9 @@ def public_receipt(row: dict) -> dict:
         "latency_ms": round(row.get("latency_ms") or 0, 1),
         "input_tokens": usage.get("input_tokens"),
         "output_tokens": usage.get("output_tokens"),
-        "reported_cost_usd": usage.get("cost"),
+        "reported_cost_usd": 0.0 if free else usage.get("cost"),
         "estimated_cost_usd": estimate,
-        "cache_hit": False,
+        "cache_hit": free,
     }
 
 

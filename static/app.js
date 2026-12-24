@@ -4,7 +4,7 @@ import { mountPartPanel } from './ui/parts/panel.js';
 import { origin, reason, sentence } from './ui/explain.js';
 import { Progress } from './ui/progress.js';
 import { Menu, Settings, showCredits } from './ui/panels.js';
-import { answers, phenotype, second, whatif } from './ui/server.js';
+import { answers, phenotype, second, site, whatif } from './ui/server.js';
 import { shelve } from './ui/shelf.js';
 import * as library from './ui/library/index.js';
 import { mountHow } from './ui/how/index.js';
@@ -146,7 +146,8 @@ const layers = mountLayers([
   { open: () => !!document.querySelector('.tl-ways:not([hidden])'), close: () => document.querySelector('.tl-back')?.click() },
 ]);
 $('part-panel').querySelector('.pp-bare[aria-label="Close"]')?.setAttribute('aria-label', 'Back');
-const settings = new Settings({ known: (has, left) => { key = has; ask.key(has, left); }, saved: () => { settings.dialog.close(); retry?.(); } });
+const settings = new Settings({ known: (has, left) => { key = has; ask.key(has, left); }, saved: () => { settings.dialog.close(); retry?.(); },
+  hosted: async data => (await import('./ui/hosted.js')).start(data, { progress, gallery: () => drawer.show('ready'), words: text => ask.write(text, 'new') }) });
 if (mock === '1') (await import('./ui/mock/server.js')).install();
 
 const habitat = () => state.phenotype?.habitat || null, manner = () => [state.phenotype?.manner?.words || ''].flat().join(' and ');
@@ -166,7 +167,7 @@ function building(parts) { return parts?.length && parts.length < 3 && !parts.in
 // Every way to get a creature runs through here. `work` returns { genome, decisions, phenotype, prompt, note }.
 // Without `parts` it is another creature and the plate empties; with them this one changes, there, where it stands.
 async function run(work, { at = performance.now(), first = 0, words = '', parts = null, seat = null, mode = 'edit', who = '', said = words, kind: how = parts ? 'edit' : words ? 'new' : 'open' } = {}) {
-  job?.stop.abort(); quiet(); shut(); const mine = job = { stop: new AbortController() }, { signal } = mine.stop, live = () => job === mine, t = {}, mark = name => { t[name] = Math.round(performance.now() - at); }, same = !!parts && !!state.model, asks = how === 'new' || how === 'edit'; let grown = false, reading = false;
+  job?.stop.abort(); quiet(); shut(); site.clear?.(); const mine = job = { stop: new AbortController() }, { signal } = mine.stop, live = () => job === mine, t = {}, mark = name => { t[name] = Math.round(performance.now() - at); }, same = !!parts && !!state.model, asks = how === 'new' || how === 'edit'; let grown = false, reading = false;
   const stage = i => { if (live()) { progress.stage(i); state.stage = $('progress-words').textContent; if (dev) report(); } }; if (document.body.dataset.view === 'busy' && same && viewer) viewer.show(state.model);
   retry = null; Object.assign(state, { busy: true, error: '', note: '', timings: t }); calm(false); strip(false); document.body.toggleAttribute('data-asking', asks); progress.says(asks ? words : ''); view(same ? 'changing' : 'busy'); if (how !== 'panel') panel.close(); if (how !== 'whatif') behind.close(); menu.show(false); coming = who; maker().then(m => m.warm?.()).catch(() => {}); screen().catch(() => {}); tree.stop(); room.tint(null); if (!same) sound.play('forming', { seconds: who ? 3 : 7 }); if (same) viewer?.glow?.(parts); else viewer?.leave(); progress.stage(first, true, !!who); state.stage = $('progress-words').textContent; sync(); if (asks) { room.measure(); tree.start(words, { change: same, free: same ? room.covered : room.hall }); } painted().then(() => mark('left'));
   let answered = null;                                                                          // what Jev said stays, whatever happens to the body: trying again costs nothing
@@ -187,6 +188,7 @@ async function run(work, { at = performance.now(), first = 0, words = '', parts 
   } catch (e) {
     if (!live()) return; job = null; back(); if (dev || mock) console.info(e);
     const again = () => run(answered ? async () => answered : work, { first, words, parts, seat, mode, who, said, kind: how }); if (e.key) ask.key(key = false);
+    const refused = site.show?.(e, again); if (refused) { retry = again; state.error = refused; return; }
     sound.play('error'); retry = again; state.error = e.message || 'Something went wrong.'; if (e.key) progress.error(state.error, () => settings.open(), 'Add a key'); else progress.error(state.error, again);
   }
 }
@@ -251,7 +253,7 @@ document.addEventListener('keydown', e => {
 });
 $('creature').addEventListener('keydown', e => { if (viewer?.key?.(e)) e.preventDefault(); else if (e.key === '0') viewer?.reset(); });
 $('words').addEventListener('input', () => { if (!state.busy && progress.box.dataset.kind) { state.note = ''; progress.clear(); } });
-$('undo').addEventListener('click', goBack); $('why').addEventListener('click', () => read()); $('credits').addEventListener('click', showCredits); $('settings').addEventListener('click', () => settings.open());
+$('undo').addEventListener('click', goBack); $('why').addEventListener('click', () => read()); $('credits').addEventListener('click', showCredits); $('settings')?.addEventListener('click', () => settings.open());
 $('creatures').addEventListener('click', () => drawer.show());
 // The exact words it was made from, ready to use elsewhere.
 async function copy() { const text = state.prompt; try { await navigator.clipboard.writeText(text); } catch { const t = Object.assign(document.createElement('textarea'), { value: text }); document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); } $('copy-icon').setAttribute('href', '#i-done'); $('copy').setAttribute('aria-label', 'Copied'); setTimeout(() => { $('copy-icon').setAttribute('href', '#i-copy'); $('copy').setAttribute('aria-label', 'Copy these words'); }, 1600); }
@@ -288,7 +290,7 @@ if (dev) {
 
 session.on(now => { $('spend').textContent = sessionLine(now); });
 window.CreatureForge = { state, room, prefs, sound, submit, undo, creatures, library, get viewer() { return viewer; } };
-sync(); settings.check();
+sync(); site.ready = settings.check();
 library.mountTimeline($('timeline'), { onOpen: c => { strip(false); open(c); }, onWhy: id => { strip(false); read(id); }, onDraw: n => { $('versions').hidden = n < 2; $('versions').lastElementChild.textContent = n; } }); const drawer = library.mountLibrary($('library'), { onOpen: open, onShow: () => { panel.close(); behind.close(); quiet(); sound.play('menu', { open: true }); requestAnimationFrame(() => room.measure()); }, onClose: () => room.measure() });
 library.start({ onTrouble: say }); library.catalogue().then(list => { shelve(list, async c => open(await library.loadReady(c).catch(e => { progress.error(e.message); throw e; }))); room.measure(); });
 // The place is there from the start: a landscape without anyone in it. No body, no builder and no body part is loaded for it.

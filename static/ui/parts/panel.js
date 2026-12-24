@@ -12,13 +12,14 @@
 //   onSpace({ right, bottom })      how many pixels of the page the panel covers, for viewer.free(). Zeros when it closes.
 //   why                             optional: { text, origin, second: { label, take() }, more: { label, take() } }: the reason, Jev's second choice, and the way to all decisions about this part.
 import { withBack, withOrder, withShape, withSize, withoutPart } from './orders.js';
+import { file, version } from '../files.js';
 import { stacked } from '../room.js';
-const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null && k !== false)); return e; }, HERE = new URL('../../parts/', import.meta.url).href;
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null && k !== false)); return e; }, HERE = file('parts/');
 const cap = s => s && s[0].toUpperCase() + s.slice(1), TABS = [['shape', 'Shape'], ['size', 'Size'], ['colour', 'Colour'], ['material', 'Material'], ['worn', 'Worn']], FIRST = 12;
 const ICON = { close: 'M6 6l12 12M18 6L6 18', undo: 'M9 5L4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3', reset: 'M4 12a8 8 0 1 0 3-6.200M4 4v5h5', remove: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', words: 'M4 6h16v11H9l-5 4z', search: 'M11 4a7 7 0 1 1 0 14a7 7 0 0 1 0-14M16.500 16.500L21 21' };
 const icon = k => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = `<path d="${ICON[k]}"/>`; return s; };
 async function possible(part, { genome, decisions }, signal) {
-  const r = await fetch('/api/choices', { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-creature-forge': '1' }, body: JSON.stringify({ part, genome, history: decisions || [] }) })
+  const r = await fetch('/api/choices', { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-creature-forge': '1', ...(version ? { 'x-creature-files': version } : {}) }, body: JSON.stringify({ part, genome, history: decisions || [] }) })
     .catch(e => { if (e.name === 'AbortError') throw e; throw new Error('The app cannot reach its server right now. Close this and tap again.'); });
   if (!r.ok) throw new Error('The choices for this part could not be loaded. Close it and tap again.'); return r.json();
 }

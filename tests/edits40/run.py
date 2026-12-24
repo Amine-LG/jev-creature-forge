@@ -101,7 +101,8 @@ EDITS = {
 
 
 def creature(name: str) -> dict:
-    f = next(ROOT.glob(f"tests/fixtures/*/{name}.json")); c = json.loads(f.read_text(encoding="utf-8")); return {**c, "decisions": [d for d in c.get("decisions") or c.get("history") or [] if d.get("gene") in GENES]}
+    # The same name can be in two folders, and every disk lists them in its own order: the saved creature is the one with a genome.
+    c = next(c for f in sorted(ROOT.glob(f"tests/fixtures/*/{name}.json")) if "genome" in (c := json.loads(f.read_text(encoding="utf-8")))); return {**c, "decisions": [d for d in c.get("decisions") or c.get("history") or [] if d.get("gene") in GENES]}
 
 
 def carried_out(name: str, answers: dict) -> tuple[dict, dict, str | None]:
