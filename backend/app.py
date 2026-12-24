@@ -470,8 +470,8 @@ def part_choices(settings: ChoicesRequest):
 
 
 @app.post("/api/phenotype")
-async def phenotype(settings: PhenotypeRequest):
-    """Open any creature, old or new, or draw it without Jev's answers. Pure code: no Jev call."""
+def phenotype(settings: PhenotypeRequest):
+    """Open any creature, old or new, or draw it without Jev's answers. Pure code: no Jev call. Beside the others, not before them: a creature can take a second."""
     genome, version = migrate_genome(settings.genome)
     if settings.without_jev:
         return {"genome": genome, "genome_schema_version": version, "phenotype": without_jev(genome, settings.history), "alternatives": []}
@@ -491,7 +491,7 @@ def why_jev(settings: GenomeBody):
 
 
 @app.post("/api/switch")
-async def runner_up(settings: SwitchRequest):
+def runner_up(settings: SwitchRequest):
     """Use the answer Jev ranked second. Stored probabilities only: no Jev call."""
     try:
         genome, history = switch(settings.genome, settings.history, settings.gene, settings.value)
@@ -514,10 +514,10 @@ async def what_if(settings: WhatIfRequest, request: Request):
         purse = typed(request, str(judged["description"])); return await begin(generate(judged["description"], judged, last), request, purse)
     try:
         if settings.id.startswith("edit"): new = await asyncio.to_thread(in_an_edit, settings.genome, settings.history, settings.id, settings.option); return {**{k: v for k, v in new.items() if k != "rows"}, "tree": new["rows"]}
-        new = exchanged(settings.genome, settings.id, settings.option)
+        new = await asyncio.to_thread(exchanged, settings.genome, settings.id, settings.option)
     except InvalidOperation as error:
         raise HTTPException(409, str(error)) from None
-    history = [*new["decisions"], *(d for d in settings.history if d.get("origin") == "edit")]; ph = build(new["genome"], history)
+    history = [*new["decisions"], *(d for d in settings.history if d.get("origin") == "edit")]; ph = await asyncio.to_thread(build, new["genome"], history)
     return {"genome": new["genome"], "decisions": history, "tree": new["rows"], "note": " ".join(new["notes"]) or None, "phenotype": ph}
 
 

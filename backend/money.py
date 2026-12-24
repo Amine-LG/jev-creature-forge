@@ -154,6 +154,7 @@ class Purse:
     """What one visitor may spend. Takes the place of the ledger in jev_lab/core.py, which calls reserve() before each attempt.
     invites: what the visitor's cookies say about an invitation. owner: the owner's own work, not held back by the mode or by the limits for one visitor."""
     excused = 0                                                  # whether what it asks is left out of the visitor counts
+    refused = False                                              # Jev was there and would not read what this visitor sent
 
     def __init__(self, visitor: str, address: str, invites: tuple = (), owner: bool = False): self.visitor, self.address, self.invites, self.owner = visitor, address, invites, owner
 
@@ -199,7 +200,9 @@ class Purse:
 
     def failed(self, ticket: int, status: object = None) -> None:
         """An attempt without an answer. It stays paid at the highest price; several in a row, and Jev is left alone for a while.
-        A key that TypeSafe refuses switches Jev off for everybody until the owner says "on"."""
+        A key that TypeSafe refuses switches Jev off for everybody until the owner says "on". A question that it refuses says something
+        about that question only: nobody else is stopped, and who sent it is not excused."""
+        if status in {400, 413, 422}: self.refused = True; return
         trouble["failures"] += 1
         if trouble["failures"] >= PAUSE_AFTER: trouble.update(failures=0, until=clock() + PAUSE)
         if status not in {401, 403}: return
@@ -210,6 +213,7 @@ class Purse:
 
     def excuse(self, run: str) -> None:
         """A creature that Jev never answered does not count for the visitor. The money stays written down."""
+        if self.refused: return
         try:
             with closing(ledger()) as db: db.execute("UPDATE asks SET excused=1 WHERE run=? AND NOT EXISTS(SELECT 1 FROM calls WHERE run=? AND settled IS NOT NULL)", (run, run))
         except (sqlite3.Error, OSError): pass
