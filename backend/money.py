@@ -23,6 +23,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import hmac
+import json
 import re
 import secrets
 import sqlite3
@@ -87,7 +88,7 @@ def fresh() -> None:
     switch(False); aside = hosted.MONEY.with_name(f"money-until-{now():%Y%m%d-%H%M%S-%f}.sqlite3")
     with closing(ledger()) as db:
         db.execute("VACUUM INTO ?", (str(aside),))
-        db.execute("BEGIN IMMEDIATE"); db.execute("DELETE FROM calls"); db.execute("DELETE FROM asks"); db.execute("UPDATE facts SET value=datetime('now') WHERE name='started'"); db.execute("COMMIT")
+        db.execute("BEGIN IMMEDIATE"); db.execute("DELETE FROM calls"); db.execute("DELETE FROM asks"); db.execute("DELETE FROM facts WHERE name='made'"); db.execute("UPDATE facts SET value=datetime('now') WHERE name='started'"); db.execute("COMMIT")
 
 
 def spent(db: sqlite3.Connection, day: str | None = None) -> int:
@@ -107,6 +108,14 @@ def spent_by(db: sqlite3.Connection, day: str, address: str) -> int:
 def fact(db: sqlite3.Connection, name: str) -> str | None:
     row = db.execute("SELECT value FROM facts WHERE name=?", (name,)).fetchone()
     return row[0] if row else None
+
+
+def made(db: sqlite3.Connection) -> dict:
+    """Finished creatures and finished changes, [creatures, changes]: today, in all, and since which day they are counted."""
+    day = now().date().isoformat(); none = {"since": day, "day": day, "today": [0, 0], "all": [0, 0]}
+    try: old = json.loads(fact(db, "made") or "null"); old = {"since": str(old["since"]), "day": str(old["day"]), "today": [int(n) for n in old["today"]][:2], "all": [int(n) for n in old["all"]][:2]}
+    except (KeyError, TypeError, ValueError): return none
+    return old if old["day"] == day else {**old, "day": day, "today": [0, 0]}
 
 
 def keep(db: sqlite3.Connection, **facts: str | None) -> None:
@@ -224,6 +233,14 @@ class Purse:
             with closing(ledger()) as db: db.execute("UPDATE asks SET excused=1 WHERE run=? AND NOT EXISTS(SELECT 1 FROM calls WHERE run=? AND settled IS NOT NULL)", (run, run))
         except (sqlite3.Error, OSError): pass
 
+    def finished(self, change: bool) -> None:
+        """One more creature or change is done, for the owner's statistics: two numbers for today and two in all, nothing about who. They stand among the facts, which every version can read."""
+        try:
+            with closing(ledger()) as db:
+                db.execute("BEGIN IMMEDIATE"); all_ = made(db); all_["today"][change] += 1; all_["all"][change] += 1
+                db.execute("INSERT OR REPLACE INTO facts VALUES('made', ?)", (json.dumps(all_),)); db.execute("COMMIT")
+        except (sqlite3.Error, OSError): pass                       # a number for the owner never costs a visitor the creature
+
     def recall(self, state: dict, questions: dict, model: str) -> dict | None:
         """The same question was answered before: no call, no money."""
         from .saved import get
@@ -302,16 +319,17 @@ def switch(on: bool) -> None:
 def show() -> str:
     with closing(ledger()) as db:
         day = now().date().isoformat(); usd = lambda n: f"${n / NANO:.4f}"
-        calls, waiting = db.execute("SELECT count(*), sum(settled IS NULL) FROM calls").fetchone(); made, people, lines = db.execute("SELECT count(*), count(DISTINCT visitor), count(DISTINCT address) FROM asks WHERE day=? AND excused=0", (day,)).fetchone()
+        calls, waiting = db.execute("SELECT count(*), sum(settled IS NULL) FROM calls").fetchone(); begun, people, lines = db.execute("SELECT count(*), count(DISTINCT visitor), count(DISTINCT address) FROM asks WHERE day=? AND excused=0", (day,)).fetchone()
         state = "on" if not is_off(db) else "OFF (TypeSafe refused the key)" if fact(db, "off_why") == "key" else "OFF"
-        day_usd, total_usd = effective(db)
+        day_usd, total_usd = effective(db); count = made(db); many = lambda n: f"{n[0]} new creature{'s' * (n[0] != 1)} and {n[1]} change{'s' * (n[1] != 1)}"
         money_line = lambda used, limit: f"{usd(used)} of {dollars(limit)}, {usd(max(0, nano(limit) - used))} left."
         return "\n".join([f"Creating: {state}",
                           f"Who may create: {'everybody' if fact(db, 'mode') == 'public' else 'only people with the invite link'}",
                           f"Key: {'there' if visitors.paid_for() else 'none'}",
                           f"Today ({day}, UTC): {money_line(spent(db, day), day_usd)}",
                           f"In all: {money_line(spent(db), total_usd)}",
-                          f"Creations and changes today: {made} by {people} visitors on {lines} internet connections. Calls to Jev in all: {calls}, {waiting or 0} without an answer, counted at the highest price ({usd(MOST)} each)."])
+                          f"Finished today: {many(count['today'])}. In all since {count['since']}: {many(count['all'])}.",
+                          f"Begun today: {begun} by {people} visitors on {lines} internet connections. Calls to Jev in all: {calls}, {waiting or 0} without an answer, counted at the highest price ({usd(MOST)} each)."])
 
 
 # --- the one call that shows whether the key works ----------------------------------------------------------------------

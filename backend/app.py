@@ -398,7 +398,7 @@ def page_of(request: Request) -> str:
     return f"{visitors.visitor(request)} {page}" if visitors.PUBLIC else page
 
 
-async def begin(iterator, request: Request, purse: "money.Purse | None" = None):
+async def begin(iterator, request: Request, purse: "money.Purse | None" = None, change: bool = False):
     page = page_of(request); home = page.split()[0] if page else ""
     if purse: page = page.replace(home, f"{home} {purse.visitor}", 1)          # an office has one address and many people: three each, and never all the places
     if visitors.PUBLIC and not run_lock.of(page)["lock"].locked() and (run_lock.busy() >= visitors.AT_ONCE or purse and run_lock.busy(home) >= visitors.AT_ONCE * 2 // 3 or run_lock.busy(f"{home} {purse.visitor}" if purse else home) >= 3):
@@ -449,7 +449,7 @@ async def begin(iterator, request: Request, purse: "money.Purse | None" = None):
                 except StopAsyncIteration:
                     return
                 run_id = event.get("run_id") or run_id
-                if purse and event["type"] == "done": done = True; event = {**event, "left": purse.left()["left"], "free": not purse.counts(run_id)["run_reserved"]}
+                if purse and event["type"] == "done": done = True; purse.finished(change); event = {**event, "left": purse.left()["left"], "free": not purse.counts(run_id)["run_reserved"]}
                 yield line(event)
         except money.Refused as no:
             yield line({"type": "error", "message": str(no), **no.told()})
@@ -483,7 +483,7 @@ async def plain_edit(settings: EditRequest, request: Request):
     purse = typed(request, settings.prompt, settings.instruction)
     try: build(migrate_genome(settings.genome)[0], settings.history)          # a creature that cannot be drawn is not worth a question to Jev
     except Exception as error: quiet.log.error("%s %s", request.url.path, quiet.places(error)); raise HTTPException(422, DAMAGED) from None
-    return await begin(edit(settings.prompt.strip(), settings.instruction.strip(), settings.genome, settings.history, settings.part), request, purse)
+    return await begin(edit(settings.prompt.strip(), settings.instruction.strip(), settings.genome, settings.history, settings.part), request, purse, change=True)
 
 
 @app.post("/api/choices")
@@ -534,7 +534,7 @@ async def what_if(settings: WhatIfRequest, request: Request):
         try: judged, last = back_to(judged, settings.id, settings.option)
         except KeyError: raise HTTPException(409, "Jev did not weigh that answer, so nothing can be asked from there.") from None
         if hosted.ON and (seconds := door.wait(request, "ask")): raise Closed("too_fast", seconds)
-        purse = typed(request, str(judged["description"])); return await begin(generate(judged["description"], judged, last), request, purse)
+        purse = typed(request, str(judged["description"])); return await begin(generate(judged["description"], judged, last), request, purse, change=True)
     try:
         if settings.id.startswith("edit"): new = await run_in_threadpool(in_an_edit, settings.genome, settings.history, settings.id, settings.option); return {**{k: v for k, v in new.items() if k != "rows"}, "tree": new["rows"]}
         new = await run_in_threadpool(exchanged, settings.genome, settings.id, settings.option)

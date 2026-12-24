@@ -86,6 +86,7 @@ def test_a_visit(site):
     for path, body in (("/api/choices", {"part": "head"}), ("/api/phenotype", {}), ("/api/versus", {})): assert a.post(path, genome=one["genome"], history=one["decisions"], **body).status_code == 200, path
     assert s.calls() == first
     change = a.post("/api/edit", prompt=one["prompt"], instruction="make it blue", genome=one["genome"], history=one["decisions"]).text.strip().split("\n")[-1]; assert json.loads(change)["left"] == 1
+    assert "Finished today: 3 new creatures and 1 change." in str(s.owner("backend.money", "show"))      # the first, and the same words twice more; one change
     assert a.post("/api/edit", prompt="a wolf", instruction="a naked porn star", genome=one["genome"], history=[]).json()["code"] == "not_allowed"
     assert a.make("a fox")["left"] == 0; full = a.make("an owl"); assert full["code"] == "visitor_limit" and full["back_at"].endswith("T00:00:00Z")
     assert a.make(f"a wolf who is a {SECRET_WORD}")["free"] is True                                    # the limit does not touch what is free
