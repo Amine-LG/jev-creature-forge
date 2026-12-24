@@ -17,7 +17,7 @@ When the code that builds or draws creatures has changed on purpose:
 
 ```bash
 ./scripts/freeze-catalogue                 # designs, reference pictures and page pictures; about five minutes
-./scripts/freeze-catalogue --only paprikafang
+./scripts/freeze-catalogue --only scorchjaw
 ```
 
 It keeps words, answers, names and costs, works out the designs again, and draws two pictures of each: a plain one from the front and from behind for the test (`tests/fixtures/catalogue`), and the small one on the page. Look at them before you commit them. The small ones that ship now were drawn in High quality, each from its best side; `--plain` leaves them as they are.

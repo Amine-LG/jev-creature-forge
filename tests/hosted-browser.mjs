@@ -7,7 +7,7 @@ const PAGE = execFileSync(new URL('.venv/bin/python', root).pathname, ['-c', "fr
 const server = createServer(async (q, r) => { const path = new URL(q.url, 'http://x').pathname; try { let body = await readFile(new URL('.' + (path === '/' ? '/static/index.html' : path), root)); if (path === '/') body = PAGE; r.writeHead(200, { 'content-type': types[extname(path)] || 'text/html' }); r.end(body); } catch { r.writeHead(404); r.end(); } });
 await new Promise(ok => server.listen(0, '127.0.0.1', ok)); const base = `http://127.0.0.1:${server.address().port}/?mock=view`;
 const browser = await chromium.launch({ headless: true, executablePath: process.env.FORGE_CHROME || ['/usr/bin/google-chrome'].find(existsSync), args: ['--disable-gpu'] }), errors = [];
-const kept = JSON.parse(readFileSync(new URL('static/gallery/pompomfang.json', root))), REPO = 'https://github.com/Amine-LG/jev-creature-forge';
+const kept = JSON.parse(readFileSync(new URL('static/gallery/professor-blaze.json', root))), REPO = 'https://github.com/Amine-LG/jev-creature-forge';
 
 // Cloudflare's script. window.cf: 'ok' answers by itself, 'click' wants a person first.
 const CLOUDFLARE = `window.turnstile = { render(box, o) { window.rendered = (window.rendered || 0) + 1; const n = window.rendered, give = () => o.callback('token-' + n); window.options = o;

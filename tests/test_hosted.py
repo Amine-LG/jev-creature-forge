@@ -103,7 +103,7 @@ def test_before_there_is_a_key_then_a_test_key_then_the_real_one(site):
     """Opened without a key: everything but typing works. Then a key, a new budget with the next key, and the saved answers stay free."""
     s = site(TYPESAFE_API_KEY="", FORGE_DAY_PER_VISITOR=2); a = Person(s, "203.0.113.9"); assert (a.info()["why"], a.info()["back_at"]) == ("opens_soon", None)
     no = a.make("a wolf"); assert no["code"] == "opens_soon" and "opens soon" in no["message" if "message" in no else "detail"] and a.check().json()["checked"] is True and a.make("a wolf")["code"] == "opens_soon" and s.calls() == 0
-    born = json.loads((ROOT / "static/gallery/pompomfang.json").read_text(encoding="utf-8"))["genome"]
+    born = json.loads((ROOT / "static/gallery/professor-blaze.json").read_text(encoding="utf-8"))["genome"]
     for path, body in (("/api/choices", {"part": "head"}), ("/api/phenotype", {})): assert a.post(path, genome=born, history=[], **body).status_code == 200, path
     assert a.post("/api/edit", prompt="a wolf", instruction="make it blue", genome=born, history=[]).json()["code"] == "opens_soon" and s.rows("SELECT count(*) FROM calls") == [(0,)]
     s.kill(); s.env["TYPESAFE_API_KEY"] = "the-site's-pretend-key"; s.up(); assert a.info()["why"] is None and a.make("a wolf")["type"] == a.make("a fox")["type"] == "done" and a.make("an owl")["code"] == "visitor_limit"
@@ -187,7 +187,7 @@ def test_another_byte_is_another_version(tmp_path):
 
 
 def test_private_until_said_otherwise_and_an_invite_link_opens_it_for_who_has_it(site):
-    s = site(private=True); a, b = Person(s, "203.0.113.20"), Person(s, "203.0.113.21"); born = json.loads((ROOT / "static/gallery/pompomfang.json").read_text(encoding="utf-8"))["genome"]; replies = []
+    s = site(private=True); a, b = Person(s, "203.0.113.20"), Person(s, "203.0.113.21"); born = json.loads((ROOT / "static/gallery/professor-blaze.json").read_text(encoding="utf-8"))["genome"]; replies = []
     def link() -> str: return s.owner("backend.money", "private").strip().removeprefix("Invite link (shown once): https://forge.test/#invite=")
     def shut(p):
         assert p.info()["why"] == "opens_soon"

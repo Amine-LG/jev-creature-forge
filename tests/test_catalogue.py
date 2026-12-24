@@ -10,10 +10,10 @@ from scripts import add_to_catalogue as cat
 
 GALLERY = Path(__file__).resolve().parent.parent / "static/gallery"
 OLDER = Path(__file__).resolve().parent / "fixtures/older/ready"
-SHELVES = {"Beautifully Bizarre": "Ripplepuff, Omenpuff, Spark of the Quiet Hours, Vesper the Patient, Professor Blaze",
-           "Evolutionary Mistakes": "Soldermaw, Scorchjaw, Paprikafang, Omenmaw, Drizzle who Never Called Back",
-           "Too Relatable": "Fathom Gizmobottom, Wobblegore, Turnipbelly, Drift Gizmobottom, Shimmer Mumblebottom",
-           "Creatures With Problems": "Pompomfang, Mitten the Retired, Hailgrim, Flint of No Fixed Address, Professor Trumpet"}
+SHELVES = {"Beautifully Bizarre": "Baroness Shimmer, Omen the Misunderstood, Captain Wobble, Captain Kindle, Wobblethorn",
+           "Evolutionary Mistakes": "Scorchjaw, Plankbelly, Tideling, Uncle Soot, Professor Pickle",
+           "Too Relatable": "Fathom Gizmobottom, Professor Blaze, Professor Glint, Midnightwick, Eclipse the Well-Meaning",
+           "Creatures With Problems": "Mumble of the Back Row, Gloom who Knocks, Professor Waffle, Gloom the Slightly Damp, Hollow the Reluctant"}
 PICTURE = "data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA="
 
 
@@ -44,7 +44,7 @@ def test_a_bad_file_changes_nothing(tmp_path, gallery, capsys, bad, said):
 
 
 def test_taking_one_out_and_the_list(gallery, capsys):
-    assert cat.main(["--remove", "Omenpuff", "--gallery", str(gallery)]) == 0 and "Omenpuff" not in {r["name"] for r in index(gallery)}; assert cat.main(["--remove", "nobody", "--gallery", str(gallery)]) == 1; capsys.readouterr(); cat.main(["--list", "--gallery", str(gallery)]); assert "Pompomfang: A vampire who faints at the sight of blood (Creatures With Problems)" in capsys.readouterr().out
+    assert cat.main(["--remove", "Wobblethorn", "--gallery", str(gallery)]) == 0 and "Wobblethorn" not in {r["name"] for r in index(gallery)}; assert cat.main(["--remove", "nobody", "--gallery", str(gallery)]) == 1; capsys.readouterr(); cat.main(["--list", "--gallery", str(gallery)]); assert "Hollow the Reluctant: An owl who is afraid of the dark (Creatures With Problems)" in capsys.readouterr().out
 
 
 def test_everything_in_the_catalogue_is_there():
@@ -69,4 +69,4 @@ def test_each_one_is_frozen_whole_and_its_answers_still_give_that_design(row, c)
 
 def test_working_them_out_again_keeps_words_answers_and_costs(gallery):
     def fixed(): return [{k: v for k, v in json.loads((gallery / r["file"]).read_text("utf-8")).items() if k in ("id", "prompt", "name", "genome", "decisions", "tree", "change", "facts", "landed")} for r in index(gallery)]
-    before = fixed(); path = gallery / "paprikafang.json"; c = json.loads(path.read_text("utf-8")); right = c["phenotype"]; path.write_text(json.dumps({**c, "phenotype": {"plan": None}}), "utf-8"); assert cat.freeze(gallery) == 1 and fixed() == before and json.loads(path.read_text("utf-8"))["phenotype"] == right
+    before = fixed(); path = gallery / "scorchjaw.json"; c = json.loads(path.read_text("utf-8")); right = c["phenotype"]; path.write_text(json.dumps({**c, "phenotype": {"plan": None}}), "utf-8"); assert cat.freeze(gallery) == 1 and fixed() == before and json.loads(path.read_text("utf-8"))["phenotype"] == right
