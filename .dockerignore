@@ -1,6 +1,7 @@
 # Only what the app needs to run goes in; everything else, and above all any key, stays out.
 *
 !requirements.txt
+!constraints.txt
 !backend
 !jev_lab
 !library

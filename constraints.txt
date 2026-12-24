@@ -1,0 +1,17 @@
+# The exact versions this release was tested with, for the image (see Dockerfile). requirements.txt names what the app needs; everything those three bring along is held here, so that a new image is the one that was tested.
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+click==8.5.1
+h11==0.16.0
+httpcore2==2.18.1
+httpx2==2.18.1
+idna==3.22
+packaging==26.4
+pydantic==2.14.4
+pydantic-core==2.50.5
+starlette==1.11.2
+tenacity==9.2.1
+truststore==0.10.5
+typing-extensions==4.16.0
+typing-inspection==0.4.5

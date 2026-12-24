@@ -154,6 +154,7 @@ class Purse:
     """What one visitor may spend. Takes the place of the ledger in jev_lab/core.py, which calls reserve() before each attempt.
     invites: what the visitor's cookies say about an invitation. owner: the owner's own work, not held back by the mode or by the limits for one visitor."""
     excused = 0                                                  # whether what it asks is left out of the visitor counts
+    refused = False                                              # Jev was there and would not read what this visitor sent
 
     def __init__(self, visitor: str, address: str, invites: tuple = (), owner: bool = False): self.visitor, self.address, self.invites, self.owner = visitor, address, invites, owner
 
@@ -199,9 +200,11 @@ class Purse:
 
     def failed(self, ticket: int, status: object = None) -> None:
         """An attempt without an answer. It stays paid at the highest price; several in a row, and Jev is left alone for a while.
-        A key that TypeSafe refuses switches Jev off for everybody until the owner says "on"."""
+        A key that TypeSafe refuses switches Jev off for everybody until the owner says "on". A question that it refuses says something
+        about that question only: nobody else is stopped, and who sent it is not excused."""
+        if status in {400, 413, 422}: self.refused = True; return
         trouble["failures"] += 1
-        if trouble["failures"] >= PAUSE_AFTER: trouble.update(failures=0, until=clock() + PAUSE)
+        if trouble["failures"] >= PAUSE_AFTER: trouble.update(failures=PAUSE_AFTER - 1, until=clock() + PAUSE)      # after the pause one more is enough for the next: each costs the highest price
         if status not in {401, 403}: return
         try:
             with closing(ledger()) as db: keep(db, off="1", off_why="key")
@@ -210,6 +213,7 @@ class Purse:
 
     def excuse(self, run: str) -> None:
         """A creature that Jev never answered does not count for the visitor. The money stays written down."""
+        if self.refused: return
         try:
             with closing(ledger()) as db: db.execute("UPDATE asks SET excused=1 WHERE run=? AND NOT EXISTS(SELECT 1 FROM calls WHERE run=? AND settled IS NOT NULL)", (run, run))
         except (sqlite3.Error, OSError): pass
@@ -292,7 +296,7 @@ def switch(on: bool) -> None:
 def show() -> str:
     with closing(ledger()) as db:
         day = now().date().isoformat(); usd = lambda n: f"${n / NANO:.4f}"
-        calls, waiting = db.execute("SELECT count(*), sum(settled IS NULL) FROM calls").fetchone(); made, people = db.execute("SELECT count(*), count(DISTINCT visitor) FROM asks WHERE day=? AND excused=0", (day,)).fetchone()
+        calls, waiting = db.execute("SELECT count(*), sum(settled IS NULL) FROM calls").fetchone(); made, people, lines = db.execute("SELECT count(*), count(DISTINCT visitor), count(DISTINCT address) FROM asks WHERE day=? AND excused=0", (day,)).fetchone()
         state = "on" if not is_off(db) else "OFF (TypeSafe refused the key)" if fact(db, "off_why") == "key" else "OFF"
         day_usd, total_usd = effective(db)
         money_line = lambda used, limit: f"{usd(used)} of {dollars(limit)}, {usd(max(0, nano(limit) - used))} left."
@@ -301,7 +305,7 @@ def show() -> str:
                           f"Key: {'there' if visitors.paid_for() else 'none'}",
                           f"Today ({day}, UTC): {money_line(spent(db, day), day_usd)}",
                           f"In all: {money_line(spent(db), total_usd)}",
-                          f"Creations and changes today: {made} by {people} visitors. Calls to Jev in all: {calls}, {waiting or 0} without an answer, counted at the highest price ({usd(MOST)} each)."])
+                          f"Creations and changes today: {made} by {people} visitors on {lines} internet connections. Calls to Jev in all: {calls}, {waiting or 0} without an answer, counted at the highest price ({usd(MOST)} each)."])
 
 
 # --- the one call that shows whether the key works ----------------------------------------------------------------------

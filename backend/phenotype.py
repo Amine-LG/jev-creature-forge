@@ -553,12 +553,13 @@ def provenance(phenotype: dict) -> dict[str, list[str]]:
 
 def alternatives(genome: dict, decisions: list[dict], *, close: float = .22) -> list[dict]:
     """Answers Jev was unsure about, with the runner-up that can replace them without a new call."""
-    found, drawn = [], None
+    found, drawn, tried = [], None, 0
     for d in decisions or []:
         p = {k: v for k, v in (d.get("probabilities") or {}).items() if isinstance(v, (int, float))}
         if d.get("primitive") != "choice" or d.get("origin") in {"explicit", "derived"} or len(p) < 2: continue
         ranked = sorted(p.items(), key=lambda kv: -kv[1]); (first, pa), (second, pb) = ranked[:2]
         if genome.get(d["gene"]) not in {first, second} or pa - pb > close or pb < .15 or second == NONE: continue
+        if (tried := tried + 1) > 8: break                               # each is a whole creature to draw: honest ones have five at most, a history that was made up can claim thousands
         drawn = drawn or {k: v for k, v in build(genome, decisions).items() if k != "why"}
         other = {k: v for k, v in build({**genome, d["gene"]: second if genome[d["gene"]] == first else first}, decisions).items() if k != "why"}
         if drawn == other and drawn["plan"]: continue                     # both answers draw the same animal: nothing to choose

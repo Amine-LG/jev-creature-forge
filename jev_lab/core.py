@@ -15,6 +15,7 @@ from pathlib import Path
 from typesafe_sdk import AsyncTypeSafeClient, Choice, Image, Noul, Score, RetryPolicy
 
 PHASE_CAP = 20000
+LONGEST = 160_000                                                # letters of one question with all its options. The longest honest ones have half of that; Jev refuses about twice as many
 
 
 def utc_now():
@@ -169,6 +170,8 @@ class SemanticEngine:
         row = {"spec_id": spec["id"], "group": spec["group"], "state": described,
                "questions": spec["questions"], "requested_model": model, "provider_route": "typesafe-direct",
                "cache_hit": False, "timestamp": utc_now()}
+        # A creature that somebody wrote by hand can hold a book, or half a letter that cannot be sent at all: said here, before anything is reserved for it.
+        if len(json.dumps([described, spec["questions"]], ensure_ascii=False).encode()) > LONGEST: raise ValueError("Longer than anything Jev is asked")
         # A ledger that counts money can also bring answers it was given before, and wants to know each price.
         recall, settle = getattr(self.ledger, "recall", None), getattr(self.ledger, "settle", None)
         if recall and not images and (kept := recall(spec["state"], spec["questions"], model)):

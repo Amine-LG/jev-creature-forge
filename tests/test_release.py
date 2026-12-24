@@ -49,6 +49,18 @@ def test_licences_travel_with_the_container():
         if source["licence"].startswith("CC BY"): assert source["author"] in notice and source["title"] in notice
 
 
+def test_the_image_gets_the_versions_that_were_tested():
+    """Three packages are named, sixteen more come along with them. Unheld, an image built tomorrow has others inside than the one that was tested."""
+    from importlib.metadata import requires
+    plain, held = (lambda name: re.split(r"[^\w.-]", name)[0].lower().replace("_", "-")), {}
+    for f in ("requirements.txt", "constraints.txt"): held.update(line.split("==") for line in (ROOT / f).read_text().splitlines() if "==" in line and not line.startswith("#"))
+    found, todo = set(), [plain(line) for line in (ROOT / "requirements.txt").read_text().splitlines()]
+    while todo:
+        if (name := todo.pop()) not in found: found.add(name); todo += [plain(r) for r in requires(name) or [] if "extra ==" not in r and "emscripten' and" not in r and '"emscripten"' not in r and "== 'emscripten'" not in r and 'python_version < "3.11"' not in r]
+    assert set(held) == found
+    assert "-c constraints.txt" in (ROOT / "Dockerfile").read_text() and "!constraints.txt" in (ROOT / ".dockerignore").read_text()
+
+
 def test_the_page_names_its_own_address(monkeypatch):
     monkeypatch.setattr(about, "ADDRESS", 'creatures.example"><script>'); about._page.cache_clear()
     text = call("GET", "/").text; about._page.cache_clear()

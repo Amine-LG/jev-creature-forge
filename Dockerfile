@@ -2,8 +2,8 @@
 FROM python:3.13-alpine
 LABEL org.opencontainers.image.title="Creature Forge" org.opencontainers.image.authors="Amine-LG" org.opencontainers.image.source="https://github.com/Amine-LG/jev-creature-forge" org.opencontainers.image.licenses="MIT AND CC-BY-4.0 AND CC-BY-SA-4.0 AND CC0-1.0 AND OFL-1.1"
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir --no-compile -r requirements.txt && adduser -D -u 10001 forge && install -d -o forge /data
+COPY requirements.txt constraints.txt ./
+RUN pip install --no-cache-dir --no-compile -r requirements.txt -c constraints.txt && adduser -D -u 10001 forge && install -d -o forge /data
 COPY backend backend
 COPY jev_lab jev_lab
 COPY library library
