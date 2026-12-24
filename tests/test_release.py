@@ -58,10 +58,10 @@ def test_the_page_names_its_own_address(monkeypatch):
 
 
 def test_the_page_and_the_server_allow_the_same_length(monkeypatch):
-    longest = int(re.search(r"new: \{.*?max: (\d+)", (ROOT / "static/ui/ask.js").read_text()).group(1)); assert longest == 500
+    longest = int(re.search(r"new: \{.*?max: (\d+)", (ROOT / "static/ui/ask.js").read_text()).group(1)); assert longest == 1000
     assert server.GenerateRequest(prompt="x" * longest)
     with pytest.raises(ValueError): server.GenerateRequest(prompt="x" * (longest + 1))
-    assert call("POST", "/api/generate", json={"prompt": "x" * 501}, headers=OWN).status_code == 422
+    assert call("POST", "/api/generate", json={"prompt": "x" * 1001}, headers=OWN).status_code == 422
     assert server.EditRequest(prompt="x" * 1000, instruction="make it red", genome=saved()["genome"]), "older creatures with longer words can still be changed"
 
 

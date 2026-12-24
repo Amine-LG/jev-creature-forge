@@ -2,8 +2,8 @@
 import { History } from './history.js';
 import { dares, ideas } from './words.js';
 const WORDS = {
-  edit: { label: 'Change this creature', hint: '', send: 'Change it', max: 400 },
-  new: { label: 'Describe a creature', hint: 'Describe any creature', send: 'Create', max: 500 },
+  edit: { label: 'Change this creature', hint: '', send: 'Change it', max: 500 },
+  new: { label: 'Describe a creature', hint: 'Describe any creature', send: 'Create', max: 1000 },
 };
 export const longest = mode => WORDS[mode].max;
 const $ = id => document.getElementById(id);
@@ -33,7 +33,7 @@ export class Ask {
   write(text, mode) { this.hand = null; const mine = this.field.value.trim(); if (mine && mine !== text) this.history.add(mine, this.mode); this.choose(mode); this.fill(text); }
   // A creature was opened: its own words stand in the box, as if you had just sent them. What you were writing is kept in the history.
   shows(text) { text = String(text || '').trim(); const mine = this.field.value.trim(); if (mine && mine !== text && mine !== this.last) this.history.add(mine, this.mode); this.hand = null; this.last = text; this.was = 'new'; this.choose('new'); this.fill(text); }
-  sent(text, mode) { this.hand = null; this.grow(false); if (this.field.value.trim() !== text) return; this.last = text; this.was = mode; this.history.add(text, mode); }
+  sent(text, mode) { this.hand = null; this.grow(false); if (this.field.value.trim() !== text) return; if (this.field.value !== text) this.fill(text); this.last = text; this.was = mode; this.history.add(text, mode); }
   // Ctrl+Z is for your typing while there is something typed or just wiped; right after sending it is for the creature.
   get typing() { const t = this.field.value.trim(); return t ? t !== this.last : !!this.wiped; }
   // As if typed, so the browser's own undo brings the text back.

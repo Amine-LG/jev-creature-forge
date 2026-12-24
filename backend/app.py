@@ -4,6 +4,7 @@ import json
 import math
 import os
 import sqlite3
+import unicodedata
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -11,7 +12,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import about, door, hosted, money, quiet, visitors
+from . import about, door, hosted, line, money, quiet, visitors
 from .assets import Assets, Smaller
 from .config import ROOT, MODEL, LEDGER, PASS_ID, PASS_SOFT_CAP
 from .card import valid as valid_card
@@ -58,6 +59,11 @@ run_lock = Turns()
 STORAGE_ERROR = "Could not access local evidence. Check free disk space and write access to FORGE_DATA_DIR (artifacts by default)."
 
 
+def trimmed(value):
+    """Words as somebody meant them: no spaces around them, and none of the invisible control characters that no keyboard types."""
+    return "".join(c for c in value if c in "\n\t" or unicodedata.category(c) != "Cc").strip() if isinstance(value, str) else value
+
+
 class PromptRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     prompt: str = Field(min_length=2, max_length=1000)
@@ -65,11 +71,11 @@ class PromptRequest(BaseModel):
     @field_validator("prompt", mode="before")
     @classmethod
     def trim_prompt(cls, value):
-        return value.strip() if isinstance(value, str) else value
+        return trimmed(value)
 
 
 class GenerateRequest(PromptRequest):
-    prompt: str = Field(min_length=2, max_length=500)                # as long as the page allows; PromptRequest keeps older, longer ones open for changes
+    """One sentence, or a whole description: as long as the page allows (static/ui/ask.js)."""
 
 
 class GenomeBody(BaseModel):
@@ -174,8 +180,12 @@ class PhenotypeRequest(GenomeBody):
 
 
 class EditRequest(PromptRequest, GenomeBody):
-    instruction: str = Field(min_length=2, max_length=400)
+    instruction: str = Field(min_length=2, max_length=500)
     part: str | None = None                                # the part that was tapped, if any
+
+    @field_validator("instruction", mode="before")
+    @classmethod
+    def trim_instruction(cls, value): return trimmed(value)
 
     @field_validator("part")
     @classmethod
@@ -291,6 +301,7 @@ async def storage_error(request: Request, error: Exception):
 @app.get("/api/info")
 async def info(request: Request, response: Response):
     response.headers["Cache-Control"] = "no-store"
+    if visitors.paid_for() if visitors.PUBLIC else api_key_status()["key_configured"]: line.ready()
     if hosted.ON: return hosted_info(door.who(request))
     if visitors.PUBLIC:                                              # nothing about the owner's key or calls, to anybody
         return {"model": MODEL, "key_configured": False, "key_source": "none", **visitors.status(request)}

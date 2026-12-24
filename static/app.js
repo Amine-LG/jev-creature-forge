@@ -10,6 +10,7 @@ import * as library from './ui/library/index.js';
 import { mountHow } from './ui/how/index.js';
 import { flat, forPart, settled, sureness } from './ui/how/rows.js';
 import { fromDecisions, mountTree } from './ui/tree/index.js';
+import { byHand, mountOwn, title as version_title } from './ui/tree/own.js';
 import { node, worth } from './ui/tree/read.js';
 import { Gate } from './ui/gate.js';
 import { fileName, pack, save } from './ui/recipe.js';
@@ -91,28 +92,29 @@ function card3d() { return has3d ??= !!document.createElement('canvas').getConte
 function fell({ level: to, text }) { if (leveling) leveling.fell = to; choices.running(to); if (prefs.get().quality === 'auto') { auto = { ...auto, level: to }; choices.why = text || ''; choices.draw(); return; } prefs.set({ quality: to }); say(text || 'High did not start on this computer. Medium is on instead.'); }
 const act = m => { move = m; viewer.play?.(m, { style: choices.style }); };
 // What Jev decided, growing out of your words. While a creature is made it is live; afterwards the whole of it can be read at any time.
-const tree = mountTree($('tree'), { onLand: () => { if (state.busy) sound.play('landed'); }, onPick: id => { if (document.body.dataset.tree === 'on') explain({ row: id }); } }), bar = $('tree-bar');
+const tree = mountTree($('tree'), { onLand: () => { if (state.busy) sound.play('landed'); }, onPick: id => { if (document.body.dataset.tree === 'on') explain({ row: id }); } }), bar = $('tree-bar'), chosen_own = mountOwn($('tree-own'));
 let before = null, chosen = 0;          // what it was doing before the tree was opened, and which version's answers are being fetched
 // The tree opened to read. The creature stays exactly as it is behind it, and goes on with what it did when you come back.
 function open_tree() { panel.close(); behind.close(); $('timeline').toggleAttribute('data-open', false); before = move; quiet(); if (before === 'walk') viewer?.play?.('rest'); document.body.dataset.tree = 'on'; bar.hidden = false; $('tree-versions').hidden = true; }
 const page_tree = () => { const y = Math.round(bar.getBoundingClientRect().bottom) + 8; return { left: 0, right: 0, top: y, bottom: 0 }; };
 async function read(version = null) {
   if (!state.model || state.busy) return; open_tree(); $('judged').textContent = ''; $('tree-close').focus({ preventScroll: true }); const all = await library.versions().catch(() => []); if (document.body.dataset.tree !== 'on') return;      // it opens at once; Back works from the first moment
-  const judged = v => v && !['part', 'place', 'swap'].includes(v.kind), up = v => all.find(x => x.id === v?.parent);
+  const judged = v => v && !byHand(v), up = v => all.find(x => x.id === v?.parent);
   let at = all.find(v => v.id === version); if (!at) for (at = all.find(v => v.now); at && !judged(at) && up(at);) at = up(at);        // what you chose by hand has no decisions of its own
-  $('tree-versions').hidden = all.length < 2; $('tree-versions').replaceChildren(...all.map((v, i) => { const b = Object.assign(document.createElement('button'), { type: 'button', textContent: !v.parent ? '1. The creature' : `${i + 1}. ${v.words || { part: 'Chosen by hand', place: 'Another place', swap: 'Jev’s second choice' }[v.kind] || 'A change'}` }); b.dataset.id = v.id; b.addEventListener('click', () => tell_tree(v)); return b; })); tell_tree(at || null);
+  $('tree-versions').hidden = all.length < 2; $('tree-versions').replaceChildren(...all.map((v, i) => { const b = Object.assign(document.createElement('button'), { type: 'button', textContent: version_title(v, i) }); b.dataset.id = v.id; b.addEventListener('click', () => tell_tree(v, all)); return b; })); tell_tree(at || null, all);
 }
-async function tell_tree(v) {
+async function tell_tree(v, all = []) {
   const mine = ++chosen, c = !v || v.now || !v.from ? { prompt: state.prompt, words: v?.words || '', tree: state.tree, change: state.change, decisions: state.decisions } : await library.load(v.from, v.id).catch(() => null); if (mine !== chosen || document.body.dataset.tree !== 'on') return;
   for (const b of $('tree-versions').children) { const on = b.dataset.id === v?.id; b.setAttribute('aria-pressed', String(on)); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' }); }
   const own = v?.parent, rows = own ? (c?.change?.rows?.length ? [{ items: c.change.rows.flatMap(r => r.items || [r]) }] : []) : c?.tree?.length ? c.tree : fromDecisions(c?.decisions || []).length ? [{ items: fromDecisions(c.decisions) }] : [], n = flat(rows).filter(r => r.source === 'jev').length;
   $('judged').textContent = n ? `${n} ${n === 1 ? 'decision' : 'decisions'} by Jev` : ''; $('tree-all').hidden = !(v ? v.now : true) || !flat(rows).length;
-  tree.show(rows, { words: own ? v.words || 'A change by hand' : c?.prompt || state.prompt, free: page_tree(), note: ['part', 'place', 'swap'].includes(v?.kind) ? 'You chose this yourself, so Jev was not asked.' : 'The decisions of this version were not saved.' });
+  tree.show(rows, { words: own ? v.words || 'A change by hand' : c?.prompt || state.prompt, free: page_tree() });
+  if (tree.shown.length) return chosen_own.hide(); const up = x => all.find(y => y.id === x?.parent); let from = up(v); while (from && byHand(from)) from = up(from); chosen_own.show(v, up(v), from && (() => tell_tree(from, all)));
 }
 function regrow() { open_tree(); $('tree-all').hidden = true; tree.replay(state.tree?.length ? state.tree.flatMap(s => s.items) : fromDecisions(state.decisions), { words: state.prompt, free: page_tree() }); $('tree-close').focus({ preventScroll: true }); }
 // Back to the creature. If it was finished while you were still reading, it is shown now.
 function shut(quick = false) {
-  const how = document.body.dataset.tree; if (!how) return; delete document.body.dataset.tree; bar.hidden = true; chosen++;
+  const how = document.body.dataset.tree; if (!how) return; delete document.body.dataset.tree; bar.hidden = true; chosen_own.hide(); chosen++;
   if (how === 'ready') { progress.clear(); progress.says(''); if (quick) tree.stop(); else { tree.finish(); sound.play('reveal'); hint(); } room.measure(); return; }
   tree.stop(); if (!quick && !state.busy && viewer && before && before !== 'rest') act(before); before = null; sync(); room.measure(); if (!quick) $('why').focus({ preventScroll: true });
 }
@@ -212,7 +214,7 @@ let saying = 0;
 const anew = (got, words) => got.fresh > .6 ? words : '';                  // typed into "Change it", but it reads as a whole other creature
 
 function submit(text, mode = ask.mode, at = performance.now(), part = mode === 'edit' ? ask.part : null) {
-  text = String(text || '').trim(); if (text.length < 2) { ask.field.focus(); return Promise.resolve(); } if (!state.genome) mode = 'new'; const most = longest(mode), what = JSON.stringify([mode, text, part]); if (text.length > most) { say(`That is too long. Please keep it under ${most} letters.`); return Promise.resolve(); }
+  text = String(text || '').trim(); if (text.length < 2) { ask.field.focus(); return Promise.resolve(); } if (!state.genome) mode = 'new'; const most = longest(mode), what = JSON.stringify([mode, text, part]); if (text.length > most) { say(`That is too long: ${text.length} letters. Please keep it under ${most}.`); return Promise.resolve(); }
   if (!gate.enter(what)) return Promise.resolve(); ask.sent(text, mode); ask.about(null); sound.play('submit'); const over = () => gate.leave(what);
   if (matchMedia('(pointer: coarse)').matches) ask.field.blur();                          // on a phone the keyboard would cover the creature
   if (mode === 'edit' && state.genome) {
