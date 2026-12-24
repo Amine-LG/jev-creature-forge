@@ -1,0 +1,18 @@
+// The box with a creature's name, its cost, "How Jev made it" and "Why Jev?" holds all of them at every width, with the details closed and open.
+// No Jev call.      Run: node tests/name-box-browser.mjs
+import assert from 'node:assert/strict'; import { spawn } from 'node:child_process'; import { createServer } from 'node:net'; import { existsSync } from 'node:fs'; import { mkdtemp } from 'node:fs/promises'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import { chromium } from 'playwright';
+const root = new URL('../', import.meta.url), python = process.env.FORGE_PYTHON || new URL('.venv/bin/python', root).pathname, port = await new Promise(ok => { const s = createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); }); }), { TYPESAFE_API_KEY, ...env } = process.env, base = `http://127.0.0.1:${port}`;
+const server = spawn(existsSync(python) ? python : 'python3', ['-m', 'uvicorn', 'backend.app:app', '--host', '127.0.0.1', '--port', String(port)], { cwd: root, env: { ...env, FORGE_JEV_OFFLINE: '1', FORGE_KEY_FILE: '/nonexistent', FORGE_DATA_DIR: await mkdtemp(join(tmpdir(), 'forge-box-test-')) }, stdio: 'ignore' });
+for (let i = 0; !await fetch(`${base}/api/info`).then(r => r.ok).catch(() => false); i++) { if (i > 150) throw new Error('The server did not start'); await new Promise(ok => setTimeout(ok, 100)); }
+const browser = await chromium.launch({ headless: true, executablePath: process.env.FORGE_CHROME || ['/usr/bin/google-chrome'].find(existsSync) });
+try {
+  const p = await browser.newPage({ viewport: { width: 1280, height: 800 } }); p.setDefaultTimeout(30000); await p.goto(base); await p.waitForFunction(() => window.CreatureForge?.viewer); await p.waitForSelector('#shelf button');
+  for (const who of ['Professor Blaze', 'Eclipse the Well-Meaning']) {
+    await p.evaluate(n => [...document.querySelectorAll('#shelf button')].find(b => b.getAttribute('aria-label').includes(n)).click(), who); await p.waitForFunction(() => !CreatureForge.state.busy && CreatureForge.state.model);
+    for (const width of [1920, 1440, 1280, 1100, 960, 901, 899, 768, 640, 390, 360]) { await p.setViewportSize({ width, height: 900 }); await p.waitForTimeout(120);
+      for (const open of [false, true]) { const more = p.locator('#more'); if (open) { if (!await more.isVisible()) continue; await more.click(); await p.waitForTimeout(150); }
+        const r = await p.evaluate(() => { const box = document.getElementById('tag').getBoundingClientRect(), top = document.querySelector('.top').getBoundingClientRect(); return { left: box.left, right: box.right, wide: innerWidth, top: { left: top.left, bottom: top.bottom }, boxTop: box.top, out: ['name', 'cost', 'why', 'versus', 'more'].map(id => [id, document.getElementById(id).getBoundingClientRect()]).filter(([, q]) => q.width && (q.right > box.right || q.left < box.left || q.bottom > box.bottom + 1)).map(([id]) => id) }; });
+        assert.deepEqual(r.out, [], `${who}, ${width} wide, ${open ? 'open' : 'closed'}: outside the box`); assert(r.right <= r.wide + 1, `${width}: the box fits the page`); if (width >= 900) assert(r.right <= r.top.left || r.boxTop >= r.top.bottom, `${width}: the box is not under the menu`); if (open) { await more.click(); await p.waitForTimeout(100); } }
+      if (process.env.FORGE_SHOTS && who[0] === 'P') await p.screenshot({ path: join(process.env.FORGE_SHOTS, `box-${width}.png`) }); }
+    console.log('ok', who, 'at every width'); await p.setViewportSize({ width: 1280, height: 800 }); }
+} finally { await browser.close(); server.kill(); }

@@ -21,7 +21,7 @@ from backend import library as L
 from backend.choices import rough
 from backend.compile import Judged, Site, base, genes, shapes, start, surface
 
-LIB = L.load(); BODIES = LIB["bodies"]; LEFT_OUT = ("neck", "eyes", "arms")      # arms: exchanged on 3D bodies they changed the outline by 3 to 4 percent only (4 of 53 pairs, median of all parts 32)
+LIB = L.load(); BODIES = LIB["bodies"]; LEFT_OUT = ("neck", "eyes", "arms", "mouth")      # arms: exchanged on 3D bodies they changed the outline by 3 to 4 percent only (4 of 53 pairs, median of all parts 32)
 # By eye, from the pictures in static/parts: what one would not bet on a stranger telling apart. When in doubt, the same.
 SAME = {
     "head": ["strong_jaws mournful_droop", "broad_ruler small_soft_face heavy_lidded smug_half_lids", "heavy_brow scowling_brow", "round_watcher startled_stare", "hooked_hunter neat_diver", "armoured_jaws smooth_wedge blunt_hunter slim_ribbon long_chewer ancient_beak",
@@ -58,8 +58,8 @@ def exchange(n: int):
     """Random finished creatures, each with one part exchanged for a clearly other one: (body, region, before, after)."""
     names, weight = list(BODIES), [prod(map(len, OFFER[b].values())) for b in BODIES]
     for i in range(n):
-        b = names[i % len(names)] if i % 2 else random.choices(names, weight)[0]; one = {r: random.choice([k for k in keys if k]) for r, keys in OFFER[b].items()}; r = random.choice(list(one)); now = KIND[r].get(one[r], one[r])
-        yield b, r, one, {**one, r: random.choice([k for k in OFFER[b][r] if k and KIND[r].get(k, k) != now])}
+        b = names[i % len(names)] if i % 2 else random.choices(names, weight)[0]; one = {r: random.choice([k for k in keys if k]) for r, keys in OFFER[b].items()}; r = random.choice(list(one)); now = KIND.get(r, {}).get(one[r], one[r])
+        yield b, r, one, {**one, r: random.choice([k for k in OFFER[b][r] if k and KIND.get(r, {}).get(k, k) != now])}
 
 
 if __name__ == "__main__":

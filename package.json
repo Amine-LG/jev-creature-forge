@@ -25,6 +25,7 @@
     "test:phone": "node tests/phone-browser.mjs",
     "test:outfits": "node --test-timeout=7200000 tests/outfits.test.mjs --all",
     "test:build": "node tests/build-browser.mjs",
+    "test:box": "node tests/name-box-browser.mjs",
     "test:hosted": "node tests/hosted-browser.mjs && node tests/hosted-site.mjs && node tests/update-browser.mjs",
     "test:catalogue": "node tests/catalogue-browser.mjs"
   },
