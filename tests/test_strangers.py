@@ -107,6 +107,18 @@ def test_one_address_never_takes_every_place(monkeypatch):
     others, mine, later = asyncio.run(run()); assert others == later == [200, 200] and mine.count(200) == 2 * door.WORKING["mine"] and mine.count("too_fast") == 30 - mine.count(200) and not door._working
 
 
+def test_a_request_that_never_ends_does_not_keep_its_place(monkeypatch):
+    """The first bytes come, the rest never does."""
+    monkeypatch.setattr(hosted, "ON", True); monkeypatch.setattr(door, "wait", lambda request, kind: 0); monkeypatch.setattr(door, "SLOWEST", .2); said = []
+    async def run():
+        asked = [{"type": "http.request", "body": b'{"genome":', "more_body": True}]
+        async def receive(): return asked.pop() if asked else await asyncio.Event().wait()
+        async def send(message): said.append(message.get("status"))
+        head = {"host": "localhost", "x-creature-forge": "1", "x-creature-files": server.FILES.state, "content-type": "application/json", "content-length": "5000"}
+        await asyncio.wait_for(server.app({"type": "http", "asgi": {"version": "3.0", "spec_version": "2.3"}, "http_version": "1.1", "method": "POST", "scheme": "http", "path": "/api/choices", "raw_path": b"/api/choices", "query_string": b"", "root_path": "", "headers": [(k.encode(), v.encode()) for k, v in head.items()], "client": ("10.0.0.1", 1), "server": ("localhost", 80)}, receive, send), 3)
+    asyncio.run(run()); assert said[0] == 408 and not door._working
+
+
 def test_a_page_that_was_turned_away_leaves_nothing_behind(monkeypatch):
     """When every place is taken, each new name of a page was kept for ever: a slow way to fill the memory."""
     monkeypatch.setattr(hosted, "ON", True); monkeypatch.setattr(server.visitors, "PUBLIC", True); monkeypatch.setattr(server.visitors, "AT_ONCE", 0); monkeypatch.setattr(server, "run_lock", server.Turns()); monkeypatch.setattr(server, "typed", lambda *a: None); monkeypatch.setattr(door, "wait", lambda *a: 0)

@@ -272,7 +272,10 @@ async def local_guard(request: Request, call_next):
         if not size.isdigit() or int(size) > (800_000 if hosted.ON else 9_500_000 if request.url.path == "/api/look" else 2_000_000):
             return JSONResponse({"detail": "This request is too large."}, status_code=413)
     if (place := await door.begin_work(request) if hosted.ON and request.url.path in OPENS else "") is None: return Closed("too_fast", 1).answer()
-    try: response = await call_next(request)
+    try:
+        if place: await asyncio.wait_for(request.body(), door.SLOWEST)
+        response = await call_next(request)
+    except TimeoutError: response = JSONResponse({"detail": "The request came too slowly. Try again."}, status_code=408)
     except (OSError, sqlite3.Error): response = JSONResponse({"detail": STORAGE_ERROR}, status_code=503)
     except Exception as error:                                       # told by kind and place only: the words of an error can quote what was sent
         quiet.log.error("%s %s", request.url.path, quiet.places(error))

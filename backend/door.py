@@ -27,7 +27,7 @@ ACTION = "make"
 MINUTE = {kind: hosted.number(f"FORGE_MINUTE_{kind.upper()}", default) for kind, default in (("ask", 6), ("work", 90), ("check", 10), ("read", 1500))}
 SITE_MINUTE = {"work": hosted.number("FORGE_MINUTE_WORK_ALL", 600)}     # so many addresses together cannot fill the processor
 WORKING = {"mine": hosted.number("FORGE_WORK_AT_ONCE", 4), "all": hosted.number("FORGE_WORK_AT_ONCE_ALL", 12)}      # creatures being worked out at the same moment for one address, and for everybody: each takes memory and the processor
-PATIENCE = 8                                                    # seconds a request waits for its place, before anything of it is read
+PATIENCE, SLOWEST = 8, 20                                       # seconds a request waits for its place, before anything of it is read; and seconds it then has to arrive whole
 ADDRESSES = 5000                                                # remembered at most; the one unused longest goes first
 
 clock, ticks = time.time, time.monotonic
