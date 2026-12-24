@@ -204,7 +204,7 @@ class Purse:
         about that question only: nobody else is stopped, and who sent it is not excused."""
         if status in {400, 413, 422}: self.refused = True; return
         trouble["failures"] += 1
-        if trouble["failures"] >= PAUSE_AFTER: trouble.update(failures=0, until=clock() + PAUSE)
+        if trouble["failures"] >= PAUSE_AFTER: trouble.update(failures=PAUSE_AFTER - 1, until=clock() + PAUSE)      # after the pause one more is enough for the next: each costs the highest price
         if status not in {401, 403}: return
         try:
             with closing(ledger()) as db: keep(db, off="1", off_why="key")

@@ -95,3 +95,38 @@ def test_a_slow_creature_keeps_nobody_else_waiting(monkeypatch, path):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app, raise_app_exceptions=False), base_url="http://localhost", headers={"x-creature-forge": "1"}) as one:
             await one.get("/api/schema"); began = time.perf_counter(); slow = asyncio.create_task(one.post(path, json={**crowded(1), **more})); await asyncio.sleep(.2); await one.get("/api/schema"); waited = time.perf_counter() - began; await slow; return waited, time.perf_counter() - began
     waited, whole = asyncio.run(run()); assert whole >= 1 and waited < .8, f"somebody else waited {waited:.1f} s"
+
+
+def test_one_address_never_takes_every_place(monkeypatch):
+    """Ninety heavy creatures at once from one address: a few are worked on, the others are told to wait before a byte of them is read, and everybody else goes on."""
+    monkeypatch.setattr(hosted, "ON", True); monkeypatch.setattr(door, "wait", lambda request, kind: 0); monkeypatch.setattr(server, "choices", lambda *a, **k: time.sleep(.5) or {}); sheet = {"x-creature-forge": "1", "x-creature-files": server.FILES.state}
+    async def crowd(address, n):
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app, client=(address, 1)), base_url="http://localhost", headers=sheet) as one:
+            return [r.status_code if r.status_code != 429 else r.json()["code"] for r in await asyncio.gather(*(one.post("/api/choices", json={**crowded(0), "part": "head"}) for _ in range(n)))]
+    async def run(): first = asyncio.create_task(crowd("10.0.0.1", 30)); await asyncio.sleep(.1); return await crowd("10.0.0.2", 2), await first, await crowd("10.0.0.1", 2)
+    others, mine, later = asyncio.run(run()); assert others == later == [200, 200] and mine.count(200) == door.WORKING["mine"] and mine.count("too_fast") == 30 - door.WORKING["mine"] and not door._working
+
+
+def test_every_answer_the_server_has_to_make_is_counted_as_work(monkeypatch):
+    """Files are cheap and may be asked for 1500 times a minute. What is put together anew for each request may not."""
+    monkeypatch.setattr(hosted, "ON", True); asked = []; monkeypatch.setattr(door, "wait", lambda request, kind: asked.append((request.url.path, kind)) or 0)
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://localhost", headers={"x-creature-forge": "1"}) as one:
+            for path in ("/api/schema", "/"): await one.get(path)
+            for path in FREE: await one.post(path, json={})
+    asyncio.run(run()); assert dict(asked) == {"/": "read", "/api/schema": "work", **dict.fromkeys(FREE, "work")}
+
+
+# --- when Jev cannot be reached ---------------------------------------------------------------------------------------
+
+def test_an_hour_without_jev_does_not_use_up_the_money_of_the_day(site, monkeypatch):
+    """Nobody knows whether a lost question is billed, so it counts at the highest price. After a pause one question finds out whether Jev is back, not four."""
+    now = [0.0]; monkeypatch.setattr(money, "clock", lambda: now[0])
+    for second in range(0, 3600, 5):                                                                         # somebody new every five seconds, two attempts each
+        now[0] = float(second); purse = money.Purse(f"v{second}", f"a{second}")
+        for _ in range(2):
+            try: purse.failed(purse.reserve(f"r{second}", 10), 503)
+            except money.Refused: break
+        purse.excuse(f"r{second}")
+    lost = rows("SELECT sum(reserved) FROM calls")[0][0] / money.NANO; assert lost < .35, f"${lost:.2f}"          # two attempts a minute instead of four
+    now[0] += money.PAUSE; purse = money.Purse("w", "b"); purse.settle(purse.reserve("back", 10), 900); assert money.trouble["failures"] == 0          # it is back: four in a row are needed again

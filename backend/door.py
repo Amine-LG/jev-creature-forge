@@ -11,7 +11,7 @@ import re
 import secrets
 import threading
 import time
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from typing import NamedTuple
 
 import httpx2                                                   # comes with typesafe-sdk
@@ -26,12 +26,14 @@ SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 ACTION = "make"
 MINUTE = {kind: hosted.number(f"FORGE_MINUTE_{kind.upper()}", default) for kind, default in (("ask", 6), ("work", 90), ("check", 10), ("read", 1500))}
 SITE_MINUTE = {"work": hosted.number("FORGE_MINUTE_WORK_ALL", 600)}     # so many addresses together cannot fill the processor
+WORKING = {"mine": hosted.number("FORGE_WORK_AT_ONCE", 6), "all": hosted.number("FORGE_WORK_AT_ONCE_ALL", 16)}      # creatures being worked out at the same moment: nearly always one or two, each takes memory and the processor
 ADDRESSES = 5000                                                # remembered at most; the one unused longest goes first
 
 clock, ticks = time.time, time.monotonic
 _passing = secrets.token_bytes(32)                              # signs while there is no real secret; nobody is checked then
 _buckets: OrderedDict[str, dict] = OrderedDict()                # address -> kind -> (tokens, when)
 _site: dict[str, tuple[float, float]] = {}
+_working: Counter = Counter()                                   # address -> requests being worked out now
 _lock = threading.Lock()
 
 
@@ -164,3 +166,15 @@ def wait(request, kind: str) -> int:
         seconds = max((math.ceil((1 - n) * 60 / limit) if limit else 60) if n < 1 else 0 for n, (_, limit) in zip(left, wanted))
         for n, (bucket, _) in zip(left, wanted): bucket[kind] = (n if seconds else n - 1, now)
         return seconds
+
+
+def begin_work(request) -> str | None:
+    """A place for one request that has to be worked out, or None when this address or all together have too many under way. To be given back with end_work()."""
+    who_ = address(request)
+    if _working[who_] >= WORKING["mine"] or _working.total() >= WORKING["all"]: return None
+    _working[who_] += 1; return who_
+
+
+def end_work(who_: str) -> None:
+    _working[who_] -= 1
+    if _working[who_] <= 0: del _working[who_]

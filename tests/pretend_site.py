@@ -47,7 +47,8 @@ class PretendJev:
 
 if __name__ == "__main__":
     core.AsyncTypeSafeClient = PretendJev
-    from backend import app, door
+    from backend import app, door, line
+    line.ready = lambda: None                                                      # no line is opened to the real one either
     async def siteverify(data): return {"success": data["response"].startswith("person"), "hostname": "forge.test", "action": "make"}
     if not os.environ.get("PRETEND_REAL_CHECK"): door.siteverify = siteverify
     uvicorn.run(app.app, host="127.0.0.1", port=int(os.environ["FORGE_PORT"]), access_log=False)

@@ -214,7 +214,7 @@ class Closed(Exception):
 def at_the_door(request: Request) -> None:
     """For every request to the hosted site, files too: no keys, nothing that is only for home, and a limit for each minute."""
     path = request.url.path
-    if seconds := door.wait(request, "ask" if path in ASKS else "check" if path in {"/api/check", "/api/invite"} else "work" if path in OPENS else "read"): raise Closed("too_fast", seconds)
+    if seconds := door.wait(request, "ask" if path in ASKS else "check" if path in {"/api/check", "/api/invite"} else "work" if path in OPENS or path == "/api/schema" else "read"): raise Closed("too_fast", seconds)
     if request.headers.get("x-jev-key"): raise Closed("own_key")
     if path in {"/api/look", "/api/settings/api-key"}: raise Closed("not_here")
     if request.method == "POST" and path.startswith("/api/") and request.headers.get("x-creature-files") != FILES.state: raise Closed("updated")      # a page from before the last update: its questions and our answers may not fit any more
@@ -262,11 +262,14 @@ async def local_guard(request: Request, call_next):
         size = request.headers.get("content-length", "")
         if not size.isdigit() or int(size) > (800_000 if hosted.ON else 9_500_000 if request.url.path == "/api/look" else 2_000_000):
             return JSONResponse({"detail": "This request is too large."}, status_code=413)
+    if (place := door.begin_work(request) if hosted.ON and request.url.path in OPENS else "") is None: return Closed("too_fast", 1).answer()
     try: response = await call_next(request)
     except (OSError, sqlite3.Error): response = JSONResponse({"detail": STORAGE_ERROR}, status_code=503)
     except Exception as error:                                       # told by kind and place only: the words of an error can quote what was sent
         quiet.log.error("%s %s", request.url.path, quiet.places(error))
         response = JSONResponse({"detail": DAMAGED}, status_code=422) if request.url.path in OPENS else JSONResponse({"detail": "Something went wrong. Try again."}, status_code=500)
+    finally:
+        if place: door.end_work(place)
     response.headers.update(SAFE)
     if hosted.ON: response.headers["Referrer-Policy"] = "strict-origin"      # the robot check has to see which site it stands on; never more than that
     if request.url.path == "/": response.headers["Cache-Control"] = "no-cache"
