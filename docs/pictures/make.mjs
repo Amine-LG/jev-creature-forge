@@ -1,0 +1,31 @@
+// Makes the pictures of the README from saved creatures. No browser, no key, no question to Jev.
+//   npm install, then: node docs/pictures/make.mjs [why] [before]
+import { readFileSync } from 'fs'; import { dirname, join } from 'path'; import { fileURLToPath } from 'url'; import sharp from 'sharp';
+import { modelOf } from '../../tools/test/shot.mjs'; import { Soft } from '../../static/forge3d/soft.js'; import { Habitat, prepare } from '../../static/forge3d/habitat.js';
+const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, '../..'), TAN = Math.tan(13 * Math.PI / 180), open = f => JSON.parse(readFileSync(join(ROOT, f), 'utf8')), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+
+// The shadow on the ground: the body pressed flat along the light, then blurred twice.
+function shadow(m, lo, hi) {
+  const S = 128, reach = Math.max(hi[0] - lo[0], hi[2] - lo[2]) * .72 + .12, x = (lo[0] + hi[0]) / 2, z = (lo[2] + hi[2]) / 2, y0 = lo[1], d = new Float32Array(S * S); let a = d, b = new Float32Array(S * S);
+  for (const { pos: P, tri: T } of [m.skin, ...m.extras]) for (let t = 0; t < T.length; t += 3) for (let k = 0; k < 6; k++) { const u = (k % 3 + .5) / 3, v = k > 2 ? (1 - u) * .7 : (1 - u) * .2, w = 1 - u - v, q = j => P[T[t] * 3 + j] * u + P[T[t + 1] * 3 + j] * v + P[T[t + 2] * 3 + j] * w, h = q(1) - y0, X = ((q(0) - x - h * .25) / reach * .25 + .5) * S | 0, Y = ((q(2) - z + h * .10) / reach * .25 + .5) * S | 0; if (X >= 0 && Y >= 0 && X < S && Y < S) a[Y * S + X] = Math.max(a[Y * S + X], Math.exp(-h * 2.4)); }
+  for (let pass = 0; pass < 4; pass++) { const step = pass & 1 ? S : 1; for (let i = 0; i < a.length; i++) { let s = 0, n = 0; for (let k = -3; k <= 3; k++) { const j = i + k * step; if (j >= 0 && j < a.length) { s += a[j]; n++; } } b[i] = s / n; } [a, b] = [b, a]; }
+  return { size: S, data: a, x, z, y: y0, reach, glow: m.glow };
+}
+export async function picture(ph, W, H, { yaw = .62, pitch = .12, place = ph.habitat || 'studio', room = 1.22 } = {}) {
+  const m = await modelOf(ph), lo = [9e9, 9e9, 9e9], hi = [-9e9, -9e9, -9e9]; for (const { pos } of [m.skin, ...m.extras]) for (let i = 0; i < pos.length; i++) { const k = i % 3; if (pos[i] < lo[k]) lo[k] = pos[i]; if (pos[i] > hi[k]) hi[k] = pos[i]; }
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), Z = [sy * cp, Math.sin(pitch), cy * cp], X = [cy, 0, -sy], Y = cross(Z, X), c = lo.map((v, k) => (v + hi[k]) / 2); let d = .5; for (const { pos } of [m.skin, ...m.extras]) for (let i = 0; i < pos.length; i += 3) { const p = [pos[i] - c[0], pos[i + 1] - c[1], pos[i + 2] - c[2]], x = Math.abs(p[0] * X[0] + p[2] * X[2]), y = Math.abs(p[0] * Y[0] + p[1] * Y[1] + p[2] * Y[2]), z = p[0] * Z[0] + p[1] * Z[1] + p[2] * Z[2]; d = Math.max(d, z + y / TAN * room, z + x / TAN * H / W * room); }
+  const cam = { X, Y, Z, eye: c.map((v, k) => v + Z[k] * d), d, dist: d, focal: H / TAN, cx: W, cy: H - .05 * H, lift: .05, tanX: TAN * W / H, tanY: TAN }, soft = new Soft(); await prepare(place); soft.load(m); soft.place(place); soft.size(W * 2, H * 2); for (const _ of soft.frame(cam));
+  const w = Math.round(W * .7), h = Math.round(H * .7), px = new Uint32Array(w * h); new Habitat().render(px, new Float32Array(w * h), w, h, cam, place, shadow(m, lo, hi)); const back = await sharp(Buffer.from(px.buffer), { raw: { width: w, height: h, channels: 4 } }).resize(W, H, { kernel: 'linear', fit: 'fill' }).removeAlpha().raw().toBuffer(), C = soft.rgba, o = Buffer.alloc(W * H * 3);
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 3) { let r = 0, g = 0, b = 0, a = 0; for (const j of [y * 4 * W + x * 2, y * 4 * W + x * 2 + 1, (y * 2 + 1) * W * 2 + x * 2, (y * 2 + 1) * W * 2 + x * 2 + 1]) { const q = C[j], k = q >>> 24; r += (q & 255) * k; g += (q >>> 8 & 255) * k; b += (q >>> 16 & 255) * k; a += k; } const k = 1 - a / 1020; o[i] = r / 1020 + back[i] * k; o[i + 1] = g / 1020 + back[i + 1] * k; o[i + 2] = b / 1020 + back[i + 2] * k; }
+  return { input: o, raw: { width: W, height: H, channels: 3 } };
+}
+const words = (text, x, y, size = 22, weight = 400, fill = '#26302b') => `<text x="${x}" y="${y}" font-family="Georgia, 'DejaVu Serif', serif" font-size="${size}" font-weight="${weight}" fill="${fill}">${esc(text)}</text>`;
+const sheet = (w, h, parts, svg, out) => sharp({ create: { width: w, height: h, channels: 3, background: '#f3f1e8' } }).composite([...parts, { input: Buffer.from(`<svg width="${w}" height="${h}">${svg}</svg>`), left: 0, top: 0 }]).jpeg({ quality: 86, mozjpeg: true }).toFile(join(HERE, out)).then(() => console.log(out));
+
+const jobs = {
+  // The same sentence through the same code twice. The first one names what it wants, and code alone gets it right; the others are ideas.
+  async why() { const W = 480, H = 320, G = 12, T = 46, list = [['mantis', 'The words say it all: code alone manages.'], ['librarian', '“Librarian” tells code: a person. Which one, it can not tell.'], ['landlord', 'Code alone finds “landlord” and “ocean”, and no more.']], parts = []; let svg = words('Code alone', G, 34, 24, 700) + words('Code with Jev', W + G * 2, 34, 24, 700), y = 50; for (const [n, note] of list) { const [code, jev] = ['code', 'jev'].map(k => open(`docs/pictures/creatures/${n}-${k}.json`)); svg += words(`“${jev.prompt}”`, G, y + 30, 20) + (note && words(note, W + G * 2, y + 30, 16)); y += T; parts.push({ ...await picture(code.phenotype, W, H), left: G, top: y }, { ...await picture(jev.phenotype, W, H), left: W + G * 2, top: y }); y += H; } await sheet(W * 2 + G * 3, y + G, parts, svg, 'why-jev.jpg'); },
+  async before() { const W = 560, H = 420, G = 12, a = open('docs/pictures/creatures/glass-swamp.json'), old = await sharp(join(ROOT, 'docs/screenshots/studio-provenance.png')).extract({ left: 440, top: 180, width: 712, height: 534 }).resize(W, H, { fit: 'cover' }).toBuffer(); await sheet(W * 2 + G * 3, H + 62, [{ input: old, left: G, top: 50 }, { ...await picture(a.phenotype, W, H), left: W + G * 2, top: 50 }], words('First release', G, 34, 24, 700) + words('Now', W + G * 2, 34, 24, 700), 'before-after.jpg'); },
+};
+for (const n of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(jobs)) await jobs[n]();

@@ -1,119 +1,156 @@
-# Jev Creature Forge
+# Creature Forge
 
-**Natural-language meaning becomes an inspectable typed creature genome; deterministic code constructs and renders the anatomy.**
+![Sixteen creatures dancing, each made from one sentence](docs/pictures/dancing.jpg)
 
-[Jev is TypeSafe’s System One model](https://typesafe.ai/blog/introducing-system-one-models-and-jev). Instead of generating prose or images, it answers named, typed questions with probabilistic judgments. Creature Forge uses those judgments to resolve ambiguous meaning into a creature design. Ordinary code owns the literal facts, constraints, arithmetic, anatomy, provenance, geometry, and SVG rendering.
+**Describe any creature, or only an idea, and it comes alive in 3D a few seconds later.** Then open *How Jev made it* and read every decision that shaped it: the question, the options, what won, and how sure it was.
 
-![Creature Forge displaying a glass swamp creature with green wings, orange eyes and a stinger tail, with the wing’s property sources open in the anatomy inspector](docs/screenshots/studio-provenance.png)
+**Try it in your browser: [forge.aminelg.com](https://forge.aminelg.com).** The ready-made creatures, the dances, changes by hand and downloads are free for everybody. New creatures there are paid by the author, so they have a daily limit. With your own Jev key on your own computer there is no daily limit.
 
-*A recorded result replayed in the current Studio: Jev resolved typed decisions; the local renderer constructed the SVG. The wing inspector shows where its properties came from. No new Jev call was needed. [Capture details](docs/readme-evidence.md#hero-capture).*
+Version 2.0.0, by [Amine-LG](https://github.com/Amine-LG). Decisions by Jev, a model by [TypeSafe](https://typesafe.ai). An independent project, not affiliated with TypeSafe. The original version was featured on their [Idea Fuel](https://typesafe.ai/idea-fuel) page.
 
-## The experiment
+Try "a creature that evolved exclusively to win arguments on the internet", "the thing that eats lost socks" or "an owl crossed with an octopus". Turn it, tap a part to change it, make it walk and dance, keep it.
 
-Creature Forge started as a two-day experiment around a simple question: what should a model decide when meaning is uncertain, and what should remain deterministic code?
+## Start it
 
-```text
-prompt → explicit literal facts → bounded Jev judgments
-       → typed genome + provenance → deterministic procedural creature
+### With Docker, one command
+
+In the folder of this project:
+
+```
+docker compose up
 ```
 
-For example, Jev can judge that a description implies a long neck; code maps that score into neck geometry.
+Then open <http://127.0.0.1:8050>. The image is about 155 MB and holds no key. To bring your own [Jev key](#get-a-jev-key), put one line in a file named `.env` in the same folder, or export the variable before you start:
 
-Known facts stay in code. Ambiguous meaning becomes narrow decisions, and later questions can depend on earlier answers. Explicit instructions take precedence over inference. The result is a stored design you can inspect, edit, and replay: **importing, replaying, or rendering an existing genome requires no Jev generation call.**
-
-Jev is used for judgment, not as an agent or code generator. Reusable anatomical parts and rules construct the creatures.
-
-## From descriptions to decisions
-
-These are exact prompts from recorded runs. The excerpts separate user instructions, Jev judgments, and deterministic defaults; they are examples, not accuracy scores. Scores describe authored visual scales, not physical measurements.
-
-### An animal without its name
-
-> Make a stealthy orange forest predator with black vertical markings, powerful shoulders, a long balancing tail and pale eyes.
-
-- **Explicit:** orange body, black stripes, long tail.
-- **Jev inferred:** feline anatomy, whip-shaped tail, pale-gold eyes.
-- **Code derived:** four legs and a fur covering from the selected family’s rules.
-
-The description suggests a tiger without naming one. Its orange and stripes came from the user; selecting feline anatomy was Jev’s judgment.
-
-### A body shaped by a task
-
-> I want a predator adapted to chasing fast prey over open ground for long distances
-
-The recorded genome includes:
-
-```text
-anatomy_family = canine       # Jev inferred
-leg_length    = high (3.00/4) # Jev inferred, ordered visual scale
-leg_count     = four         # code derived
-surface       = fur          # code derived
-primary_color = gray         # code-derived neutral default
+```
+TYPESAFE_API_KEY=your-key
 ```
 
-### An invented creature
+Only your own computer can reach the page, the app does not run as root, and its data stays in the volume `creatures` when the container is replaced. Another port: `FORGE_PORT=9000 docker compose up`. Without Compose: `docker build -t creature-forge .`, then `docker run --rm -p 127.0.0.1:8050:8050 -e TYPESAFE_API_KEY creature-forge`.
 
-> Create a glass creature that lives in a swamp, with long legs, green clear wings, glowing orange eyes, and a stinger tail.
+*Tested with:* `docker compose up` from a fresh copy, with Docker Compose 5.5 on the Podman engine. It has not been run on Docker's own engine yet. With Podman, `podman build` and `podman run` work the same way; for Compose, Podman's API socket has to run (`systemctl --user start podman.socket`).
 
-This is the creature in the hero image. Glass, long legs, green wings, and orange eyes are explicit. Jev selected an insect construction, six legs, two insect-style wings, and the available scorpion-tail shape. The interpretation stays within a finite design vocabulary; code constructs each part.
+### Without Docker
 
-### A hybrid with explicit ownership
+You need [Python](https://www.python.org/downloads/) 3.11 or newer and a browser. No graphics card is needed.
 
-> a wolf body with an owl head, feathered wings, and a long fox tail
+1. **Download.** On this page press the green **Code** button, then **Download ZIP** (about 50 MB), and unpack it.
+2. **Start.** Open the unpacked folder and start the file for your computer:
 
-The body is explicitly canine and the head explicitly avian; the finer owl source remains in the property trace. Feathered wings and tail length stay locked. Jev resolves remaining traits, while code assigns each anatomical region its owner. A local head instruction does not replace the torso’s construction.
+   | | |
+   |---|---|
+   | **Windows** | Double-click `start-windows.bat`. When you install Python, tick *Add python.exe to PATH*. |
+   | **macOS** | Double-click `start-mac.command`. If macOS blocks it, allow it in *System Settings → Privacy & Security*, then double-click it again. |
+   | **Linux** | Open a terminal in the folder and type `./start.sh` |
 
-## How the questions work
+The first start downloads three small packages, which takes about a minute. Then your browser opens at <http://127.0.0.1:8050>. To stop, close the window that opened.
 
-The application sends relevant semantic state and authored questions through the official TypeSafe SDK:
+If you prefer one command that is the same everywhere: `python start.py`
 
-| Primitive | Role in Creature Forge |
-| --- | --- |
-| **Choice** | Selects one bounded, authored alternative, such as a body family or wing shape. |
-| **Score** | Places a semantic trait on an authored ordered scale; code maps the result into geometry. |
-| **Noul** | Handles genuine yes/no judgments, such as whether a part is present. |
+## Get a Jev key
 
-This is **staged semantic compilation**: previous typed answers determine which later question batches are relevant. Explicit locks, absent parts, and known family defaults can eliminate questions. Rich descriptions can unlock morphology and appearance decisions, while invented concepts use bounded creative choices.
+The ready-made creatures work without a key. To forge your own, Jev has to read your words, and Jev needs a key:
 
-The code pins `jev-1.13.0` and `typesafe-sdk==0.7.0`. See TypeSafe’s [structured workflow examples](https://evals.typesafe.ai/) for the broader approach.
+1. Sign in at [console.typesafe.ai/keys](https://console.typesafe.ai/keys) and create a key. TypeSafe makes Jev and sets its price.
+2. In Creature Forge press **add it here**, paste the key and press **Save key**.
 
-## Click a part. Follow its source.
+The app keeps the key in its memory only, sends it to nobody but TypeSafe, and forgets it when it stops. [Setup](docs/setup.md) shows how to keep it.
 
-A selected part can show:
+## Why Jev?
 
-- **Explicit:** the prompt clause that supplied a property.
-- **Jev-inferred or creatively selected:** the typed decision behind it.
-- **Derived:** a deterministic family or anatomy rule, including inherited properties.
-- **Locally overridden:** an edit made in **Sculpt**, the Studio’s local geometry and appearance editor.
+Jev is a small, fast model by TypeSafe. It writes no text and draws no pictures. It judges: you give it a question with possible answers, and it says how likely each one is.
 
-Decisions and Raw calls expose distributions, question inputs, dependencies, model IDs, and receipts. Local edits preserve the original trace.
+Code can know things too. When a sentence names an animal, a person, a colour, a material, a size, a number, a part or a hat, code alone finds it. But *a lighthouse keeper who talks to storms* tells code only that somebody is a person. What kind of creature that should be is a matter of judgment.
 
-## Run locally
+![Three sentences, each built by code alone and by code with Jev](docs/pictures/why-jev.jpg)
 
-Python 3.10+ and a current Chromium-based browser are required. From the repository root:
+**We tested it, in a small test.** A blind judge got 12 creatures and 12 sentences and had to say which belongs to which. Guessing gives 1.
 
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m backend.app
-```
+| Right, of 12 | Sentences that name an animal | Ideas, such as *optimism stuck in a long traffic jam* |
+|---|---|---|
+| Code with Jev | 12 | **8** |
+| Code alone | 12 | 2 |
+| Default answers | 3 | 3 |
+| Random answers | 0 | 1 |
 
-Open <http://127.0.0.1:8050>. Paste a TypeSafe key into the gear-shaped Settings dialog, or set `TYPESAFE_API_KEY` in your terminal before starting. The dialog keeps the key in server memory for that session. Stop with `Ctrl+C`.
+So where the words name things, code alone does just as well. Where they only *mean* something, Jev makes the difference.
 
-See [setup instructions](docs/setup.md) for Windows and terminal-key commands. Keep the server on loopback; prompts are sent to TypeSafe, and local receipts can contain prompt text. See [SECURITY.md](SECURITY.md).
+How far to trust this: it is two times 12 sentences, each forged once, on 23 December 2026, before things could come to life. The sentences were new, written by helpers who had seen nothing of the project. The judges were language models, a fresh one for every sheet. Some bodies were repaired between forging and judging, for all four rows alike. With 12 more ideas later, Jev got 8 again and code alone 3. A strict judge who saw one creature at a time and asked "is it exactly this?" called 5 of 40 new sentences right, 18 partly right and 17 wrong. The sentences, answers and keys of the matching sheets, twelve sentences each, are in [`tests/proof/matching.json`](tests/proof/matching.json).
 
-## Evidence and limits
+*Why Jev?* in the app does the same with your own sentence: it builds it both ways, and says so when code alone gets it right too.
 
-The recorded 20 September 2026 sample contains **12 prompts and 46 Jev requests: mean 3.83, maximum 5 per creature**. Its stored checks reported no explicit-constraint, dependency, inactive-part, or anatomy-slot violations. That does **not** establish semantic accuracy or visual recognition. The later unnamed-animal and glass-creature examples above are separate recorded runs, outside that sample.
+## How it works
 
-Offline tests cover constraints, property scope, ownership, migrations, geometry and replay; browser checks exercise the Studio. See the [testing guide](docs/testing.md) and [README evidence](docs/readme-evidence.md).
+A chain of small judgments turns the sentence into a creature. The app shows them while they are made:
 
-**Typed output prevents out-of-schema answers; it does not guarantee a correct in-schema judgment.** Jev can choose the wrong valid family or trait. Stored probabilities are model judgments, not proof of biological or visual correctness.
+![Jev's decisions about a creature that wins arguments on the internet: eight small eyes, four arms, bright yellow, smug](docs/pictures/decisions.jpg)
 
-The renderer is a stylized 2D construction system with finite parts, materials, and colors. Some semantic details lack dedicated geometry, and faces, poses, and biological proportions remain approximate. The project has no established accuracy rate, controlled repeatability result, or end-to-end latency benchmark.
+| Round | Jev is asked | *A lighthouse keeper who talks to storms* |
+|---|---|---|
+| 1 | What do the words ask for? What is it there for, how should people feel, what should nobody forget? | a character with a story · it guides · awe · its light |
+| 2 | How does it stand, move and notice the world? | it hardly ever moves · massive · sharp eyes that see far |
+| 3 | Which body suits that? What must each part be able to do? | a lighthouse, come to life · the head: watch in darkness |
+| 4 | Which shape does each job best? Which skin, colour, age, temper, voice, walk, dance and home? | pale eyes that seem to give off light · legs like pillars · old stone · bright yellow details |
+| 5 | Code lays out three complete designs. Which one fits best, and which part goes against the rest? What does it carry? | the first design · its mouth · a lantern |
+| 6 | Only if a part went against the rest: what goes best with everything else? | a plain thin mouth |
 
-*Development guardrails:* Creature Forge’s current local development-pass soft cap is **3,000 attempts**, with a persistent cumulative project safety ceiling of **5,000**. These are local safeguards, not TypeSafe billing or account limits. Changing API keys does not reset them; the ledger is intentionally preserved.
+Each round sees only the earlier answers it needs. A real animal or an ordinary person takes two rounds, a mixture three, an idea or an unusual character five or six. Important choices are asked in two or three wordings and averaged.
+
+**Jev judges, code builds.** Code never decides what your words mean. It joins the parts to one body with one skin, keeps the joints and the balance right, and obeys what you tapped. The few fixed rules stand in one short file, [`backend/rules.py`](backend/rules.py), and the app shows it whenever one of them was used.
+
+**The library describes itself.** Every head, leg, skin, voice and place is one entry in [`library/`](library) that says what it looks like, what it is good for and where it can attach. The questions are made from these entries. Add a part as data and Jev can choose it at once, without new code.
+
+**A few choices go a long way.** For an invented creature Jev makes at most ten picks for the body: one of 47 bodies and then, where that body has room for them, a head, eyes, a mouth, a neck, horns or ears, arms, legs, a tail and something for the back. That makes an estimated 2 million clearly different bodies. The count takes shapes that look alike as one and leaves out necks, eyes, mouths, arms, colours, skins and clothes. Most of them would suit nobody's sentence, which is why the choosing matters more than the number.
+
+**Things come to life.** When a sentence is about a thing or a feeling, Jev may choose one of 24 things, such as a teapot, a suitcase or a lighthouse, and give it a face, a mouth, eyes, arms and legs of its own. A face can wear 15 expressions, from beaming to heartbroken.
+
+**Same answers, same creature.** Jev's answers are saved with the creature. That is why *What if?* can show you the runner-up without asking again.
+
+## Play with it
+
+![Professor Blaze, on fire, walks and then breakdances in the app](docs/pictures/dance.webp)
+
+- **Change it** in your own words, or tap a part. This is the one that wins arguments, after "It argued so hard that it caught fire.":
+
+  ![The same creature, burning, in a place full of lava](docs/pictures/changed.jpg)
+
+- **Walk** and **Dance**, with sound. Jev picks the walk and one of seven dances to suit the creature; you can choose another.
+- **Settings** has the picture quality. *Auto* picks one for your computer. *Light* and *Medium* need no graphics card. *High* needs one; it was built on a computer without a graphics card, so its speed is not measured.
+
+## Before and after
+
+The same request in the first release and now: *"Create a glass creature that lives in a swamp, with long legs, green clear wings, glowing orange eyes, and a stinger tail."*
+
+![The first release drew a flat picture; now it is a 3D creature](docs/pictures/before-after.jpg)
+
+The first release drew a flat picture from ready shapes (a panel of its page hid the right wing in the only screenshot we have). Now it is one 3D body with everything the sentence names: glass, long legs, green clear wings, orange eyes, a stinger tail and a swamp. It moves, can be changed part by part, and can be downloaded as a GLB file for Blender or a game.
+
+## What it cannot do yet
+
+- It can only build from the parts in its library. If none truly fits, Jev takes the closest and the app says so.
+- Not every animal is measured yet. For a clownfish, a wasp or a pigeon the closest relative stands in, and the app says so.
+- Joins between very different animals sometimes show.
+- Speed: on an ordinary computer a plain animal takes about 4 to 7 seconds, a creature with clothes about 7 to 11.
+- Capes stay stiff while a creature dances, and hands can pass through them.
+- A new shape, skin, voice or walk is only data. A new dance or a new kind of place still needs code.
+- Jev can misread a request. Say it differently, try *What if?*, or change the part.
+- Picture quality *High* was built on a computer without a graphics card, so its speed on a real one is not measured.
+
+## Whose work is in it
+
+The bodies are cut, reshaped and joined from these models, and none is shown as it was. Thank you:
+
+[Fennec Fox](https://sketchfab.com/3d-models/fennec-fox-32bdd73dbf4949c28e56fe350d036033) by yanix ·
+[Lioness](https://sketchfab.com/3d-models/free-strong-lioness-4k-84d56e6cfcf247cb8fe468312f371677) by Pedro B. Goulart ·
+[Deer](https://sketchfab.com/3d-models/deer-full-body-2205809f7e61444db62640b2d02c89f3) by zcxsad1 ·
+[Horse](https://sketchfab.com/3d-models/free-horse-3d-model-e4ebd72418bb4256b04d0adca6324cdd) by DinoReplicas ·
+[Bear](https://sketchfab.com/3d-models/sculpting-shack-bear-9501ebf9f3f54176a7d2863b6f912be7) by Pat Crandley ·
+[Octopus Tentacle](https://sketchfab.com/3d-models/octopus-tentacle-3227ddffbf3c4ade8825df70ccc17f2e) by Daniel Gryningstjerna (all [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) ·
+[Barn owl](https://sketchfab.com/3d-models/barn-owl-0e65de5934db4f0eae02835ba7227dcc) by Virtual Museums of Małopolska ·
+[MakeHuman](https://github.com/makehumancommunity/makehuman) (both CC0)
+
+Every part and its source: [ASSETS.md](ASSETS.md). Every card, picture and 3D file you save names the people whose models are in it; keep those names when you share it.
 
 ---
 
-[Architecture](docs/architecture-map.md) · [Setup](docs/setup.md) · [Testing](docs/testing.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
+[Setup and keys](docs/setup.md) · [How it works](docs/architecture-map.md) · [The questions Jev gets](docs/questions.md) · [Testing](docs/testing.md) · [Changes](CHANGELOG.md) · [Security](SECURITY.md) · [MIT License](LICENSE) for the code, [other licences](NOTICE) for the work of others
