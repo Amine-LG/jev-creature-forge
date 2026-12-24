@@ -91,7 +91,7 @@ def word(key: str) -> str:
     row = L.load().get("words", {}).get(key); return row["looks"] if row else key.replace("_", " ").capitalize()
 
 
-def title(ph: dict, part: str) -> str: return part if part != "coat" else ph["cover"] if ph["cover"] in {"fur", "feathers", "scales"} else "skin"
+def title(ph: dict, part: str) -> str: return "mouth" if part == "muzzle" and ph["plan"].get("thing") else part if part != "coat" else ph["cover"] if ph["cover"] in {"fur", "feathers", "scales"} else "skin"
 
 
 _now = local()                                                  # the creatures already packed for the panel this thread is working on
@@ -237,9 +237,19 @@ def entries(part: str, genome: dict, ph: dict, lib: dict | None = None) -> list[
     return sorted(rows, key=lambda r: -r.get("sure", 0))
 
 
+def forms(ph: dict, lib: dict | None = None) -> list[dict]:
+    """The body of a thing that has come to life can become any other thing. Its face, its skin and what it holds stay."""
+    now = ph["plan"]["thing"]; rows = []
+    for key, e in (lib or L.load())["things"].items():
+        order = {"do": "thing", "value": key}; after, _ = attempt(ph, order); same = (after or ph)["plan"]["thing"] == now
+        rows.append({"id": key, "name": key.replace("_", " "), "looks": e["looks"], "for": [], "words": [], "group": "library", "orders": [marked(order)], "pic": None, **({"now": True, "sure": None} if same else {})})
+    return sorted(rows, key=lambda r: "sure" not in r)
+
+
 def shapes(part: str, genome: dict, decisions: list[dict], ph: dict, lib: dict | None = None) -> list[dict]:
     """Every shape this part can have: Jev's likely ones first, then what the library describes, then all animals by group, the creature's own group first."""
     if part not in R.DO: return []
+    if part == "body" and ph["plan"].get("thing"): return forms(ph, lib)
     made = entries(part, genome, ph, lib); last = next((o for o in reversed(genome.get("edits") or []) if o["do"] == part), {}); sources = [s for s in genome.get("sources") or [] if s in library() or s == HUMAN]
     born = shape(ph, part); likely = odds(part, genome, decisions, set(everybody()), R.there(ph, "arms") and not ph["plan"].get("ring")); own = {group_of(s) for s in sources}; order_of = {g: i for i, g in enumerate(dict.fromkeys(groups().values()))}; rows = []
     for s in everybody():

@@ -597,6 +597,7 @@ def trunk(ph: dict, o: dict) -> tuple[str, str | None]:
     source, plan = o.get("from"), ph["plan"]
     if o.get("on") is False: return least(ph, "body", "Everything else hangs on its body, so I made it as small as I can.")
     if not source: raise Cannot("It already has a body.")
+    if plan.get("thing"): raise Cannot("Its body is a thing with a shape of its own, so the body of an animal has no place there.")
     if source in {HUMAN, "woman"}: return figure(ph, source)
     d = donor(source); new = d["plan"]["trunk"]; old = plan["trunk"]
     if source in OWLS: new = {"part": "trunk_owl", "size": 1.5, "pitch": .45}
@@ -987,6 +988,8 @@ def stand(ph: dict, n: int, models: list[dict], keep: bool = True) -> None:
     plan = ph["plan"]; T = plan["trunk"]; neck = T.get("neck") or {}
     if n > 1 and T is person(plan):                             # a person on many legs: the same trunk rises from a body long enough to carry them
         figure = {**T, "size": 1.42, "seat": [-.03, .03], "arms": {"drop": .42, "bend": .35}, "owner": T.get("owner", 0)}; plan["rise"] = figure; plan["trunk"] = {"part": "barrel_equine", "length": 1.0, "width": 1.0, "depth": 1.0, "hips": 1.0, "arch": 0.0, "pitch": 0.0, "neck": {}}
+        for l in plan["limbs"]:
+            if l.get("on") == "bust": l["on"] = "rise"                  # arms it already had ride with it, not with the legs
         if plan.get("thing"): figure.update(size=1.0, seat=[-.05, -.09]); plan["trunk"].update(length=.42, width=1.05, depth=.8)          # it rides on a short low body, which only carries the legs
         head_of(ph)["size"] = round(head_of(ph).get("size", 1.0) * 1.42, 3)
     elif n > 1 and T.get("pitch", 0) > .3 and T["part"] != "trunk_owl": T["pitch"] = 0.0; neck.update(pitch=0.0)

@@ -144,7 +144,8 @@ def test_the_output_of_a_public_server_is_kept_and_short(tmp_path):
         server_ = subprocess.Popen([sys.executable, "-m", "backend.app"], cwd=ROOT, env=env, stdout=out, stderr=subprocess.STDOUT)
         try:
             with httpx.Client(base_url=f"http://127.0.0.1:{port}", headers=OWN, timeout=20) as c:
-                for _ in range(100):
+                until = time.monotonic() + 60                                    # a busy computer needs longer than ten seconds to start it
+                while time.monotonic() < until:
                     try: c.get("/api/info"); break
                     except httpx.TransportError: time.sleep(.1)
                 assert c.get("/").status_code == 200 and c.post("/api/generate", json={"prompt": CANARY}).status_code == 503

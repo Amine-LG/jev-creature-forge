@@ -24,6 +24,8 @@ export function look(body, ph, make) {
       let tilt = B.odd && s > 0 ? -.1 : B.tilt || 0; let pts = line(10).map(u => { const o = u * s, y = high + r * (.42 * tilt * o + .30 * (B.arch || 0) * (1 - u * u)); return add(add(e.at, S, u * w), U, y); });
       // Over a great eye there is little forehead left: the brow comes down to it.
       let deep = [], known = []; for (let k = 0; k < 5; k++) { if (k) pts = pts.map(p => add(p, U, -r * .17)); deep = pts.map(p => { const q = lay(p, N, r * 1.6, 0); return q ? dot(sub(q, p), N) : null; }); known = deep.filter(v => v !== null && v > -r * .9); if (known.length > 9) break; } if (known.length < 8) continue; const least = r * .25; let d = deep.map(v => Math.max(least, v ?? known.reduce((a, b) => a + b) / known.length)); for (let k = 0; k < 3; k++) d = d.map((v, i) => Math.max(v, (d[Math.max(0, i - 1)] + d[Math.min(d.length - 1, i + 1)]) / 2)); const t = r * .20 * (B.thick ?? 1) * bushy;
+      // Never inside the eye or its lid: a brow that comes down in a smile rests on them.
+      const ball = r * 1.10 + t * .5; d = d.map((v, i) => { const q = sub(pts[i], e.at), n = dot(q, N), room = n * n - dot(q, q) + ball * ball; return room > 0 ? Math.max(v, Math.sqrt(room) - n) : v; });
       m.sweep(pts.map((p, i) => add(p, N, d[i] + t * .25)), q => { const k = Math.sin(Math.PI * clamp(.10 + .82 * (s * (q * 2 - 1) < 0 ? 1 - (1 - q) : q), 0, 1)) ** .55; return [t * .55 * k, t * k]; }, () => ink, { up: N, sides: 8 });
     } if (m.count) out.push({ ...m.done('worn_brows', seen[0].bone, 0), own: true, part: 'eyes' });
   }
@@ -52,7 +54,7 @@ export function look(body, ph, make) {
     const spike = (u, y, long, thick, blunt = .06) => { const a = at(u, y, r0 * .02), b = add(add(a, UP, long), N, r0 * .10); m.sweep([0, .25, .5, .75, 1].map(k => add(add(a, sub(b, a), k), N, r0 * .10 * Math.sin(Math.PI * k))), q => [thick * (1 - q * (1 - blunt)), thick * (1 - q * (1 - blunt))], () => TOOTH, { up: N, sides: 9 }); };
     if (K.fangs) for (const u of [-.46, .46]) spike(u, top(u), -r0 * 1.25, r0 * .23);
     if (K.tusks) for (const u of [-.62, .62]) spike(u, low(u), r0 * 1.2, r0 * .27, .35);
-    if (K.front) for (const s of [-1, 1]) { const x = s * r0 * .34 / w; m.sweep([0, .5, 1].map(k => at(x, top(x) - r0 * .95 * k, r0 * (.07 + .05 * k))), () => [r0 * .31, r0 * .07], () => TOOTH, { up: N, sides: 10 }); }
+    if (K.front) for (const s of [-1, 1]) { const x = s * r0 * .34 / w; m.sweep(line(8).map(k => at(x, top(x) - r0 * .36 * (k + 1), r0 * .06)), q => { const k = .45 + .55 * Math.sqrt(1 - q ** 5); return [r0 * .32 * k, r0 * .15 * k]; }, () => TOOTH, { up: N, sides: 14 }); }
     if (K.gaps && !Q.teeth) for (const [u, k] of [[-.5, .8], [.08, 1], [.6, .7]]) m.sweep([0, .5, 1].map(q => at(u, top(u) - r0 * .42 * k * q, r0 * .07)), () => [r0 * .13, r0 * .05], () => TOOTH, { up: N, sides: 8 });
     if (K.sewn) for (let i = 0; i < 6; i++) { const u = -.82 + i * .33, y = arc(u), d = .09, h = r0 * .34; for (const s of [-1, 1]) m.sweep([-1, 0, 1].map(k => at(u + d * k, y + h * k * s, r0 * .10)), () => [t * .8, t * .8], () => PALE, { up: N, sides: 6 }); }
     out.push({ ...m.done('worn_mouth', bone, 0, true), own: true, part: 'muzzle' });

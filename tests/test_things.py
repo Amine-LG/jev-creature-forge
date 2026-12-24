@@ -65,3 +65,25 @@ def test_a_new_creature_wears_the_face_jev_chose():
         do = C.Site.do
     j = C.Judged({"description": "", "answers": {"expression": {"terrified": 1.0}}, "asked": {"expression": {"options": {"terrified": "", "none": ""}}}, "numbers": {}}, LIB); place = Place(); place.j = j; C.look(j, place)
     assert place.ph.get("look") and place.ph["plan"]["heads"][0]["size"] > R.born("grey_wolf", None, None)["plan"]["heads"][0]["size"]
+
+
+def test_by_hand_the_body_of_a_thing_becomes_another_thing_and_never_an_animal():
+    from backend import choices as C
+    box = R.revise(R.born("human", None, None), [{"do": "thing", "value": "box"}, {"do": "look", "value": "worried"}, {"do": "don", "value": "umbrella"}]); rows = C.forms(box, LIB)
+    assert C.title(box, "muzzle") == "mouth" and [r["id"] for r in rows if r.get("now")] == ["box"] and {r["id"] for r in rows} == set(LIB["things"])
+    for r in rows:
+        after = R.revise(box, r["orders"]); assert after["look"] == box["look"] and after["worn"] == box["worn"] and after["coat"] == box["coat"]
+    said = []; after = R.revise(box, [{"do": "body", "from": "grey_wolf"}], said); assert not said[0]["done"] and after["plan"] == box["plan"]
+
+
+def test_glasses_need_eyes():
+    from posture_plans import based, build
+    genome, rest = based(LIB["bodies"]["drifting_bell"]); bell = build({**genome, "built": [{**o, "who": "jev"} for o in rest]}, []); said = []; assert not bell["plan"]["eyes"]["count"]
+    R.revise(bell, [{"do": "don", "value": "dark_glasses"}], said); assert not said[0]["done"] and "no eyes" in said[0]["note"]
+
+
+def test_arms_a_thing_already_has_ride_with_it_on_many_legs():
+    from posture_plans import based, build
+    genome, rest = based(LIB["bodies"]["alive_lamp"]); lamp = build({**genome, "built": [{**o, "who": "jev"} for o in rest]}, [])
+    lamp = R.revise(R.revise(lamp, [{"do": "arms", "from": "brown_bear"}], []), [{"do": "legs", "from": "red_wood_ant"}], [])
+    arms = [l for l in lamp["plan"]["limbs"] if l["role"] == "arm"]; assert lamp["plan"].get("rise") and arms and all(l["on"] == "rise" for l in arms)

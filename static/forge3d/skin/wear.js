@@ -77,7 +77,8 @@ function seat(M, k, { sink = .4, min = .84 } = {}) {
   // Eyes on top of the head (a frog's): the hat goes behind them.
   const high = M.eyes.filter(e => e.at[1] + e.r > top - .35 * W); if (high.length) mid = add(mid, F, Math.min(0, Math.min(...high.map(e => dot(sub(e.at, mid), F) - e.r)) - .72 * Math.min(k, 1) * W));
   // The middle and the two half widths of the head at the height the hat is pulled down to.
-  const drop = Math.max(sink * W, Math.min(.55 * (top - M.eyeY), 1.1 * W)), deep = skull.map(at).filter(p => p[1] > top - drop && Math.hypot(dot(sub(p, mid), X), dot(sub(p, mid), F)) < 1.8 * W);
+  // Where the whole body is the head (a thing that has come to life) the brim stays above the eyes, and above glasses.
+  const brow = M.eyeY + M.eyeR * (M.glasses ? 1.9 : 1.2), drop = Math.min(Math.max(sink * W, Math.min(.55 * (top - M.eyeY), 1.1 * W)), M.body.thing ? Math.max(.1 * W, top - brow) : 1e9), deep = skull.map(at).filter(p => p[1] > top - drop && Math.hypot(dot(sub(p, mid), X), dot(sub(p, mid), F)) < 1.8 * W);
   const span = d => { const v = deep.map(p => dot(sub(p, mid), d)); return v.length ? [pct(v, .02), pct(v, .98)] : [-W, W]; }, ex = span(X), ez = span(F);
   mid = high.length ? mid : add(add(mid, X, (ex[0] + ex[1]) / 2), F, (ez[0] + ez[1]) / 2);
   const rel = p => { const v = sub(p, mid); return { x: dot(v, X), y: p[1], z: dot(v, F) }; }, pts = skull.map(i => rel(at(i))).filter(q => Math.hypot(q.x, q.z) < 1.8 * W);
@@ -170,7 +171,7 @@ const SHAPES = {
   helmet(M, c, t, make) {
     const { W, F, X, eyeY, eyes, at, head, dom, top, eyeR } = M, body = M.body, eyeF = eyes.length ? eyes.reduce((s, e) => s + dot(e.at, F), 0) / eyes.length : dot(M.c, F) + W * .6;
     const brow = Math.min(top - .3 * W, eyeY + Math.max(eyeR * 1.5, .22 * W)), back = eyeF - .42 * W, low = Math.min(brow - .5 * W, eyeY - .62 * W), neck = M.named(/^(head|neck2)$/);
-    const field = i => { if (!neck[dom[i]]) return -1; const p = at(i); let v = Math.max(p[1] - brow, Math.min(back - dot(p, F), p[1] - low)); for (const e of eyes) v = Math.min(v, len(sub(p, e.at)) - 1.55 * e.r); return v; };
+    const field = i => { if (dom[i] !== M.head && !neck[dom[i]]) return -1; const p = at(i); let v = Math.max(p[1] - brow, Math.min(back - dot(p, F), p[1] - low)); for (const e of eyes) v = Math.min(v, len(sub(p, e.at)) - 1.55 * e.r); return v; };
     const shape = lay(body, cut(body, field), .1 * W, 40), steel = make(), trim = make(), plume = make();
     const iron = dark(c, .42); pour(steel, shape, () => iron); const rim = .045 * W;
     for (const h of hems(shape)) { const pts = h.map(i => [shape.pos[i * 3], shape.pos[i * 3 + 1], shape.pos[i * 3 + 2]]); tube(steel, [...smoothed(pts, 4), pts.length ? smoothed(pts, 4)[0] : pts[0]], rim, pale(c, .2), { sides: 8 }); }
@@ -330,7 +331,7 @@ function spectacles(M, c, make, { dim = false, one = false }) {
 }
 
 // --- the neck: where it is, how thick all round, and how something hangs from it --------------------------------------------------
-function neckline(M) {
+export function neckline(M) {
   if (M.neck) return M.neck;
   const { body, names, F, X, dom, at, W } = M, B = n => body.bones[names.indexOf(n)], h = B('head'), n2 = B('neck2') || B('neck1') || B('chest');
   let a = n2 ? n2.head : add(M.c, UP, -W * 1.5), b = h ? h.head : M.c; if (len(sub(b, a)) < .25 * W) a = add(b, UP, -W);
@@ -366,6 +367,8 @@ function neckline(M) {
     const ahead = q => { const f = M.fore(q, wide * .7, high); return f === null ? 0 : Math.max(0, f - dot(q, F)); };
     // Over a shirt it is tied at the collar: right under a snout that hangs before the throat it would float in the air.
     if (M.clothed && M.fore(p, .1 * W) === null) for (let k = 1; k < 10; k++) { const q = add(p, UP, -.2 * k * W), f = M.fore(q, .1 * W); if (q[1] < a[1] - .35 * chest) break; if (f !== null) { p = add(q, F, f - dot(q, F)); break; } }
+    // A body that lies flat (a fish) wears it below: there it sits on its band, not further back where the belly is lowest.
+    if (front[1] < -.75) return add(surface(.36, 0), front, .02 * W);
     return add(p, F, ahead(p));
   };
   // The band a tie hangs on: round the neck and down to the knot in front. Under a collar it is not seen, so there is none.
@@ -386,7 +389,10 @@ function hand(M, prefer) {
   if (!a && M.body.scheme === 'ring') {          // of arms in a ring the front one on that side holds it, close to the body
     const front = (M.body.legs || []).filter(q => q.soft && q.front && q.side === prefer).sort((p, q) => q.at - p.at)[0]; if (front) { const bone = front.bones[Math.floor(front.bones.length * .55)], b = M.body.bones[bone], out = unit([b.head[0] - M.body.bones[0].head[0], 0, b.head[2] - M.body.bones[0].head[2]]); let rest = -1e9; for (let i = 0; i < M.body.count; i++) if (M.dom[i] === bone) rest = Math.max(rest, M.at(i)[1]); if (rest > -1e9) return { at: [b.head[0], rest, b.head[2]], rest, bone, out, away: UP, wide: 0, size: .8 * M.body.height }; }
   }
-  if (!a) return mouth(M);
+  if (!a) {          // eyes larger than the face hide a mouth: what it holds comes out in front of them
+    const h = mouth(M); if (h) for (const e of M.eyes) { const v = sub(h.at, e.at), R = e.r * 1.15, d = dot(v, M.F), room = d * d - dot(v, v) + R * R; if (room > 0 && Math.sqrt(room) > d) h.at = add(h.at, M.F, Math.sqrt(room) - d); }
+    return h;
+  }
   const bone = a.bones[a.bones.length - 1], b = M.body.bones[bone]; let c = [0, 0, 0], n = 0; for (let i = 0; i < M.body.count; i++) if (M.dom[i] === bone) { c = add(c, M.at(i)); n++; }
   c = n > 8 ? mul(c, 1 / n) : mix(b.head, b.tail, .5); let wide = 0; for (let i = 0; i < M.body.count; i += 3) if (M.dom[i] === bone) wide = Math.max(wide, Math.abs(dot(sub(M.at(i), c), M.X)));
   const out = mul(M.X, Math.sign(dot(sub(c, M.body.bones[0].head), M.X)) || prefer);
@@ -395,7 +401,7 @@ function hand(M, prefer) {
 
 // list: [{ shape, color, trim }]. others: the parts grown on the body, to stay outside of. make(): an empty mesh.
 export function wearables(body, list, others, make) {
-  const M = measure(body, others.filter(Boolean)), out = [];          // a body without a head leaves gaps in the list
+  const M = measure(body, others.filter(Boolean)), out = []; M.glasses = (list || []).some(i => /_glasses|monocle/.test(i.shape));          // a body without a head leaves gaps in the list
   for (const item of [...(list || [])].sort((a, b) => (a.at === 'hand') - (b.at === 'hand'))) {          // what is held comes last: an umbrella opens above the hat
     const build = SHAPES[item.shape]; if (!build) continue; M.held = item.at === 'hand';
     for (const q of build(M, item.color || INK, item.trim || GOLD, make)) {

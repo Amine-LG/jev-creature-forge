@@ -140,7 +140,7 @@ def explain(genome: dict, decisions: list[dict] | None, ph: dict, build) -> list
             if not rows and part in NEAR: rows = [r for r in (ph.get("why") or {}).get(NEAR[part]) or [] if r["kind"] != "code" and r.get("gene")][:1]
             if not rows and part != "place":
                 verb = "are" if part in {"eyes", "ears", "legs", "feet", "arms", "wings", "horns"} else "is"
-                rows = [{"text": f"The {'fins' if part == 'fin' else part} {verb if part != 'fin' else 'are'} measured from a real {animal}" if animal else f"Code shaped the {'fins' if part == 'fin' else part} to fit the rest of the body", "kind": "code", "gene": None}]
+                rows = [{"text": f"The {'fins' if part == 'fin' else part} {verb if part != 'fin' else 'are'} measured from a real {animal}" if animal else f"Code shaped the {'fins' if part == 'fin' else 'mouth' if part == 'muzzle' and ph['plan'].get('thing') else part} to fit the rest of the body", "kind": "code", "gene": None}]
             for r in rows:
                 d = last.get(r.get("gene")) if r["kind"] == "jev" else None
                 if d is not None and r["gene"] not in runners: runners[r["gene"]] = runner(genome, decisions, d, drawing) if r["gene"] in genome else None

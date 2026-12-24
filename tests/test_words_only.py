@@ -98,3 +98,8 @@ def test_code_alone_puts_on_only_what_the_words_name():
     assert worn("an opera singer who lives in a drain") == [] and worn("a red wolf") == []
     assert worn("a wizard with a top hat") == ["top_hat"]
     assert sorted(worn("a bear with a bow tie and glasses")) == ["bow_tie", "round_glasses"]
+
+
+def test_code_alone_adds_no_prop_nobody_named():
+    """The left creature of "Why Jev?" wears nothing its words do not name, whatever is asked about it."""
+    for text in ("something people fear", "the moon, late for work again", "a wolf who wants to be taken seriously"): assert not alone(text)["phenotype"].get("worn"), text

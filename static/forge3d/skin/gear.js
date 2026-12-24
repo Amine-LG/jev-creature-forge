@@ -8,8 +8,8 @@ export function gear(T) {
   const hemmed = (m, shape, r, colour) => { const p = list(shape); for (const h of hems(shape)) { const l = smoothed(h.map(i => p[i]), 3); tube(m, [...l, l[0]], r, colour, { sides: 7 }); } };
   // Cloth or hair lying on the head, above a line that runs from the brow in front down to `low` at the back.
   const scalp = (M, off, brow, low) => {
-    const { W, F, dom, at, c } = M, own = M.named(/^head$/), front = dot(c, F) + .7 * W, back = dot(c, F) - .8 * W;
-    const field = i => { if (!own[dom[i]]) return -1; const p = at(i), u = clamp((dot(p, F) - back) / (front - back), 0, 1); let v = p[1] - mix([low, 0, 0], [brow, 0, 0], u ** .8)[0]; for (const e of M.eyes) v = Math.min(v, len(sub(p, e.at)) - 1.7 * e.r); return v; };
+    const { W, F, dom, at, c } = M, front = dot(c, F) + .7 * W, back = dot(c, F) - .8 * W;
+    const field = i => { if (dom[i] !== M.head) return -1; const p = at(i), u = clamp((dot(p, F) - back) / (front - back), 0, 1); let v = p[1] - mix([low, 0, 0], [brow, 0, 0], u ** .8)[0]; for (const e of M.eyes) v = Math.min(v, len(sub(p, e.at)) - 1.7 * e.r); return v; };
     const shape = lay(M.body, cut(M.body, field), off, 6), mid = M.c, hair = [];
     // Over the hair that lies on the head, not under it: out along the line from the middle of the head, past the hair there.
     for (const e of M.others) if (e.locks && e.name !== 'beard') for (let i = 0; i < e.pos.length; i += 3) if (e.pos[i + 1] > M.eyeY - .2 * W) { const v = sub([e.pos[i], e.pos[i + 1], e.pos[i + 2]], mid), r = len(v); hair.push([mul(v, 1 / r), r]); }
@@ -48,7 +48,9 @@ export function gear(T) {
       cloth.loft([.02, .5, .85, 1].map(k => each(32, j => { const a = j / 32 * TAU, y = Math.sin(a) * (Math.sin(a) < 0 ? 1.1 : .8); return add(add(add(at, S, Math.cos(a) * r * k), U, y * r * k), N, (1 - k * k) * .09 * W); })), () => c);
       // The band goes round the head, rising from the patch to above the other ear.
       const way = a => unit(add(mul(F, Math.cos(a)), X, Math.sin(a))), from = Math.atan2(dot(sub(at, M.c), X), dot(sub(at, M.c), F));
-      const pts = each(41, i => { const a = from + i / 40 * TAU, y = at[1] + .34 * W * (1 - Math.cos(a - from)) / 2, d = way(a); let h = y, far = 0; for (let k = 0; k < 12 && !(far = reach(M, h, d, .2 * W)); k++) h -= .15 * W; const p = add([M.c[0], h, M.c[2]], d, (far || W) + .03 * W); return M.clear(p, .035 * W); });
+      // It clears the eyes that stay open: the closer such an eye is to the patch, the steeper it rises.
+      let rise = .34 * W; for (const e of eyes) if (e !== eye) { const turn = (1 - Math.cos(Math.atan2(dot(sub(e.at, M.c), X), dot(sub(e.at, M.c), F)) - from)) / 2; if (turn > .02) rise = Math.max(rise, (e.at[1] + e.r * 1.25 - at[1]) / turn); } rise = Math.min(rise, Math.max(.34 * W, M.top - at[1] - .12 * W));
+      const pts = each(41, i => { const a = from + i / 40 * TAU, y = at[1] + rise * (1 - Math.cos(a - from)) / 2, d = way(a); let h = y, far = 0; for (let k = 0; k < 12 && !(far = reach(M, h, d, .2 * W)); k++) h -= .15 * W; const p = add([M.c[0], h, M.c[2]], d, (far || W) + .03 * W); return M.clear(p, .035 * W); });
       tube(strap, smoothed(pts, 3, false), [.035 * W, .035 * W], c, { sides: 6 });
       return [{ mesh: cloth, gloss: .2, two: true }, { name: 'strap', mesh: strap, gloss: .2 }];
     },
@@ -79,7 +81,7 @@ export function gear(T) {
     headset(M, c, t, make) {
       const { W, F, X, eyeY, c: C, top } = M, y = Math.min(eyeY, top - .5 * W), band = make(), cup = make(), mic = make(), side = s => reach(M, y, mul(X, s), .28 * W) || W;
       const put = (x, h) => add(add([C[0], h, C[2]], X, x), F, -.15 * W), sides = [side(1), side(-1)];
-      const pts = each(17, i => { const a = i / 16 * Math.PI, s = Math.cos(a), k = s > 0 ? 0 : 1; return M.clear(put(s * (sides[k] + .13 * W), y + .3 * W * Math.sin(a) ** .3 + (top + .08 * W - y - .3 * W) * Math.sin(a) ** .8), .06 * W); });
+      const square = M.body.thing ? .45 : 1, pts = each(17, i => { const a = i / 16 * Math.PI, s = Math.cos(a), k = s > 0 ? 0 : 1; return M.clear(put(Math.sign(s) * Math.abs(s) ** square * (sides[k] + .13 * W), y + .3 * W * Math.sin(a) ** .3 + (top + .08 * W - y - .3 * W) * Math.sin(a) ** (.8 * square)), .06 * W); });          // a box has corners where a head is round
       tube(band, curve(smoothed(pts, 1, false), 40), [.06 * W, .035 * W], c, { up: F });
       const f = frame(put(-(sides[1] + .05 * W), y), mul(X, -1), F); lathe(cup, f, [[.28 * W, -.02 * W], [.34 * W, .08 * W], [.3 * W, .2 * W], [.14 * W, .24 * W]], c, { sides: 24 }); lathe(cup, f, [[.15 * W, .23 * W], [.1 * W, .27 * W]], t, { sides: 18 });
       const mouth = M.clear(add(add([C[0], y - .72 * W, C[2]], F, (reach(M, y - .72 * W, F, .3 * W) || W) + .14 * W), X, -.28 * W), .1 * W), bend = M.clear(add(add(put(-(sides[1] + .2 * W), y - .5 * W), F, .55 * W), X, .02 * W), .08 * W);

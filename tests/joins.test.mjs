@@ -1,5 +1,5 @@
 // A skin that holds together when it moves: found by watching the ready-made creatures dance (tools/test/watch.mjs).
-import test from 'node:test'; import assert from 'node:assert/strict'; import { existsSync, readFileSync } from 'node:fs'; import { assemble } from '../static/forge3d/assembly/assemble.js'; import { loadPart } from '../static/forge3d/assembly/library.js';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { existsSync, readFileSync } from 'node:fs'; import { assemble } from '../static/forge3d/assembly/assemble.js'; import { loadPart } from '../static/forge3d/assembly/library.js'; import { extras } from '../static/forge3d/skin/extras.js';
 const saved = name => [`../static/gallery/${name}.json`, `./fixtures/older/ready/${name}.json`].map(p => new URL(p, import.meta.url)).find(existsSync);
 const load = n => loadPart(n, async n => readFileSync(new URL(`../static/assets3d/lite/${n}.glb`, import.meta.url))), plan = name => JSON.parse(readFileSync(saved(name))).phenotype.plan;
 const hangs = (b, i, re) => { let w = 0; for (let k = 0; k < 4; k++) if (re.test(b.bones[b.joints[i * 4 + k]].name)) w += b.weights[i * 4 + k]; return w; }, edges = function* (b) { for (let t = 0; t < b.tri.length; t += 3) for (let k = 0; k < 3; k++) { const p = b.tri[t + k], q = b.tri[t + (k + 1) % 3]; if (p < q) yield [p, q]; } };
@@ -41,4 +41,17 @@ test('no two folds of the skin share a place in its picture', async () => {
   for (let t = 0; t < m.tri.length; t += 3) { const [p, q, r] = [0, 1, 2].map(k => [m.uv[m.tri[t + k] * 2] * S, m.uv[m.tri[t + k] * 2 + 1] * S]), d = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); if (Math.abs(d) < 1e-6) continue;
     for (let y = Math.floor(Math.min(p[1], q[1], r[1])); y <= Math.max(p[1], q[1], r[1]); y++) for (let x = Math.floor(Math.min(p[0], q[0], r[0])); x <= Math.max(p[0], q[0], r[0]); x++) { const X = x + .5 - p[0], Y = y + .5 - p[1], u = (X * (r[1] - p[1]) - Y * (r[0] - p[0])) / d, v = ((q[0] - p[0]) * Y - (q[1] - p[1]) * X) / d; if (u < .02 || v < .02 || u + v > .98) continue; if (own[y * S + x]) twice++; own[y * S + x] = 1; } }
   assert(twice < 250, `${twice} places are painted twice`);
+});
+test('a hat on a thing with glasses sits above them, and the bow tie of a fish on its band', async () => {
+  const dressed = JSON.parse(readFileSync(new URL('./fixtures/dressed.json', import.meta.url))), made = async name => { const b = await assemble(dressed[name].plan, load, .3), more = extras(b, dressed[name]), of = re => more.filter(e => re.test(e.name)); return { b, of }; }, ys = l => l.flatMap(e => Array.from(e.pos).filter((_, i) => i % 3 === 1));
+  for (const name of ['ball', 'figure', 'star']) { const { b, of } = await made(name), brim = Math.min(...ys(of(/^worn_top_hat/))), rim = Math.max(...ys(of(/^worn_dark_glasses/))); assert(brim > rim - .06 * b.height, `${name}: the brim at ${brim.toFixed(3)} cuts through glasses that reach ${rim.toFixed(3)}`); }
+  const { of } = await made('shark'), tie = of(/^worn_bow_tie/), band = tie.find(e => /band/.test(e.name)), knot = tie.find(e => !/band/.test(e.name)); let near = 9; for (let i = 0; i < knot.pos.length; i += 9) for (let j = 0; j < band.pos.length; j += 9) near = Math.min(near, Math.hypot(...[0, 1, 2].map(k => knot.pos[i + k] - band.pos[j + k])));
+  assert(near < .02, `the bow tie hangs ${near.toFixed(3)} m from its band`);
+});
+test('every thing for the head is seen on a thing that has no head', async () => {
+  const ph = JSON.parse(readFileSync(new URL('./fixtures/dressed.json', import.meta.url))).ball, worn = JSON.parse(readFileSync(new URL('../library/worn.json', import.meta.url))).filter(w => w.at === 'head'); assert(worn.length > 15);
+  const b = await assemble(ph.plan, load, .2); for (const w of worn) assert(extras(b, { ...ph, worn: [{ id: w.id, shape: w.shape, at: 'head', color: [.5, .1, .1], trim: [.8, .6, .1] }] }).some(e => e.name.startsWith(`worn_${w.shape}`) && e.pos.length), `${w.id} is not drawn`);
+});
+test('what a mouth holds is seen before eyes larger than the face', async () => {
+  const ph = JSON.parse(readFileSync(new URL('./fixtures/dressed.json', import.meta.url))).chat, b = await assemble(ph.plan, load, .2), phone = extras(b, ph).find(e => e.name === 'worn_phone_screen'), front = Math.max(...b.eyes.map(e => e.at[2])); let z = -9; for (let i = 2; i < phone.pos.length; i += 3) z = Math.max(z, phone.pos[i]); assert(z > front, `the phone at ${z.toFixed(2)} is behind the eyes at ${front.toFixed(2)}`);
 });

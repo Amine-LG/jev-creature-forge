@@ -22,6 +22,7 @@ def cases(rounds: int = 1):
     def next_of(region: str, rows: dict) -> tuple[str, list[dict]]:
         k = list(rows)[turn[region] % len(rows)]; turn[region] += 1; return k, rows[k]["build"]
     for id, body in lib["bodies"].items():
+        if any(o["do"] == "thing" for o in body["build"]): continue          # a thing that has come to life wears no clothes (revise.py says so)
         genome, rest = based(body); open_to = {r: rows for r in REGIONS if r in body["has"] and (rows := library.attachable(r, body, lib))}
         yield id, genome, rest + [dress(outfits[0])]
         person = any("upright" in str(o) or o.get("from") in {HUMAN, "woman"} for o in body["build"])

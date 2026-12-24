@@ -11,7 +11,7 @@ export async function layOut(ph) {
   let body; globalThis.FORGE_PARTS = (_, laid) => { body = laid; return true; }; try { await assemble(ph.plan, load, .46); } finally { delete globalThis.FORGE_PARTS; }
   const all = [...body.meshes, ...body.details], pos = new Float32Array(all.reduce((s, m) => s + m.pos.length, 0)), joints = new Uint16Array(pos.length / 3 * 4), weights = new Float32Array(joints.length); let v = 0;
   for (const m of all) { pos.set(m.pos, v * 3); joints.set(m.joints, v * 4); weights.set(m.weights, v * 4); v += m.pos.length / 3; }
-  body.pos = pos; body.joints = joints; body.weights = weights; body.count = v; body.extras = extras(body, { ...ph, clothes: null });          // clothes are cut from the finished skin, which is not made here
+  body.pos = pos; body.joints = joints; body.weights = weights; body.count = v; body.extras = extras(body, { ...ph, clothes: null, hair: null, beard: null, worn: (ph.worn || []).filter(w => !['helmet', 'bandana', 'judge_wig'].includes(w.shape)) });          // clothes, hair and what lies close on a skull are cut from the finished skin, which is not made here
   return body;
 }
 
@@ -82,7 +82,7 @@ export function faults(b, ph) {
   // How large each thing is against the body's height (the larger of how tall and how long it stands).
   const reach = set => Math.max(0, ...ext(new Set(B.map((q, i) => set.test(q.name) ? i : -1).filter(i => i >= 0)))) / U, long_ = l => chain(l) / U;
   const of = { head: Math.max(...h3) / U, ears: reach(/^ear/), belly: Math.min(...ext(new Set(T.ids.slice(0, 4))).slice(0, 2)) / U, arms: long_(b.arms.map(a => a.bones)), legs: long_(b.legs.map(l => l.bones)), neck: chain([B.map((q, i) => /^neck\d*$/.test(q.name) ? i : -1).filter(i => i >= 0)]) / U, tail: long_(b.chains.filter(c => c.kind === 'tail').map(c => c.bones)) };
-  for (const [k, [low, high]] of Object.entries(LIMITS)) if (of[k] && (of[k] < low || of[k] > high)) bad(`${k} out of proportion`, of[k]);          // no belly, tail or neck means nothing to measure
+  for (const [k, [least, high]] of Object.entries(LIMITS)) { const low = k === 'arms' && ph.plan.thing ? .12 : least; if (!(k === 'neck' && ph.plan.thing) && of[k] && (of[k] < low || of[k] > high)) bad(`${k} out of proportion`, of[k]); }          // no belly, tail or neck means nothing to measure. A thing has no neck, and a tall one may have the tiny arms it was given
   return { faults: out, of, size: { trunk: long / U, wide: t3[0] / long, head: big(h3) / (big(t3) || 1), legs: chain(b.legs.map(l => l.bones)) / long, arms: chain(b.arms.map(l => l.bones)) / long, tail: chain(b.chains.filter(c => c.kind === 'tail').map(c => c.bones)) / long } };
 }
 

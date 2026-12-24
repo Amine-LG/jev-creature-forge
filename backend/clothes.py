@@ -64,6 +64,7 @@ def don(ph: dict, o: dict) -> tuple[str, str | None]:
     if mouth and not there(ph, "muzzle"): raise Cannot(f"It has no hand to hold {an(name(what))}.")
     if at in UPRIGHT and not upright(ph): raise Cannot(f"Only a body that stands upright can wear {an(name(what))}.")
     if row["at"] != "hand" and not ph["plan"]["heads"] and not (ph["plan"].get("thing") and row["at"] in {"head", "eyes"}): raise Cannot(f"It has no head to carry {an(name(what))}.")
+    if row["at"] == "eyes" and not ph["plan"]["eyes"]["count"]: raise Cannot(f"It has no eyes, so {an(name(what))} would hang on nothing.")
     had = next((w for w in worn if w["id"] == what), None)
     if had and (not colour or had["colour"] == colour): raise Cannot(f"It already has {an(name(what))}.")
     colour = colour or (had or {}).get("colour") or row["colour"]

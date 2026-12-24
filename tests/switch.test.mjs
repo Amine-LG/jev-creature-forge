@@ -21,4 +21,9 @@ test('High without 3D graphics: the picture stays, one sentence, and nothing han
   const { v, told } = await stage(5), warn = console.warn; console.warn = () => {}; try { assert.equal(await v.quality('high'), 'light'); } finally { console.warn = warn; } const last = told.find(t => t.state === 'failed'); assert.ok(last && /^[A-Z].*\.$/.test(last.why) && last.now === 'light', JSON.stringify(told)); assert.equal(v.model.level, 'light'); assert.equal(await v.quality('medium'), 'medium'); v.dispose();
 });
 test('thirty creatures: only a few stay in memory', async () => { wait = 1; use('medium'); for (let i = 10; i < 40; i++) await make(ph(i)); const n = asked.length; await make(ph(39)); assert.equal(asked.length, n, 'the last one is kept'); await make(ph(10)); assert.equal(asked.length, n + 1, 'the first one is still in memory'); use('light'); });
+test('whatever changes its looks is built anew, its name or its walk is not', async () => {
+  wait = 1; use('light'); const all = { ...ph(50), plan: {}, look: { mouth: {} }, mouth: { front: 1 }, lean: 0, manner: { energy: 1 } }; await make(all); const n = asked.length;
+  await make({ ...all, name: 'Other', manner: { energy: .2 }, habitat: 'cave' }); assert.equal(asked.length, n, 'a name or a walk made the body again');
+  for (const [k, other] of [['mouth', { lips: [1, 0, 0] }], ['look', { mouth: { curve: 1 } }], ['plan', { eyes: { count: 3 } }]]) { const before = asked.length; await make({ ...all, [k]: other }); assert.equal(asked.length, before + 1, `a new ${k} shows the old picture`); }
+});
 test.after(() => setTimeout(() => process.exit(), 50));
