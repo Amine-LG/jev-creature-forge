@@ -55,3 +55,9 @@ test('a field name of a question never reaches the page', async () => {
   const { node } = await import('../static/ui/tree/read.js'), { row } = await import('../static/ui/how/rows.js'), shown = JSON.stringify([node(item), row(item)]);
   assert.ok(!shown.includes('`') && !/description does/.test(shown)); assert.match(shown, /your words do not say/i);
 });
+
+test('every version has a name that says what it is, also one you chose by hand', async () => {
+  const { byHand, title } = await import('../static/ui/tree/own.js'), v = (kind, o = {}) => ({ parent: 'a', kind, words: '', changes: [], note: '', ...o });
+  assert.deepEqual([title(v('new', { parent: null }), 0), title(v('edit', { words: 'make it red' }), 1), title(v('part', { changes: [{ part: 'eyes', text: 'Eyes: pale gold' }] }), 2), title(v('part'), 3), title(v('place'), 4), title(v('swap'), 5)], ['1. The creature', '2. make it red', '3. By hand · Eyes: pale gold', '4. By hand', '5. Another place', '6. Jev’s second choice']);
+  assert.deepEqual(['new', 'edit', 'open', 'ready', 'part', 'place', 'swap'].map(kind => byHand({ kind })), [false, false, false, false, true, true, true]);
+});

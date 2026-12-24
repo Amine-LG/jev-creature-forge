@@ -57,7 +57,7 @@ export async function load(id, version) {
 // A ready-made one that was edited before it was frozen has two: as it was first, and as it stands here. `from` is empty then, because the page has all of it.
 export async function versions() {
   if (here?.ready && here.base.change?.rows?.length) return [{ id: 'first', from: null, parent: null, words: here.base.prompt, kind: 'new', now: false }, { id: 'last', from: null, parent: 'first', words: here.base.change.words, kind: 'edit', now: true }];
-  const c = here?.id && !here.ready ? await store.head(here.id) : null; return (c?.versions || []).map(v => ({ id: v.id, from: c.id, parent: v.parent, words: v.words, kind: v.kind, now: v.id === here.version }));
+  const c = here?.id && !here.ready ? await store.head(here.id) : null; return (c?.versions || []).map(v => ({ id: v.id, from: c.id, parent: v.parent, words: v.words, kind: v.kind, changes: v.changes || [], note: v.note, thumb: v.thumb, now: v.id === here.version }));
 }
 export function back() { const b = here?.before; if (!b) return null; here = b; store.stand(b.id, b.version).then(tell); return { id: b.id, version: b.version }; }
 let ready = null;

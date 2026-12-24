@@ -10,7 +10,7 @@
 //   tree.forming(progress)                      0 to 1, whenever a real step of building is done.
 //   tree.finish()                               the creature stands: what is still growing is skipped and the branches flow into it (half a second).
 //   tree.stop()                                 gone at once.
-//   tree.show(levels, { words, free, note })    the whole tree of a saved creature at once, to read. levels: the `tree` of its version, or [{ items }]. note: said when there is nothing.
+//   tree.show(levels, { words, free })          the whole tree of a saved creature at once, to read. levels: the `tree` of its version, or [{ items }]. With no answers there is only the dark room (own.js says why).
 //   tree.replay(items, { words, free })         the same tree once more, level by level, slowly enough to read (1.5 s each), until stop().
 //   tree.fit(free)                              the page has another size (the keyboard closed, the phone was turned): the same tree in the new place.
 //   tree.reading                                true when somebody scrolled away from the newest answer: whoever ends the tree should ask first.
@@ -115,8 +115,8 @@ export function mountTree(el, { onLand = () => {}, onPick = null, avoid = '.top'
   function clear() { on = false; aim = null; follows = true; still = false; latest.hidden = true; timers.forEach(clearTimeout); timers = []; for (const a of el.getAnimations({ subtree: true })) a.cancel(); crown.replaceChildren(); bud?.remove(); el.hidden = true; el.removeAttribute('data-whole'); bud = trunk = null; }
   const order = i => Number.isFinite(i.level) ? i.level : LEVELS.findIndex(l => l[0] === levelOf(i));
   const rounds = items => { const levels = new Map(); for (const i of items) if (worth(node(i)) > 0) levels.set(order(i), [...(levels.get(order(i)) || []), i]); return [...levels].sort((a, b) => a[0] - b[0]).map(([, l]) => l); };
-  function show(tree, { words = '', free = {}, note = '' } = {}) {
-    start(words, { free, whole: true }); for (const items of rounds(tree.flatMap(l => l.items ? l.items.map(i => ({ level: l.level, ...i })) : [l]))) add({ items }); if (!used && note) { const e = put('p', 'tw-none', note); Object.assign(e.style, { left: phone ? '44px' : box.cx - 200 + 'px', width: phone ? box.w - 60 + 'px' : '400px', bottom: box.foot + 16 + 'px' }); crown.append(e); } still = false; frame.scrollTop = 0; hold(top() > 60);
+  function show(tree, { words = '', free = {} } = {}) {
+    start(words, { free, whole: true }); for (const items of rounds(tree.flatMap(l => l.items ? l.items.map(i => ({ level: l.level, ...i })) : [l]))) add({ items }); still = false; frame.scrollTop = 0; hold(top() > 60);
   }
   function replay(items, { words = '', free = {} } = {}) {
     start(words, { free, replay: true }); swell(.5); const parts = rounds(items), go = () => { const part = parts.shift(); if (!on || !part) return; add({ type: 'decisions', items: part }); later(go, Math.min(part.length, two ? 8 : 6) * 70 + 700 + HOLD); }; later(go, 450);      // one after the other, so a slow computer holds them just as long
