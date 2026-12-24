@@ -13,7 +13,8 @@ export function look(body, ph, make) {
   const c = [M.c[0], 0, 0], side = e => Math.sign(dot(sub(e.at, c), X)) || 1, eyes = body.eyes.filter(e => thing || e.bone === M.head), best = s => eyes.filter(e => side(e) === s && Math.abs(dot(sub(e.at, c), X)) > .2 * e.r).sort((a, b) => b.r + b.dir[2] * .4 * b.r - a.r - a.dir[2] * .4 * a.r)[0], two = [best(1), best(-1)].filter(Boolean), top = Math.max(...eyes.map(e => e.at[1])), inner = eyes.filter(e => e.at[1] > top - e.r).sort((a, b) => Math.abs(dot(sub(a.at, c), X)) - Math.abs(dot(sub(b.at, c), X))), seen = thing && eyes.length > 3 ? inner.slice(0, 2) : two.length === 2 ? two : eyes.slice(0, 1); if (!seen.length) return [];
   const face = ph.coat?.[thing ? 'flank' : 'forehead'] || [.5, .5, .5], dark = luma(face) < .05, limb = thing && ph.coat?.leg_lower, ink = dark ? PALE : limb ? INK.map((v, i) => v * .6 + Math.min(.12, limb[i] * .22)) : INK, bushy = ph.plan?.thing?.brow ?? 1, r0 = seen.reduce((s, e) => s + e.r, 0) / seen.length, B = L.brow;
   if (B && r0 > .012 * body.height) {
-    const m = make(); for (const e of seen) {
+    const sets = new Map(); for (const e of seen) {
+      if (!sets.has(e.bone)) sets.set(e.bone, make()); const m = sets.get(e.bone);
       const great = !thing && (seen.length < 2 || e.r > .30 * M.W);
       if (great) {          // a great eye leaves no forehead: the brow lies round its own lid
         const S = unit(cross(UP, e.dir)), U = cross(e.dir, S), s = seen.length > 1 ? side(e) : 1, t = e.r * .11 * (B.thick ?? 1) * bushy, tilt = B.odd && s > 0 ? -.1 : B.tilt || 0;
@@ -27,14 +28,15 @@ export function look(body, ph, make) {
       // Never inside the eye or its lid: a brow that comes down in a smile rests on them.
       const ball = r * 1.10 + t * .5; d = d.map((v, i) => { const q = sub(pts[i], e.at), n = dot(q, N), room = n * n - dot(q, q) + ball * ball; return room > 0 ? Math.max(v, Math.sqrt(room) - n) : v; });
       m.sweep(pts.map((p, i) => add(p, N, d[i] + t * .25)), q => { const k = Math.sin(Math.PI * clamp(.10 + .82 * (s * (q * 2 - 1) < 0 ? 1 - (1 - q) : q), 0, 1)) ** .55; return [t * .55 * k, t * k]; }, () => ink, { up: N, sides: 8 });
-    } if (m.count) out.push({ ...m.done('worn_brows', seen[0].bone, 0), own: true, part: 'eyes' });
+    } for (const [bone, m] of sets) if (m.count) out.push({ ...m.done('worn_brows', bone, 0), own: true, part: 'eyes' });
   }
   // Eyes that look out of a plain body have no lids of their own: a cap from above, and one from below, stand in for them.
   const E = ph.plan?.eyes || {}; if (thing && ((E.open ?? 1) < 1 || (E.low ?? 1) < .9)) {
-    const m = make(), tone = face.map(v => Math.min(1, v * .82 + .006)); for (const e of body.eyes) {
+    const sets = new Map(), tone = face.map(v => Math.min(1, v * .82 + .006)); for (const e of body.eyes) {          // the lids of each eye move with that eye: a body bends between them
+      if (!sets.has(e.bone)) sets.set(e.bone, make()); const m = sets.get(e.bone);
       const S = unit(cross(UP, e.dir)), U = cross(e.dir, S), R = e.r * 1.07, out = side(e), cap = (up, share, slant) => { const from = m.i.length; m.loft(Array.from({ length: 8 }, (_, k) => line(12).map(u => { const f = u * 1.45, edge = Math.asin(clamp(.80 * share - .05 + slant * .5 * u * out * up, -.5, .97)), t = (edge + (1.75 - edge) * k / 7) * up; return add(add(add(e.at, S, Math.sin(f) * R), e.dir, Math.cos(f) * Math.cos(t) * R), U, Math.cos(f) * Math.sin(t) * R); })), () => tone, { closed: false }); if (up < 0) m.flip(from); };
       if ((E.open ?? 1) < 1) cap(1, E.open, E.slant || 0); if ((E.low ?? 1) < .9) cap(-1, E.low, 0);
-    } out.push({ ...m.done('worn_lids', seen[0].bone, 0, true), own: true, part: 'eyes' });
+    } for (const [bone, m] of sets) if (m.count) out.push({ ...m.done('worn_lids', bone, 0, true), own: true, part: 'eyes' });
   }
   const Q = L.mouth, K = ph.mouth || {}; if (Q && (thing || !ph.plan?.heads?.length)) {
     const H = seen[0].face, mid = H || [seen.reduce((s, e) => s + e.at[0], 0) / seen.length, seen.reduce((s, e) => s + e.at[1], 0) / seen.length, 0], apart = seen.length > 1 ? Math.abs(seen[0].at[0] - seen[1].at[0]) : r0 * 2.6, w0 = Math.max(apart * .62, r0 * 1.5) * (K.wide ? Math.max(1, Q.wide ?? 1) * K.wide : Q.wide ?? 1), y0 = (H ? H[1] : Math.min(...(thing ? eyes : seen).map(e => e.at[1]))) - r0 * (Q.curve > 0 ? 2.25 : 2.05), front = H ? H[2] : Math.max(...seen.map(e => e.at[2])), N = F, bone = seen[0].bone;

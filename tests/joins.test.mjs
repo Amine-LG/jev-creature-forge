@@ -59,3 +59,7 @@ test('an eye never comes out behind a body as flat as a page', async () => {
   const b = await assemble(plan('professor-blaze'), load, .46); assert.equal(b.eyes.length, 8);
   for (const e of b.eyes) { let back = 9; for (let i = 0; i < b.pos.length / 3; i++) if (Math.hypot(b.pos[i * 3] - e.at[0], b.pos[i * 3 + 1] - e.at[1]) < e.r * .5) back = Math.min(back, b.pos[i * 3 + 2]); assert(e.at[2] - e.r > back, `an eye of ${e.r.toFixed(3)} comes out behind`); }
 });
+test('the lids and brows of an eye move with that eye, on a body that bends between its eyes', async () => {
+  const { extras } = await import('../static/forge3d/skin/extras.js'), ph = design('professor-blaze'), b = await assemble(ph.plan, load, .46), lids = extras(b, ph).filter(e => e.name === 'worn_lids'), bones = [...new Set(b.eyes.map(e => e.bone))]; assert(bones.length > 1); assert.equal(lids.length, bones.length);
+  for (const m of lids) for (let i = 0; i < m.pos.length / 3; i++) { const own = b.eyes.filter(e => e.bone === m.joints[i * 4]), d = Math.min(...own.map(e => Math.abs(Math.hypot(m.pos[i * 3] - e.at[0], m.pos[i * 3 + 1] - e.at[1], m.pos[i * 3 + 2] - e.at[2]) / e.r - 1.07))); assert(d < .02, 'a lid hangs on the bone of another eye'); }
+});
