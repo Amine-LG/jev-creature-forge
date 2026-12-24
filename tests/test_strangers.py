@@ -158,6 +158,12 @@ def test_every_answer_the_server_has_to_make_is_counted_as_work(monkeypatch):
     asyncio.run(run()); assert dict(asked) == {"/": "read", "/api/schema": "work", **dict.fromkeys(FREE, "work")}
 
 
+def test_the_owner_sees_whether_everybody_seems_to_come_from_one_address(site):
+    """A proxy that does not pass the addresses on makes all visitors one connection, with one limit for the whole world."""
+    for n in range(4): purse = money.Purse(f"v{n}", f"a{n % 2}"); purse.settle(purse.reserve(f"r{n}", 10), 900)
+    assert "4 by 4 visitors on 2 internet connections." in money.show()
+
+
 # --- when Jev cannot be reached ---------------------------------------------------------------------------------------
 
 def test_an_hour_without_jev_does_not_use_up_the_money_of_the_day(site, monkeypatch):

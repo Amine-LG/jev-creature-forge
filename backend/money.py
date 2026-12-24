@@ -296,7 +296,7 @@ def switch(on: bool) -> None:
 def show() -> str:
     with closing(ledger()) as db:
         day = now().date().isoformat(); usd = lambda n: f"${n / NANO:.4f}"
-        calls, waiting = db.execute("SELECT count(*), sum(settled IS NULL) FROM calls").fetchone(); made, people = db.execute("SELECT count(*), count(DISTINCT visitor) FROM asks WHERE day=? AND excused=0", (day,)).fetchone()
+        calls, waiting = db.execute("SELECT count(*), sum(settled IS NULL) FROM calls").fetchone(); made, people, lines = db.execute("SELECT count(*), count(DISTINCT visitor), count(DISTINCT address) FROM asks WHERE day=? AND excused=0", (day,)).fetchone()
         state = "on" if not is_off(db) else "OFF (TypeSafe refused the key)" if fact(db, "off_why") == "key" else "OFF"
         day_usd, total_usd = effective(db)
         money_line = lambda used, limit: f"{usd(used)} of {dollars(limit)}, {usd(max(0, nano(limit) - used))} left."
@@ -305,7 +305,7 @@ def show() -> str:
                           f"Key: {'there' if visitors.paid_for() else 'none'}",
                           f"Today ({day}, UTC): {money_line(spent(db, day), day_usd)}",
                           f"In all: {money_line(spent(db), total_usd)}",
-                          f"Creations and changes today: {made} by {people} visitors. Calls to Jev in all: {calls}, {waiting or 0} without an answer, counted at the highest price ({usd(MOST)} each)."])
+                          f"Creations and changes today: {made} by {people} visitors on {lines} internet connections. Calls to Jev in all: {calls}, {waiting or 0} without an answer, counted at the highest price ({usd(MOST)} each)."])
 
 
 # --- the one call that shows whether the key works ----------------------------------------------------------------------
