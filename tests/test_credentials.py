@@ -44,7 +44,7 @@ def transport_client(monkeypatch, tmp_path):
                                         "usage": {"input_tokens": 1, "output_tokens": 1}})
 
     monkeypatch.setattr(core, "AsyncTypeSafeClient", lambda **kwargs:
-                        AsyncTypeSafeClient(**kwargs, transport=httpx2.MockTransport(respond)))
+                        AsyncTypeSafeClient(**{**kwargs, "http_client": httpx2.AsyncClient(transport=httpx2.MockTransport(respond))}))
     with TestClient(server.app, base_url="http://127.0.0.1:18051",
                     headers={"x-creature-forge": "1", "origin": "http://127.0.0.1:18051"}) as client:
         yield client, requests, tmp_path

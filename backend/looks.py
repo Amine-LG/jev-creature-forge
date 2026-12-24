@@ -9,6 +9,7 @@ import uuid
 
 from jev_lab.core import JevRequestError, SemanticEngine, utc_now
 from .config import MODEL
+from .line import line
 from .errors import InvalidOperation
 from .visitors import folder, get_api_key, ledger as open_ledger
 from .species import NONE, library, options, plan_of
@@ -60,7 +61,7 @@ async def look(image: bytes, genome: dict) -> dict:
     output.mkdir(parents=True, exist_ok=False)
     (output / ("picture.png" if image[:4] == b"\x89PNG" else "picture.jpg")).write_bytes(image)
     ledger = open_ledger()
-    engine = SemanticEngine(ledger=ledger, run_id=run_id, cap=LOOK_CALL_CAP, output=output, api_key=api_key, concurrency=1)
+    engine = SemanticEngine(ledger=ledger, run_id=run_id, cap=LOOK_CALL_CAP, output=output, api_key=api_key, concurrency=1, line=line())
     species_id = genome.get("species_like")
     try:
         row = await engine.evaluate({"id": "look", "group": "forge-look", "state": {}, "images": {"picture": image}, "questions": look_questions(species_id)}, MODEL)

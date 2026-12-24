@@ -23,6 +23,7 @@ from . import library as shelf, questions, roles
 from .asked import have, many, word
 from .compile import HOLDS, Judged, Site, animal, genes as set_genes, places, rows as told_rows, words as spoken_words
 from .config import MODEL
+from .line import line
 from .crosses import HUMAN, animals, body as anatomy
 from .errors import InvalidOperation
 from .migrations import migrate_genome
@@ -686,7 +687,7 @@ async def edit(prompt: str, instruction: str, genome: dict, history: list[dict],
     if not api_key: raise RuntimeError("A TypeSafe API key is not configured")
     yield {"type": "stage", "stage": "understanding"}
     genome, _ = migrate_genome(genome); run_id = "edit-" + time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:8]; output = folder(run_id); output.mkdir(parents=True, exist_ok=False)
-    ledger = open_ledger(); engine = SemanticEngine(ledger=ledger, run_id=run_id, cap=EDIT_CALL_CAP, output=output, api_key=api_key, concurrency=1)
+    ledger = open_ledger(); engine = SemanticEngine(ledger=ledger, run_id=run_id, cap=EDIT_CALL_CAP, output=output, api_key=api_key, concurrency=1, line=line())
     try:
         now_ = await asyncio.to_thread(build, genome, [d for d in history if d.get("gene") in GENES]); answers, receipts, asked = {}, [], []; prefix = f"edit{len(genome.get('changes') or []) + 1}."
         sent: set[str] = set()

@@ -144,7 +144,7 @@ def retry_delay(headers):
 
 
 class SemanticEngine:
-    def __init__(self, *, ledger, run_id, cap, output, api_key, concurrency=1):
+    def __init__(self, *, ledger, run_id, cap, output, api_key, concurrency=1, line=None):
         self.ledger, self.run_id, self.cap = ledger, run_id, cap
         self.output, self.secret = Path(output), api_key
         self.output.mkdir(parents=True, exist_ok=True)
@@ -152,8 +152,9 @@ class SemanticEngine:
         self.late = set()                                        # calls whose visitor left before the answer: they still get their price
         self.last_dispatch = 0.0
         logging.getLogger("typesafe_sdk").disabled = True
+        self.line = line                                         # an open connection that others use too; it is not closed here
         self.client = AsyncTypeSafeClient(api_key=api_key, base_url="https://api.typesafe.ai",
-            retry=RetryPolicy(max_retries=0), timeout=25)
+            retry=RetryPolicy(max_retries=0), timeout=25, http_client=line)
 
     async def evaluate(self, spec, model):
         classes = {"choice": Choice, "noul": Noul, "score": Score}
@@ -216,4 +217,4 @@ class SemanticEngine:
 
     async def close(self):
         if self.late: await asyncio.wait(self.late, timeout=26)
-        await self.client.aclose()
+        if self.line is None: await self.client.aclose()

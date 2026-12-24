@@ -10,6 +10,7 @@ from jev_lab.core import BudgetLedger, JevRequestError, SemanticEngine, utc_now
 
 from . import compile, price, questions as Q, visitors
 from .config import MODEL
+from .line import line
 from .migrations import CURRENT_GENOME_VERSION
 from .phenotype import build as build_phenotype
 from .rules import note_flat
@@ -60,7 +61,7 @@ async def generate(prompt: str, judged: dict | None = None, after: int = 0) -> A
     api_key = get_api_key()
     if not api_key: raise RuntimeError("A TypeSafe API key is not configured")
     run_id = "forge-" + time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:8]; output = folder(run_id); output.mkdir(parents=True, exist_ok=False)
-    ledger = open_ledger(); engine = SemanticEngine(ledger=ledger, run_id=run_id, cap=10, output=output, api_key=api_key, concurrency=1); receipts: list[dict] = []; raw: list[dict] = []; tree_rows: list[dict] = []
+    ledger = open_ledger(); engine = SemanticEngine(ledger=ledger, run_id=run_id, cap=10, output=output, api_key=api_key, concurrency=1, line=line()); receipts: list[dict] = []; raw: list[dict] = []; tree_rows: list[dict] = []
     yield {"type": "stage", "stage": "understanding"}
     yield {"type": "start", "run_id": run_id, "prompt": prompt, "model": MODEL, "timestamp": utc_now(), "budget_before": ledger.counts(run_id)}
     try:
