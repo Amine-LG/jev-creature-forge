@@ -305,7 +305,7 @@ def jev(private, monkeypatch):
 
 def test_the_test_call_works_while_off_and_private_and_counts_for_nobody(jev):
     money.switch(False); assert money.check() == (0, "The key works.") and len(Stub.asked) == 1 and Stub.asked[0] == ({"word": "yes"}, ["yes"])
-    assert rows("SELECT settled > 0 FROM calls") == [(1,)] and "Creating: OFF\n" in money.show() and "today: 0 by 0 visitors. Calls to Jev in all: 1," in money.show()
+    assert rows("SELECT settled > 0 FROM calls") == [(1,)] and "Creating: OFF\n" in money.show() and "today: 0 by 0 visitors on 0 internet connections. Calls to Jev in all: 1," in money.show()
     assert money.check()[0] == 0 and len(Stub.asked) == 2 and not list(jev.glob("key-check-*"))
 
 
@@ -326,7 +326,7 @@ def test_what_show_says(site, monkeypatch):
     monkeypatch.setattr(money, "now", lambda: datetime(2026, 12, 24, 12, tzinfo=timezone.utc)); monkeypatch.setenv("TYPESAFE_API_KEY", KEY); money.limits("0.50", "3.90")
     purse = money.Purse("v", "a"); purse.reserve("r", 10)
     assert money.show().split("\n") == ["Creating: on", "Who may create: everybody", "Key: there", "Today (2026-12-24, UTC): $0.0027 of $0.50, $0.4973 left.", "In all: $0.0027 of $3.90, $3.8973 left.",
-                                        "Creations and changes today: 1 by 1 visitors. Calls to Jev in all: 1, 1 without an answer, counted at the highest price ($0.0027 each)."]
+                                        "Creations and changes today: 1 by 1 visitors on 1 internet connections. Calls to Jev in all: 1, 1 without an answer, counted at the highest price ($0.0027 each)."]
     monkeypatch.setenv("TYPESAFE_API_KEY", ""); assert "Key: none" in money.show()
 
 
