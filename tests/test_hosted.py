@@ -168,6 +168,8 @@ def test_a_page_never_gets_files_or_answers_of_another_version(site):
     for gone in ("/static/v-000000000000/app.js", "/static/app.js", "/static/assets3d/credits.json", "/static/v-000000000000/ui/preview.jpg"):
         no = get(gone); assert (no.status_code, no.json()["code"], no.headers["cache-control"]) == (410, "updated", "no-store"), gone
     assert get("/static/ui/preview.jpg").status_code == 200                       # other sites ask for it when somebody shares the link
+    shared = re.search(r'og:image" content="https?://[^/"]+(/static/ui/preview[.]jpg[?]v=[0-9a-f]{12})"', root.text)[1]; assert get(shared).content == (ROOT / "static/ui/preview.jpg").read_bytes()
+    asked = httpx.head(base + "/"); assert (asked.status_code, asked.content) == (200, b"") and "text/html" in asked.headers["content-type"]                    # how programs check a link
     a = Person(s, "203.0.113.9"); assert a.check().json()["checked"]
     for old in ("v-000000000000", ""):
         no = a.http.post("/api/generate", json={"prompt": "a wolf"}, headers={"x-creature-files": old}); assert (no.status_code, no.json()["code"]) == (410, "updated") and "Reload" in no.json()["detail"]

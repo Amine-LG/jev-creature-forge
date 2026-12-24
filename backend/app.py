@@ -297,6 +297,7 @@ async def invalid_request(request: Request, error: RequestValidationError):
     return JSONResponse({"detail": problems}, status_code=422, headers={"Cache-Control": "no-store"})
 
 
+@app.head("/", include_in_schema=False)                              # programs that check links ask this way
 @app.get("/")
 async def index(request: Request):
     page = about.page(f"https://{visitors.HOSTS[0]}" if visitors.HOSTS else str(request.base_url).rstrip("/"), FILES.state, not hosted.ON)

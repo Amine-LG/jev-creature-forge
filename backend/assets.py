@@ -16,7 +16,7 @@ from starlette.responses import JSONResponse, Response
 from starlette.staticfiles import StaticFiles
 
 SMALLER = {".js", ".css", ".html", ".json", ".svg", ".glb", ".bin", ".wasm", ".txt"}      # pictures, sound and fonts are compressed already
-OUTSIDE = {"ui/preview.jpg"}                                    # asked for by other sites that show a link to this one: its address stays the same
+OUTSIDE = {"ui/preview.jpg"}                                    # asked for by other sites that show a link to this one, also long after an update; about.py adds a sum of the picture
 UPDATED = "Creature Forge was just updated. Reload the page to go on. Your creatures are kept."
 LIMIT = 64 * 1024 * 1024
 _packed: dict[str, tuple[str, bytes]] = {}

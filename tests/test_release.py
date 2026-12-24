@@ -61,10 +61,19 @@ def test_the_image_gets_the_versions_that_were_tested():
     assert "-c constraints.txt" in (ROOT / "Dockerfile").read_text() and "!constraints.txt" in (ROOT / ".dockerignore").read_text()
 
 
+def test_another_picture_for_shared_links_has_another_address(monkeypatch, tmp_path):
+    """Cloudflare and the networks keep a picture for a day and longer: under the same address they would go on showing the old one."""
+    shown = lambda: re.search(r'og:image" content="([^"]+)"', about.page("https://x.example", "v-1", False))[1]
+    for f in ("static/index.html", about.PREVIEW): (tmp_path / f).parent.mkdir(parents=True, exist_ok=True); (tmp_path / f).write_bytes((ROOT / f).read_bytes())
+    now = shown(); assert re.fullmatch(r"https://x\.example/static/ui/preview\.jpg\?v=[0-9a-f]{12}", now)
+    monkeypatch.setattr(about, "ROOT", tmp_path); assert shown() == now                                 # the same picture, the same address
+    (tmp_path / about.PREVIEW).write_bytes(b"another picture"); os.utime(tmp_path / about.PREVIEW, (1, 1)); assert shown() != now
+
+
 def test_the_page_names_its_own_address(monkeypatch):
     monkeypatch.setattr(about, "ADDRESS", 'creatures.example"><script>'); about._page.cache_clear()
     text = call("GET", "/").text; about._page.cache_clear()
-    assert 'name="forge-address" content="creatures.example&quot;&gt;&lt;script&gt;"' in text and '<meta property="og:image" content="http://localhost/static/ui/preview.jpg">' in text
+    assert 'name="forge-address" content="creatures.example&quot;&gt;&lt;script&gt;"' in text and '<meta property="og:image" content="http://localhost/static/ui/preview.jpg?v=' in text
     assert 'href="/static/ui/icon.svg"' in text and all((ROOT / "static/ui" / f).is_file() for f in ("icon.svg", "icon-180.png", "preview.jpg"))
     monkeypatch.setattr(about, "ADDRESS", ""); about._page.cache_clear(); assert 'name="forge-address" content=""' in call("GET", "/").text; about._page.cache_clear()
 
