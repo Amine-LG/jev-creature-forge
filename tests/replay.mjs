@@ -1,8 +1,9 @@
 // A creature Jev judged earlier, forged once more in the browser: the same rounds, one after the other, as a real run sends them. No Jev call.
 //   await replay(page, 'grimspike', { gap: 900, last: 1500 })      before page.goto(). Everything else still goes to the real server.
 // The ready-made creatures bring the answers. An edit is answered with a real change of size and the first round of another creature.
-import { readFileSync } from 'node:fs';
-const read = name => JSON.parse(readFileSync(new URL(`../static/gallery/${name}.json`, import.meta.url)));
+import { existsSync, readFileSync } from 'node:fs';
+// The ones of earlier versions are in fixtures/older/ready.
+const read = name => JSON.parse(readFileSync([`../static/gallery/${name}.json`, `./fixtures/older/ready/${name}.json`].map(p => new URL(p, import.meta.url)).find(existsSync)));
 // The sentence a ready-made creature was made from: what a test has to type, so that no picture ever shows one creature under the words of another.
 export const words = name => read(name).prompt;
 export async function replay(page, name, { gap = 900, last = 1200, other = 'captain-marble' } = {}) {

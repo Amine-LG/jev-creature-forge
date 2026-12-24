@@ -2,7 +2,10 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from backend import roles
+from backend.clothes import don
 from backend.edits import GENES, apply_answers, end_questions, later_questions
 from backend.phenotype import build
 
@@ -54,6 +57,11 @@ def test_who_has_no_hands_carries_things_in_its_mouth():
     _, got = made("wolf", thing="none", worn_add="briefcase")
     assert [w["id"] for w in got["phenotype"]["worn"]] == ["briefcase"] and got["understood"] == ["It holds a briefcase in its mouth"] and not got["note"]
 
+
+@pytest.mark.parametrize("kind, where", [("bill", " in its mouth"), ("trunk", " with its trunk")])
+def test_the_flat_bill_of_a_duck_is_not_called_a_trunk(kind, where):
+    ph = json.loads(json.dumps(made("wolf")[0])); ph["parts"]["trunk"] = {"kind": kind, "scale": 1.0}
+    assert don(ph, {"do": "don", "value": "briefcase"})[0] == "It holds a briefcase" + where
 
 def test_a_thing_this_body_cannot_carry_is_said_and_never_swapped_for_another():
     before, got = made("wolf", thing="none", worn_add="backpack")

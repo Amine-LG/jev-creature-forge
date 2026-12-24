@@ -1,7 +1,7 @@
 // The ideas under the input fit the creature you are looking at.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ABSURD, BEAUTIFUL, about, asked, called, dares, quick } from '../static/ui/words.js';
+import { ABSURD, BEAUTIFUL, IDEAS, MIXTURES, about, asked, called, dares, ideas, quick, surprise } from '../static/ui/words.js';
 
 const seen = (creature, n = 200) => { const all = new Set(); for (let i = 0; i < n; i++) for (const t of dares(creature)) all.add(t); return all; };
 const leg = { role: 'leg' }, arm = { role: 'arm' }, person = { plan: { heads: [{ part: 'head_human' }], limbs: [leg, arm] }, parts: {}, looks: {} };
@@ -15,6 +15,10 @@ test('one absurd and one beautiful idea, never the same pair twice in a row', ()
   let last = []; for (let i = 0; i < 60; i++) { const now = dares(stag); assert.equal(now.length, 2); assert(ABSURD.some(([t]) => t === now[0])); assert(BEAUTIFUL.some(([t]) => t === now[1])); assert(!now.some(t => last.includes(t)), now.join()); last = now; }
 });
 test('a creature that is not described still gets ideas', () => { assert.equal(dares(null).length, 2); assert.equal(dares({}).length, 2); });
+test('the best eight ideas come first: on the empty page, under a creature and as a surprise', () => {
+  const best = IDEAS.slice(0, 8); assert.equal(best[0], 'A phone call from my mother'); assert.equal(new Set(IDEAS).size, IDEAS.length); const page = ideas(8, 2); assert.deepEqual(page.slice(0, 8), best); assert(page.slice(8).every(t => MIXTURES.includes(t)) && page[8] !== page[9]);
+  assert.deepEqual([ideas(2), ideas(2), ideas(2), ideas(2)].flat(), best); assert(!best.includes(ideas(2)[0])); assert.deepEqual(Array.from({ length: 8 }, surprise).sort(), [...best].sort()); for (let i = 0; i < 50; i++) assert(surprise().length > 5);
+});
 
 const having = parts => ({ plan: { heads: [{ part: 'head_canine' }], limbs: [leg, leg] }, parts, looks: {} }), offers = (...of) => { const all = new Map(); for (let i = 0; i < 200; i++) for (const [label, words] of quick(...of)) all.set(label, words); return all; };
 test('trunks, tusks and shells light up by their own words, and only those', () => {

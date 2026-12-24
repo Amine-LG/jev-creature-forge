@@ -150,4 +150,4 @@ def test_preparing_stops_when_nothing_is_kept(site, monkeypatch):
 
 
 def test_the_examples_are_read_from_the_page():
-    assert len(saved.examples()) == 28 and "Half gorilla, half crab" in saved.examples()
+    assert len(saved.examples()) == 36 and saved.examples()[0] == "A phone call from my mother" and "Half gorilla, half crab" in saved.examples()

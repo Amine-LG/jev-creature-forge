@@ -22,7 +22,7 @@ FORMATS, KEYS = {"creature-forge-catalogue", "jev-creature-forge"}, re.compile(r
 KINDS = {b"\xff\xd8\xff": "jpg", b"\x89PNG": "png", b"RIFF": "webp"}
 
 
-SHELVES = ("Beautiful", "Evolutionary Mistakes", "Too Relatable", "Myths")
+SHELVES = ("Beautifully Bizarre", "Evolutionary Mistakes", "Too Relatable", "Creatures With Problems")
 
 
 class Refused(Exception):

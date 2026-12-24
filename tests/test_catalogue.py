@@ -10,8 +10,10 @@ from scripts import add_to_catalogue as cat
 
 GALLERY = Path(__file__).resolve().parent.parent / "static/gallery"
 OLDER = Path(__file__).resolve().parent / "fixtures/older/ready"
-SHELVES = {"Beautiful": "Ripplepuff, Facetby, Captain Marble, Eclipseclaw, Gloom the Suspicious, Brine Quillbottom", "Evolutionary Mistakes": "Drizzle who Never Called Back, Wobble the Restless, Grimspike, Umbraclaw, Duskjaw, Paprikafang",
-           "Too Relatable": "Professor Blaze, Drift Gizmobottom, Professor Trumpet, Spark of the Quiet Hours, Eclipse Quillbottom, Captain Ripple", "Myths": "Grimfang, Eclipse the Self-Appointed, Professor Bastion, Gloom the Unblinking, Pompomfang, Mitten the Retired"}
+SHELVES = {"Beautifully Bizarre": "Ripplepuff, Omenpuff, Spark of the Quiet Hours, Vesper the Patient, Professor Blaze",
+           "Evolutionary Mistakes": "Soldermaw, Scorchjaw, Paprikafang, Omenmaw, Drizzle who Never Called Back",
+           "Too Relatable": "Fathom Gizmobottom, Wobblegore, Turnipbelly, Drift Gizmobottom, Shimmer Mumblebottom",
+           "Creatures With Problems": "Pompomfang, Mitten the Retired, Hailgrim, Flint of No Fixed Address, Professor Trumpet"}
 PICTURE = "data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA="
 
 
@@ -30,7 +32,7 @@ def index(gallery): return json.loads((gallery / "index.json").read_text("utf-8"
 
 def test_one_more_creature_with_its_own_picture_and_exact_prompt(tmp_path, gallery, capsys):
     before = index(gallery); assert cat.main([str(saved(tmp_path)), "--gallery", str(gallery)]) == 0; rows = index(gallery); assert rows[:-1] == before
-    assert rows[-1] == {"id": "ready-hummock", "file": "hummock.json", "shelf": "Beautiful", "prompt": "a bear who hums", "name": "Hummock", "picture": "/static/gallery/hummock-small.webp"}; assert (gallery / "hummock-small.webp").read_bytes()[:4] == b"RIFF"
+    assert rows[-1] == {"id": "ready-hummock", "file": "hummock.json", "shelf": "Beautifully Bizarre", "prompt": "a bear who hums", "name": "Hummock", "picture": "/static/gallery/hummock-small.webp"}; assert (gallery / "hummock-small.webp").read_bytes()[:4] == b"RIFF"
     row = json.loads((gallery / "hummock.json").read_text("utf-8")); assert row["prompt"] == "a bear who hums" and row["phenotype"]["plan"] and row["decisions"]; assert "Added: Hummock" in capsys.readouterr().out
     assert cat.main([str(saved(tmp_path)), "--gallery", str(gallery)]) == 0 and len(index(gallery)) == len(rows), "the same creature again replaces itself"
     assert cat.main([str(saved(tmp_path, prompt="another bear")), "--gallery", str(gallery)]) == 0 and index(gallery)[-1]["file"] == "hummock-2.json", "another creature of that name gets its own file"
@@ -42,7 +44,7 @@ def test_a_bad_file_changes_nothing(tmp_path, gallery, capsys, bad, said):
 
 
 def test_taking_one_out_and_the_list(gallery, capsys):
-    assert cat.main(["--remove", "Captain Marble", "--gallery", str(gallery)]) == 0 and "Captain Marble" not in {r["name"] for r in index(gallery)}; assert cat.main(["--remove", "nobody", "--gallery", str(gallery)]) == 1; capsys.readouterr(); cat.main(["--list", "--gallery", str(gallery)]); assert "Eclipse the Self-Appointed: a griffin (Myths)" in capsys.readouterr().out
+    assert cat.main(["--remove", "Omenpuff", "--gallery", str(gallery)]) == 0 and "Omenpuff" not in {r["name"] for r in index(gallery)}; assert cat.main(["--remove", "nobody", "--gallery", str(gallery)]) == 1; capsys.readouterr(); cat.main(["--list", "--gallery", str(gallery)]); assert "Pompomfang: A vampire who faints at the sight of blood (Creatures With Problems)" in capsys.readouterr().out
 
 
 def test_everything_in_the_catalogue_is_there():
@@ -53,7 +55,7 @@ def frozen(): return [(r, json.loads((GALLERY / r["file"]).read_text("utf-8"))) 
 
 
 def test_the_four_shelves_in_their_order():
-    rows = index(GALLERY); assert tuple(SHELVES) == cat.SHELVES and {s: ", ".join(r["name"] for r in rows if r["shelf"] == s) for s in SHELVES} == SHELVES and [r["shelf"] for r in rows] == [s for s in SHELVES for _ in range(6)]
+    rows = index(GALLERY); assert tuple(SHELVES) == cat.SHELVES and {s: ", ".join(r["name"] for r in rows if r["shelf"] == s) for s in SHELVES} == SHELVES and [r["shelf"] for r in rows] == [s for s in SHELVES for _ in range(5)]
     assert {p.name for p in GALLERY.iterdir()} == {"index.json"} | {r["file"] for r in rows} | {r["picture"].rsplit("/", 1)[1] for r in rows}, "a file that belongs to nobody"
 
 
@@ -67,4 +69,4 @@ def test_each_one_is_frozen_whole_and_its_answers_still_give_that_design(row, c)
 
 def test_working_them_out_again_keeps_words_answers_and_costs(gallery):
     def fixed(): return [{k: v for k, v in json.loads((gallery / r["file"]).read_text("utf-8")).items() if k in ("id", "prompt", "name", "genome", "decisions", "tree", "change", "facts", "landed")} for r in index(gallery)]
-    before = fixed(); path = gallery / "grimspike.json"; c = json.loads(path.read_text("utf-8")); right = c["phenotype"]; path.write_text(json.dumps({**c, "phenotype": {"plan": None}}), "utf-8"); assert cat.freeze(gallery) == 1 and fixed() == before and json.loads(path.read_text("utf-8"))["phenotype"] == right
+    before = fixed(); path = gallery / "paprikafang.json"; c = json.loads(path.read_text("utf-8")); right = c["phenotype"]; path.write_text(json.dumps({**c, "phenotype": {"plan": None}}), "utf-8"); assert cat.freeze(gallery) == 1 and fixed() == before and json.loads(path.read_text("utf-8"))["phenotype"] == right

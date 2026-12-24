@@ -1,6 +1,7 @@
 // A skin that holds together when it moves: found by watching the ready-made creatures dance (tools/test/watch.mjs).
-import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs'; import { assemble } from '../static/forge3d/assembly/assemble.js'; import { loadPart } from '../static/forge3d/assembly/library.js';
-const load = n => loadPart(n, async n => readFileSync(new URL(`../static/assets3d/lite/${n}.glb`, import.meta.url))), plan = name => JSON.parse(readFileSync(new URL(`../static/gallery/${name}.json`, import.meta.url))).phenotype.plan;
+import test from 'node:test'; import assert from 'node:assert/strict'; import { existsSync, readFileSync } from 'node:fs'; import { assemble } from '../static/forge3d/assembly/assemble.js'; import { loadPart } from '../static/forge3d/assembly/library.js';
+const saved = name => [`../static/gallery/${name}.json`, `./fixtures/older/ready/${name}.json`].map(p => new URL(p, import.meta.url)).find(existsSync);
+const load = n => loadPart(n, async n => readFileSync(new URL(`../static/assets3d/lite/${n}.glb`, import.meta.url))), plan = name => JSON.parse(readFileSync(saved(name))).phenotype.plan;
 const hangs = (b, i, re) => { let w = 0; for (let k = 0; k < 4; k++) if (re.test(b.bones[b.joints[i * 4 + k]].name)) w += b.weights[i * 4 + k]; return w; }, edges = function* (b) { for (let t = 0; t < b.tri.length; t += 3) for (let k = 0; k < 3; k++) { const p = b.tri[t + k], q = b.tri[t + (k + 1) % 3]; if (p < q) yield [p, q]; } };
 test('the floor of a new eye socket moves with the head, not with the hips', async () => {
   const b = await assemble(plan('drift-gizmobottom'), load, .2); let lost = 0; for (const [p, q] of edges(b)) if (hangs(b, p, /^head/) > .3 && hangs(b, p, /^pelvis/) > .1 || hangs(b, p, /^head/) > .5 && hangs(b, q, /^pelvis/) > .5) lost++; assert.equal(lost, 0);
@@ -24,7 +25,7 @@ test('what grows on a tail bends with it', async () => {
   const m = joint({ unit: 1, bones: [{ name: 'pelvis', parent: -1, head: [0, 0, 0], tail: [0, .1, 0] }], extras: [{ name: 'moss', pos: Float32Array.from(line, (v, i) => v + (i % 3 ? 0 : .01)), ...fixed(n) }, { name: 'tail', pos: Float32Array.from(line), ...fixed(n) }] }), [moss, tail] = m.extras;
   assert(tail.joints[(n - 1) * 4] > 1); for (const i of [0, 20, 40, 59]) assert.equal(moss.joints[i * 4], tail.joints[i * 4]);
 });
-const design = name => JSON.parse(readFileSync(new URL(`../static/gallery/${name}.json`, import.meta.url))).phenotype, box = (e, k, pick = Math.max) => { let v = pick === Math.max ? -1e9 : 1e9; for (let i = k; i < e.pos.length; i += 3) v = pick(v, e.pos[i]); return v; };
+const design = name => JSON.parse(readFileSync(saved(name))).phenotype, box = (e, k, pick = Math.max) => { let v = pick === Math.max ? -1e9 : 1e9; for (let i = k; i < e.pos.length; i += 3) v = pick(v, e.pos[i]); return v; };
 test('a nose horn stands on the snout it has: not wider, and never through the jaw below', async () => {
   const { extras } = await import('../static/forge3d/skin/extras.js'), ph = design('gloom-the-unblinking'), b = await assemble(ph.plan, load, .2), horn = extras(b, ph).find(e => e.name === 'horns'), head = b.bones.find(x => x.name === 'head'), at = head.head.map((v, i) => v + (head.tail[i] - v) * .86);
   let wide = 0, low = 1e9; for (let i = 0; i < b.pos.length; i += 3) if (Math.abs(b.pos[i + 2] - at[2]) < .05 * b.unit && b.pos[i + 1] > at[1] - .3 * b.unit) { wide = Math.max(wide, Math.abs(b.pos[i])); low = Math.min(low, b.pos[i + 1]); }

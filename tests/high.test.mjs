@@ -10,6 +10,11 @@ test('every photograph High uses is there and its source is written down', () =>
   const credits = read('ASSETS.md'), skies = [...world.matchAll(/sky: '([^']+)'/g)].map(m => m[1]), grounds = [...world.matchAll(/ground: \['([^']+)'/g)].map(m => m[1]); assert.ok(skies.length >= 5 && grounds.length >= 7);
   for (const s of skies) { assert.ok(existsSync(join(ROOT, 'static/assets3d/env', s + '.hdr')), s); assert.ok(credits.includes(`env/${s}.hdr`), `${s} has no credit`); } for (const g of grounds) { assert.ok(existsSync(join(ROOT, 'static/assets3d/ground', g + '.jpg')), g); assert.ok(credits.includes(`${g}.jpg`), `${g} has no credit`); }
 });
+test('every place of the other levels is there in High too, with its plants, stones and specks', async () => {
+  const { PLACES } = await import('../static/forge3d/habitat.js'), shapes = read('static/forge3d/high/shapes.js'), rows = Object.fromEntries([...world.slice(world.indexOf('PLACES = {'), world.indexOf('export const known')).matchAll(/^  (\w+): (\{.*\}),$/gm)].map(m => [m[1], m[2]])), specks = /const list = \[([^\]]+)\]/.exec(world)[1];
+  assert.deepEqual(Object.keys(rows).sort(), [...PLACES].sort());
+  for (const [name, row] of Object.entries(rows)) { for (const [, what] of row.matchAll(/\['(\w+)', [\d.]+, [\d.]+, [\d.]+, [\d.]+, [\d.]+\]/g)) assert.ok(/^(grass|clover|reed)$/.test(what) || new RegExp(`^  ${what}: `, 'm').test(shapes), `${name}: nothing draws ${what}`); const speck = /speck: '(\w+)'/.exec(row)?.[1]; assert.ok(!speck || specks.includes(`'${speck}'`), `${name}: ${speck}`); }
+});
 test('grey stays grey: the plain studio light is almost white, and fur only gets lighter or darker', () => {
   const sun = /studio: \{[^\n]*?sun: \[([^\]]+)\]/.exec(world)[1].split(',').map(Number); assert.ok(sun[0] / sun[2] < 1.27, 'the studio lamp is no warmer than in Light (1.25)');
   const fur = /float shade; float a = strand[^\n]+/.exec(read('static/forge3d/high/glsl.js'))[0]; assert.match(fur, /diffuseColor\.rgb \*= shade \* mix\([\d., ]+, pow\(vLayer, [\d.]+\)\);/);

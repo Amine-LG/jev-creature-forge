@@ -76,7 +76,7 @@ def don(ph: dict, o: dict) -> tuple[str, str | None]:
         gone = [w for w in worn if w["at"] in PLACES["face"][0] and row["at"] in PLACES["face"][0]]
         if not gone: raise Cannot("It wears four things already. One has to come off first.")
     ph["worn"] = [w for w in worn if w not in gone] + [thing]
-    return f"It wears {an(name(what))}" if at != "hand" else f"It holds {an(name(what))}{(' with its trunk' if there(ph, 'trunk') else ' in its mouth') if mouth else ''}", " ".join(f"The {name(w['id'])} came off." for w in gone) or None
+    return f"It wears {an(name(what))}" if at != "hand" else f"It holds {an(name(what))}{(' with its trunk' if there(ph, 'trunk') and (ph['parts'].get('trunk') or {'kind': 'trunk'})['kind'] == 'trunk' else ' in its mouth') if mouth else ''}", " ".join(f"The {name(w['id'])} came off." for w in gone) or None
 
 
 # Two colours nearer than this (as the eye tells them apart: 0 the same, 1 black and white) and one is lost on the other.

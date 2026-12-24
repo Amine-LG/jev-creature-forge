@@ -8,7 +8,7 @@ import pytest
 
 from backend import choices as C, revise as R
 
-SAVED = json.loads((Path(__file__).resolve().parents[1] / "static/gallery/captain-marble.json").read_text())
+SAVED = json.loads((Path(__file__).resolve().parents[1] / "tests/fixtures/older/ready/captain-marble.json").read_text())
 GENOME, HISTORY = SAVED["genome"], SAVED["decisions"]
 
 
