@@ -22,7 +22,7 @@ READY = json.loads((ROOT / "static/gallery/tideling.json").read_text("utf-8"))
 @pytest.fixture
 def site(monkeypatch, tmp_path):
     monkeypatch.setattr(hosted, "MONEY", tmp_path / "money.sqlite3"); monkeypatch.setattr(money, "trouble", {"failures": 0, "until": 0.0}); monkeypatch.setattr(hosted, "ON", True); monkeypatch.setattr(visitors, "PUBLIC", True); monkeypatch.setattr(forge, "folder", lambda run: tmp_path / "passing" / run)
-    for name, value in (("DAY_USD", 1.0), ("TOTAL_USD", 3.9), ("PER_VISITOR", 15), ("PER_ADDRESS", 30), ("COOKIE_SECRET", "")): monkeypatch.setattr(hosted, name, value)
+    for name, value in (("DAY_USD", 1.0), ("TOTAL_USD", 3.9), ("PER_VISITOR", 15), ("PER_ADDRESS", 100), ("ADDRESS_USD", .15), ("COOKIE_SECRET", "")): monkeypatch.setattr(hosted, name, value)
     money.start(); money.public(); return tmp_path
 
 

@@ -399,8 +399,9 @@ def page_of(request: Request) -> str:
 
 
 async def begin(iterator, request: Request, purse: "money.Purse | None" = None):
-    page = page_of(request)
-    if visitors.PUBLIC and not run_lock.of(page)["lock"].locked() and (run_lock.busy() >= visitors.AT_ONCE or run_lock.busy(page.split()[0]) >= 3):
+    page = page_of(request); home = page.split()[0] if page else ""
+    if purse: page = page.replace(home, f"{home} {purse.visitor}", 1)          # an office has one address and many people: three each, and never all the places
+    if visitors.PUBLIC and not run_lock.of(page)["lock"].locked() and (run_lock.busy() >= visitors.AT_ONCE or purse and run_lock.busy(home) >= visitors.AT_ONCE * 2 // 3 or run_lock.busy(f"{home} {purse.visitor}" if purse else home) >= 3):
         run_lock.tidy(page); raise HTTPException(503, "Many creatures are being made right now. Try again in a moment.")
     # A new submission replaces the one before it from the same page: the old run stops, its calls with it.
     running = run_lock.of(page); lock = running["lock"]

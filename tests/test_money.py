@@ -5,6 +5,7 @@ import sqlite3
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,7 +24,7 @@ usd = lambda n: n / money.NANO
 @pytest.fixture
 def site(monkeypatch, tmp_path):
     monkeypatch.setattr(hosted, "MONEY", tmp_path / "money.sqlite3"); monkeypatch.setattr(money, "trouble", {"failures": 0, "until": 0.0})
-    for name, value in (("DAY_USD", 1.0), ("TOTAL_USD", 3.9), ("PER_VISITOR", 15), ("PER_ADDRESS", 30)): monkeypatch.setattr(hosted, name, value)
+    for name, value in (("DAY_USD", 1.0), ("TOTAL_USD", 3.9), ("PER_VISITOR", 15), ("PER_ADDRESS", 100), ("ADDRESS_USD", .15)): monkeypatch.setattr(hosted, name, value)
     money.start(); money.public(); return tmp_path
 
 
@@ -69,14 +70,43 @@ def test_the_day_ends_at_midnight_and_the_total_never_does(site, monkeypatch):
     assert money.Refused("day_budget").told()["back_at"] == f"2027-01-0{day[0] + 1}T00:00:00Z" and money.Refused("total_budget").told()["back_at"] is None
 
 
-def test_fifteen_for_a_visitor_thirty_for_a_connection(site, monkeypatch):
-    monkeypatch.setattr(hosted, "DAY_USD", 100.0); monkeypatch.setattr(hosted, "TOTAL_USD", 100.0)
+def test_fifteen_for_a_visitor_a_hundred_for_a_connection(site, monkeypatch):
+    monkeypatch.setattr(hosted, "DAY_USD", 100.0); monkeypatch.setattr(hosted, "TOTAL_USD", 100.0); monkeypatch.setattr(hosted, "ADDRESS_USD", 100.0)
     for i in range(15): money.Purse("one", "home").reserve(f"one-{i}", 10)
     money.Purse("one", "home").reserve("one-14", 10)                                                    # the next round of a creature that has begun
     assert why(lambda: money.Purse("one", "home").reserve("one-15", 10)) == "visitor_limit" and why(lambda: money.Purse("one", "elsewhere").reserve("x", 10)) == "visitor_limit"
-    for i in range(15): money.Purse(f"new-{i}", "home").reserve(f"new-{i}", 10)
+    for i in range(85): money.Purse(f"new-{i}", "home").reserve(f"new-{i}", 10)
     assert why(lambda: money.Purse("fresh", "home").reserve("y", 10)) == "address_limit"; assert money.Purse("fresh", "elsewhere").left() == {"left": 15, "per_day": 15, "why": None, "back_at": None}
     assert money.Purse("one", "home").left()["left"] == 0 and money.Purse("one", "home").left()["why"] == "visitor_limit"
+
+
+def cost(purse, run, tokens, calls=5):
+    for _ in range(calls): purse.settle(purse.reserve(run, 10), tokens)
+
+
+def test_a_connection_ends_at_a_hundred_creatures_or_at_fifteen_cents_whichever_comes_first(site, monkeypatch):
+    monkeypatch.setattr(money, "rate", lambda when=None: 42)                                             # the dearer price, from January
+    for i in range(100): cost(money.Purse(f"p{i % 20}", "office"), f"o{i}", 5_400)                        # what a creature costs on average: 27,000 tokens
+    assert usd(rows("SELECT sum(settled) FROM calls")[0][0]) < .134 and why(lambda: money.Purse("late", "office").reserve("x", 10)) == "address_limit"
+    made = 0
+    while money.Purse(f"c{made}", "cheat").left()["why"] is None: cost(money.Purse(f"c{made}", "cheat"), f"c{made}", 40_000); made += 1
+    paid = usd(rows("SELECT sum(coalesce(settled, reserved)) FROM calls JOIN asks USING(run) WHERE address='cheat'")[0][0]); assert made == 16 and .13 < paid <= .15
+    assert why(lambda: money.Purse("new", "cheat").reserve("y", 10)) == "address_limit" and money.Purse("new", "cheat").left() | {"back_at": 0} == {"left": 0, "per_day": 15, "why": "address_limit", "back_at": 0}
+    assert money.Purse("new", "elsewhere").left()["why"] is None and money.Purse("me", "cheat", owner=True).left()["why"] is None
+    monkeypatch.setattr(money, "now", lambda: datetime(2099, 1, 1, tzinfo=timezone.utc)); assert money.Purse("new", "cheat").left()["left"] == 15          # and begins again at midnight
+
+
+def test_many_at_once_from_one_connection_never_pass_its_fifteen_cents(site):
+    """Every call may cost the highest price, and they all come at the same moment."""
+    def one(i):
+        purse, r = money.Purse(f"v{i}", "cheat"), random.Random(i)
+        for n in range(12):
+            for _ in range(5):
+                try: ticket = purse.reserve(f"{i}-{n}", 10)
+                except BudgetExceeded: return
+                if r.random() < .8: purse.settle(ticket, r.randint(1000, 64_000))                          # the others never get an answer
+    with ThreadPoolExecutor(12) as pool: list(pool.map(one, range(40)))
+    assert .12 < usd(rows("SELECT sum(coalesce(settled, reserved)) FROM calls")[0][0]) <= .15 and money.Purse("v", "elsewhere").left()["why"] is None
 
 
 def test_a_creature_begins_only_when_there_is_room_for_all_of_it(site, monkeypatch):
@@ -175,7 +205,7 @@ def test_many_processes_at_once_and_killed_in_the_middle_never_pass_the_limit(si
     bills = site / "bills"; limit = .35; ceiling = 9 if lowered else limit
     if lowered:
         with closing(money.ledger()) as db: money.keep(db, total_usd=str(limit))
-    env = {**os.environ, "FORGE_DATA_DIR": str(site), "FORGE_TOTAL_USD": str(ceiling), "FORGE_DAY_USD": "99", "FORGE_DAY_PER_VISITOR": "99", "FORGE_DAY_PER_ADDRESS": "99"}
+    env = {**os.environ, "FORGE_DATA_DIR": str(site), "FORGE_TOTAL_USD": str(ceiling), "FORGE_DAY_USD": "99", "FORGE_DAY_PER_VISITOR": "99", "FORGE_DAY_PER_ADDRESS": "99", "FORGE_DAY_USD_PER_ADDRESS": "99"}
     begin = lambda: subprocess.Popen([sys.executable, "-c", WORKER, str(ROOT), str(bills)], cwd=ROOT, env=env, stderr=subprocess.PIPE)
     crowd = [begin() for _ in range(6)]; killed = 0; until = time.time() + 90
     billed = lambda: sum(int(x) for x in bills.read_text().split()) * 21 if bills.exists() else 0        # the lowest price: what we surely owe

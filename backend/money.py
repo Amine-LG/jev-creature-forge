@@ -99,6 +99,11 @@ def asked(db: sqlite3.Connection, day: str, column: str, who: str) -> int:
     return db.execute(f"SELECT count(*) FROM asks WHERE day=? AND {column}=? AND excused=0", (day, who)).fetchone()[0]
 
 
+def spent_by(db: sqlite3.Connection, day: str, address: str) -> int:
+    """What one connection has cost today: the real prices, and the highest one for each call that has no answer yet."""
+    return db.execute("SELECT coalesce(sum(coalesce(calls.settled, calls.reserved)), 0) FROM calls JOIN asks ON asks.run=calls.run WHERE calls.day=? AND asks.address=?", (day, address)).fetchone()[0]
+
+
 def fact(db: sqlite3.Connection, name: str) -> str | None:
     row = db.execute("SELECT value FROM facts WHERE name=?", (name,)).fetchone()
     return row[0] if row else None
@@ -147,7 +152,7 @@ def closed(db: sqlite3.Connection, day: str, visitor: str, address: str, invites
     if why := no_money(db, day, ROOM): return why
     if owner: return None
     if asked(db, day, "visitor", visitor) >= hosted.PER_VISITOR: return "visitor_limit"
-    if asked(db, day, "address", address) >= hosted.PER_ADDRESS: return "address_limit"
+    if asked(db, day, "address", address) >= hosted.PER_ADDRESS or spent_by(db, day, address) + ROOM * MOST > nano(hosted.ADDRESS_USD): return "address_limit"
 
 
 class Purse:
@@ -159,9 +164,10 @@ class Purse:
     def __init__(self, visitor: str, address: str, invites: tuple = (), owner: bool = False): self.visitor, self.address, self.invites, self.owner = visitor, address, invites, owner
 
     def why_not(self, db: sqlite3.Connection, day: str, began: object) -> str | None:
-        """A creature that has begun has the visitor's own limits behind it, the invitation and the money not."""
+        """A creature that has begun has the counts of the visitor behind it, the invitation and the money not."""
         if not began: return closed(db, day, self.visitor, self.address, self.invites, self.owner)
         if not self.owner and not_invited(db, self.visitor, self.invites): return "opens_soon"
+        if not self.owner and spent_by(db, day, self.address) + MOST > nano(hosted.ADDRESS_USD): return "address_limit"
         return "jev_off" if is_off(db) else no_money(db, day, 1)
 
     def reserve(self, run: str, cap: int) -> int:
@@ -240,7 +246,7 @@ class Purse:
                 day = now().date().isoformat(); why = closed(db, day, self.visitor, self.address, self.invites, self.owner)
                 left = min(hosted.PER_VISITOR - asked(db, day, "visitor", self.visitor), hosted.PER_ADDRESS - asked(db, day, "address", self.address))
         except (sqlite3.Error, OSError): why, left = "jev_down", 0
-        return {"left": max(0, left), "per_day": hosted.PER_VISITOR, "why": why, "back_at": midnight() if why in hosted.REFILLS else None}
+        return {"left": 0 if why == "address_limit" else max(0, left), "per_day": hosted.PER_VISITOR, "why": why, "back_at": midnight() if why in hosted.REFILLS else None}
 
 
 def gate(visitor: str, invites: tuple) -> str | None:

@@ -55,3 +55,9 @@ def test_no_database_command_is_built_from_a_value():
                 built.setdefault(f.name, []).append(sorted(n.id for n in ast.walk(node.args[0]) if isinstance(n, ast.Name)))
             if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "asked" and f.name == "money.py": assert isinstance(node.args[2], ast.Constant) and node.args[2].value in {"visitor", "address"}
     assert built == {"money.py": [["where"], ["column"]]}
+
+
+@pytest.mark.parametrize("words", ["光る沼の透明な生き物" * 99, "x" * 1000, *LONG.values()], ids=lambda w: w[:12])
+def test_a_creature_from_long_words_can_be_sent_back(jev, words):  # noqa: F811
+    """What the page keeps of it must be taken back, for a change, a switch or a reload. Chinese, Japanese and Thai have no spaces: a sentence is not the name of a thing."""
+    made = forged(words[:1000]); assert made["type"] == "done"; assert server.EditRequest(prompt=words[:1000], instruction="make it blue", genome=made["genome"]).genome["judged"]

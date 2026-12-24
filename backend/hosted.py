@@ -13,7 +13,8 @@ ON = os.environ.get("FORGE_HOSTED") == "1"
 number = lambda name, default: max(0, type(default)(os.environ.get(name) or default))
 
 PER_VISITOR = number("FORGE_DAY_PER_VISITOR", 15)               # typed creations and edits, each UTC day
-PER_ADDRESS = number("FORGE_DAY_PER_ADDRESS", 30)               # the same for one internet connection
+PER_ADDRESS = number("FORGE_DAY_PER_ADDRESS", 100)              # the same for one internet connection: an office, a school, a part of a mobile network
+ADDRESS_USD = number("FORGE_DAY_USD_PER_ADDRESS", 0.15)         # and what one connection may spend each UTC day; whichever of the two comes first
 DAY_USD = number("FORGE_DAY_USD", 1.00)                         # what everybody together may spend each UTC day
 TOTAL_USD = number("FORGE_TOTAL_USD", 3.90)                     # and in all, until somebody raises it
 MONEY = config.DATA / "money.sqlite3"                           # made once, on purpose: python -m backend.money start
@@ -26,7 +27,7 @@ REPO = about.ABOUT["repo"] if about.ABOUT["repo"].startswith("http") else "https
 # What the page is told when something is refused: a code it can act on and a sentence for the visitor.
 SAYS = {
     "visitor_limit": "You have made your {per_visitor} creatures and changes for today. More tomorrow.",
-    "address_limit": "Your internet connection has used its {per_address} creatures and changes for today. More tomorrow.",
+    "address_limit": "Your internet connection has used its creatures and changes for today. More tomorrow.",
     "day_budget": "Today's budget for new creatures is used up. It refills at midnight UTC.",
     "total_budget": "The budget for new creatures on this site is used up.",
     "opens_soon": "Creating opens soon. Until then you can open the ready-made creatures, let them dance and change them by hand.",      # the site has no key yet
@@ -44,4 +45,4 @@ STATUS = {"visitor_limit": 429, "address_limit": 429, "too_fast": 429, "check_ne
 REFILLS = {"visitor_limit", "address_limit", "day_budget"}      # these end at midnight UTC
 
 
-def says(code: str) -> str: return SAYS[code].format(per_visitor=PER_VISITOR, per_address=PER_ADDRESS)
+def says(code: str) -> str: return SAYS[code].format(per_visitor=PER_VISITOR)

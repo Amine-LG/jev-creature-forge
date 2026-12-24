@@ -480,7 +480,7 @@ def worn(level: int, judged: dict) -> dict:
         out[f"worn_{place}"] = q(level, f"An artist draws `creature` for a picture book, and an animal that is only itself wears nothing. What `description` names counts first: what would it {do}, so that a child sees at once who it is?",
                                  {NOTHING: "Nothing: it is only itself, and needs nothing of this kind to be known", **choices(place)})
         out[f"names_{place}"] = yes_no(level, f"Does `description` itself say that the creature has something to {do}?", f"Yes: `description` names such a thing, whatever kind it is", "No: `description` names nothing of the kind")
-    words = list(dict.fromkeys(w for w in re.findall(r"[^\W\d_][\w'’-]*", str(judged["description"]).lower()) if len(w) > 2 and not can_be_made(w)))[:24]
+    words = list(dict.fromkeys(w for w in re.findall(r"[^\W\d_][\w'’-]*", str(judged["description"]).lower()) if 2 < len(w) <= 40 and not can_be_made(w)))[:24]          # longer ones are no names of things: whole sentences in Chinese or Japanese, which have no spaces, or a key held down
     if words:                                                    # what the words ask for and nobody here can build is said, not passed over
         out["beyond"] = q(level, f"The creature in `description` can get all parts of animals and people, any colour and material, clothes, plants, ice, fire, light, and: {shelf_of_things()}. Which word of `description` names an object that an artist would have to draw on the creature or in its hands, and that is not among these?",
                           {NOTHING: "None: everything it should have can be made, or the words only tell what it is, does, feels, likes or where it lives", **{w: f'"{w}"' for w in words}})

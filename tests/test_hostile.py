@@ -34,7 +34,7 @@ def damage(good, seed):
 
 
 def test_sentences_that_are_code_and_creatures_taken_apart(site):  # noqa: F811
-    s = site(FORGE_DAY_PER_VISITOR=500, FORGE_DAY_PER_ADDRESS=500, FORGE_MINUTE_ASK=5000, FORGE_MINUTE_WORK=5000, FORGE_MINUTE_READ=5000); a = Person(s, "203.0.113.9"); a.check()
+    s = site(FORGE_DAY_PER_VISITOR=500, FORGE_DAY_PER_ADDRESS=500, FORGE_DAY_USD_PER_ADDRESS=99, FORGE_MINUTE_ASK=5000, FORGE_MINUTE_WORK=5000, FORGE_MINUTE_READ=5000); a = Person(s, "203.0.113.9"); a.check()
     for words in SENTENCES:
         reply = a.post("/api/generate", prompt=words); last = json.loads(reply.text.strip().split("\n")[-1]); assert reply.status_code in {200, 400, 403, 413, 422}, (words[:40], reply.status_code)
         assert last.get("type") in {"done", "error"} or "detail" in last or "code" in last, words[:40]
