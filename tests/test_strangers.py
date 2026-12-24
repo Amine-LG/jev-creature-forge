@@ -121,7 +121,7 @@ def test_a_request_that_never_ends_does_not_keep_its_place(monkeypatch):
 
 def test_a_page_that_was_turned_away_leaves_nothing_behind(monkeypatch):
     """When every place is taken, each new name of a page was kept for ever: a slow way to fill the memory."""
-    monkeypatch.setattr(hosted, "ON", True); monkeypatch.setattr(server.visitors, "PUBLIC", True); monkeypatch.setattr(server.visitors, "AT_ONCE", 0); monkeypatch.setattr(server, "run_lock", server.Turns()); monkeypatch.setattr(server, "typed", lambda *a: None); monkeypatch.setattr(door, "wait", lambda *a: 0)
+    monkeypatch.setattr(hosted, "ON", True); monkeypatch.setattr(server.visitors, "PUBLIC", True); monkeypatch.setattr(server.visitors, "AT_ONCE", 0); monkeypatch.setattr(server.visitors, "LINE", 0, raising=False); monkeypatch.setattr(server, "run_lock", server.Turns()); monkeypatch.setattr(server, "typed", lambda *a: None); monkeypatch.setattr(door, "wait", lambda *a: 0)
     async def run():
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://localhost", headers={"x-creature-forge": "1", "x-creature-files": server.FILES.state}) as one:
             return {(await one.post("/api/generate", json={"prompt": "a red fox"}, headers={"x-creature-page": f"page{n}"})).status_code for n in range(120)}
@@ -143,8 +143,8 @@ def test_whoever_hangs_up_gives_the_place_back_at_once(monkeypatch, at):
         async def send(message):
             if len(sent) == at: stuck.set(); await asyncio.Event().wait()                                # the line to the visitor is full
             sent.append(message)
-        talk = asyncio.ensure_future(answer({"type": "http", "asgi": {"spec_version": "2.4"}}, None, send)); await stuck.wait(); assert server.run_lock.busy() == 1
-        talk.cancel(); await asyncio.sleep(.005); talk.cancel(); [out] = await asyncio.gather(talk, return_exceptions=True); await asyncio.sleep(.05); assert isinstance(out, asyncio.CancelledError) and server.run_lock.busy() == 0 and (ended or not at) and answer
+        talk = asyncio.ensure_future(answer({"type": "http", "asgi": {"spec_version": "2.4"}}, None, send)); await stuck.wait(); assert server.run_lock.locked()
+        talk.cancel(); await asyncio.sleep(.005); talk.cancel(); [out] = await asyncio.gather(talk, return_exceptions=True); await asyncio.sleep(.05); assert isinstance(out, asyncio.CancelledError) and not server.run_lock.locked() and (ended or not at) and answer
     asyncio.run(run())
 
 
