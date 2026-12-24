@@ -33,5 +33,9 @@
     "@gltf-transform/cli": "4.5.1",
     "playwright": "1.58.2",
     "three": "0.188.0"
+  },
+  "overrides": {
+    "glob": "15.0.10",
+    "minimatch": "11.0.22"
   }
 }
