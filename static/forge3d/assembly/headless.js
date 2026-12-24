@@ -21,6 +21,7 @@ export function chestEyes(plan, skin, top, U, eyes) {
     const row = Math.floor(n / across), inRow = Math.min(across, count - row * across), x = inRow === 1 ? 0 : ((n % across) / (inRow - 1) - .5) * Math.min(wide * 1.1, inRow * r * 2.6 * apart), own = strewn ? r * (.62 + .75 * wild(n)) : r, i = front(x + (strewn ? (wild(n + 20) - .5) * r * 1.5 : 0), yc + ((rows - 1) / 2 - row) * r * 2.4 + (strewn ? (wild(n + 40) - .35) * r * 1.6 : 0)); if (i < 0) continue;
     const nx = skin.normal[i * 3], ny = skin.normal[i * 3 + 1], nz = Math.abs(skin.normal[i * 3 + 2]) + .8, l = Math.hypot(nx, ny, nz), dir = [nx / l * .6, ny / l * .4, nz / l], d = Math.hypot(...dir);
     const at = [strewn ? skin.pos[i * 3] : x, skin.pos[i * 3 + 1], skin.pos[i * 3 + 2] - own * .35];
+    let back = 9; for (const j of chest) if (Math.hypot(skin.pos[j * 3] - at[0], skin.pos[j * 3 + 1] - at[1]) < own * .8) back = Math.min(back, skin.pos[j * 3 + 2]); if (back < 9) at[2] = Math.max(at[2], Math.min(back + own * 1.14, skin.pos[i * 3 + 2] + own * .1));          // a flat body is thinner than an eye is deep: it must not come out behind
     eyes.push({ bone: of(i), at, r: own, dir: dir.map(v => v / d), side: x < -1e-6 ? -1 : 1 });
   }
 }

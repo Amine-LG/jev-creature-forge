@@ -55,3 +55,7 @@ test('every thing for the head is seen on a thing that has no head', async () =>
 test('what a mouth holds is seen before eyes larger than the face', async () => {
   const ph = JSON.parse(readFileSync(new URL('./fixtures/dressed.json', import.meta.url))).chat, b = await assemble(ph.plan, load, .2), phone = extras(b, ph).find(e => e.name === 'worn_phone_screen'), front = Math.max(...b.eyes.map(e => e.at[2])); let z = -9; for (let i = 2; i < phone.pos.length; i += 3) z = Math.max(z, phone.pos[i]); assert(z > front, `the phone at ${z.toFixed(2)} is behind the eyes at ${front.toFixed(2)}`);
 });
+test('an eye never comes out behind a body as flat as a page', async () => {
+  const b = await assemble(plan('professor-blaze'), load, .46); assert.equal(b.eyes.length, 8);
+  for (const e of b.eyes) { let back = 9; for (let i = 0; i < b.pos.length / 3; i++) if (Math.hypot(b.pos[i * 3] - e.at[0], b.pos[i * 3 + 1] - e.at[1]) < e.r * .5) back = Math.min(back, b.pos[i * 3 + 2]); assert(e.at[2] - e.r > back, `an eye of ${e.r.toFixed(3)} comes out behind`); }
+});
