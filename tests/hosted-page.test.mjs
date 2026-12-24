@@ -1,6 +1,6 @@
 // The hosted page's own logic (static/ui/hosted.js): what a refusal says, the times, one quiet second check, no key ever sent. No browser, no Jev call.
 import assert from 'node:assert/strict'; import test from 'node:test';
-import { Visit, leftText, refusal, until, widget } from '../static/ui/hosted.js'; import { answers, site, visitor } from '../static/ui/server.js'; import { readEvents, responseError } from '../static/transport.js';
+import { DEAD, INVITED, Visit, invitation, leftText, refusal, until, widget } from '../static/ui/hosted.js'; import { answers, site, visitor } from '../static/ui/server.js'; import { readEvents, responseError } from '../static/transport.js';
 
 const now = Date.parse('2026-12-23T20:55:00Z'), here = { per_day: 15, now, locale: 'en-US', timeZone: 'UTC' }, back_at = '2026-12-24T00:00:00Z';
 
@@ -35,6 +35,14 @@ test('no key leaves the hosted page, and what is left is heard', async () => {
   globalThis.fetch = async (path, init) => { sent.push(init.headers); return new Response('{"type":"done","left":11}\n'); };
   try { visitor.set('sk-secret'); Object.assign(site, { ask: run => run(), left: n => { left = n; } }); await answers('/api/generate', { prompt: 'a fox' }, { signal: new AbortController().signal, onChoosing() {} }); assert.equal(sent[0]['x-jev-key'], undefined); assert.equal(left, 11); }
   finally { globalThis.fetch = native; visitor.set(''); Object.assign(site, { ask: null, left: null }); }
+});
+
+test('an invite link leaves the address bar at once, and only an invite link', () => {
+  const seen = [], past = { state: { layers: 0 }, replaceState: (...a) => seen.push(a) }, at = hash => ({ hash, pathname: '/', search: '?x=1' });
+  assert.equal(invitation(at('#invite=abc_DEF-123'), past), 'abc_DEF-123'); assert.deepEqual(seen, [[{ layers: 0 }, '', '/?x=1']]);
+  assert.equal(invitation(at('#invite='), past), ''); assert.equal(seen.length, 2);
+  for (const hash of ['', '#', '#invite', '#other=1']) assert.equal(invitation(at(hash), past), null, hash);
+  assert.equal(seen.length, 2); assert.match(INVITED, /invited/); assert.match(DEAD, /no longer works/);
 });
 
 // A page with only as much of a document as the loader needs.

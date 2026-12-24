@@ -1,5 +1,6 @@
 import { tresses } from './tresses.js';
 import { KIND } from './matter.js';
+import { look } from './look.js';
 import { wearables } from './wear.js';
 import { garments } from './garments.js';
 // Parts that join the body at anatomy sockets: wings, horns, antlers, a crown, pincers and a scorpion's sting.
@@ -307,6 +308,7 @@ export function extras(body, ph) {
   if (P.feelers) out.push(feelers(body, F, P.feelers)); if (P.gills) out.push(gills(body, F, P.gills)); if (P.lamp) out.push(lamp(body, F, P.lamp)); if (P.tail?.kind === 'eyes') out.push(fan(body, F, P.tail)); if (P.tail?.kind === 'feathers') out.push(plume(body, F, P.tail)); if (P.crest) out.push(crest(body, F, P.crest)); const dress = garments(body, ph || {}, () => new Mesh()); out.push(...dress.list); body.under = dress.under;          // where cloth lies, no hair grows under it
   if (ph?.hair || ph?.beard) out.push(...tresses(body, ph, out.filter(Boolean), () => new Mesh()));
   if (ph?.worn?.some(w => w.id === 'judge_wig')) for (let i = out.length - 1; i >= 0; i--) if (out[i]?.name === 'hair') out.splice(i, 1);          // a wig is all the hair that shows
+  if (ph?.look || ph?.mouth) out.push(...look(body, ph, () => new Mesh()));
   if (ph?.worn?.length) out.push(...wearables(body, ph.worn, out, () => new Mesh()));        // hats, glasses and things held: over everything else, so that they go outside it
   body.bare = open(body, ph, out.filter(e => e?.own && /^(worn|clothes)_/.test(e.name)));
   return out.filter(Boolean);

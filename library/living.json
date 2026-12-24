@@ -1,0 +1,3 @@
+[
+ {"id": "alive", "looks": "come to life: with a face on its front, thin arms and two short legs", "stands": ["Upright on two legs"], "moves": ["It walks with long even steps"], "senses": ["With sharp eyes that see far"], "has": ["eyes", "mouth", "arms", "legs", "tail", "back", "limbs"], "own": {"eyes": "Two plain round eyes", "mouth": "A plain thin mouth", "arms": "Two thin arms with hands", "legs": "Two short thin legs"}, "suggests": ["a thing", "everyday life"], "build": [{"do": "whole", "from": "human"}]}
+]

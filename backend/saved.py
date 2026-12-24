@@ -177,6 +177,8 @@ def prepare(yes: bool = False, say=print) -> int:
     """Makes every example once, through the code a visitor's creature goes through, so the money ledger counts each call."""
     import asyncio
 
+    from contextlib import closing
+
     from . import forge, money, visitors
     from .runtime_settings import get_api_key
 
@@ -184,7 +186,8 @@ def prepare(yes: bool = False, say=print) -> int:
         say("Only for the hosted site: FORGE_HOSTED=1 and FORGE_COOKIE_SECRET (32 characters or more) are needed."); return 1
     new = [text for text in examples() if not known(text)]
     worst = len(new) * 10 * money.MOST / money.NANO          # ten tries a creature (the engine's limit), each at the highest price
-    say(f"{len(examples())} example sentences, {len(new)} not saved yet. They can cost at most ${worst:.2f}, within the day's ${hosted.DAY_USD:.2f}; usually far less.")
+    with closing(money.ledger()) as db: day_usd = money.effective(db)[0]
+    say(f"{len(examples())} example sentences, {len(new)} not saved yet. They can cost at most ${worst:.2f}, within the day's {money.dollars(day_usd)}; usually far less.")
     if not new: return 0
     if not yes:
         say("Nothing was asked. Add --yes to make them."); return 0
@@ -200,7 +203,7 @@ def prepare(yes: bool = False, say=print) -> int:
 
     for number, text in enumerate(new, 1):
         try:                                                  # a visitor of its own each: the limit for one person is not for this, the money limits are
-            asyncio.run(make(text, money.Purse(f"prepare-{number}", f"prepare-{number}")))
+            asyncio.run(make(text, money.Purse(f"prepare-{number}", f"prepare-{number}", owner=True)))
         except Exception as error:
             say(f"Stopped at {number} of {len(new)}: {type(error).__name__}: {error}"); return 1
         if not known(text):                                   # never pay for more when nothing is being kept

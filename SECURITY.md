@@ -37,8 +37,12 @@ The app keeps what it needs to explain and count its work in `artifacts` (or `FO
 - A key sent by a visitor is refused and never read further.
 - Before each single question, the highest price it can have is written to disk. Only if that still fits the limits is Jev asked. The real price takes its place when the answer comes. After a crash, a timeout or a lost answer the highest price stays. `tests/test_money.py` and `tests/test_hosted.py` prove it with many visitors at once and a server killed in the middle.
 - It trusts two things: that only this site uses the key, and that TypeSafe bills what it reports. Set a limit at TypeSafe as well, and never bring back an old copy of the ledger.
+- The robot check is Cloudflare Turnstile. It runs in the visitor's browser when they first create something, and Cloudflare then receives what it needs to tell people from robots, such as their network address and facts about the browser.
 - One signed cookie holds a random number and the time of the robot check. It is set when a visitor first types a creature, not before. Addresses are kept only scrambled, and those older than two days are deleted at the next creation.
 - Answers of Jev are kept so that the same sentence costs nothing twice: numbers only, found again only by somebody who types the same sentence. No sentence is written down.
+- Creating is private until the owner opens it to everybody. An invite link carries its secret behind the `#`, which browsers do not send along. The server keeps only a hash of it, and a second cookie holds the proof for this visitor and this link. A new link ends the old one.
+- If TypeSafe refuses the key, creating switches itself off until the owner has looked.
+- The page may load and run only its own files and the robot check (Content-Security-Policy). `tests/test_hostile.py` sends sentences that are code, and creatures that were taken apart by hand.
 - Plainly hateful or sexual sentences are refused by a short list of words. No such list is complete, and no visitor ever sees what another one made.
 
 You still have to bring HTTPS, a proxy in front, and an eye on how it runs. Your proxy may keep a log of its own, with network addresses. There are no accounts, and against a flood of requests there is only a limit on how many creatures are made at once.

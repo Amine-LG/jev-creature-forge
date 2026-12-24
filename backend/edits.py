@@ -190,6 +190,7 @@ def later_questions(answers: dict, ph: dict) -> dict:
         if "temper" not in answers: ask["temper_again"] = choice("Not how people feel, but the creature itself: once `request` is true of it or has been done to it, what does it feel, and how does it then hold itself and look at others?", **dict(list(shelf.texts("tempers").items())[::-1]), own=KEEP)
         if leading(answers, "wears") == "clothes" and (cloth_shows(ph) or not ph.get("clothes")): ask["cloth"] = choice("Which colour would make the creature's clothes what `request` asks for?", **shelf.texts("colours"))
         elif ph.get("clothes") and cloth_shows(ph): ask["cloth"] = choice(express("the colour of its clothes"), own=KEEP, **shelf.texts("colours"))
+    if (felt(answers) or leading(answers, "temper")) and there(ph, "eyes"): ask["expression"] = choice("Once `request` is true of the creature, or has been done to it: which face does it make?", **shelf.texts("expressions"), own=KEEP)
     if felt(answers) and ph.get("clothes") and leading(answers, "wears_kind", NOT) == NOT: ask["garments"] = choice(express("the kind of clothes it wears"), own=KEEP, **shelf.texts("garments"))
     if roles.role(answers): ask |= roles.questions(ph)
     wearing, can = leading(answers, "wearing"), {k: e["looks"] for k, e in lib["worn"].items() if roles.can_hold(e, ph)}
@@ -527,6 +528,12 @@ def averaged(answers: dict) -> dict:
     return answers
 
 
+def faced(j: Judged, site: Edited) -> None:
+    """The face it makes once the wish is true of it: brows, lids and mouth together (library/expressions.json)."""
+    if (key := j.pick("expression")) == "own": j.did["expression"] = ["It keeps its face."]
+    elif key: site.do("expression", *orders_for("expression", key, site.ph, j.lib)[:1], "jev", j.lib["expressions"][key]["looks"].split(":")[0] + " look")
+
+
 def shown(j: Judged, site: Edited) -> None:
     """The change Jev finds would show it best, and a second one on another part when Jev finds it nearly as good."""
     best = j.pick(SHOW)
@@ -591,7 +598,7 @@ def carried(genome: dict, judged: dict, history: list[dict], *, about: str | Non
         for id in heard: j.all.pop(id, None)
     if about != "other" or j.pick("open") == "yes" or j.pick("turns") in {"role", "kind"} or j.pick("worn_add") and j.policy("worn_add")["state"] == "clear":          # what happened to it, or what it became, is about the creature
         if whole := bodies(j): site.do("whole", whole, "words"); site.whole = "mixture" if whole[0].get("with") else whole[0]["from"]
-        locks(j, site); things(j, site); stand_in(j, site); spoken_words(j, site); attire(j, site); all_over(j, site); expressed(j, site); shown(j, site); roles.carry_out(j, site, become)
+        locks(j, site); things(j, site); stand_in(j, site); spoken_words(j, site); attire(j, site); all_over(j, site); expressed(j, site); faced(j, site); shown(j, site); roles.carry_out(j, site, become)
         for id, text in [("open", "So I asked which of its parts should show it.")] + [(id, "So I asked how it should be.") for id in j.all if id.startswith("speaks_")]:
             if j.pick(id) == "yes" and not j.did.get(id) and id not in j.rule: j.did[id] = [text]
     for i, key in ((1, "first"), (2, "second"), (3, "third")):

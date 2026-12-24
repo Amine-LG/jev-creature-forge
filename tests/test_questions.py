@@ -47,7 +47,8 @@ def test_each_round_sees_what_was_decided_before():
 def test_bodies_that_stand_the_chosen_way_come_first_and_there_is_always_a_choice():
     for way in L.ways("stands"):
         judged, rounds = told(CHURCH, **IDEA, stands=way, upto=3); offered = rounds[3][1]["body"]["options"]
-        assert set(L.bodies({way})) <= set(offered) and Q.OFFER <= len(offered) < len(L.bodies()) and (len(L.bodies({way})) < Q.OFFER or offered == L.bodies({way}))
+        enough = Q.OFFER + len(L.load()["things"])                # a thing that came to life is offered whatever way of standing was chosen
+        assert set(L.bodies({way})) <= set(offered) and enough <= len(offered) < len(L.bodies()) and (len(L.bodies({way})) < enough or offered == L.bodies({way}))
 
 
 def test_the_shape_is_asked_with_the_job_that_was_chosen():

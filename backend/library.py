@@ -25,7 +25,14 @@ OWN, WITHOUT = "own", "without"                       # the part this body has b
 @lru_cache(maxsize=4)
 def load(folder: Path = FOLDER) -> dict[str, dict[str, dict]]:
     """{file: {id: entry}}, in the order of the files."""
-    return {f.stem: {row["id"]: row for row in json.loads(f.read_text("utf-8"))} for f in sorted(folder.glob("*.json"))}
+    lib = {f.stem: {row["id"]: row for row in json.loads(f.read_text("utf-8"))} for f in sorted(folder.glob("*.json"))}
+    if "things" in lib and "living" in lib: lib["bodies"].update({b["id"]: b for life in lib["living"].values() for t in lib["things"].values() for b in [living(t, life)]})
+    return lib
+
+
+def living(thing: dict, life: dict) -> dict:
+    """The body of a thing that came to life: its own shape with a face, arms and legs (library/living.json). Offered whatever way of standing was chosen."""
+    own = {**life["own"], **thing.get("own", {})}; return {**life, "own": own, "id": f"{life['id']}_{thing['id']}", "thing": thing["id"], "looks": f"{thing['looks']}, {life['looks']}", "build": [*life["build"], {"do": "thing", "value": thing["id"]}, *thing.get("given", [])]}
 
 
 def version(folder: Path = FOLDER) -> str:
@@ -67,7 +74,7 @@ def ways(field: str, lib: dict | None = None) -> dict[str, str]:
 
 def bodies(stands: set[str] | None = None, lib: dict | None = None) -> dict[str, str]:
     """The bodies that can hold themselves up in one of these ways."""
-    return {k: e["looks"] for k, e in (lib or load())["bodies"].items() if not stands or stands & set(e["stands"])}
+    return {k: e["looks"] for k, e in (lib or load())["bodies"].items() if not stands or e.get("thing") or stands & set(e["stands"])}
 
 
 def problems(lib: dict | None = None) -> list[str]:

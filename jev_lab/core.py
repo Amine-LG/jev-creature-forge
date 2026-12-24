@@ -189,7 +189,7 @@ class SemanticEngine:
                     status = getattr(error, "status", None)
                     row.update(status="error", error_type=type(error).__name__, http_status=status,
                                error=str(error), error_body=getattr(error, "body", None))
-                    if settle: self.ledger.failed(ticket)
+                    if settle: self.ledger.failed(ticket, status)
                     delay = retry_delay(getattr(error, "headers", {}) or {})
                     retry = attempt == 0 and status in {408,429,500,502,503,504} and delay <= 30
                 else:
@@ -211,7 +211,7 @@ class SemanticEngine:
         except asyncio.CancelledError:
             async def price():
                 try: self.ledger.settle(ticket, ((await call).raw_http_response.json().get("usage") or {}).get("input_tokens"))
-                except Exception: pass                           # no price: the highest one stays written down
+                except Exception as error: self.ledger.failed(ticket, getattr(error, "status", None))     # no price: the highest one stays written down
             self.late.add(asyncio.ensure_future(price())); raise
 
     async def close(self):

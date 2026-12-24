@@ -31,13 +31,14 @@ log = logging.getLogger("creature")
 QUIET = {"unsaid", "none", "nobody", "not_mentioned", None}
 PEOPLE = {HUMAN, "woman"}
 OWNER = {"head": "head", "body": "torso", "arms": "front_limbs", "legs": "hind_limbs", "skin": "skin", "coat": "skin", "tail": "tail"}      # what a mixture is made of from the start; the rest is put on afterwards
-LISTS = {"skin": "skins", "colour": "colours", "second_colour": "colours", "pattern": "patterns", "growth": "growths", "size": "sizes", "weight": "weights", "age": "ages", "temper": "tempers", "voice": "voices", "movement": "movements", "dance": "dances", "habitat": "habitats"}
+LISTS = {"skin": "skins", "colour": "colours", "second_colour": "colours", "pattern": "patterns", "growth": "growths", "size": "sizes", "weight": "weights", "age": "ages", "temper": "tempers", "voice": "voices", "movement": "movements", "dance": "dances", "habitat": "habitats", "expression": "expressions"}
 TOUCH = {"blended": 4, "stacked": 2, "swapped": 1}                                              # how far the two skins of a mixture grow into each other
 SIZE = {"large": 1.6, "very_large": 2.4, "small": .6}; STEP = {"bit_more": 1.2, "more": 1.45, "much_more": 2.0, "bit_less": 1 / 1.2, "less": 1 / 1.45, "much_less": .5}
 NUMBERS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
 GROWN, WIDER = {"small": .5, "large": 1.6, "very_large": 2.6}, {"small": .72, "large": 1.38, "very_large": 1.7}
 GROWN_SKIN = {"fur", "wool", "feathers", "scales", "bare_skin", "shell"}                               # what an animal wears by itself; everything else is a wish of its own
 DETAIL = {"colour", "pattern", "named", "made", "size", "count", "kind", "whose"}
+DISTINCT = .38                                              # two colours closer than this look like one from across the room
 DID = {"purpose": "Every later question was asked with this in mind.", "job": "Then Jev was asked which shape does this best.", "stands": "Only bodies that stand like this were offered.", "moves": "The body was chosen with this in mind.", "senses": "The body was chosen with this in mind.",
        "temper": "It moves and looks at you like this.", "voice": "This is how it sounds.", "movement": "This is how it walks.", "dance": "This is how it dances.", "habitat": "This is where it stands.", "age": "Its skin and its shape show this.", "size": "It stands this tall.", "weight": "Its body is this heavy.",
        "skin": "This covers its body.", "colour": "This is its main colour.", "second_colour": "This is the colour below.", "pattern": "This runs over its body.", "growth": "This grows on it."}
@@ -285,7 +286,17 @@ def one_family(j: Judged) -> bool:
     return near >= .6 * sum((j.all.get("colour") or {}).values())
 
 
+def apart(j: Judged) -> None:
+    """A second colour that is the first one again is no second colour: then the likeliest one that can be told apart from it is taken."""
+    from .phenotype import COLORS
+    main, other = j.pick("colour"), j.pick("second_colour"); odds = j.all.get("second_colour") or {}
+    if "body" not in j.all or main not in COLORS or other not in COLORS or j.policy("second_colour").get("tapped"): return
+    rgb = lambda k: [int(COLORS[k][i:i + 2], 16) / 255 for i in (0, 2, 4)]; far = lambda k: sum(w * (a - b) ** 2 for w, a, b in zip((.9, 1.4, .7), rgb(k), rgb(main))) ** .5
+    if far(other) < DISTINCT and (rest := [k for k in odds if k in COLORS and far(k) >= DISTINCT]): j.design["second_colour"] = max(rest, key=odds.get)
+
+
 def surface(j: Judged, site: Site) -> None:
+    apart(j)
     for id in ("skin", "colour", "second_colour", "pattern", "growth", "size", "weight", "age"):
         first, second, share = j.pair(id); rows = j.lib.get(LISTS[id]) or {}
         if first in QUIET or first not in rows: continue
@@ -294,6 +305,7 @@ def surface(j: Judged, site: Site) -> None:
         if id in {"pattern", "growth"} and not any(o.get("value") != "none" for o in orders): did = "So it was left plain."
         if second in rows and (both := blend(orders, rows[second].get("build") or [], share)) and both != orders: orders, did = both, f"Two answers were nearly equal, so it is between them. {did}"
         if id == "second_colour" and "body" not in j.all and any(o.get("value") != "none" for o in (j.lib["patterns"].get(j.pick("pattern")) or {}).get("build", [])): j.did[id] = ["This is the colour of its pattern."]; continue
+        if id == "second_colour" and site.ph["plan"].get("thing"): orders = [{**o, "part": p} if o.get("part") == "coat" else o for o in orders for p in ("arms", "legs", "eyes")]          # a thing has no belly: its limbs, its handle, its lid and its eyes show it
         if id == "second_colour": orders = [{**o, "part": "belly"} if o.get("part") == "coat" else o for o in orders]                    # the second colour is the one below
         ink = next((o["value"] for o in (j.lib.get("colours") or {}).get(j.pick("second_colour"), {}).get("build", []) if o["do"] == "paint"), None)
         if id == "pattern" and ink: orders = [{**o, "color": ink} if o["do"] == "pattern" and o["value"] != "none" else o for o in orders]
@@ -437,6 +449,7 @@ def other_tail(ph: dict, who: str) -> bool:
 
 def decent(j: Judged, site: Site) -> None:
     """A fixed rule, not a judgment: where a person's skin or figure would show, there are clothes."""
+    if site.ph["plan"].get("thing"): return
     entry = j.lib["bodies"].get(j.pick("body")) or {}
     if entry.get("wears") and site.do("decent", [{"do": "dress", "on": True, "part": "body"}], "code", RULES["decent"]): j.rule["decent"] = ("decent", None, "clothes")
     if not site.ph.get("clothes") and dressed(site.ph, False, site.ph["cover"] == "skin" and not hard(site.ph)) and site.do("decent", [{"do": "dress", "part": "body"}], "code", RULES["decent"]): j.rule["decent"] = ("decent", None, "clothes")
@@ -506,11 +519,22 @@ def things(j: Judged, site: Site) -> None:
         if f"tint_{place}" in j.all: j.did[f"tint_{place}"] = ["Nothing there to colour." if place not in most else "That colour, if it can have one." if j.pick(f"tint_{place}") in colours else "Its usual colour."]
     for place, what in picked.items():
         key = f"worn_{place}"; high = next((HIGH[b["kind"]] for b in site.ph["plan"].get("back") or [] if b.get("kind") in HIGH), None)
+        if what in (j.lib.get("things", {}).get((j.lib["bodies"].get(j.pick("body")) or {}).get("thing")) or {}).get("is", []) and site.ph["plan"].get("thing"): j.did[key] = ["It is one itself, so it carries none."]; continue
         if j.lib["worn"][what].get("flat") and high and j.pick(f"names_{place}") != "yes": j.did[key] = [f"There is no room for it: {high} on its back."]; continue
         if place not in most: j.did[key] = ["It wears four things already, and was surer of each of them."]; continue
         tint = j.pick(f"tint_{place}"); colour = tint if tint in colours and not j.lib["worn"][what].get("keeps") else None; name = what_it_is(what, j.lib["worn"])
         order = {"do": "don", "value": what, **({"color": colour} if colour else {}), **({"named": True} if colour and told & set(colours[colour].get("called") or ()) else {})}          # a colour the visitor wrote is not moved to another shade
         if not site.do(key, [order], did=f"It {'holds' if place == 'hand' else 'wears'} {some(name)}."): j.did[key] = j.did.get(key) or ["This body cannot carry it."]
+
+
+def clue(j: Judged, site: Site) -> None:
+    """The one thing that gives its story away, where it wears and holds nothing yet: the likeliest that this body can carry, as long as it is likelier than nothing."""
+    if "clue" not in j.all: return
+    if site.ph.get("worn"): j.did["clue"] = ["It has something that tells of it already."]; return
+    odds = j.all["clue"]; j.did["clue"] = ["Nothing was added."]
+    for what in sorted((k for k, p in odds.items() if k in j.lib["worn"] and p > max(.2, odds.get(NOTHING, 0))), key=lambda k: -odds[k])[:4]:
+        if site.do("clue", [{"do": "don", "value": what}], did=f"It has {some(what_it_is(what, j.lib['worn']))}."): return
+        j.did["clue"] = ["This body cannot carry it."]
 
 
 def rows(judged: dict, level: int | None = None, lib: dict | None = None, j: Judged | None = None) -> list[dict]:
@@ -535,6 +559,8 @@ def rows(judged: dict, level: int | None = None, lib: dict | None = None, j: Jud
 
 def look(j: Judged, site: Site) -> None:
     """The face that goes with its temper. A head that was chosen for its expression keeps it."""
+    if made := j.pick("expression"):
+        if made in (j.lib.get("expressions") or {}) and (site.ph["plan"].get("eyes") or {}).get("count"): site.do("expression", [{"do": "look", "value": made, "large": True}], did="This is the face it makes."); return
     face = (j.lib["tempers"].get(j.pick("temper")) or {}).get("face"); eyes = site.ph["plan"].get("eyes") or {}
     if face and site.ph["plan"].get("heads") and not {"open", "brow", "slant"} & set(eyes): site.do("temper", [{"do": "face", "value": face}], did=DID["temper"])
 
@@ -561,7 +587,7 @@ def compile(judged: dict, lib: dict | None = None) -> dict:
     shapes(j, site); surface(j, site); lacking(j, site)
     for n, part in known(j).items():                                 # a trunk, a beak or a shell is no region of its own: it is put on the finished body
         if part not in OWNER and part not in {"wings", "horns"} and n <= len(named(j)): site.do(f"known_{n}", [{"do": part, "from": named(j)[n - 1]}], did="So this part comes from it.")
-    words(j, site); marks(j, site); decent(j, site); outfit(j, site); locks(j, site); things(j, site); beyond(j, site); look(j, site); nearly(j)
+    words(j, site); marks(j, site); decent(j, site); outfit(j, site); locks(j, site); things(j, site); beyond(j, site); clue(j, site); look(j, site); nearly(j)
     if not site.ph["plan"].get("heads"):                             # the words took the head off after its shapes had been chosen
         for id, q in j.asked.items():
             if id.startswith(("shape_", "again_shape_")) and q.get("region") in {"head", "crown"}: j.did[id] = ["It has no head, so this is not to be seen."]; j.part.pop(id, None)

@@ -37,8 +37,11 @@ export function garments(body, ph, make) {
   const hipline = p => dot(spine, sub(p, hips.head));
   // --- the upper piece -------------------------------------------------------------------------------------------------
   const out = !(plan.back || []).some(b => b.kind === 'shell');          // a snail's house, plates and needles come out through the cloth; it lies over a flat shell
+  // The cloth lies over the root of a tail and has a hole where the tail leaves the body. A stump stays under it.
+  const stem = names.findIndex(x => /^tail/.test(x)), stalk = stem < 0 ? null : { at: body.bones[stem].head, way: unit(sub(body.bones[stem].tail, body.bones[stem].head)), whole: names.reduce((s, x, b) => /^tail/.test(x) ? s + len(sub(body.bones[b].tail, body.bones[b].head)) : s, 0) };
+  const tailed = i => tail[i] > .4 && (!stalk || stalk.whole > .3 * k && dot(stalk.way, sub(at(i), stalk.at)) > .10 * k);
   const top = i => {
-    const p = at(i); if (tail[i] > .4 || out && body.grown?.[i] === 3) return -1;
+    const p = at(i); if (tailed(i) || out && body.grown?.[i] === 3) return -1;
     for (const q of arms) if (q.on[i] > .5) { if (!cloth.sleeve) return (.5 - q.on[i]) * .2 * k; const s = along(q.pts, p), up_ = len(sub(q.pts[1], q.pts[0])), wrist = up_ + len(sub(q.pts[2], q.pts[1])); return Math.min(collar(p), (cloth.sleeve < .5 ? up_ * cloth.sleeve * 2 : up_ + (wrist - up_) * (cloth.sleeve * 2 - 1) * .93) - s); }
     if (head[i] > .5) return Math.min(-.001, collar(p));
     let v = Math.min(collar(p), hipline(p) + (who ? (cloth.plates ? -.05 : .012) : -.01) * k);
@@ -50,7 +53,7 @@ export function garments(body, ph, make) {
   // --- trousers --------------------------------------------------------------------------------------------------------
   const ankle = legs.length ? Math.max(...legs.map(l => body.bones[l.bones[Math.min(2, l.bones.length - 1)]].head[1])) : 0;
   const knee = cloth.short && legs.length ? ankle + .55 * (hips.head[1] - ankle) : 0;
-  const low = i => { const p = at(i); if (tail[i] > .4 || head[i] > .4 || hand[i] > .2 || arms.some(q => q.on[i] > .4)) return -1; return Math.min(.075 * k - hipline(p), p[1] - (cloth.short ? knee : ankle) - .004 * H); };
+  const low = i => { const p = at(i); if (tailed(i) || head[i] > .4 || hand[i] > .2 || arms.some(q => q.on[i] > .4)) return -1; return Math.min(.075 * k - hipline(p), p[1] - (cloth.short ? knee : ankle) - .004 * H); };
   // The clothes of a statue are carved from its own stuff, unless somebody asked for clothes; a part given a material of its own stays bare.
   const carved = !worn.asked && (!!ph.material || ['stone', 'metal', 'bark', 'glass', 'crystal', 'ice', 'slime', 'energy', 'smoke'].includes(ph.cover)), bare = (...ps) => !worn.asked && ps.some(p => ph.looks?.[p]?.material);
   const list = [], under = new Float32Array(n), main = shade(worn.parts?.flank || worn.color, cloth.plates || worn.material === 'metal' ? .62 : 1), trim = worn.trim || worn.hem || shade(main, .55), stuff = STUFF[worn.material] && !(worn.hem && worn.material === 'cloth') ? STUFF[worn.material] : cloth.plates ? STUFF.metal : worn.hem ? { gloss: .3 } : STUFF.cloth, metal = cloth.plates || worn.material === 'metal';

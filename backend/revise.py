@@ -80,11 +80,11 @@ def valid(orders) -> bool:
     animal = lambda x: x in {None, HUMAN, "woman"} or isinstance(x, str) and (x in library() or x in ALIENS)
     if not isinstance(orders, list) or len(orders) > 120: return False
     for o in orders:
-        if not isinstance(o, dict) or not isinstance(o.get("do"), str) or set(o) - {"do", "part", "from", "on", "kind", "n", "by", "to", "value", "near", "color", "stuff", "and", "with", "owners", "who", "id", "named"} or o.get("who") not in {None, "you", "jev", "words", "code"} or not NAME.fullmatch(str(o.get("id", "x"))) or o.get("and") not in {None, *COLORS}: return False
+        if not isinstance(o, dict) or not isinstance(o.get("do"), str) or set(o) - {"do", "part", "from", "on", "kind", "n", "by", "to", "value", "near", "color", "stuff", "and", "with", "owners", "who", "id", "named", "large"} or o.get("who") not in {None, "you", "jev", "words", "code"} or not NAME.fullmatch(str(o.get("id", "x"))) or o.get("and") not in {None, *COLORS}: return False
         do, part = o["do"], o.get("part")
         if "named" in o and (do != "don" or o["named"] is not True): return False                                      # the visitor wrote this colour
         if not animal(o.get("from")) or not animal(o.get("with")) or not isinstance(o.get("owners", {}), dict) or not all(isinstance(k, str) and k in WHOSE and animal(v) for k, v in o.get("owners", {}).items()) or not isinstance(o.get("on", True), bool) or o.get("kind") not in {None, "feathered", "bat", "insect", "curved", "straight", "branching", "spiral", "crown", "spine", "plate", "sail", "trunk", "snout", "bill", "elephant", "walrus", "narwhal", "boar", "shell", "snail", "hump", "quills", "plates", "rhino"} and not (o["do"] == "neck" and o["kind"] in neck_entries()) and not (o["do"] == "fin" and o["kind"] == "dorsal") or o.get("color") not in {None, *COLORS}: return False
-        if do in {*PARTS, *MARKS, "scars", "wet"} or do == "whole" and o.get("from") or do == "wear" and part in PAINTED and o.get("from"): continue
+        if do in {*PARTS, *MARKS, "scars", "wet", "stalks"} or do == "whole" and o.get("from") or do == "wear" and part in PAINTED and o.get("from"): continue
         if do == "count" and part in COUNTS and isinstance(o.get("n"), int) and not isinstance(o["n"], bool) and 0 <= o["n"] <= 100: continue
         if do == "scale" and part in SCALES and isinstance(x := o.get("by", o.get("to")), (int, float)) and not isinstance(x, bool) and .1 <= x <= 10: continue
         if do == "paint" and part in {*PARTS, "nose", "clothes"} and o.get("value") in {*COLORS, "darker", "lighter"}: continue
@@ -97,6 +97,9 @@ def valid(orders) -> bool:
         if do in {"hair", "beard"} and o.get("value") in {None, NONE, *hair_styles(do)} and o.get("color") in {None, *COLORS}: continue
         if do == "shape" and isinstance(o.get("to"), dict) and all(k in SHAPES and isinstance(v, (int, float)) and -2 <= v <= 12 for k, v in o["to"].items()) and isinstance(o.get("value", ""), str): continue
         if do == "face" and o.get("value") in FACES: continue
+        if do == "mouth" and o.get("value") in shelf.load()["mouths"]: continue
+        if do == "look" and o.get("value") in shelf.load()["expressions"] and o.get("large") in {None, True}: continue
+        if do == "thing" and o.get("value") in shelf.load()["things"]: continue
         if do == "form" and isinstance(o.get("value"), str) and o["value"] in form_names(): continue
         return False
     return True
@@ -314,6 +317,7 @@ def there(ph: dict, part: str) -> bool:
 def need(ph: dict, part: str, what: str) -> None:
     """A part that should be coloured, resized or covered has to be there first: when it is missing, it grows."""
     if there(ph, part): return
+    if ph["plan"].get("thing") and part in ON_HEAD - {"eyes"}: raise Cannot("Its face is on its body, so it has no head for that.")
     if what == "remove": raise Cannot(f"It has no {called_part(part)}, so there is nothing to take away.")
     if part == "wings" and ph["plan"]["trunk"]["part"] == "trunk_owl": wings(ph, {"on": True, "kind": "feathered"}); return
     if part == "clothes": dress_up(ph, {}); return
@@ -430,6 +434,15 @@ def shape(ph: dict, o: dict) -> tuple[str, str | None]:
     return o.get("value") or "A figure of its own", None
 
 
+def thing(ph: dict, o: dict) -> tuple[str, str | None]:
+    """The body takes the shape of a thing (library/things.json) and looks out of its front. It keeps its arms and what it stands on."""
+    row = shelf.load()["things"][o["value"]]; plan = ph["plan"]
+    if plan.get("heads"): head(ph, {"on": False})
+    plan["thing"] = {k: deepcopy(row[k]) for k in ("cut", "turned", "balls", "deep", "round", "square", "ribs", "size", "tubes", "eyes", "brow", "gaze") if k in row}; plan["tail"], plan["back"] = None, []
+    shape(ph, {"to": {"chest": .8, "depth": .7, "legs": .62, "leg_thick": .8, "arms": .92, "arm_thick": .72, **row.get("to", {})}}); plan["eyes"].update(count=2, size=1.0); ph.pop("clothes", None); ph["why"]["body"] = []
+    return row["looks"].split(",")[0], None
+
+
 def pillar(leg: dict) -> dict:
     """A short thick leg under an upright body: a thigh, a knee and a flat foot in one line. An animal's folded hind leg, that short and that
     thick, is a lump without a knee. Legs that are named or chosen later replace it."""
@@ -450,6 +463,42 @@ def shaped(plan: dict, limbs: list, heads: list) -> None:
 # and how far it is pulled down towards the nose. Only the library writes it.
 FACES = {"glowering": {"open": .55, "slant": .12, "brow": 1.3, "frown": .55}, "stern": {"open": .65, "brow": 1.0, "frown": .2}, "tired": {"open": .2, "slant": -.14, "low": .75, "pop": 1.3},
          "smug": {"open": .3, "slant": .32, "low": .5, "pop": 1.3}, "mournful": {"open": .7, "slant": -.45, "brow": .6, "frown": -.6, "pop": 1.15}, "startled": {"open": 1.45, "low": 1.45, "pop": 1.45}}
+
+
+def mouth(ph: dict, o: dict) -> tuple[str, str | None]:
+    """The kind of mouth on a body that has none of its own (library/mouths.json). What it does with it is the expression."""
+    row = shelf.load()["mouths"][o["value"]]
+    if ph["plan"]["heads"]: raise Cannot("Its mouth is part of its head.")
+    ph["mouth"] = dict(row["kind"]); return row["looks"], None
+
+
+def stalks(ph: dict, o: dict) -> tuple[str, str | None]:
+    """Eyes that stand above a body without a head."""
+    plan = ph["plan"]
+    if plan["heads"] or not plan.get("thing"): raise Cannot("Its eyes sit in its head.")
+    if plan["eyes"].get("stalk"): raise Cannot("Its eyes are on stalks already.")
+    plan["eyes"].update(count=2, stalk=1); return "Eyes on stalks", None
+
+
+READABLE = .16                                                                   # an eye that shows a feeling, as a share of the width of the head
+
+
+def expression(ph: dict, o: dict) -> tuple[str, str | None]:
+    """The face it makes (library/expressions.json): the lids, the brows and, on a body without a mouth of its own, the mouth."""
+    row = shelf.load()["expressions"][o["value"]]; need(ph, "eyes", "change"); ph["plan"]["eyes"].update(row["eyes"], least=READABLE); ph["eye"] = {**ph["eye"], "size": ph["eye"].get("size", .5), "white": [.80, .77, .72]}; ph["look"] = {k: dict(row[k]) for k in ("brow", "mouth")}
+    carried(ph, row["neck"], bool(o.get("large"))); return row["looks"].split(":")[0] + " look", None
+
+
+CARICATURE = 1.34
+
+
+def carried(ph: dict, lean: float, large: bool) -> None:
+    """The neck joins in with the face: it sinks or it rises. An animal's face is a small part of it, so on a new creature (`large`) that has a feeling to show the head is drawn larger, as in a caricature."""
+    plan = ph["plan"]
+    if not plan["heads"] or person(plan) or plan.get("swims"): return
+    if large: plan["heads"][0]["size"] = round(plan["heads"][0]["size"] * CARICATURE, 3)
+    neck = plan["heads"][0].get("neck") if len(plan["heads"]) > 1 else (plan.get("rise") or plan["trunk"]).get("neck")
+    if neck is not None: neck["pitch"] = round(max(-.9, min(1.1, neck.get("pitch", 0.0) + lean - ph.get("lean", 0.0))), 3); ph["lean"] = lean
 
 
 def fitted(plan: dict, was: float) -> None:
@@ -937,7 +986,9 @@ def stand(ph: dict, n: int, models: list[dict], keep: bool = True) -> None:
     fall over backwards, with its tail in front and its arms behind."""
     plan = ph["plan"]; T = plan["trunk"]; neck = T.get("neck") or {}
     if n > 1 and T is person(plan):                             # a person on many legs: the same trunk rises from a body long enough to carry them
-        figure = {**T, "size": 1.42, "seat": [-.03, .03], "arms": {"drop": .42, "bend": .35}, "owner": T.get("owner", 0)}; plan["rise"] = figure; plan["trunk"] = {"part": "barrel_equine", "length": 1.0, "width": 1.0, "depth": 1.0, "hips": 1.0, "arch": 0.0, "pitch": 0.0, "neck": {}}; head_of(ph)["size"] = round(head_of(ph).get("size", 1.0) * 1.42, 3)
+        figure = {**T, "size": 1.42, "seat": [-.03, .03], "arms": {"drop": .42, "bend": .35}, "owner": T.get("owner", 0)}; plan["rise"] = figure; plan["trunk"] = {"part": "barrel_equine", "length": 1.0, "width": 1.0, "depth": 1.0, "hips": 1.0, "arch": 0.0, "pitch": 0.0, "neck": {}}
+        if plan.get("thing"): figure.update(size=1.0, seat=[-.05, -.09]); plan["trunk"].update(length=.42, width=1.05, depth=.8)          # it rides on a short low body, which only carries the legs
+        head_of(ph)["size"] = round(head_of(ph).get("size", 1.0) * 1.42, 3)
     elif n > 1 and T.get("pitch", 0) > .3 and T["part"] != "trunk_owl": T["pitch"] = 0.0; neck.update(pitch=0.0)
     elif n == 1 and T.get("pitch", 0) < .3 and T["part"].startswith("trunk_") and T["part"] not in {"trunk_owl", "trunk_human", "trunk_woman"}: T["pitch"] = .35 if ph["parts"].get("wings") else .75; neck.update(pitch=round(neck.get("pitch", 0) - .25, 3))
     old = [l for l in plan["limbs"] if l["role"] == "leg"]; others = [l for l in plan["limbs"] if l["role"] != "leg" and l["part"] != "flipper"]; rows = []
@@ -1317,6 +1368,7 @@ def wet(ph: dict, o: dict) -> tuple[str, str | None]:
 def dress_up(ph: dict, o: dict) -> tuple[str, str | None]:
     """Clothes for a body that can wear them: put on, another outfit, another stuff, or off."""
     from .clothes import bare, wear as put_on
+    if ph["plan"].get("thing"): raise Cannot("A thing wears no clothes.")
     if o.get("on") is False:
         if not ph.get("clothes"): raise Cannot("It wears no clothes.")
         if bare(ph) or ph["clothes"].get("always"): raise Cannot("People keep their clothes on here. Another colour is no trouble.")
@@ -1355,7 +1407,7 @@ def mark(part: str):
     return do
 
 
-DO = {**{part: mark(part) for part in MARKS}, "whole": whole, "dress": dress_up, "don": don, "hair": grow, "beard": grow, "muzzle": borrow("muzzle"), "neck": borrow("neck"), "belly": borrow("belly"), "back": back, "feet": feet, "eyes": eyes, "beak": beak, "fin": fin, "mane": mane, "over": over, "wear": wear, "head": head, "body": trunk, "shape": shape, "face": face, "form": form, "legs": legs, "tail": tail, "coat": coat, "wings": wings, "horns": horns, "ears": ears, "arms": arms, "count": count, "scale": scale, "paint": paint, "cover": cover, "pattern": pattern, "place": place, "scars": scars, "wet": wet}
+DO = {**{part: mark(part) for part in MARKS}, "whole": whole, "thing": thing, "look": expression, "mouth": mouth, "stalks": stalks, "dress": dress_up, "don": don, "hair": grow, "beard": grow, "muzzle": borrow("muzzle"), "neck": borrow("neck"), "belly": borrow("belly"), "back": back, "feet": feet, "eyes": eyes, "beak": beak, "fin": fin, "mane": mane, "over": over, "wear": wear, "head": head, "body": trunk, "shape": shape, "face": face, "form": form, "legs": legs, "tail": tail, "coat": coat, "wings": wings, "horns": horns, "ears": ears, "arms": arms, "count": count, "scale": scale, "paint": paint, "cover": cover, "pattern": pattern, "place": place, "scars": scars, "wet": wet}
 BELONGS = {**dict.fromkeys(MARKS, "head"), "face": "head", "form": "head", "whole": "body", "dress": "body", "don": "head", "hair": "head", "beard": "head", "pattern": "coat", "place": "place", "scars": "coat", "wet": "coat"}
 
 
@@ -1381,7 +1433,7 @@ def revise(ph: dict, orders: list[dict] | None, report: list | None = None, save
     for o in orders:
         trial = loads(saved) if saved else copied(ph); saved = None
         if o.get("part") == "shell" and ph["plan"]["trunk"]["part"] == "trunk_turtle": o = {**o, "part": "back"}                      # the shell of a turtle is its back
-        tips = o.get("part") == "feet" and ph["plan"].get("ring"); back_on = not ph["plan"]["heads"] and o["do"] != "head" and (o.get("part") in ON_HEAD or o["do"] in ON_HEAD) and o.get("on") is not False
+        tips = o.get("part") == "feet" and ph["plan"].get("ring"); back_on = not ph["plan"]["heads"] and o["do"] != "head" and (o.get("part") in ON_HEAD or o["do"] in ON_HEAD) and o.get("on") is not False and not trial["plan"].get("thing")          # a thing looks out of its own front: no order for a face gives it a head
         if back_on: with_head(trial)
         if not trial["plan"]["heads"] and o["do"] in ON_HEAD - {"head"}:
             if report is not None: report.append({"order": o, "done": False, "note": "It has no head, so that is gone already."})

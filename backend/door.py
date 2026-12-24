@@ -18,7 +18,7 @@ import httpx2                                                   # comes with typ
 
 from . import hosted, visitors
 
-COOKIE = "forge_visitor"
+COOKIE, INVITE = "forge_visitor", "forge_invite"
 LASTS, CHECK_LASTS, SKEW = 30 * 86400, 12 * 3600, 60            # seconds; SKEW lets the clock be set back a little
 SHAPE = re.compile(r"([0-9a-f]{32})\.([0-9]{1,12})\.([0-9]{1,12})\.([0-9a-f]{64})")    # id, made, checked, signature
 LOCAL = {"localhost", "127.0.0.1", "testserver"}                # plain http, so no Secure there
@@ -43,6 +43,7 @@ class Visitor(NamedTuple):
     made: int = 0                                               # the rest is what give() needs to write the cookie again
     checked_at: int = 0
     secure: bool = True
+    invites: tuple = ()                                         # the proofs of an invitation that this request carries
 
 
 def _real() -> bool: return len(hosted.COOKIE_SECRET) >= 32
@@ -88,11 +89,25 @@ def _cookie(request, now: float):
     return None
 
 
+def _invites(request) -> tuple:
+    found = (value for header in request.headers.getlist("cookie") for name, _, value in (pair.strip().partition("=") for pair in header.split(";")) if name == INVITE)
+    return tuple(value for value in found if re.fullmatch("[0-9a-f]{64}", value))[:8]
+
+
+def proof(ident: str, stored: str) -> str:
+    """That this visitor came with the invite link whose hash is kept. Worth nothing for another visitor or after a new link."""
+    return _mac("invite", f"{ident}:{stored}")
+
+
+def holds(ident: str, invites: tuple, stored: str) -> bool:
+    return any(hmac.compare_digest(value, proof(ident, stored)) for value in invites)
+
+
 def who(request) -> Visitor:
     now, secure = clock(), request.url.hostname not in LOCAL
     if found := _cookie(request, now):
         ident, made, at = found
-        return Visitor(ident, address(request), _real() and at > 0 and now - at < CHECK_LASTS, False, made, at, secure)
+        return Visitor(ident, address(request), _real() and at > 0 and now - at < CHECK_LASTS, False, made, at, secure, _invites(request))
     return Visitor(secrets.token_hex(16), address(request), False, True, int(now), 0, secure)
 
 
@@ -102,6 +117,10 @@ def give(response, visitor: Visitor, checked: bool | None = None) -> None:
     at = visitor.checked_at if checked is None else now if checked else 0
     body = f"{visitor.id}.{visitor.made or now}.{at}"
     response.set_cookie(COOKIE, f"{body}.{_mac('cookie', body)}", max_age=LASTS, path="/", httponly=True, samesite="lax", secure=visitor.secure)
+
+
+def give_invite(response, visitor: Visitor, stored: str) -> None:
+    response.set_cookie(INVITE, proof(visitor.id, stored), max_age=LASTS, path="/", httponly=True, samesite="lax", secure=visitor.secure)
 
 
 async def siteverify(data: dict):

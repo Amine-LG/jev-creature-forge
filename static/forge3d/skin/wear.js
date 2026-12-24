@@ -15,7 +15,7 @@ const GOLD = [.90, .62, .18], STEEL = [.56, .58, .62], LEATHER = [.075, .035, .0
 export function measure(body, others = []) {
   const P = body.pos, Nn = body.normal, n = body.count, names = body.bones.map(b => b.name), id = s => names.indexOf(s), dom = new Uint16Array(n), at = i => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
   for (let i = 0; i < n; i++) { let best = -1; for (let k = 0; k < 4; k++) if (body.weights[i * 4 + k] > best) { best = body.weights[i * 4 + k]; dom[i] = body.joints[i * 4 + k]; } }
-  const head = id('head') >= 0 ? id('head') : Math.max(0, id('neck2')), skull = [], ears = [], named = re => { const out = new Uint8Array(names.length); names.forEach((s, i) => { if (re.test(s)) out[i] = 1; }); return out; };
+  const head = body.thing && id('chest') >= 0 ? id('chest') : id('head') >= 0 ? id('head') : Math.max(0, id('neck2')), skull = [], ears = [], named = re => { const out = new Uint8Array(names.length); names.forEach((s, i) => { if (re.test(s)) out[i] = 1; }); return out; };
   const isEar = named(/^ear(\.[LR])?$/); for (let i = 0; i < n; i++) if (dom[i] === head) skull.push(i); else if (isEar[dom[i]]) ears.push(i);
   if (!skull.length) for (let i = 0; i < n; i++) if (P[i * 3 + 1] > body.height * .72) skull.push(i);
   const eyes = (body.eyes || []).filter(e => e.bone === head), seeing = eyes.length ? eyes : body.eyes || [];
@@ -251,7 +251,7 @@ const SHAPES = {
   },
   umbrella(M, c, t, make) {
     const h = hand(M, -1); if (!h) return []; const S = h.size, cloth = make(), metal = make(), wood = make(), grip = add(h.at, h.out, h.wide * .45);
-    let top = M.top; for (const i of M.ears) top = Math.max(top, M.body.pos[i * 3 + 1]); const Rc = Math.max(2.3 * M.W, .24 * S), deep = .34 * Rc, apex = [grip[0] * .35 + M.c[0] * .65, Math.max(top + .1 * S + deep, grip[1] + .4 * S), grip[2] * .35 + M.c[2] * .65], axis = unit(sub(apex, grip)), f = frame(apex, axis, M.X), sides = 64;
+    let top = M.top; for (const i of M.ears) top = Math.max(top, M.body.pos[i * 3 + 1]); if (M.crest) top = Math.max(top, M.crest); const Rc = Math.max(Math.min(2.3 * M.W, .40 * S), .24 * S), deep = .34 * Rc, apex = [grip[0] * .35 + M.c[0] * .65, Math.max(top + .1 * S + deep, grip[1] + .4 * S), grip[2] * .35 + M.c[2] * .65], axis = unit(sub(apex, grip)), f = frame(apex, axis, M.X), sides = 64;
     const edge = a => Math.abs(Math.sin(a * 4)), rows = each(9, i => { const u = i / 8; return each(sides, j => { const a = j / sides * TAU; return ring(f, Rc * Math.sin(u * 1.42) * (1 - .04 * edge(a) * u), -deep * u ** 1.9 + .06 * deep * edge(a) * u ** 3 - .02 * deep * edge(a) * u, a); }); });
     cloth.loft(rows, (u, v) => Math.floor(v * 8 + .001) % 2 ? t : c);
     for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; tube(metal, rows.map((row, i) => ring(f, Rc * Math.sin(i / 8 * 1.42) * 1.005, -deep * (i / 8) ** 1.9 + .012 * S * .3, a)), .0028 * S, STEEL, { sides: 5 }); ball(metal, rows[8][k * 8], .006 * S, STEEL); }
@@ -396,12 +396,13 @@ function hand(M, prefer) {
 // list: [{ shape, color, trim }]. others: the parts grown on the body, to stay outside of. make(): an empty mesh.
 export function wearables(body, list, others, make) {
   const M = measure(body, others.filter(Boolean)), out = [];          // a body without a head leaves gaps in the list
-  for (const item of list || []) {
+  for (const item of [...(list || [])].sort((a, b) => (a.at === 'hand') - (b.at === 'hand'))) {          // what is held comes last: an umbrella opens above the hat
     const build = SHAPES[item.shape]; if (!build) continue; M.held = item.at === 'hand';
     for (const q of build(M, item.color || INK, item.trim || GOLD, make)) {
       if (!q.mesh.count) continue;
       const bone = q.joint ?? M.head, e = q.mesh.done(`worn_${item.shape}${q.name ? '_' + q.name : ''}`, bone, q.gloss || 0, !!q.two);
       if (q.bind) { const n = e.pos.length / 3, whole = q.bind === 'one' ? M.under(q.at || [0, 1, 2].map(k => { let v = 0; for (let i = 0; i < n; i++) v += e.pos[i * 3 + k] / n; return v; })) : null; let one = null; for (let i = 0; i < n; i++) { one = whole || M.under([e.pos[i * 3], e.pos[i * 3 + 1], e.pos[i * 3 + 2]]) || one; if (one) for (let k = 0; k < 4; k++) { e.joints[i * 4 + k] = one[0][one[2] + k]; e.weights[i * 4 + k] = one[1][one[2] + k]; } } }
+      if (item.at === 'head') for (let i = 1; i < e.pos.length; i += 3) M.crest = Math.max(M.crest ?? -1e9, e.pos[i]);
       out.push({ ...e, own: true, part: q.part === 'arms' && !(body.arms || []).length ? 'muzzle' : q.part || 'head', ...(q.mat ? { mat: q.mat } : {}) });
     }
   }

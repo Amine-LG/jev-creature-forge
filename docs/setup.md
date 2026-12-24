@@ -82,13 +82,13 @@ Prepared and tested on one computer with several visitors at once. It has not ru
 
 ### One key for everybody: hosted mode
 
-`FORGE_HOSTED=1` opens the app to everybody without a login, and **you pay** for what is typed. It includes public mode, but takes no key from a visitor. Everything that needs no Jev stays free of limits: the ready-made creatures, dances, changes by hand, cards and downloads. Off by default; on your own computer there is no daily limit.
+`FORGE_HOSTED=1` runs the app as a site without a login, where **you pay** for what is typed. It starts private: only people with your invite link may create, until you say `public`. It includes public mode, but takes no key from a visitor. Everything that needs no Jev stays free of limits: the ready-made creatures, dances, changes by hand, cards and downloads. Off by default; on your own computer there is no daily limit.
 
 | Setting | What it does |
 |---|---|
 | `FORGE_DAY_PER_VISITOR=15` | Typed creations and changes a day for one visitor (a signed cookie). |
 | `FORGE_DAY_PER_ADDRESS=30` | The same for one internet connection. |
-| `FORGE_DAY_USD=1`, `FORGE_TOTAL_USD=3.90` | What all visitors together may spend a day, and in all. |
+| `FORGE_DAY_USD=1`, `FORGE_TOTAL_USD=3.90` | What all visitors together may spend a day, and in all, at most. `limits` can only set less. |
 | `FORGE_TURNSTILE_SITE_KEY`, `FORGE_TURNSTILE_SECRET_KEY` | Cloudflare Turnstile. Without a passed check nothing typed is accepted. |
 | `FORGE_COOKIE_SECRET` | At least 32 random letters. Signs the cookie and scrambles addresses. |
 | `FORGE_MINUTE_ASK=6`, `FORGE_MINUTE_WORK=90`, `FORGE_MINUTE_CHECK=10`, `FORGE_MINUTE_READ=1500` | Requests a minute for one connection: typed ones, changes by hand, checks, everything else. |
@@ -97,13 +97,17 @@ Days begin at midnight UTC. The money is kept in a small ledger in `FORGE_DATA_D
 
 ```text
 python -m backend.money start            once
-python -m backend.money show             what is spent and left
+python -m backend.money show             creating on or off, who may create, what is spent and left
 python -m backend.money off              no more questions to Jev, at once and without a restart ("on" allows them again)
+python -m backend.money private          a new invite link, shown once; only who has it may create; the old link stops working
+python -m backend.money public           everybody may create
+python -m backend.money limits 0.50 3.90   the dollars a day and in all (without numbers: shows them)
+python -m backend.money check            one tiny question to Jev, to see that the key works
 python -m backend.money fresh            a new budget from zero, visitors counted anew; a copy of the old ledger stays, Jev is off until "on"
 python -m backend.saved prepare --yes    asks Jev for the example sentences once, so that they are free for visitors
 ```
 
-Without a key the site runs as well: everything but typing works, and typing says "Creating opens soon".
+Without a key the site runs as well: everything but typing works, and typing says "Creating opens soon". The same is said to everybody without the invite link while the site is private. The link is `https://<your host>/#invite=…`; the host is the first of `FORGE_HOSTS`. If TypeSafe refuses the key, creating switches off until `on`.
 
 Run one copy of the server. Several could share the ledger only on the same machine.
 

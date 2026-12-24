@@ -80,6 +80,12 @@ class GenomeBody(BaseModel):
 
     @field_validator("genome")
     @classmethod
+    def genome_whole(cls, v):
+        """A value of a kind that no creature has makes a check below trip over it: that too is a damaged creature."""
+        try: return cls.genome_valid(v)
+        except (TypeError, KeyError, AttributeError, OverflowError): raise ValueError("Invalid creature") from None
+
+    @classmethod
     def genome_valid(cls, v):
         v = {("carriage" if k == "mood" else k): x for k, x in v.items() if k != "growth_on" and not (k == "mood" and "carriage" in v)}      # names an earlier version saved under: such a creature must stay open
         if not v or set(v) - set(GENES) - {"scoped_properties", "likeness", "sources", "human_build", "edits", "card", "said", "built", "judged", "metres", "carriage", "changes"}:
@@ -198,7 +204,7 @@ class Closed(Exception):
 def at_the_door(request: Request) -> None:
     """For every request to the hosted site, files too: no keys, nothing that is only for home, and a limit for each minute."""
     path = request.url.path
-    if seconds := door.wait(request, "ask" if path in ASKS else "check" if path == "/api/check" else "work" if path in OPENS else "read"): raise Closed("too_fast", seconds)
+    if seconds := door.wait(request, "ask" if path in ASKS else "check" if path in {"/api/check", "/api/invite"} else "work" if path in OPENS else "read"): raise Closed("too_fast", seconds)
     if request.headers.get("x-jev-key"): raise Closed("own_key")
     if path in {"/api/look", "/api/settings/api-key"}: raise Closed("not_here")
     if request.method == "POST" and path.startswith("/api/") and request.headers.get("x-creature-files") != FILES.state: raise Closed("updated")      # a page from before the last update: its questions and our answers may not fit any more
@@ -209,10 +215,20 @@ def typed(request: Request, *texts: str) -> "money.Purse | None":
     if not hosted.ON: return None
     from .polite import refuses
     if not visitors.paid_for(): raise Closed("opens_soon")
-    visitor = door.who(request)
+    visitor = invited_or_public(request)
     if not visitor.checked: raise Closed("check_needed")
     if refuses(*texts): raise Closed("not_allowed")
-    return money.Purse(visitor.id, visitor.address)
+    return purse_of(visitor)
+
+
+def purse_of(visitor: door.Visitor) -> money.Purse: return money.Purse(visitor.id, visitor.address, visitor.invites)
+
+
+def invited_or_public(request: Request) -> door.Visitor:
+    """While the site is private, everybody without the invitation is told it opens soon, before anything else is done with them."""
+    visitor = door.who(request)
+    if code := money.gate(visitor.id, visitor.invites): raise Closed(code)
+    return visitor
 
 
 DAMAGED = "This creature is damaged or too old, so it cannot be opened."
@@ -258,7 +274,8 @@ async def invalid_request(request: Request, error: RequestValidationError):
 
 @app.get("/")
 async def index(request: Request):
-    return HTMLResponse(about.page(f"https://{visitors.HOSTS[0]}" if visitors.HOSTS else str(request.base_url).rstrip("/"), FILES.state, not hosted.ON), headers={"Cache-Control": "no-cache"})
+    page = about.page(f"https://{visitors.HOSTS[0]}" if visitors.HOSTS else str(request.base_url).rstrip("/"), FILES.state, not hosted.ON)
+    return HTMLResponse(page, headers={"Cache-Control": "no-cache", "Content-Security-Policy": about.policy(page, hosted.ON)})
 
 
 @app.exception_handler(Closed)
@@ -274,14 +291,32 @@ async def storage_error(request: Request, error: Exception):
 @app.get("/api/info")
 async def info(request: Request, response: Response):
     response.headers["Cache-Control"] = "no-store"
-    if hosted.ON:
-        visitor = door.who(request)
-        return {"model": MODEL, "key_configured": False, "key_source": "none", "public": True,
-                "hosted": {**money.Purse(visitor.id, visitor.address).left(), **({} if visitors.paid_for() else {"why": "opens_soon", "back_at": None}), "site_key": hosted.TURNSTILE_SITE, "checked": visitor.checked, "repo": hosted.REPO, "files": FILES.state}}
+    if hosted.ON: return hosted_info(door.who(request))
     if visitors.PUBLIC:                                              # nothing about the owner's key or calls, to anybody
         return {"model": MODEL, "key_configured": False, "key_source": "none", **visitors.status(request)}
     return {"model": MODEL, **api_key_status(),
             "budget": BudgetLedger(LEDGER, pass_id=PASS_ID, pass_cap=PASS_SOFT_CAP).counts()}
+
+
+def hosted_info(visitor: door.Visitor) -> dict:
+    return {"model": MODEL, "key_configured": False, "key_source": "none", "public": True,
+            "hosted": {**purse_of(visitor).left(), **({} if visitors.paid_for() else {"why": "opens_soon", "back_at": None}), "site_key": hosted.TURNSTILE_SITE, "checked": visitor.checked, "repo": hosted.REPO, "files": FILES.state}}
+
+
+class InviteRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    invite: str = Field(min_length=1, max_length=100)
+
+
+@app.post("/api/invite")
+async def use_invite(settings: InviteRequest, request: Request, response: Response):
+    """The secret of an invite link becomes a cookie that holds for this visitor and this link only. The secret is not kept."""
+    if not hosted.ON: raise HTTPException(404)
+    visitor = door.who(request); stored = money.invitation(settings.invite); response.headers["Cache-Control"] = "no-store"
+    if stored:
+        door.give(response, visitor._replace(made=0)); door.give_invite(response, visitor, stored)          # a new 30 days, so that both cookies end together
+        visitor = visitor._replace(invites=(door.proof(visitor.id, stored),))
+    return {**hosted_info(visitor), "invited": bool(stored)}
 
 
 class CheckRequest(BaseModel):
@@ -293,9 +328,10 @@ class CheckRequest(BaseModel):
 async def person(settings: CheckRequest, request: Request, response: Response):
     """The hosted site asks once for each visit whether somebody is a person. The cookie begins here, not before."""
     if not hosted.ON: raise HTTPException(404)
+    visitor = invited_or_public(request)                             # nobody else is even sent to Cloudflare
     if not await door.verify(settings.token, request): raise Closed("check_failed")
-    visitor = door.who(request); door.give(response, visitor, checked=True); response.headers["Cache-Control"] = "no-store"
-    return {"checked": True, "left": money.Purse(visitor.id, visitor.address).left()["left"]}
+    door.give(response, visitor, checked=True); response.headers["Cache-Control"] = "no-store"
+    return {"checked": True, "left": purse_of(visitor).left()["left"]}
 
 
 @app.get("/api/schema")
@@ -388,7 +424,7 @@ async def begin(iterator, request: Request, purse: "money.Purse | None" = None):
         except money.Refused as no:
             yield line({"type": "error", "message": str(no), **no.told()})
         except JevRequestError as error:
-            if purse: quiet.log.error("Jev did not answer: %s", error.code); yield line({"type": "error", "code": "jev_down", "message": hosted.says("jev_down"), "back_at": None}); return
+            if purse: quiet.log.error("Jev did not answer: %s", error.code); code = "jev_off" if error.code == "authentication" else "jev_down"; yield line({"type": "error", "code": code, "message": hosted.says(code), "back_at": None}); return
             yield line({"type": "error", "code": error.code, "message": str(error)})
         except BudgetExceeded:
             yield line({"type": "error", "code": "budget", "message": "Jev has answered as many questions as this app allows, so I stopped here. Changing API keys will not reset it."})
@@ -411,6 +447,8 @@ async def create(settings: GenerateRequest, request: Request):
 @app.post("/api/edit")
 async def plain_edit(settings: EditRequest, request: Request):
     purse = typed(request, settings.prompt, settings.instruction)
+    try: build(migrate_genome(settings.genome)[0], settings.history)          # a creature that cannot be drawn is not worth a question to Jev
+    except Exception as error: quiet.log.error("%s %s", request.url.path, quiet.places(error)); raise HTTPException(422, DAMAGED) from None
     return await begin(edit(settings.prompt.strip(), settings.instruction.strip(), settings.genome, settings.history, settings.part), request, purse)
 
 

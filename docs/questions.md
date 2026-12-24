@@ -491,6 +491,12 @@ Options: entries of `library/dances.json`
 
 Options: entries of `library/habitats.json`
 
+**`expression`** · 1 wording
+
+> Which face does `creature` make, in the situation it is in?
+
+Options: "None: only the face that its kind has by nature" / entries of `library/expressions.json`
+
 **`usual_size`** · 1 wording
 
 > Does `description` say how big the creature is as a whole, against others of its kind?
@@ -627,7 +633,7 @@ Options: "It would leave it tidier" / "Some hair on the sofa" / "A broken vase" 
 
 Options: entries of `library/bodies.json`
 
-**`job_head` … one each for: head, neck, eyes, crown, arms, legs, tail, back** · 1 wording
+**`job_head` … one each for: head, neck, eyes, mouth, crown, arms, legs, tail, back** · 1 wording
 
 > What should the *part* of `creature` be able to do, above all?
 
@@ -729,6 +735,12 @@ Options: entries of `library/habitats.json`
 > How would an artist draw `creature`, so that people see at once who it is?
 
 Options: "Dressed, the way one expects of somebody in its role" / "Without clothes: only its own skin, fur or shell".
+
+**`expression`** · 1 wording
+
+> Which face does `creature` make, in the situation it is in?
+
+Options: "None: only the face that its kind has by nature" / entries of `library/expressions.json`
 
 **`outfit`** · 1 wording
 
@@ -866,6 +878,12 @@ Options: "Yes: the object is on the creature, as in a robe, a lamp in its hand, 
 > If `description` gives the creature an object that is not in this list, which thing of the list is most like that object and used for the same, so that people would still see what is meant?
 
 Options: "Nothing in this list is like it" / "Knight's helmet" / "Top hat" / "Bowler" / "Flat cap" / "Crown" / "Party hat" / "Wizard's hat" / "Chef's hat" / "Hard hat" / "Headphones" / "Dark glasses" / "Round glasses" / "Monocle" / "Moustache" / "Bow tie" / "Tie" / "Scarf" / "Medal" / "Walking stick" / "Umbrella" / "Lantern" / "Briefcase" / "Eye patch" / "Three-cornered hat" / "Bandana" / "Beret" / "Headset" / "Space helmet" / "Judge's wig" / "Stethoscope" / "Sash" / "Sword" / "Cape" / "Backpack" / "Magnifying glass" / "Bucket" / "Book" / "Alarm clock" / "Phone" / "Cup" / "Letter" / "Balloon" / "Bunch of flowers".
+
+**`clue`** · 1 wording
+
+> `description` tells of a trouble, a wish, a job or a habit that nobody can see on the creature's body. A cartoonist who may not write a word adds one single thing to the creature, so that people guess it and smile. Which thing helps most?
+
+Options: "Nothing of this helps: the body and the face say it already" / "Knight's helmet" / "Top hat" / "Bowler" / "Flat cap" / "Crown" / "Party hat" / "Wizard's hat" / "Chef's hat" / "Hard hat" / "Headphones" / "Dark glasses" / "Round glasses" / "Monocle" / "Moustache" / "Bow tie" / "Tie" / "Scarf" / "Medal" / "Walking stick" / "Umbrella" / "Lantern" / "Briefcase" / "Eye patch" / "Three-cornered hat" / "Bandana" / "Beret" / "Headset" / "Space helmet" / "Judge's wig" / "Stethoscope" / "Sash" / "Sword" / "Cape" / "Backpack" / "Magnifying glass" / "Bucket" / "Book" / "Alarm clock" / "Phone" / "Cup" / "Letter" / "Balloon" / "Bunch of flowers".
 
 **`tint_head` … one each for: head, neck, hand** · 1 wording
 
@@ -1233,6 +1251,12 @@ Options: "Leave it as it is" / entries of `library/tempers.json`
 > Which colour would make the creature's clothes what `request` asks for?
 
 Options: entries of `library/colours.json`
+
+**`expression`** · 1 wording
+
+> Once `request` is true of the creature, or has been done to it: which face does it make?
+
+Options: "Leave it as it is" / entries of `library/expressions.json`
 
 **`worn`** · 1 wording
 

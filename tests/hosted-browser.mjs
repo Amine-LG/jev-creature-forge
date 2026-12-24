@@ -20,6 +20,7 @@ function simulate({ kept, repo }) {
   window.fetch = async (path, init = {}) => {
     if (!String(path).startsWith('/api/')) return native(path, init); const body = init.body ? JSON.parse(init.body) : {}; window.sent.push({ path, headers: init.headers || {}, body });
     if (path === '/api/info') return json({ model: 'jev-1', key_configured: false, key_source: 'none', public: true, hosted: { left: window.left, per_day: 15, why: window.why || null, back_at: back, site_key: '0xTEST', checked: false, repo } });
+    if (path === '/api/invite') { const invited = body.invite === 'the-good-one'; if (invited) window.why = null; return json({ invited, hosted: { left: window.left, per_day: 15, why: window.why || null, back_at: back, site_key: '0xTEST', checked: false, repo } }); }
     if (path === '/api/check') { window.checks.push(body.token); return json({ checked: true, left: window.left }); }
     if (path === '/api/phenotype') return json({ genome: body.genome, phenotype: kept.phenotype, explain: kept.explain });
     const [code, how, times = 1] = window.refuse || []; if (code) { if (times > 1) window.refuse = [code, how, times - 1]; else window.refuse = null; const why = { code, back_at: back, ...(code === 'too_fast' ? { wait: 20 } : {}) }; return how === 'http' ? json({ detail: 'refused', ...why }, 429) : new Response(JSON.stringify({ type: 'start' }) + '\n' + JSON.stringify({ type: 'error', message: 'refused', ...why }) + '\n'); }
@@ -27,10 +28,10 @@ function simulate({ kept, repo }) {
   };
 }
 
-async function open(size, { blocked = false, cf = 'ok', why = null } = {}) {
+async function open(size, { blocked = false, cf = 'ok', why = null, hash = '' } = {}) {
   const [width, height] = size.split('x').map(Number), touch = width < 900, context = await browser.newContext({ viewport: { width, height }, isMobile: touch, hasTouch: touch }), p = await context.newPage(), loads = [], state = { blocked }; p.setDefaultTimeout(30000); p.on('pageerror', e => errors.push(`${size} ${e.message}`));
   await p.route('https://challenges.cloudflare.com/**', r => { loads.push(r.request().url()); return state.blocked ? r.abort() : r.fulfill({ contentType: 'text/javascript', body: CLOUDFLARE }); });
-  await p.addInitScript(simulate, { kept, repo: REPO }); await p.addInitScript(([c, w]) => { window.cf = c; window.why = w; localStorage.setItem('creature-forge-tapped', '1'); }, [cf, why]); await p.goto(base); await p.waitForSelector('.site-note'); await p.waitForSelector('#shelf button', { state: 'attached' }); await p.waitForTimeout(500);
+  await p.addInitScript(simulate, { kept, repo: REPO }); await p.addInitScript(([c, w]) => { window.cf = c; window.why = w; localStorage.setItem('creature-forge-tapped', '1'); }, [cf, why]); await p.goto(base + hash); await p.waitForSelector('.site-note'); await p.waitForSelector('#shelf button', { state: 'attached' }); await p.waitForTimeout(500);
   return Object.assign(p, { loads, blocked: v => { state.blocked = v; }, size, context_: context });
 }
 const shot = (p, name) => shots && p.screenshot({ path: `${shots}/${p.size}-${name}.png` }), ok = (p, what) => console.log('ok', p.size, what);
@@ -69,6 +70,14 @@ async function walk(size) {
   p = await open(size, { why: 'opens_soon' }); assert.equal((await p.locator('.site-note strong').innerText()).trim(), 'Creating opens soon.'); await clear(p, 'opens soon'); await type(p, 'a finch of slate'); await p.locator('#send').click(); await p.locator('#site-panel').waitFor(); await idle(p);
   assert.match(await p.locator('#site-panel').innerText(), /Creating opens soon[\s\S]*let them dance[\s\S]*Look at the gallery[\s\S]*Run it yourself/); assert.deepEqual([p.loads.length, await p.evaluate(() => window.sent.filter(s => /check|generate/.test(s.path)).length)], [0, 0]); assert.equal(await p.locator('#words').inputValue(), 'a finch of slate'); await shot(p, '9-opens-soon');
   await p.evaluate(() => { window.why = null; }); await p.waitForTimeout(1600); await p.locator('#send').click();          /* a double press within a moment counts once (gate.js) */ await p.waitForFunction(() => CreatureForge.state.model && !CreatureForge.state.busy); assert.equal((await p.locator('.site-note strong').innerText()).trim(), '14 left today.'); assert.equal(await p.locator('#site-panel').isHidden(), true); ok(p, 'opens soon, then open'); await p.context_.close();
+
+  // An invite link: gone from the address bar, sent in the body alone, one calm line. An old one says so, and creating stays closed.
+  const invited = p => p.evaluate(() => window.sent.filter(s => s.path === '/api/invite').map(s => s.body)), said = p => p.locator('.site-note strong').innerText().then(t => t.trim());
+  p = await open(size, { why: 'opens_soon', hash: '#invite=the-good-one' }); assert.equal(await said(p), 'You are invited. Creating is open for you.'); assert.equal(await p.evaluate(() => location.hash + location.href.includes('the-good')), 'false'); assert.deepEqual(await invited(p), [{ invite: 'the-good-one' }]); await clear(p, 'invited'); await shot(p, '10-invited');
+  await type(p, 'a wren of tin'); await p.locator('#send').click(); await idle(p); await p.waitForFunction(() => CreatureForge.state.model); assert.equal(await said(p), '14 left today.'); ok(p, 'invited'); await p.context_.close();
+  p = await open(size, { why: 'opens_soon', hash: '#invite=an-old-one' }); assert.equal(await said(p), 'This invite link no longer works.'); assert.equal(await p.evaluate(() => location.hash), ''); await clear(p, 'old link'); await shot(p, '11-old-link');
+  await type(p, 'a mole of tin'); await p.locator('#send').click(); await p.locator('#site-panel').waitFor(); assert.match(await p.locator('#site-panel').innerText(), /Creating opens soon/);
+  await p.evaluate(() => { location.hash = 'invite=the-good-one'; }); await p.waitForFunction(() => /You are invited/.test(document.querySelector('.site-note strong').textContent)); assert.equal(await p.evaluate(() => location.hash), ''); assert.equal(await p.locator('#site-panel').isHidden(), true); ok(p, 'old link, then a good one on the same page'); await p.context_.close();
 
   // Cloudflare wants a click: the widget is on top, and can be pressed.
   p = await open(size, { cf: 'click' }); await type(p, 'a lynx of paper'); await p.locator('#send').click(); const box = p.locator('#cf-box'); await box.waitFor(); await p.waitForTimeout(200);

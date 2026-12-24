@@ -8,7 +8,7 @@ const real = process.argv.includes('--real'), shots = process.argv.includes('--s
 const env = { PATH: process.env.PATH, HOME: process.env.HOME, FORGE_KEY_FILE: '/dev/null', TYPESAFE_API_KEY: "the-site's-pretend-key", FORGE_HOSTED: '1', FORGE_DATA_DIR: folder, FORGE_PORT: String(port), FORGE_COOKIE_SECRET: 'c'.repeat(40), FORGE_DAY_PER_VISITOR: '3', FORGE_MINUTE_ASK: '60', PRETEND_BILLS: bills, PRETEND_SLOW: '.3',
   FORGE_TURNSTILE_SITE_KEY: '1x00000000000000000000AA', FORGE_TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA', ...(real ? { PRETEND_REAL_CHECK: '1' } : {}) };
 const owner = (...what) => execFileSync(py, ['-m', 'backend.money', ...what], { env, encoding: 'utf8' }), calls = () => existsSync(bills) ? readFileSync(bills, 'utf8').trim().split('\n').length : 0;
-owner('start'); let server; const up = async () => { server = spawn(py, ['-m', 'tests.pretend_site'], { env, stdio: 'ignore' }); for (let i = 0; i < 150; i++) { try { await fetch(`http://127.0.0.1:${port}/api/info`); return; } catch { await new Promise(r => setTimeout(r, 100)); } } throw new Error('no server'); };
+owner('start'); owner('public'); let server; const up = async () => { server = spawn(py, ['-m', 'tests.pretend_site'], { env, stdio: 'ignore' }); for (let i = 0; i < 150; i++) { try { await fetch(`http://127.0.0.1:${port}/api/info`); return; } catch { await new Promise(r => setTimeout(r, 100)); } } throw new Error('no server'); };
 await up(); const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
 for (const end of ['SIGTERM', 'SIGINT']) process.once(end, () => { server.kill(); process.exit(1); });
 try {

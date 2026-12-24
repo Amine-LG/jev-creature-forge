@@ -13,6 +13,7 @@ import { bodyFin, pairFin, plateFan, prickles, ribbonFin, tailFin } from './fins
 import { earKinds as EARS, greatEars, onBack, ownFeatures, smallEars, tusks } from './worn.js';
 import { grown, reshape } from './forms.js';
 import { chestEyes, stumped } from './headless.js';
+import { broad, thing } from './things.js';
 import { bearing, neckness, noEars, profile, slimNeck, suit, supple, taper, waist } from './neck.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const yaw = (v, a) => [v[0] * Math.cos(a) + v[2] * Math.sin(a), v[1], v[2] * Math.cos(a) - v[0] * Math.sin(a)];     // positive turns the front to the creature's left
@@ -53,15 +54,18 @@ async function grow(plan, load, detail, graft) {
     const out = { mats: [], ids: [] }; for (const side of [1, -1]) { const flip = q => [q[0] * side, q[1], q[2]], ids = []; J.slice(0, 4).forEach((q, n) => { ids.push(bone(r[n].name.replace(/\.L$/, '') + tag + (side > 0 ? '.L' : '.R'), n ? ids[n - 1] : B.sc[side > 0 ? 0 : 1], flip(q), flip(J[n + 1]))); const w = B.s * (l.thick ?? 1); out.mats.push(boneMatrix(flip(R0[n]), flip(R0[n + 1]), flip(q), flip(J[n + 1]), [w, w])); }); out.ids.push(...ids); arms.push({ bones: ids, parent: B.sc[side > 0 ? 0 : 1], front: true, side, pair: 0, at: 1 }); }
     out.bare = m => { const w = i => { let s = 0; for (let j = 0; j < 4; j++) if (B.part.joints[i * 4 + j] >= 8) s += B.part.weights[i * 4 + j]; return s; }, keep = []; for (let t = 0; t < m.tri.length; t += 3) if (Math.max(w(m.tri[t]), w(m.tri[t + 1]), w(m.tri[t + 2])) < .4) keep.push(m.tri[t], m.tri[t + 1], m.tri[t + 2]); return { ...m, tri: Uint32Array.from(keep) }; };
     out.cuts = () => [0, 1].map(k => { const side = k ? -1 : 1, mine = new Float32Array(B.part.count), base_ = 8 + k * 4; for (let i = 0; i < mine.length; i++) for (let j = 0; j < 4; j++) { const b = B.part.joints[i * 4 + j]; if (b >= base_ && b < base_ + 4) mine[i] += B.part.weights[i * 4 + j]; } const p = q => [q[0] * side, q[1], q[2]]; return { at: p(mix(J[1], J[2], .45)), dir: p(unit(sub(J[2], J[1]))), margin: .025 * U * (B.spec.size ?? 1), mine }; }); return out; };
+  // A thing is the body that stands upright: on two legs the only one, on many legs the one that rides on them.
+  const shaped = async (B, spec) => { Object.assign(spec, broad(plan.thing, B, U, plan.heads?.length)); const again = await torso(spec, load, U, bone); again.move(sub(B.joints[0], again.joints[0])); Object.assign(B, again); }, alive = B => { flesh.push(...thing(plan.thing, B, U, plan.heads?.length, plan.eyes?.stalk)); };
+  if (plan.thing && !plan.rise) await shaped(base, T);
   const settleBones = (B, parent, tag = '') => { B.ids = []; B.joints.slice(0, 6).forEach((q, i) => B.ids.push(bone(B.part.bones[i].name + tag, i ? B.ids[i - 1] : parent, q, B.joints[i + 1]))); B.sc = [6, 7].map(i => bone(B.part.bones[i].name + tag, B.ids[3], B.local(3, B.part.bones[i].head), B.local(3, B.part.bones[i].tail))); B.arm = B.part.armed ? reach(B, tag) : { mats: [], ids: [] }; B.mesh = posed(B.part, [...B.mats, B.mats[3], B.mats[3], ...B.arm.mats], [...B.ids, ...B.sc, ...B.arm.ids]); B.bare = B.arm.bare ? B.arm.bare(B.mesh) : B.mesh; if (graft && B.arm.cuts) B.mesh.graft = B.arm.cuts(); if (fanned(B, 0)) B.trunk = () => { const own = new Uint8Array(B.part.count); for (const v of B.bare.tri) own[v] = 1; return B.mesh.pos.filter((_, i) => own[i / 3 | 0]); }; B.donor = B.part.donor; B.mesh.owner = B.spec.owner || 0; meshes.push(B.mesh); };
-  settleBones(base, -1);
+  settleBones(base, -1); if (plan.thing && !plan.rise) alive(base);
   const core = await belly(base.part, load); if (core) { const m = posed(core, base.mats.slice(0, 4), base.ids.slice(0, 4)); m.owner = T.owner || 0; m.blend = { k: .05 * U, r: .5 * U, at: base.joints[2], w: .1 * U }; meshes.push(m);
     // The rump was cut away with the tail as well: it comes back without the tail, so any other tail grows from whole skin.
     const Q = plan.tail; if (!Q || Q.part !== `tail_${base.part.donor}`) { const p = await load(`tail_${base.part.donor}`), k = base.s, at = base.local(0, base.part.sockets.tail), r = p.bones[0].head, flat = p.bones.map((b, i) => { const w = i ? .05 : 1, o = i ? sub(b.head, [0, 0, -.02 * p.height]) : b.head; return [k * w, 0, 0, 0, k * w, 0, 0, 0, k * w, ...[0, 1, 2].map(c => at[c] + k * (o[c] - r[c]) - k * w * b.head[c])]; }), q = posed(p, flat, p.bones.map(() => base.ids[0])); q.owner = T.owner || 0; q.blend = { k: .085 * U, r: .30 * U, at, w: .05 * U }; meshes.push(q); } }
 
   // --- a second torso rising from the first: its hips sink into the chest it grows from
   if (plan.rise) {
-    const Q = await fit(plan.rise); upper = await torso(Q, load, U, bone); const seat = add(base.joints[4], [0, (Q.seat?.[0] ?? 0) * U, (Q.seat?.[1] ?? 0) * U]); upper.move(sub(seat, upper.joints[0])); settleBones(upper, base.ids[3], '.up'); const pelvis = upper.joints[0], w = outward([upper.bare], upper.joints[1], [1, 0, 0]);
+    const Q = await fit(plan.rise); upper = await torso(Q, load, U, bone); const seat = add(base.joints[4], [0, (Q.seat?.[0] ?? 0) * U, (Q.seat?.[1] ?? 0) * U]); upper.move(sub(seat, upper.joints[0])); if (plan.thing) await shaped(upper, Q); settleBones(upper, base.ids[3], '.up'); if (plan.thing) alive(upper); const pelvis = upper.joints[0], w = outward([upper.bare], upper.joints[1], [1, 0, 0]);
     upper.mesh.blend = { k: .13 * U, r: w * 1.7, at: add(pelvis, [0, -.01 * U, 0]), w: .1 * U }; const both = [base.mesh, upper.bare];
     // The flanks sweeping back over the shoulders, the back running on into the withers.
     const waist = upper.joints[2], hip = upper.joints[0], chest = base.joints[3], shoulder = base.local(3, base.part.sockets.fore), onto = (c, d) => add(c, unit(d), outward(both, c, unit(d))), onUp = (c, d) => add(c, unit(d), outward([upper.bare], c, unit(d))), onLow = (c, d) => add(c, unit(d), outward([base.mesh], c, unit(d)));
@@ -168,7 +172,8 @@ async function grow(plan, load, detail, graft) {
 
   // --- tail
   let ribbon = null;
-  for (const [n, Q] of [plan.tail, ...(plan.tails || [])].filter(Boolean).slice(0, 9).entries()) {
+  const stub = Q => Q.coil || Q.part === 'stalk' || !(Q.length < .3) ? Q : { ...Q, thick: Math.min(Q.thick ?? 1, .4 + 2 * Q.length) };          // a very short tail is no lump as wide as the hips
+  for (const [n, Q] of [plan.tail, ...(plan.tails || [])].filter(Boolean).slice(0, 9).map(stub).entries()) {
     const swing = -(Q.yaw || 0) * Math.PI / 180, more = n ? `#${n}` : '', ids = base.ids, joints = base.joints; let J, b;
     if (Q.coil) {                                                // a snake: the body runs on, round itself on the ground, to a thin tip
       const root = joints[0], d = unit(sub(joints[0], joints[1])), a0 = radius(base.mesh.pos, mix(joints[0], joints[1], .5), d, .05 * U), W = a0 * (Q.thick ?? 1), turns = Q.coil, R0 = W * 3.4, gap = W * 2.35, y = W * .92, pts = [add(root, d, -.20 * U), add(root, d, -.06 * U), [root[0], mix([0, root[1], 0], [0, y, 0], .5)[1], root[2] - .10 * U]], N = Math.ceil(turns * 10), from = [0, y, root[2] - .16 * U];
@@ -225,7 +230,7 @@ async function grow(plan, load, detail, graft) {
   const along = new Float32Array(skin.count), lead = plan.heads?.length ? sockets.nose : top.joints[6]; for (let i = 0; i < skin.count; i++) { const p = [skin.pos[i * 3], skin.pos[i * 3 + 1], skin.pos[i * 3 + 2]]; along[i] = base.part.upright ? Math.max(0, lead[1] - Math.max(p[1], base.joints[0][1])) + Math.max(0, base.joints[0][2] - .14 * U - p[2]) + Math.max(0, base.joints[0][1] - p[1]) * .55 + Math.abs(p[0]) * .15          // an upright body is striped from the head down, so its flat front is banded too
     : Math.max(0, lead[2] - p[2]) + Math.max(0, base.joints[0][1] - p[1]) * .55 + Math.abs(p[0]) * .15; }
   if (!upper && !R && !legs.length && base.part.upright && plan.tail?.part === 'stalk' && (plan.tail.owner || 0) !== (T.owner || 0)) waistline(skin, base, U);
-  const { ids } = base, { hold, gn, cut, side, kin, ...out } = skin; out.kin = border(skin, U); void kin; void hold; void gn; void cut; void side; return { ...out, along, bones, legs, arms, chains, eyes, sockets, fins, swims: !!plan.swims, unit: U / .75, height: U, scheme: R ? 'ring' : upper ? 'stacked' : 'standing', upper: upper && { ids: upper.ids, scapulae: upper.sc }, ids: { pelvis: ids[0], spine1: ids[1], spine2: ids[2], chest: ids[3], neck1: top.ids[4], neck2: top.ids[5] } };
+  const { ids } = base, { hold, gn, cut, side, kin, ...out } = skin; out.kin = border(skin, U); void kin; void hold; void gn; void cut; void side; return { ...out, along, bones, legs, arms, chains, eyes, sockets, fins, swims: !!plan.swims, thing: !!plan.thing, unit: U / .75, height: U, scheme: R ? 'ring' : upper ? 'stacked' : 'standing', upper: upper && { ids: upper.ids, scapulae: upper.sc }, ids: { pelvis: ids[0], spine1: ids[1], spine2: ids[2], chest: ids[3], neck1: top.ids[4], neck2: top.ids[5] } };
 }
 // Under an upright body a thigh is round about its own bone. The haunch of a four-legged animal also carries flank and groin: whatever
 // lies further from the bone than the hip is wide is drawn in, ring by ring, down to the knee.
@@ -313,7 +318,9 @@ function express(skin, eyes, { open = 1, low = 1, slant = 0, brow = 0, frown = 0
 
 // Eyes. The sculpted pair stays when two ordinary eyes are wanted; otherwise sockets are sealed and new ones opened in the skin.
 const LAYOUT = { pair: [[1.5, .42, .78], [.52, .62, .66], [1.95, .02, .6], [.62, -.42, .5], [1.2, .85, .5]] };
-function placeEyes({ count = 2, size = 1, disc = 0, forward = 0 }, own, m, p, pivot, bone, { eyes, zones, carve, U }) {
+function placeEyes({ count = 2, size = 1, disc = 0, forward = 0, least = 0 }, own, m, p, pivot, bone, { eyes, zones, carve, U }) {
+  // Eyes that show a feeling are large enough to be read: at least this share of the width of the head beside them.
+  if (least && own.length) { let wide = 0; const e = own[0]; for (let i = 0; i < p.count; i++) { let w = 0; for (let j = 0; j < 4; j++) if (p.joints[i * 4 + j] === 1) w += p.weights[i * 4 + j]; if (w > .6 && Math.abs(m.pos[i * 3 + 1] - e.at[1]) < e.r * 1.5) wide = Math.max(wide, Math.hypot(m.pos[i * 3] - pivot[0], (m.pos[i * 3 + 2] - pivot[2]) * .3)); } size = Math.max(size, Math.min(9, 2 * wide * least / e.r)); }
   if (!own.length) return; if (!p.sealed && count === 2 && Math.abs(size - 1) < .28 && !disc) { eyes.push(...own); return; }
   const r0 = own[0].r, seal = e => { const c = add(e.at, e.dir, -e.r * .42), R = e.r * 1.22; zones.push({ at: e.at, r: e.r * 1.4, h: e.r / 3.6 }); carve.push({ at: c, r: e.r * 1.7, apply: (S, x, y, z) => { const d = Math.hypot(x - c[0], y - c[1], z - c[2]) - R, k = e.r * .9, t = Math.max(k - Math.abs(S - d), 0) / k; return Math.min(S, d) - t * t * k * .25; }, paint: (x, y, z, W, i) => { if (Math.hypot(x - c[0], y - c[1], z - c[2]) > e.r * 1.9) return; W[i + REGION.eyering] += W[i + REGION.lid]; W[i + REGION.lid] = 0; } }); };
   own.forEach(seal); if (!count) return;
@@ -323,6 +330,7 @@ function placeEyes({ count = 2, size = 1, disc = 0, forward = 0 }, own, m, p, pi
     eyes.push({ bone, at, r, dir, side }); };
   if (forward) for (const o of own) { o.dir = unit(mix(o.dir, [o.dir[0] * .35, .02, 1], forward)); }
   const e = own[0], q0 = sub(e.at, pivot), az = Math.atan2(q0[0], q0[2]), el = Math.asin(q0[1] / len(q0)), odd = count % 2, pairs = (count - odd) / 2, great = count > 2 ? Math.max(r0 * size, .022 * U) : r0 * size, sunk = count > 2 ? .38 : .62;          // many eyes are never too small to be seen, and sit on top of fur and feathers
+  if (pairs && least) for (const o of own) o.at = [pivot[0] + o.side * Math.max(Math.abs(o.at[0] - pivot[0]), great * 1.04), o.at[1] + (great > r0 * 3 ? great * .5 : 0), o.at[2]];          // on a narrow head they stand side by side and do not run into each other
   if (pairs) for (const o of own) open(add(o.at, o.dir, -(great - r0) * .55 + (count > 2 ? great * .2 : 0)), o.dir, great, o.side);
   for (let k = 1; k < pairs; k++) { const [a, b, z] = LAYOUT.pair[(k - 1) % 5]; for (const side of [1, -1]) { const s = ray((count > 2 ? Math.sign(az || 1) * Math.max(Math.abs(az), .45) : az) * a, el + b * .75, side), r = great * z, d = unit(add(s.n, [0, 0, .25])); open(add(s.at, d, -r * sunk), d, r, side); } }
   // One eye alone stands in the middle of the face, level with where two would be, and looks ahead: never on the crown.

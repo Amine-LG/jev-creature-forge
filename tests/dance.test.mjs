@@ -1,4 +1,4 @@
-// The dance on real skeletons: eleven bodies, seven styles, no picture needed.
+// The dance on real skeletons: thirteen bodies, seven styles, no picture needed.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import { Motion, loops } from '../static/forge3d/motion.js'; import { inherit, poseAt } from '../static/forge3d/dance.js'; import { STYLES } from '../static/forge3d/score.js'; import { IX } from '../static/forge3d/steps.js';
 const RIGS = JSON.parse(readFileSync(new URL('./fixtures/rigs.json', import.meta.url))), body = name => { const r = RIGS[name]; return { ...r, bones: r.bones.map(([name, parent, head, tail]) => ({ name, parent, head, tail })), extras: [] }; }, HEAVY = { weight: .9, energy: .2 };

@@ -58,7 +58,10 @@ class Person:
 @pytest.fixture
 def site(tmp_path):
     made = []
-    def begin(**settings): s = Site(tmp_path, **settings); s.owner("backend.money", "start"); made.append(s); return s.up()
+    def begin(private=False, **settings):
+        s = Site(tmp_path, **settings); s.owner("backend.money", "start"); made.append(s)
+        if not private: s.owner("backend.money", "public")
+        return s.up()
     yield begin
     for s in made:
         if s.process and s.process.poll() is None: s.kill()
@@ -181,3 +184,40 @@ def test_another_byte_is_another_version(tmp_path):
     from backend.assets import state_of
     (tmp_path / "ui").mkdir(); (tmp_path / "ui/a.js").write_text("one"); (tmp_path / "b.css").write_text("two"); first = state_of(tmp_path); assert first == state_of(tmp_path)
     (tmp_path / "ui/a.js").write_text("ono"); second = state_of(tmp_path); (tmp_path / "ui/a.js").rename(tmp_path / "a.js"); assert len({first, second, state_of(tmp_path)}) == 3
+
+
+def test_private_until_said_otherwise_and_an_invite_link_opens_it_for_who_has_it(site):
+    s = site(private=True); a, b = Person(s, "203.0.113.20"), Person(s, "203.0.113.21"); born = json.loads((ROOT / "static/gallery/pompomfang.json").read_text(encoding="utf-8"))["genome"]; replies = []
+    def link() -> str: return s.owner("backend.money", "private").strip().removeprefix("Invite link (shown once): https://forge.test/#invite=")
+    def shut(p):
+        assert p.info()["why"] == "opens_soon"
+        for reply in (p.check("robot"), p.check(), p.post("/api/generate", prompt="a wolf"), p.post("/api/edit", prompt="a wolf", instruction="make it blue", genome=born, history=[])):
+            assert (reply.status_code, reply.json()["code"]) == (503, "opens_soon") and "set-cookie" not in reply.headers, reply.request.url          # before Cloudflare, before anything
+    def come(p, secret):
+        reply = p.post("/api/invite", invite=secret); replies.append(reply); assert reply.status_code == 200 and reply.headers["cache-control"] == "no-store"; return reply.json()
+    shut(a); assert s.rows("SELECT count(*) FROM calls") == s.rows("SELECT count(*) FROM asks") == [(0,)]
+    for path, body in (("/api/choices", {"part": "head"}), ("/api/phenotype", {})): assert a.post(path, genome=born, history=[], **body).status_code == 200, path          # what is free stays
+    secret = link(); assert len(secret) == 32
+    for wrong in (secret[:-1], secret + "x", "x", "é" * 40, "\ud7ff"): assert come(a, wrong)["invited"] is False and "set-cookie" not in replies[-1].headers
+    assert a.post("/api/invite", invite="x" * 101).status_code == 422 and a.post("/api/invite", invite="x", more=1).status_code == 422
+    assert a.http.post("/api/invite", json={"invite": secret}, headers={"origin": "https://evil.example"}).status_code == 403 and a.http.post("/api/invite", json={"invite": secret}, headers={"x-creature-forge": "0"}).status_code == 403
+    got = come(a, secret); assert got["invited"] is True and got["hosted"]["why"] is None and got["hosted"]["left"] == 15; cookies = replies[-1].headers.get_list("set-cookie")
+    assert sorted(c.split("=")[0] for c in cookies) == ["forge_invite", "forge_visitor"] and all(word in c.lower() for c in cookies for word in ("httponly", "samesite=lax", "max-age=2592000"))          # Secure: test_door.py, this server is plain http
+    mine = {c.split("=")[0]: c.split(";")[0] for c in cookies}
+    def wears(p, *values): p.http.cookies.clear(); p.http.headers["cookie"] = "; ".join(values)
+    wears(a, mine["forge_visitor"], mine["forge_invite"]); checked = a.check(); replies.append(checked); wears(a, checked.headers["set-cookie"].split(";")[0], mine["forge_invite"])
+    assert a.info()["why"] is None and a.make("a wolf")["type"] == "done"
+    other = b.post("/api/invite", invite="x"); assert other.json()["invited"] is False; wears(b, mine["forge_invite"]); shut(b)          # someone else's cookie
+    s.kill(); s.up(); assert a.info()["why"] is None                                                                                      # holds after a restart
+    second = link(); shut(a); assert come(a, secret)["invited"] is False and come(a, second)["invited"] is True
+    s.owner("backend.money", "public"); assert come(b, second)["invited"] is False; wears(b); assert b.info()["why"] is None and b.check().status_code == 200
+    s.owner("backend.money", "private"); shut(a)
+    kept = b"".join(p.read_bytes() for p in s.folder.rglob("*") if p.is_file()); said = "".join(r.text + str(r.headers.multi_items()) for r in replies)
+    for word in (secret, second): assert word.encode() not in kept and word not in said
+
+
+def test_a_key_that_is_refused_switches_the_site_off(site):
+    s = site(); a = Person(s, "203.0.113.30"); a.check(); refused = Path(f"{s.bills}.refused"); refused.write_text("")
+    end = a.make("a wolf"); assert end["code"] == "jev_off" and a.info()["why"] == "jev_off" and len(s.rows("SELECT 1 FROM calls")) == 1 and s.written() > 0
+    assert a.make("a fox")["code"] == "jev_off" and len(s.rows("SELECT 1 FROM calls")) == 1 and "Creating: OFF (TypeSafe refused the key)" in s.owner("backend.money", "show")
+    refused.unlink(); s.owner("backend.money", "on"); assert a.make("a fox")["type"] == "done"

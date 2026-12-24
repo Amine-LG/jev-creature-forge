@@ -54,6 +54,7 @@ const rounds = tree => !tree?.length || tree[0].items ? tree : [...new Set(tree.
 export const whatif = async ({ genome, history, id, option, again }, signal) => { if (again) { const e = await answers('/api/whatif', { genome, history, id, option, again }, { signal, onChoosing() {} }); if (e?.type !== 'done') throw new Error(e?.note || 'Jev did not answer.'); return e; } try { const r = await (await post('/api/whatif', { genome, history, id, option }, signal)).json(); return { ...r, tree: rounds(r.tree) }; } catch (e) { if (![404, 409].includes(e.status)) throw e; return second({ genome, history, gene: id, value: option }, signal); } };
 // The same sentence through the same code twice: from the words as code alone reads them, and from Jev's saved answers. No call to Jev.
 export const versus = async (body, signal) => (await post('/api/versus', body, signal)).json();
+export const invite = async secret => (await post('/api/invite', { invite: secret })).json();
 export const verify = async (token, signal) => (await post('/api/check', { token }, signal)).json();
 export async function info() { const r = await fetch('/api/info', { cache: 'no-store' }); if (!r.ok) throw new Error(); return r.json(); }
 export async function setKey(api_key) { const r = await fetch('/api/settings/api-key', { method: 'POST', headers, body: JSON.stringify({ api_key }) }); if (!r.ok) throw await responseError(r); return r.json(); }

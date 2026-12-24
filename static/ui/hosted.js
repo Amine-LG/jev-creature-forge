@@ -1,7 +1,7 @@
 // The hosted site: the check that a visitor is a person, what is left today, the notice and the calm words for a refusal.
 // Loaded only when /api/info has `hosted`; at home none of this exists.
 import { anew, file, version } from './files.js';
-import { info, site, verify } from './server.js';
+import { info, invite, site, verify } from './server.js';
 
 const SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 const $ = id => document.getElementById(id), el = (tag, text = '', props = {}) => Object.assign(document.createElement(tag), { textContent: text, ...props }), many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -37,6 +37,13 @@ export function refusal({ code, back_at, wait } = {}, { per_day, now, locale, ti
 }
 
 export const leftText = (left, per_day, why) => why === 'opens_soon' ? 'Creating opens soon.' : typeof left === 'number' && left < per_day ? `${Math.max(0, left)} left today.` : '';
+
+// An invite link carries its secret behind the "#", which no browser sends anywhere. It is taken out of the address bar at once.
+export const INVITED = 'You are invited. Creating is open for you.', DEAD = 'This invite link no longer works.';
+export function invitation(at = location, past = history) {
+  if (!at.hash.startsWith('#invite=')) return null;
+  const secret = at.hash.slice(8); past.replaceState(past.state, '', at.pathname + at.search); return secret;
+}
 
 // One check for each visit. If the server says in the middle that it ran out, it is done again and the question asked once more, never twice.
 export class Visit {
@@ -75,7 +82,14 @@ export function widget({ siteKey, box, asking, wait = 20000, doc = globalThis.do
   return { load: () => { load().catch(() => {}); }, token };
 }
 
-let data = null, visit = null, panel = null, note = null;
+let data = null, visit = null, panel = null, note = null, said = '', inviting = null;      // said: what became of an invite link, shown until something is made
+function redeem() {
+  const secret = invitation(); if (secret === null) return;
+  const tell = (words, left) => { said = words; counted(left); };
+  if (!/^[\w-]{1,100}$/.test(secret)) return tell(DEAD, data.left);
+  inviting = invite(secret).then(got => { data = { ...data, ...got.hosted }; visit.checked = !!got.hosted.checked; if (got.invited) site.clear?.(); tell(got.invited ? INVITED : DEAD, data.left); },
+    e => tell(e.code === 'too_fast' ? refusal(e).text : 'The invite link could not be checked. Open it again in a moment.', data.left));
+}
 export function start(hosted, hooks = {}) {
   data = { ...data, ...hosted };
   if (version && hosted.files && hosted.files !== version) replaced();
@@ -90,11 +104,12 @@ export function start(hosted, hooks = {}) {
 
   notice(); refusals(hooks); counted(data.left); updates(hooks);
   // Not open yet: said at once, without a robot check. Looked up again first, it may have opened since.
-  site.ask = async (run, signal) => { if (data.why === 'opens_soon') { const i = await info(); if (i.hosted) start(i.hosted); if (data.why === 'opens_soon') throw fail('opens_soon'); } const done = await visit.ask(run, signal); typing = ''; return done; }; site.left = counted;
+  site.ask = async (run, signal) => { await inviting; if (data.why === 'opens_soon') { const i = await info(); if (i.hosted) start(i.hosted); if (data.why === 'opens_soon') throw fail('opens_soon'); } const done = await visit.ask(run, signal); typing = ''; return done; }; site.left = left => { said = ''; counted(left); };
+  redeem(); addEventListener('hashchange', redeem);
   document.addEventListener('visibilitychange', async () => { if (!document.hidden) try { const i = await info(); if (i.hosted) start(i.hosted); } catch { /* the next request tells */ } });
 }
 
-function counted(left) { if (typeof left !== 'number') return; data.left = left; const text = leftText(left, data.per_day, data.why); note.textContent = text ? `${text} ` : ''; note.hidden = !text; }
+function counted(left) { if (typeof left !== 'number') return; data.left = left; const text = said || leftText(left, data.per_day, data.why); note.textContent = text ? `${text} ` : ''; note.hidden = !text; }
 
 const link = text => el('a', text, { href: data.repo, target: '_blank', rel: 'noopener' });
 function notice() {
@@ -102,7 +117,7 @@ function notice() {
   note = el('strong', '', { role: 'status', hidden: true }); line.append(note, "Your sentence goes to TypeSafe, whose model Jev decides. Don't type anything private. Your creatures stay in your browser. ", more); $('ask').append(line);
   const dialog = el('dialog', '', { id: 'site-more' }), head = el('header'), back = el('button', 'Back', { type: 'button', className: 'back' }), code = el('p'); dialog.setAttribute('aria-labelledby', 'site-more-title');
   head.append(el('h2', 'Good to know', { id: 'site-more-title' }), back); code.append(link('Read the code'), '.');
-  dialog.append(head, el('p', "One cookie counts today's creations."), el('p', 'Cloudflare Turnstile checks that you are a person.'), el('p', 'Jev chooses, so results can be odd.'), code); document.body.append(dialog);
+  dialog.append(head, el('p', "One cookie counts today's creations. A second one remembers an invitation."), el('p', 'Cloudflare Turnstile checks that you are a person.'), el('p', 'Jev chooses, so results can be odd.'), code); document.body.append(dialog);
   back.addEventListener('click', () => dialog.close()); dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); }); more.addEventListener('click', () => dialog.showModal());
 }
 

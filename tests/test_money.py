@@ -11,8 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from backend import hosted, money
+from backend import door, hosted, money, saved, visitors
 from backend.config import MODEL
+from jev_lab import core
 from jev_lab.core import BudgetExceeded
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,7 +24,7 @@ usd = lambda n: n / money.NANO
 def site(monkeypatch, tmp_path):
     monkeypatch.setattr(hosted, "MONEY", tmp_path / "money.sqlite3"); monkeypatch.setattr(money, "trouble", {"failures": 0, "until": 0.0})
     for name, value in (("DAY_USD", 1.0), ("TOTAL_USD", 3.9), ("PER_VISITOR", 15), ("PER_ADDRESS", 30)): monkeypatch.setattr(hosted, name, value)
-    money.start(); return tmp_path
+    money.start(); money.public(); return tmp_path
 
 
 def rows(sql, *what):
@@ -125,7 +126,7 @@ def test_a_new_budget_begins_at_zero_and_the_old_ledger_stays_beside_it(site):
 
 def test_the_switch_works_at_once_and_stops_a_creature_half_way(site):
     purse = money.Purse("v", "a"); purse.reserve("r", 10); env = {**os.environ, "FORGE_DATA_DIR": str(site)}
-    said = subprocess.run([sys.executable, "-m", "backend.money", "off"], cwd=ROOT, env=env, capture_output=True, text=True); assert "Jev is OFF" in said.stdout, said.stderr
+    said = subprocess.run([sys.executable, "-m", "backend.money", "off"], cwd=ROOT, env=env, capture_output=True, text=True); assert "Creating: OFF\n" in said.stdout, said.stderr
     assert why(lambda: purse.reserve("r", 10)) == "jev_off" and why(lambda: purse.reserve("s", 10)) == "jev_off" and purse.left()["why"] == "jev_off"
     subprocess.run([sys.executable, "-m", "backend.money", "on"], cwd=ROOT, env=env, check=True, capture_output=True); purse.reserve("r", 10)
 
@@ -168,9 +169,13 @@ while True:
 """
 
 
-def test_many_processes_at_once_and_killed_in_the_middle_never_pass_the_limit(site):
+@pytest.mark.parametrize("lowered", [False, True])
+def test_many_processes_at_once_and_killed_in_the_middle_never_pass_the_limit(site, lowered):
     """Six processes share one ledger and are killed without warning, again and again, until the money is gone."""
-    bills = site / "bills"; limit = .35; env = {**os.environ, "FORGE_DATA_DIR": str(site), "FORGE_TOTAL_USD": str(limit), "FORGE_DAY_USD": "99", "FORGE_DAY_PER_VISITOR": "99", "FORGE_DAY_PER_ADDRESS": "99"}
+    bills = site / "bills"; limit = .35; ceiling = 9 if lowered else limit
+    if lowered:
+        with closing(money.ledger()) as db: money.keep(db, total_usd=str(limit))
+    env = {**os.environ, "FORGE_DATA_DIR": str(site), "FORGE_TOTAL_USD": str(ceiling), "FORGE_DAY_USD": "99", "FORGE_DAY_PER_VISITOR": "99", "FORGE_DAY_PER_ADDRESS": "99"}
     begin = lambda: subprocess.Popen([sys.executable, "-c", WORKER, str(ROOT), str(bills)], cwd=ROOT, env=env, stderr=subprocess.PIPE)
     crowd = [begin() for _ in range(6)]; killed = 0; until = time.time() + 90
     billed = lambda: sum(int(x) for x in bills.read_text().split()) * 21 if bills.exists() else 0        # the lowest price: what we surely owe
@@ -182,3 +187,148 @@ def test_many_processes_at_once_and_killed_in_the_middle_never_pass_the_limit(si
     except BaseException: [p.kill() for p in crowd]; raise                                               # none of them may outlive a failed test
     codes = {p.wait(timeout=30) for p in crowd}; assert codes == {0}, [p.stderr.read()[-300:] for p in crowd]
     assert killed >= 5 and billed() <= written() <= money.nano(limit) and written() > money.nano(limit) * .9, (killed, usd(billed()), usd(written()))
+
+
+# --- who may create --------------------------------------------------------------------------------------------------
+
+@pytest.fixture
+def private(site, monkeypatch):
+    monkeypatch.setattr(visitors, "HOSTS", ["forge.test"]); money.private()
+    return site
+
+
+def link() -> str: return money.private().rsplit("=", 1)[1]
+
+
+def holding(visitor: str, secret: str) -> money.Purse:
+    """A visitor who came with this link."""
+    stored = money.invitation(secret)
+    return money.Purse(visitor, visitor, (door.proof(visitor, stored),) if stored else ())
+
+
+def test_a_new_ledger_is_private(monkeypatch, site):
+    hosted.MONEY.unlink(); money.start()
+    assert money.gate("v", ()) == "opens_soon" and why(lambda: money.Purse("v", "a").reserve("r", 10)) == "opens_soon" and money.Purse("v", "a").left()["why"] == "opens_soon"
+    assert rows("SELECT count(*) FROM calls") == rows("SELECT count(*) FROM asks") == [(0,)] and "only people with the invite link" in money.show()
+
+
+def test_only_the_link_that_works_now_and_only_for_the_one_who_came_with_it(private, caplog):
+    first = link(); mine = holding("me", first); ticket = mine.reserve("r", 10); assert money.gate("me", mine.invites) is None
+    for other in (money.Purse("someone", "b", mine.invites), money.Purse("me", "a"), money.Purse("me", "a", ("0" * 64,)), holding("me", first + "x"), holding("me", "")):
+        assert why(lambda: other.reserve("s", 10)) == "opens_soon" and other.left()["why"] == "opens_soon"
+    second = link(); assert first != second and why(lambda: mine.reserve("r", 10)) == "opens_soon" and why(lambda: holding("me", first).reserve("s", 10)) == "opens_soon"          # also half way through a creature
+    holding("me", second).reserve("s", 10)
+    money.public(); assert money.invitation(second) is None; money.Purse("anybody", "c").reserve("t", 10); assert "Who may create: everybody" in money.show()
+    money.private(); assert why(lambda: holding("me", second).reserve("u", 10)) == "opens_soon"          # "public" forgot the link
+    for secret in (first, second): assert secret.encode() not in b"".join(f.read_bytes() for f in private.rglob("*") if f.is_file()) and secret not in caplog.text
+
+
+def test_keeping_the_link_never_opens_the_site(private):
+    stored = rows("SELECT value FROM facts WHERE name='invite'"); assert money.private(keep_link=True) == "The invite link stays as it is." and rows("SELECT value FROM facts WHERE name='invite'") == stored
+    money.public(); assert money.private(keep_link=True).startswith("Invite link (shown once): https://forge.test/#invite=") and "only people" in money.show()
+
+
+def test_no_link_without_an_address(site, monkeypatch):
+    monkeypatch.setattr(visitors, "HOSTS", [])
+    with pytest.raises(SystemExit): money.private()
+    assert money.gate("v", ()) is None                                                                  # nothing changed
+
+
+# --- limits ----------------------------------------------------------------------------------------------------------
+
+def test_limits_only_lower_the_servers_settings(site):
+    assert money.limits() == "A day: $1.00 (the server allows at most $1.00).\nIn all: $3.90 (the server allows at most $3.90)."
+    assert money.limits("0.50", "2").startswith("A day: $0.50 (the server allows at most $1.00).\nIn all: $2.00")
+    before = rows("SELECT * FROM facts")
+    for bad in (("1.01", "2"), ("0.5", "3.91"), ("-1", "2"), ("1e3", "2"), ("nan", "2"), ("inf", "1"), ("", "1"), ("0,5", "2"), ("$1", "2"), ("1", ), ("1", "2", "3"), ("\u0661", "2"), (" 1", "2")):
+        with pytest.raises(SystemExit) as no: money.limits(*bad)
+        assert "Nothing was changed" in str(no.value) and rows("SELECT * FROM facts") == before, bad
+    money.fresh(); money.switch(True); assert "$0.50" in money.limits() and "$2.00" in money.limits()          # "fresh" keeps them
+
+
+@pytest.mark.parametrize("written", ["-1", "nan", "much", ""])
+def test_a_limit_that_is_no_amount_counts_as_nothing(site, written):
+    with closing(money.ledger()) as db: money.keep(db, day_usd=written)
+    assert why(lambda: money.Purse("v", "a").reserve("r", 10)) == "day_budget"
+
+
+def test_a_raised_fact_never_passes_the_ceiling(site, monkeypatch):
+    with closing(money.ledger()) as db: money.keep(db, day_usd="999", total_usd="inf")
+    with closing(money.ledger()) as db: assert money.effective(db) == [1.0, 3.9]
+
+
+def test_a_lowered_limit_holds_at_once_and_half_way(site):
+    purse = money.Purse("v", "a"); purse.reserve("r", 10); money.limits("0.002", "1"); assert why(lambda: purse.reserve("r", 10)) == "day_budget"
+    money.limits("1", "0.002"); assert why(lambda: purse.reserve("r", 10)) == "total_budget"
+
+
+def test_fresh_keeps_who_may_create(private):
+    secret = link(); money.fresh(); money.switch(True); holding("me", secret).reserve("r", 10); assert why(lambda: money.Purse("w", "b").reserve("s", 10)) == "opens_soon"
+
+
+# --- a refused key, and the test call --------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("status", [401, 403])
+def test_a_refused_key_switches_jev_off(site, status):
+    purse = money.Purse("v", "a"); purse.failed(purse.reserve("r", 10), status)
+    assert why(lambda: purse.reserve("r", 10)) == "jev_off" and "Creating: OFF (TypeSafe refused the key)" in money.show() and rows("SELECT coalesce(settled, reserved) FROM calls") == [(money.MOST,)]
+    money.switch(True); assert "Creating: on\n" in money.show() and rows("SELECT count(*) FROM facts WHERE name='off_why'") == [(0,)]
+
+
+def test_other_failures_do_not(site):
+    purse = money.Purse("v", "a")
+    for status in (None, 400, 402, 429, 500): purse.failed(purse.reserve(f"r{status}", 10), status); money.trouble.update(failures=0)
+    assert "Creating: on\n" in money.show()
+
+
+KEY = "test-key-000000000000000000"
+
+
+class Stub:
+    status: int | None = None
+    asked: list = []
+    def __init__(self, **kwargs): assert kwargs["api_key"] == KEY
+    async def system_one(self, payload, questions, model, **extra):
+        Stub.asked.append((payload, list(questions)))
+        if Stub.status: raise type("Refused" if Stub.status < 500 else "Lost", (Exception,), {"status": Stub.status, "headers": {"retry-after": "0"}})(f"words that quote {KEY}")
+        body = {"model": model, "answers": {"yes": {"noul": 1.0}}, "usage": {"input_tokens": 100}}
+        return type("Reply", (), {"raw_http_response": type("Raw", (), {"json": lambda self: body})(), "model_dump": lambda self, mode: {}})()
+    async def aclose(self): pass
+
+
+@pytest.fixture
+def jev(private, monkeypatch):
+    monkeypatch.setattr(core, "AsyncTypeSafeClient", Stub); monkeypatch.setattr(Stub, "status", None); monkeypatch.setattr(Stub, "asked", [])
+    monkeypatch.setenv("TYPESAFE_API_KEY", KEY); monkeypatch.setattr(saved, "get", lambda *a: pytest.fail("the test call never uses a saved answer"))
+    return private
+
+
+def test_the_test_call_works_while_off_and_private_and_counts_for_nobody(jev):
+    money.switch(False); assert money.check() == (0, "The key works.") and len(Stub.asked) == 1 and Stub.asked[0] == ({"word": "yes"}, ["yes"])
+    assert rows("SELECT settled > 0 FROM calls") == [(1,)] and "Creating: OFF\n" in money.show() and "today: 0 by 0 visitors. Calls to Jev in all: 1," in money.show()
+    assert money.check()[0] == 0 and len(Stub.asked) == 2 and not list(jev.glob("key-check-*"))
+
+
+@pytest.mark.parametrize("status,code,said", [(401, 2, "TypeSafe refused the key. Creating stays off."), (403, 2, "TypeSafe refused the key. Creating stays off."), (500, 3, "Jev could not be reached."), (400, 3, "Jev could not be reached.")])
+def test_the_test_call_says_what_happened_and_nothing_of_the_key(jev, capsys, caplog, status, code, said):
+    Stub.status = status; money.switch(False); assert money.check() == (code, said)
+    assert ("refused the key)" in money.show()) == (code == 2) and KEY not in capsys.readouterr().out + caplog.text and KEY.encode() not in b"".join(f.read_bytes() for f in jev.rglob("*") if f.is_file())
+    Stub.status = None; assert money.check()[0] == 0 and "refused" not in money.show()
+
+
+def test_the_test_call_keeps_to_the_money_and_needs_a_key(jev, monkeypatch):
+    money.limits("0.001", "1"); assert money.check() == (3, "The budget is used up, so nothing was asked.") and not Stub.asked
+    monkeypatch.setenv("TYPESAFE_API_KEY", ""); assert money.check()[0] == 3 and not Stub.asked
+    hosted.MONEY.unlink(); monkeypatch.setenv("TYPESAFE_API_KEY", KEY); assert money.check() == (3, "Jev could not be reached.") and not Stub.asked
+
+
+def test_what_show_says(site, monkeypatch):
+    monkeypatch.setattr(money, "now", lambda: datetime(2026, 12, 24, 12, tzinfo=timezone.utc)); monkeypatch.setenv("TYPESAFE_API_KEY", KEY); money.limits("0.50", "3.90")
+    purse = money.Purse("v", "a"); purse.reserve("r", 10)
+    assert money.show().split("\n") == ["Creating: on", "Who may create: everybody", "Key: there", "Today (2026-12-24, UTC): $0.0027 of $0.50, $0.4973 left.", "In all: $0.0027 of $3.90, $3.8973 left.",
+                                        "Creations and changes today: 1 by 1 visitors. Calls to Jev in all: 1, 1 without an answer, counted at the highest price ($0.0027 each)."]
+    monkeypatch.setenv("TYPESAFE_API_KEY", ""); assert "Key: none" in money.show()
+
+
+def test_preparing_the_examples_is_the_owners_work(private):
+    purse = money.Purse("prepare-1", "prepare-1", owner=True); purse.reserve("r", 10); money.switch(False); assert why(lambda: purse.reserve("r", 10)) == "jev_off"

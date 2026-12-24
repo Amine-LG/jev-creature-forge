@@ -175,3 +175,12 @@ def test_memory_stays_bounded_in_a_flood(monkeypatch):
     for i in range(100_000): door.wait(i, "read")
     assert len(door._buckets) == door.ADDRESSES and time.perf_counter() - start < 10
     assert next(reversed(door._buckets)) == 99_999
+
+
+def test_the_proof_of_an_invitation_holds_for_one_visitor_and_one_link():
+    visitor = door.who(request()); response = Response(); door.give_invite(response, visitor, "hash-of-the-link"); header = response.headers["set-cookie"]
+    for part in ("HttpOnly", "SameSite=lax", "Path=/", "Secure", "Max-Age=2592000"): assert part in header
+    value = header.split(";")[0].split("=")[1]; cookie = given(visitor)[0]
+    back = door.who(request(f"{cookie}; forge_invite=junk; forge_invite={value}; forge_invite=é"))
+    assert back.invites == (value,) and door.holds(back.id, back.invites, "hash-of-the-link")
+    assert not door.holds(back.id, back.invites, "hash-of-a-new-link") and not door.holds("f" * 32, back.invites, "hash-of-the-link") and not door.holds(back.id, (), "hash-of-the-link")

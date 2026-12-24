@@ -10,6 +10,8 @@
  {"id": "bark", "looks": "Bark and wood", "suggests": ["growth", "forest", "age"], "build": [{"do": "cover", "part": "coat", "value": "bark"}]},
  {"id": "metal", "looks": "Plain metal, riveted and scuffed", "suggests": ["work", "machines", "strength"], "build": [{"do": "cover", "part": "coat", "value": "metal"}]},
  {"id": "gold", "looks": "Gold", "suggests": ["wealth", "pride", "holiness"], "build": [{"do": "cover", "part": "coat", "value": "gold"}]},
+ {"id": "glaze", "looks": "Smooth shiny glaze or enamel, like a painted cup", "suggests": ["a kitchen", "something made by hand"], "build": [{"do": "cover", "part": "coat", "value": "skin"}, {"do": "wet", "on": true}]},
+ {"id": "toy", "looks": "Smooth coloured plastic, rubber or painted wood, like a toy", "suggests": ["a toy", "something from a factory"], "build": [{"do": "cover", "part": "coat", "value": "skin"}]},
  {"id": "glass", "looks": "Clear glass", "suggests": ["fragility", "honesty"], "build": [{"do": "cover", "part": "coat", "value": "glass"}]},
  {"id": "crystal", "looks": "Cut crystal", "suggests": ["magic", "cold beauty"], "build": [{"do": "cover", "part": "coat", "value": "crystal"}]},
  {"id": "ice", "looks": "Ice", "suggests": ["cold", "distance"], "build": [{"do": "cover", "part": "coat", "value": "ice"}]},

@@ -1,0 +1,9 @@
+[
+ {"id": "great_lips", "looks": "Full painted lips", "good_for": ["talk without end", "be admired"], "suggests": ["vanity", "gossip", "love"], "attaches": ["mouth"], "kind": {"lips": [0.55, 0.02, 0.05]}, "build": [{"do": "mouth", "value": "great_lips"}]},
+ {"id": "long_fangs", "looks": "Two long fangs that show even when the mouth is closed", "good_for": ["frighten people", "bite"], "suggests": ["danger", "hunger", "the night"], "attaches": ["mouth"], "kind": {"fangs": 1}, "build": [{"do": "mouth", "value": "long_fangs"}]},
+ {"id": "front_teeth", "looks": "Two huge front teeth that stick out", "good_for": ["gnaw through everything", "make people laugh"], "suggests": ["clumsiness", "innocence"], "attaches": ["mouth"], "kind": {"front": 1}, "build": [{"do": "mouth", "value": "front_teeth"}]},
+ {"id": "missing_teeth", "looks": "A crooked mouth with a few single teeth", "good_for": ["make people laugh", "show how much it has been through"], "suggests": ["age", "poverty", "a rough life"], "attaches": ["mouth"], "kind": {"gaps": 1}, "build": [{"do": "mouth", "value": "missing_teeth"}]},
+ {"id": "ear_to_ear", "looks": "A mouth far too wide for its face, from one side to the other", "good_for": ["swallow everything", "talk without end"], "suggests": ["greed", "hunger", "too much of everything"], "attaches": ["mouth"], "kind": {"wide": 1.75}, "build": [{"do": "mouth", "value": "ear_to_ear"}]},
+ {"id": "sewn_shut", "looks": "A mouth sewn shut with thick crossed threads", "good_for": ["keep a secret"], "suggests": ["silence", "secrets", "fear of speaking"], "attaches": ["mouth"], "kind": {"sewn": 1}, "build": [{"do": "mouth", "value": "sewn_shut"}]},
+ {"id": "lower_tusks", "looks": "Two blunt tusks that rise from the lower jaw", "good_for": ["frighten people", "defend what it has"], "suggests": ["stubbornness", "strength"], "attaches": ["mouth"], "kind": {"tusks": 1}, "build": [{"do": "mouth", "value": "lower_tusks"}]}
+]

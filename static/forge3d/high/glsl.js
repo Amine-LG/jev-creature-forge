@@ -108,7 +108,7 @@ if (stuff >= 3 && stuff != 7) discard;
 #endif
 { float under = smoothstep(.004, .022, vFur / unit); diffuseColor.rgb *= mix(1., .62, under); }
 #ifdef SEE
-vec3 deep = diffuseColor.rgb; diffuseColor.rgb = mix(vec3(1.), pow(max(deep, 1e-3), vec3(stuff == 6 ? .8 : .55)), stuff == 6 ? .92 : .42);      // glass is nearly clear, slime is its colour through and through
+vec3 deep = diffuseColor.rgb; diffuseColor.rgb = mix(vec3(1.), pow(max(deep, 1e-3), vec3(stuff == 6 ? .8 : .55)), stuff == 6 ? .92 : .68);      // glass is nearly clear, slime is its colour through and through
 #endif
 #endif
 #ifdef EYE
