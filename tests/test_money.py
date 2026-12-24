@@ -358,8 +358,8 @@ def test_finished_creatures_and_changes_are_counted_apart_today_and_in_all(site,
     assert said() == "Finished today: 1 new creature and 2 changes. In all since 2026-12-24: 1 new creature and 2 changes."
     day[0] = 25; assert said() == "Finished today: 0 new creatures and 0 changes. In all since 2026-12-24: 1 new creature and 2 changes."
     purse.finished(False); assert said() == "Finished today: 1 new creature and 0 changes. In all since 2026-12-24: 2 new creatures and 2 changes."
-    with ThreadPoolExecutor(8) as many: list(many.map(purse.finished, [True] * 40))
-    assert said().startswith("Finished today: 1 new creature and 40 changes.")                          # two at the same moment are two
+    with ThreadPoolExecutor(12) as many: list(many.map(purse.finished, [True] * 12))
+    assert said().startswith("Finished today: 1 new creature and 12 changes.")                          # as many as the site makes at once, all at the same moment
     with sqlite3.connect(hosted.MONEY) as db: db.execute("UPDATE facts SET value='nonsense' WHERE name='made'")
     assert "0 new creatures" in said(); purse.finished(False); assert said().startswith("Finished today: 1 new")   # a damaged number starts again and stops nobody
     money.fresh(); assert said().startswith("Finished today: 0 new"); hosted.MONEY.unlink(); purse.finished(False)  # no ledger: nothing happens
