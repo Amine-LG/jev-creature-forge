@@ -7,6 +7,7 @@ import sqlite3
 import unicodedata
 
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -53,6 +54,14 @@ class Turns:
     def busy(self, start: str = "") -> int: return sum(t["lock"].locked() for page, t in self.pages.items() if page.startswith(start))
     def tidy(self, page: str) -> None:
         if len(self.pages) > 50 and not self.pages[page]["lock"].locked(): self.pages.pop(page)
+
+
+class Pieces(StreamingResponse):
+    """An answer that comes line by line. When somebody hangs up in between, it ends now, and not whenever Python next tidies up its memory."""
+    def __init__(self, events, end, **more): super().__init__(events, **more); self.end = end
+    async def __call__(self, scope, receive, send):
+        try: await super().__call__(scope, receive, send)
+        finally: await self.body_iterator.aclose(); await self.end()
 
 
 run_lock = Turns()
@@ -404,11 +413,14 @@ async def begin(iterator, request: Request, purse: "money.Purse | None" = None):
     except ValueError as error:
         lock.release(); run_lock.tidy(page)
         raise HTTPException(503, str(error)) from None
-    stop = running["stop"] = asyncio.Event(); run_id, done = None, False
+    stop = running["stop"] = asyncio.Event(); run_id, done, freed = None, False, False
     line = lambda event: json.dumps(event, ensure_ascii=False, allow_nan=False) + "\n"
 
     async def clean_up(step):
-        """Runs on its own, so a dropped connection cannot interrupt it half way."""
+        """Runs on its own, so a dropped connection cannot interrupt it half way, and once: the place may be somebody else's a moment later."""
+        nonlocal freed
+        if freed: return
+        freed = True
         try:
             if step and not step.done(): step.cancel()
             if step: await asyncio.gather(step, return_exceptions=True)
@@ -450,7 +462,11 @@ async def begin(iterator, request: Request, purse: "money.Purse | None" = None):
             yield line({"type": "error", "error_type": type(error).__name__, "message": "Something went wrong while making the creature. Try again."})
         finally:
             halt.cancel(); await asyncio.shield(asyncio.ensure_future(clean_up(step)))
-    return StreamingResponse(events(), media_type="application/x-ndjson", headers={"Cache-Control": "no-store"})
+
+    async def end():
+        """Gone before the first line, so that nothing above ever ran: the place is free again all the same."""
+        await asyncio.shield(asyncio.ensure_future(clean_up(None)))
+    return Pieces(events(), end, media_type="application/x-ndjson", headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/generate")
@@ -516,11 +532,11 @@ async def what_if(settings: WhatIfRequest, request: Request):
         if hosted.ON and (seconds := door.wait(request, "ask")): raise Closed("too_fast", seconds)
         purse = typed(request, str(judged["description"])); return await begin(generate(judged["description"], judged, last), request, purse)
     try:
-        if settings.id.startswith("edit"): new = await asyncio.to_thread(in_an_edit, settings.genome, settings.history, settings.id, settings.option); return {**{k: v for k, v in new.items() if k != "rows"}, "tree": new["rows"]}
-        new = await asyncio.to_thread(exchanged, settings.genome, settings.id, settings.option)
+        if settings.id.startswith("edit"): new = await run_in_threadpool(in_an_edit, settings.genome, settings.history, settings.id, settings.option); return {**{k: v for k, v in new.items() if k != "rows"}, "tree": new["rows"]}
+        new = await run_in_threadpool(exchanged, settings.genome, settings.id, settings.option)
     except InvalidOperation as error:
         raise HTTPException(409, str(error)) from None
-    history = [*new["decisions"], *(d for d in settings.history if d.get("origin") == "edit")]; ph = await asyncio.to_thread(build, new["genome"], history)
+    history = [*new["decisions"], *(d for d in settings.history if d.get("origin") == "edit")]; ph = await run_in_threadpool(build, new["genome"], history)
     return {"genome": new["genome"], "decisions": history, "tree": new["rows"], "note": " ".join(new["notes"]) or None, "phenotype": ph}
 
 

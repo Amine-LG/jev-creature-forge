@@ -116,6 +116,26 @@ def test_a_page_that_was_turned_away_leaves_nothing_behind(monkeypatch):
     assert asyncio.run(run()) == {503} and len(server.run_lock.pages) <= 51
 
 
+@pytest.mark.parametrize("at", [0, 1, 2, "while Jev thinks"])
+def test_whoever_hangs_up_gives_the_place_back_at_once(monkeypatch, at):
+    """While the first word, or any line, is on its way. Before, the place was held until Python next tidied up its memory: minutes, on a quiet site. Twelve of them, and nobody could make anything."""
+    monkeypatch.setattr(server.visitors, "PUBLIC", True); monkeypatch.setattr(server.visitors, "pays", lambda request: ("key", False)); monkeypatch.setattr(server, "run_lock", server.Turns()); ended, stuck = [], asyncio.Event()
+    async def creature():
+        try:
+            for n in range(5):
+                if at == "while Jev thinks": stuck.set(); await asyncio.Event().wait()
+                yield {"type": "landed", "n": n}
+        finally: await asyncio.sleep(.02); ended.append(True)
+    async def run():
+        request = server.Request({"type": "http", "method": "POST", "path": "/api/generate", "headers": [], "client": ("10.0.0.1", 1)}); answer = await server.begin(creature(), request); sent = []
+        async def send(message):
+            if len(sent) == at: stuck.set(); await asyncio.Event().wait()                                # the line to the visitor is full
+            sent.append(message)
+        talk = asyncio.ensure_future(answer({"type": "http", "asgi": {"spec_version": "2.4"}}, None, send)); await stuck.wait(); assert server.run_lock.busy() == 1
+        talk.cancel(); await asyncio.sleep(.005); talk.cancel(); [out] = await asyncio.gather(talk, return_exceptions=True); await asyncio.sleep(.05); assert isinstance(out, asyncio.CancelledError) and server.run_lock.busy() == 0 and (ended or not at) and answer
+    asyncio.run(run())
+
+
 def test_every_answer_the_server_has_to_make_is_counted_as_work(monkeypatch):
     """Files are cheap and may be asked for 1500 times a minute. What is put together anew for each request may not."""
     monkeypatch.setattr(hosted, "ON", True); asked = []; monkeypatch.setattr(door, "wait", lambda request, kind: asked.append((request.url.path, kind)) or 0)
