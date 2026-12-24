@@ -98,13 +98,22 @@ def test_a_slow_creature_keeps_nobody_else_waiting(monkeypatch, path):
 
 
 def test_one_address_never_takes_every_place(monkeypatch):
-    """Ninety heavy creatures at once from one address: a few are worked on, the others are told to wait before a byte of them is read, and everybody else goes on."""
-    monkeypatch.setattr(hosted, "ON", True); monkeypatch.setattr(door, "wait", lambda request, kind: 0); monkeypatch.setattr(server, "choices", lambda *a, **k: time.sleep(.5) or {}); sheet = {"x-creature-forge": "1", "x-creature-files": server.FILES.state}
+    """Thirty heavy creatures at once from one address: a few are worked on, the others wait for their place and are told so when it takes too long. Everybody else goes on."""
+    monkeypatch.setattr(hosted, "ON", True); monkeypatch.setattr(door, "PATIENCE", .7); monkeypatch.setattr(door, "wait", lambda request, kind: 0); monkeypatch.setattr(server, "choices", lambda *a, **k: time.sleep(.5) or {}); sheet = {"x-creature-forge": "1", "x-creature-files": server.FILES.state}
     async def crowd(address, n):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app, client=(address, 1)), base_url="http://localhost", headers=sheet) as one:
             return [r.status_code if r.status_code != 429 else r.json()["code"] for r in await asyncio.gather(*(one.post("/api/choices", json={**crowded(0), "part": "head"}) for _ in range(n)))]
     async def run(): first = asyncio.create_task(crowd("10.0.0.1", 30)); await asyncio.sleep(.1); return await crowd("10.0.0.2", 2), await first, await crowd("10.0.0.1", 2)
-    others, mine, later = asyncio.run(run()); assert others == later == [200, 200] and mine.count(200) == door.WORKING["mine"] and mine.count("too_fast") == 30 - door.WORKING["mine"] and not door._working
+    others, mine, later = asyncio.run(run()); assert others == later == [200, 200] and mine.count(200) == 2 * door.WORKING["mine"] and mine.count("too_fast") == 30 - mine.count(200) and not door._working
+
+
+def test_a_page_that_was_turned_away_leaves_nothing_behind(monkeypatch):
+    """When every place is taken, each new name of a page was kept for ever: a slow way to fill the memory."""
+    monkeypatch.setattr(hosted, "ON", True); monkeypatch.setattr(server.visitors, "PUBLIC", True); monkeypatch.setattr(server.visitors, "AT_ONCE", 0); monkeypatch.setattr(server, "run_lock", server.Turns()); monkeypatch.setattr(server, "typed", lambda *a: None); monkeypatch.setattr(door, "wait", lambda *a: 0)
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://localhost", headers={"x-creature-forge": "1", "x-creature-files": server.FILES.state}) as one:
+            return {(await one.post("/api/generate", json={"prompt": "a red fox"}, headers={"x-creature-page": f"page{n}"})).status_code for n in range(120)}
+    assert asyncio.run(run()) == {503} and len(server.run_lock.pages) <= 51
 
 
 def test_every_answer_the_server_has_to_make_is_counted_as_work(monkeypatch):
