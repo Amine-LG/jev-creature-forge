@@ -122,7 +122,7 @@ def ledger():
 
 
 def folder(run_id: str) -> Path:
-    """Where one run writes. On a public site this is a short-lived place: what visitors type is not kept."""
+    """Where one run writes. On a public site this is a short-lived place. What the hosted site keeps, and for how long, stands in runs.py."""
     return (config.DATA / "passing" if PUBLIC else config.ARTIFACTS) / run_id
 
 

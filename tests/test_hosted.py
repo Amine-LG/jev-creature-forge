@@ -70,7 +70,7 @@ def site(tmp_path):
 def test_a_visit(site):
     """Everything one visitor can meet, in one server: the check, a creature, the same words again, an edit, the limits, the switch, a restart."""
     s = site(FORGE_DAY_PER_VISITOR=3, FORGE_DAY_PER_ADDRESS=4); a = Person(s, "203.0.113.5")
-    assert a.info() == {"left": 3, "per_day": 3, "why": None, "back_at": None, "site_key": "site-key", "checked": False, "repo": a.info()["repo"], "files": s.files} and a.info()["repo"].startswith("https://github.com/")
+    assert a.info() == {"left": 3, "per_day": 3, "why": None, "back_at": None, "site_key": "site-key", "checked": False, "repo": a.info()["repo"], "files": s.files, "keep_days": 0} and a.info()["repo"].startswith("https://github.com/")
     no = a.make("a wolf"); assert (no["status"], no["code"]) == (403, "check_needed") and s.calls() == 0
     assert a.check("robot").json()["code"] == "check_failed" and a.make("a wolf")["code"] == "check_needed"
     yes = a.check(); assert yes.json() == {"checked": True, "left": 3} and "httponly" in yes.headers["set-cookie"].lower(); assert a.info()["checked"] is True

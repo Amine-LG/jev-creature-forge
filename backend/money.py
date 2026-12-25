@@ -105,6 +105,13 @@ def spent_by(db: sqlite3.Connection, day: str, address: str) -> int:
     return db.execute("SELECT coalesce(sum(coalesce(calls.settled, calls.reserved)), 0) FROM calls JOIN asks ON asks.run=calls.run WHERE calls.day=? AND asks.address=?", (day, address)).fetchone()[0]
 
 
+def cost_of(run: str | None) -> tuple[int, float]:
+    """The calls of one run and what they cost, in dollars."""
+    try:
+        with closing(ledger()) as db: calls, paid = db.execute("SELECT count(*), coalesce(sum(coalesce(settled, reserved)), 0) FROM calls WHERE run=?", (run,)).fetchone(); return calls, paid / NANO
+    except (sqlite3.Error, OSError): return 0, 0.0
+
+
 def fact(db: sqlite3.Connection, name: str) -> str | None:
     row = db.execute("SELECT value FROM facts WHERE name=?", (name,)).fetchone()
     return row[0] if row else None

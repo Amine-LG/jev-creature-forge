@@ -57,6 +57,11 @@ def _mac(label: str, text: str) -> str:
     return hmac.new(key, f"{label}:{text}".encode(), hashlib.sha256).hexdigest()
 
 
+def scrambled(label: str, text: str) -> str:
+    """Always the same for the same text, and nobody without the secret can tell which text it was."""
+    return _mac(label, text)
+
+
 def _host(request) -> str:
     """The internet address as the server sees it. X-Forwarded-For only from our own proxy, and only its last entry."""
     ahead = ",".join(request.headers.getlist("x-forwarded-for")).split(",")[-1].strip() if visitors.BEHIND_PROXY else ""

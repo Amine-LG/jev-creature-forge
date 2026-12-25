@@ -1,6 +1,6 @@
 // The hosted page's own logic (static/ui/hosted.js): what a refusal says, the times, one quiet second check, no key ever sent. No browser, no Jev call.
 import assert from 'node:assert/strict'; import test from 'node:test';
-import { DEAD, INVITED, Visit, invitation, leftText, refusal, until, widget } from '../static/ui/hosted.js'; import { answers, site, visitor } from '../static/ui/server.js'; import { readEvents, responseError } from '../static/transport.js';
+import { DEAD, INVITED, Visit, invitation, kept, leftText, promise, refusal, until, widget } from '../static/ui/hosted.js'; import { answers, site, visitor } from '../static/ui/server.js'; import { readEvents, responseError } from '../static/transport.js';
 
 const now = Date.parse('2026-12-23T20:55:00Z'), here = { per_day: 15, now, locale: 'en-US', timeZone: 'UTC' }, back_at = '2026-12-24T00:00:00Z';
 
@@ -55,4 +55,10 @@ test('the clock stands while a person is asked to click, and every token has its
   let n = 0; const removed = [], asked = [], f = fake({ render: (box, o) => { const id = ++n; setTimeout(() => { o['before-interactive-callback'](); setTimeout(() => { o['after-interactive-callback'](); o.callback(`tok${id}`); }, 60); }); return id; }, remove: id => removed.push(id) });
   const w = widget({ siteKey: 'k', asking: yes => asked.push(yes), wait: 30, doc: f.doc, win: f.win }); assert.equal(await w.token(), 'tok1'); assert.equal(await w.token(), 'tok2'); await new Promise(ok => setTimeout(ok, 10)); assert.deepEqual(removed, [1, 2]); assert.equal(asked[0], true); assert.equal(f.added.length, 1);
   const stop = new AbortController(), p = w.token(stop.signal); stop.abort(); await assert.rejects(p, { name: 'AbortError' });
+});
+
+test('the page says how long a sentence is kept, and never that it stays with you when it does not', () => {
+  assert.match(promise(30), /keeps it and the creature for 30 days/); assert.doesNotMatch(promise(30), /stay in your browser/); assert.match(kept(30), /No name and no internet address/);
+  for (const none of [0, undefined]) { assert.match(promise(none), /stay in your browser/); assert.doesNotMatch(promise(none), /days/); assert.equal(kept(none), ''); }
+  for (const days of [0, 30]) assert.match(promise(days), /TypeSafe[\s\S]*anything private/);
 });

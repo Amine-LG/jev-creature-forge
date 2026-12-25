@@ -1,5 +1,6 @@
 """Local studio, identical entry point on Windows and Linux."""
 import asyncio
+import contextlib
 import json
 import math
 import os
@@ -13,7 +14,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import about, door, hosted, line, money, quiet, visitors
+from . import about, door, hosted, line, money, quiet, runs, visitors
 from .assets import Assets, Smaller
 from .config import ROOT, MODEL, LEDGER, PASS_ID, PASS_SOFT_CAP
 from .card import valid as valid_card
@@ -35,7 +36,17 @@ from .errors import InvalidOperation
 from .scopes import validate_properties
 from jev_lab.core import BudgetExceeded, BudgetLedger, JevRequestError
 
+@contextlib.asynccontextmanager
+async def lifespan(_):
+    """While the hosted site runs, kept runs that are too old are deleted, also when nobody comes by."""
+    sweeping = asyncio.create_task(runs.sweeping()) if hosted.ON else None
+    try: yield
+    finally:
+        if sweeping: sweeping.cancel()
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title=about.ABOUT["name"],
     description=f"Describe a creature. Jev, a model by TypeSafe, decides what it is; code builds it. By {about.ABOUT['author']}, {about.ABOUT['repo']}",
     version=about.VERSION, **({"docs_url": None, "redoc_url": None, "openapi_url": None} if hosted.ON else {}),
@@ -327,7 +338,7 @@ async def info(request: Request, response: Response):
 
 def hosted_info(visitor: door.Visitor) -> dict:
     return {"model": MODEL, "key_configured": False, "key_source": "none", "public": True,
-            "hosted": {**purse_of(visitor).left(), **({} if visitors.paid_for() else {"why": "opens_soon", "back_at": None}), "site_key": hosted.TURNSTILE_SITE, "checked": visitor.checked, "repo": hosted.REPO, "files": FILES.state}}
+            "hosted": {**purse_of(visitor).left(), **({} if visitors.paid_for() else {"why": "opens_soon", "back_at": None}), "site_key": hosted.TURNSTILE_SITE, "checked": visitor.checked, "repo": hosted.REPO, "files": FILES.state, "keep_days": hosted.KEEP_DAYS}}
 
 
 class InviteRequest(BaseModel):
@@ -399,11 +410,13 @@ def page_of(request: Request) -> str:
     return f"{visitors.visitor(request)} {page}" if visitors.PUBLIC else page
 
 
-async def begin(iterator, request: Request, purse: "money.Purse | None" = None, change: bool = False):
+async def begin(iterator, request: Request, purse: "money.Purse | None" = None, change: bool = False, kept: "runs.Run | None" = None):
     page = page_of(request); home = page.split()[0] if page else ""
     if purse: page = page.replace(home, f"{home} {purse.visitor}", 1)          # an office has one address and many people: three each, and never all the places
     if visitors.PUBLIC and not run_lock.of(page)["lock"].locked() and (run_lock.busy() >= visitors.AT_ONCE or purse and run_lock.busy(home) >= visitors.AT_ONCE * 2 // 3 or run_lock.busy(f"{home} {purse.visitor}" if purse else home) >= 3):
-        run_lock.tidy(page); raise HTTPException(503, "Many creatures are being made right now. Try again in a moment.")
+        run_lock.tidy(page)
+        if kept: await kept.turned_away("site_full")
+        raise HTTPException(503, "Many creatures are being made right now. Try again in a moment.")
     # A new submission replaces the one before it from the same page: the old run stops, its calls with it.
     running = run_lock.of(page); lock = running["lock"]
     if lock.locked() and running["stop"]:
@@ -412,6 +425,7 @@ async def begin(iterator, request: Request, purse: "money.Purse | None" = None, 
     try:
         await asyncio.wait_for(lock.acquire(), 2 if lock.locked() and running["stop"] else .05)
     except (asyncio.TimeoutError, TimeoutError):
+        if kept: await kept.turned_away("one_at_a_time")
         raise HTTPException(409, "One creature at a time: the last one is still being made.") from None
     try:
         key, shared = visitors.pays(request)                         # after the lock: a second click never costs a second creature
@@ -420,6 +434,9 @@ async def begin(iterator, request: Request, purse: "money.Purse | None" = None, 
         raise HTTPException(503, str(error)) from None
     stop = running["stop"] = asyncio.Event(); run_id, done, freed = None, False, False
     line = lambda event: json.dumps(event, ensure_ascii=False, allow_nan=False) + "\n"
+
+    def tell(code, error=None, refused=False):
+        if kept: kept.failed(code, error, refused)
 
     async def clean_up(step):
         """Runs on its own, so a dropped connection cannot interrupt it half way, and once: the place may be somebody else's a moment later."""
@@ -435,6 +452,7 @@ async def begin(iterator, request: Request, purse: "money.Purse | None" = None, 
             if running["stop"] is stop: running["stop"] = None
             visitors.forget(run_id)
             lock.release(); run_lock.tidy(page)
+            if kept and step: await asyncio.to_thread(lambda: kept.end(*money.cost_of(run_id)))
 
     async def events():
         nonlocal run_id, done
@@ -450,21 +468,24 @@ async def begin(iterator, request: Request, purse: "money.Purse | None" = None, 
                 except StopAsyncIteration:
                     return
                 run_id = event.get("run_id") or run_id
+                if kept: kept.note(event)
                 if purse and event["type"] == "done": done = True; purse.finished(change); event = {**event, "left": purse.left()["left"], "free": not purse.counts(run_id)["run_reserved"]}
                 yield line(event)
         except money.Refused as no:
+            tell(no.code, None, no.code != "jev_down")
             yield line({"type": "error", "message": str(no), **no.told()})
         except JevRequestError as error:
+            tell(f"jev_{error.code}", error)
             if purse: quiet.log.error("Jev did not answer: %s", error.code); code = "jev_off" if error.code == "authentication" else "jev_down"; yield line({"type": "error", "code": code, "message": hosted.says(code), "back_at": None}); return
             yield line({"type": "error", "code": error.code, "message": str(error)})
-        except BudgetExceeded:
-            yield line({"type": "error", "code": "budget", "message": "Jev has answered as many questions as this app allows, so I stopped here. Changing API keys will not reset it."})
+        except BudgetExceeded as error:
+            tell("budget", error); yield line({"type": "error", "code": "budget", "message": "Jev has answered as many questions as this app allows, so I stopped here. Changing API keys will not reset it."})
         except InvalidOperation as error:
-            yield line({"type": "error", "code": "invalid_operation", "message": str(error)})
-        except (OSError, sqlite3.Error):
-            yield line({"type": "error", "code": "storage", "message": STORAGE_ERROR})
+            tell("invalid_operation", error); yield line({"type": "error", "code": "invalid_operation", "message": str(error)})
+        except (OSError, sqlite3.Error) as error:
+            tell("storage", error); yield line({"type": "error", "code": "storage", "message": STORAGE_ERROR})
         except Exception as error:
-            yield line({"type": "error", "error_type": type(error).__name__, "message": "Something went wrong while making the creature. Try again."})
+            quiet.log.error("%s %s", request.url.path, quiet.places(error)); tell("broken", error); yield line({"type": "error", "error_type": type(error).__name__, "message": "Something went wrong while making the creature. Try again."})
         finally:
             halt.cancel(); await asyncio.shield(asyncio.ensure_future(clean_up(step)))
 
@@ -474,17 +495,25 @@ async def begin(iterator, request: Request, purse: "money.Purse | None" = None, 
     return Pieces(events(), end, media_type="application/x-ndjson", headers={"Cache-Control": "no-store"})
 
 
+def keeps(purse: "money.Purse | None", *said) -> "runs.Run | None":
+    """What is written down of this run (runs.py), where the site keeps runs at all."""
+    return runs.Run(purse.visitor, *said) if purse and runs.DAYS else None
+
+
 @app.post("/api/generate")
 async def create(settings: GenerateRequest, request: Request):
-    purse = typed(request, settings.prompt); return await begin(generate(tidy(settings.prompt) if hosted.ON else settings.prompt.strip()), request, purse)
+    purse = typed(request, settings.prompt); return await begin(generate(tidy(settings.prompt) if hosted.ON else settings.prompt.strip()), request, purse, kept=keeps(purse, settings.prompt))
 
 
 @app.post("/api/edit")
 async def plain_edit(settings: EditRequest, request: Request):
-    purse = typed(request, settings.prompt, settings.instruction)
+    purse = typed(request, settings.prompt, settings.instruction); kept = keeps(purse, settings.instruction, settings.prompt, settings.part)
     try: build(migrate_genome(settings.genome)[0], settings.history)          # a creature that cannot be drawn is not worth a question to Jev
-    except Exception as error: quiet.log.error("%s %s", request.url.path, quiet.places(error)); raise HTTPException(422, DAMAGED) from None
-    return await begin(edit(settings.prompt.strip(), settings.instruction.strip(), settings.genome, settings.history, settings.part), request, purse, change=True)
+    except Exception as error:
+        quiet.log.error("%s %s", request.url.path, quiet.places(error))
+        if kept: await kept.turned_away("damaged", error)
+        raise HTTPException(422, DAMAGED) from None
+    return await begin(edit(settings.prompt.strip(), settings.instruction.strip(), settings.genome, settings.history, settings.part), request, purse, change=True, kept=kept)
 
 
 @app.post("/api/choices")

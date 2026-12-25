@@ -112,12 +112,15 @@ export function start(hosted, hooks = {}) {
 function counted(left) { if (typeof left !== 'number') return; data.left = left; const text = said || leftText(left, data.per_day, data.why); note.textContent = text ? `${text} ` : ''; note.hidden = !text; }
 
 const link = text => el('a', text, { href: data.repo, target: '_blank', rel: 'noopener' });
+// What the line under the box says about the sentence. `days`: how long the server keeps a run, 0 for not at all (backend/runs.py).
+export const promise = days => `Your sentence goes to TypeSafe, whose model Jev decides. ${days ? `This site keeps it and the creature for ${days} days, to fix problems. Don't type anything private.` : "Don't type anything private. Your creatures stay in your browser."} `;
+export const kept = days => days ? `For ${days} days this site keeps what you type, the creature, Jev's answers, the time and any error, so that its maker can look into problems. A scrambled number tells which of them came from the same browser. No name and no internet address is kept with them.` : '';
 function notice() {
   const line = el('p', '', { className: 'site-note' }), more = el('button', 'More', { type: 'button' });
-  note = el('strong', '', { role: 'status', hidden: true }); line.append(note, "Your sentence goes to TypeSafe, whose model Jev decides. Don't type anything private. Your creatures stay in your browser. ", more); $('ask').append(line);
+  note = el('strong', '', { role: 'status', hidden: true }); line.append(note, promise(data.keep_days), more); $('ask').append(line);
   const dialog = el('dialog', '', { id: 'site-more' }), head = el('header'), back = el('button', 'Back', { type: 'button', className: 'back' }), code = el('p'); dialog.setAttribute('aria-labelledby', 'site-more-title');
   head.append(el('h2', 'Good to know', { id: 'site-more-title' }), back); code.append(link('Read the code'), '.');
-  dialog.append(head, el('p', "One cookie counts today's creations. A second one remembers an invitation."), el('p', 'Cloudflare Turnstile checks that you are a person.'), el('p', 'Jev chooses, so results can be odd.'), code); document.body.append(dialog);
+  dialog.append(head, ...(data.keep_days ? [el('p', kept(data.keep_days))] : []), el('p', "One cookie counts today's creations. A second one remembers an invitation."), el('p', 'Cloudflare Turnstile checks that you are a person.'), el('p', 'Jev chooses, so results can be odd.'), code); document.body.append(dialog);
   back.addEventListener('click', () => dialog.close()); dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); }); more.addEventListener('click', () => dialog.showModal());
 }
 

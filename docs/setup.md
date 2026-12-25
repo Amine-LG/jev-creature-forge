@@ -91,6 +91,8 @@ Prepared and tested on one computer with several visitors at once. It has not ru
 | `FORGE_DAY_USD_PER_ADDRESS=0.15` | What one internet connection may cost each UTC day. Whichever of the two comes first. |
 | `FORGE_DAY_USD=1`, `FORGE_TOTAL_USD=3.90` | What all visitors together may spend a day, and in all, at most. `limits` can only set less. |
 | `FORGE_TURNSTILE_SITE_KEY`, `FORGE_TURNSTILE_SECRET_KEY` | Cloudflare Turnstile. Without a passed check nothing typed is accepted. |
+| `FORGE_KEEP_DAYS=0` | How many days a typed run is kept with its sentence, so that you can look into problems. 0 keeps none. The page tells visitors. Read them with `python -m backend.runs list` and `show NUMBER`. |
+| `FORGE_KEEP_MB=300` | The space these runs may take together. The oldest go first. |
 | `FORGE_COOKIE_SECRET` | At least 32 random letters. Signs the cookie and scrambles addresses. |
 | `FORGE_MINUTE_ASK=30`, `FORGE_MINUTE_WORK=300`, `FORGE_MINUTE_CHECK=30`, `FORGE_MINUTE_READ=1500` | Requests a minute for one connection: typed ones, changes by hand, checks, everything else. |
 | `FORGE_WORK_AT_ONCE=4`, `FORGE_WORK_AT_ONCE_ALL=12` | Changes by hand that are worked out at the same moment, for one connection and for everybody. The others wait for their turn. |

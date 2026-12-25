@@ -1,7 +1,7 @@
 """The hosted site: the same app, open to everybody, with the site's own key behind limits. Off unless FORGE_HOSTED=1.
 
 Every number is a setting of the server, so changing one needs no new build. What spends money lives in money.py, who is
-asking in door.py, answers given before in saved.py, sentences we do not make in polite.py."""
+asking in door.py, answers given before in saved.py, sentences we do not make in polite.py, the runs that are kept in runs.py."""
 from __future__ import annotations
 
 import os
@@ -17,6 +17,7 @@ PER_ADDRESS = number("FORGE_DAY_PER_ADDRESS", 100)              # the same for o
 ADDRESS_USD = number("FORGE_DAY_USD_PER_ADDRESS", 0.15)         # and what one connection may spend each UTC day; whichever of the two comes first
 DAY_USD = number("FORGE_DAY_USD", 1.00)                         # what everybody together may spend each UTC day
 TOTAL_USD = number("FORGE_TOTAL_USD", 3.90)                     # and in all, until somebody raises it
+KEEP_DAYS = number("FORGE_KEEP_DAYS", 0)                       # how long a run is kept with its sentence, to look into what went wrong (runs.py); 0 keeps none, and the page says which
 MONEY = config.DATA / "money.sqlite3"                           # made once, on purpose: python -m backend.money start
 
 COOKIE_SECRET = os.environ.get("FORGE_COOKIE_SECRET", "")       # at least 32 letters; without it nobody can type a creature

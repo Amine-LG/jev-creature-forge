@@ -56,6 +56,7 @@ class PretendJev:
 if __name__ == "__main__":
     core.AsyncTypeSafeClient = PretendJev
     from backend import app, door, line
+    if os.environ.get("PRETEND_DAMAGED"): app.build = lambda *_: {}["a part nobody knows"]       # every creature that is sent for a change cannot be drawn
     line.ready = lambda: None                                                      # no line is opened to the real one either
     async def siteverify(data): return {"success": data["response"].startswith("person"), "hostname": "forge.test", "action": "make"}
     if not os.environ.get("PRETEND_REAL_CHECK"): door.siteverify = siteverify
