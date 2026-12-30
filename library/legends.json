@@ -1,0 +1,592 @@
+[
+ {
+  "id": "griffin",
+  "looks": "A griffin: the body, hind legs and tail of a lion with the head, wings and front claws of an eagle",
+  "near": "lion",
+  "build": [
+   {
+    "do": "whole",
+    "from": "lioness",
+    "with": "golden_eagle",
+    "owners": {
+     "head": "golden_eagle",
+     "torso": "lioness",
+     "front_limbs": "golden_eagle",
+     "hind_limbs": "lioness",
+     "skin": "lioness",
+     "tail": "lioness",
+     "extras": "golden_eagle"
+    }
+   },
+   {
+    "do": "wings",
+    "from": "golden_eagle"
+   },
+   {
+    "do": "scale",
+    "part": "wings",
+    "by": 1.25
+   },
+   {
+    "do": "scale",
+    "part": "size",
+    "by": 1.4
+   }
+  ]
+ },
+ {
+  "id": "dragon",
+  "looks": "A dragon: a huge scaly reptile on four legs, with a long neck, horns, a row of thorns along its back and wings of skin",
+  "near": "komodo_dragon",
+  "build": [
+   {
+    "do": "whole",
+    "from": "brachiosaurus",
+    "with": "tyrannosaurus",
+    "owners": {
+     "head": "tyrannosaurus",
+     "torso": "brachiosaurus",
+     "front_limbs": "brachiosaurus",
+     "hind_limbs": "brachiosaurus",
+     "skin": "brachiosaurus",
+     "tail": "brachiosaurus",
+     "extras": "brachiosaurus"
+    }
+   },
+   {
+    "do": "scale",
+    "part": "neck",
+    "by": 0.62
+   },
+   {
+    "do": "scale",
+    "part": "head",
+    "by": 1.2
+   },
+   {
+    "do": "paint",
+    "part": "coat",
+    "value": "deep_red"
+   },
+   {
+    "do": "horns",
+    "from": "alpine_ibex"
+   },
+   {
+    "do": "back",
+    "kind": "spine"
+   },
+   {
+    "do": "wings",
+    "from": "large_flying_fox"
+   },
+   {
+    "do": "scale",
+    "part": "wings",
+    "by": 1.25
+   }
+  ]
+ },
+ {
+  "id": "wyvern",
+  "looks": "A wyvern: a dragon on two legs whose arms are its wings of skin",
+  "near": "velociraptor",
+  "build": [
+   {
+    "do": "whole",
+    "from": "velociraptor"
+   },
+   {
+    "do": "horns",
+    "from": "gemsbok"
+   },
+   {
+    "do": "wings",
+    "from": "large_flying_fox"
+   },
+   {
+    "do": "scale",
+    "part": "wings",
+    "by": 1.3
+   },
+   {
+    "do": "scale",
+    "part": "size",
+    "by": 3
+   }
+  ]
+ },
+ {
+  "id": "unicorn",
+  "looks": "A unicorn: a white horse with one straight horn on its forehead",
+  "near": "horse",
+  "build": [
+   {
+    "do": "whole",
+    "from": "horse"
+   },
+   {
+    "do": "paint",
+    "part": "coat",
+    "value": "white"
+   },
+   {
+    "do": "horns",
+    "from": "gemsbok"
+   },
+   {
+    "do": "count",
+    "part": "horns",
+    "n": 1
+   }
+  ]
+ },
+ {
+  "id": "pegasus",
+  "looks": "A pegasus: a white horse with the wings of a great bird",
+  "near": "horse",
+  "build": [
+   {
+    "do": "whole",
+    "from": "horse"
+   },
+   {
+    "do": "paint",
+    "part": "coat",
+    "value": "white"
+   },
+   {
+    "do": "wings",
+    "from": "golden_eagle"
+   },
+   {
+    "do": "scale",
+    "part": "wings",
+    "by": 1.2
+   },
+   {
+    "do": "paint",
+    "part": "wings",
+    "value": "white"
+   }
+  ]
+ },
+ {
+  "id": "phoenix",
+  "looks": "A phoenix: a great bird of prey with feathers of fire and a long train",
+  "near": "golden_eagle",
+  "build": [
+   {
+    "do": "whole",
+    "from": "golden_eagle"
+   },
+   {
+    "do": "wings",
+    "from": "golden_eagle"
+   },
+   {
+    "do": "scale",
+    "part": "wings",
+    "by": 1.15
+   },
+   {
+    "do": "paint",
+    "part": "coat",
+    "value": "crimson"
+   },
+   {
+    "do": "paint",
+    "part": "wings",
+    "value": "orange"
+   },
+   {
+    "do": "crest",
+    "from": "indian_peafowl"
+   },
+   {
+    "do": "tail",
+    "from": "indian_peafowl"
+   },
+   {
+    "do": "paint",
+    "part": "tail",
+    "value": "gold"
+   },
+   {
+    "do": "scale",
+    "part": "size",
+    "by": 2
+   }
+  ]
+ },
+ {
+  "id": "centaur",
+  "looks": "A centaur: the upper body of a human being on the four legs of a horse",
+  "near": "horse",
+  "build": [
+   {
+    "do": "whole",
+    "from": "human",
+    "with": "horse",
+    "owners": {
+     "head": "human",
+     "torso": "human",
+     "front_limbs": "human",
+     "hind_limbs": "horse",
+     "skin": "horse",
+     "tail": "horse",
+     "extras": "horse"
+    }
+   }
+  ]
+ },
+ {
+  "id": "minotaur",
+  "looks": "A minotaur: a strong human body with the head and horns of a bull",
+  "near": "cattle",
+  "build": [
+   {
+    "do": "whole",
+    "from": "human",
+    "with": "cattle",
+    "owners": {
+     "head": "cattle",
+     "torso": "human",
+     "front_limbs": "human",
+     "hind_limbs": "human",
+     "skin": "human",
+     "tail": "human",
+     "extras": "cattle"
+    }
+   }
+  ],
+  "physique": {
+   "strength": "massive",
+   "height": "large"
+  }
+ },
+ {
+  "id": "mermaid",
+  "looks": "A mermaid: a woman whose lower body is the tail of a fish",
+  "near": "woman",
+  "build": [
+   {
+    "do": "whole",
+    "from": "woman",
+    "with": "atlantic_salmon",
+    "owners": {
+     "head": "woman",
+     "torso": "woman",
+     "front_limbs": "woman",
+     "hind_limbs": "atlantic_salmon",
+     "skin": "woman",
+     "tail": "atlantic_salmon",
+     "extras": "woman"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kraken",
+  "looks": "A kraken: a giant octopus of the deep sea",
+  "near": "common_octopus",
+  "build": [
+   {
+    "do": "whole",
+    "from": "common_octopus"
+   },
+   {
+    "do": "paint",
+    "part": "coat",
+    "value": "deep_red"
+   },
+   {
+    "do": "scale",
+    "part": "size",
+    "by": 10
+   }
+  ]
+ },
+ {
+  "id": "hydra",
+  "looks": "A hydra: a dragon with many heads on long necks",
+  "near": "komodo_dragon",
+  "build": [
+   {
+    "do": "whole",
+    "from": "brachiosaurus",
+    "with": "boa_constrictor",
+    "owners": {
+     "head": "boa_constrictor",
+     "torso": "brachiosaurus",
+     "front_limbs": "brachiosaurus",
+     "hind_limbs": "brachiosaurus",
+     "skin": "brachiosaurus",
+     "tail": "brachiosaurus",
+     "extras": "brachiosaurus"
+    }
+   },
+   {
+    "do": "scale",
+    "part": "neck",
+    "by": 0.8
+   },
+   {
+    "do": "scale",
+    "part": "head",
+    "by": 1.6
+   },
+   {
+    "do": "count",
+    "part": "head",
+    "n": 3
+   },
+   {
+    "do": "paint",
+    "part": "coat",
+    "value": "emerald"
+   },
+   {
+    "do": "back",
+    "kind": "spine"
+   }
+  ]
+ },
+ {
+  "id": "cerberus",
+  "looks": "Cerberus: a huge black dog with three heads",
+  "near": "grey_wolf",
+  "build": [
+   {
+    "do": "whole",
+    "from": "grey_wolf"
+   },
+   {
+    "do": "paint",
+    "part": "coat",
+    "value": "black"
+   },
+   {
+    "do": "count",
+    "part": "head",
+    "n": 3
+   },
+   {
+    "do": "scale",
+    "part": "size",
+    "by": 2.2
+   }
+  ]
+ },
+ {
+  "id": "yeti",
+  "looks": "A yeti or bigfoot: a tall ape that walks upright, in long shaggy fur",
+  "near": "western_gorilla",
+  "build": [
+   {
+    "do": "whole",
+    "from": "western_gorilla"
+   },
+   {
+    "do": "count",
+    "part": "legs",
+    "n": 2
+   },
+   {
+    "do": "arms",
+    "from": "western_gorilla"
+   },
+   {
+    "do": "paint",
+    "part": "coat",
+    "value": "white"
+   },
+   {
+    "do": "scale",
+    "part": "size",
+    "by": 1.5
+   }
+  ]
+ },
+ {
+  "id": "sphinx",
+  "looks": "A sphinx: the body of a lion with a human head",
+  "near": "lioness",
+  "build": [
+   {
+    "do": "whole",
+    "from": "lioness",
+    "with": "woman",
+    "owners": {
+     "head": "woman",
+     "torso": "lioness",
+     "front_limbs": "lioness",
+     "hind_limbs": "lioness",
+     "skin": "lioness",
+     "tail": "lioness",
+     "extras": "lioness"
+    }
+   },
+   {
+    "do": "scale",
+    "part": "size",
+    "by": 1.6
+   }
+  ]
+ },
+ {
+  "id": "sea_serpent",
+  "looks": "A sea serpent: an endless snake of the sea with a fin along its back",
+  "near": "boa_constrictor",
+  "build": [
+   {
+    "do": "whole",
+    "from": "boa_constrictor"
+   },
+   {
+    "do": "paint",
+    "part": "coat",
+    "value": "teal"
+   },
+   {
+    "do": "back",
+    "kind": "sail"
+   },
+   {
+    "do": "scale",
+    "part": "size",
+    "by": 5
+   }
+  ]
+ },
+ {
+  "id": "chimera",
+  "looks": "A chimera: a lion with the horns of a goat and the wings of a dragon",
+  "near": "lion",
+  "build": [
+   {
+    "do": "whole",
+    "from": "lion"
+   },
+   {
+    "do": "horns",
+    "from": "domestic_goat"
+   },
+   {
+    "do": "wings",
+    "from": "large_flying_fox"
+   },
+   {
+    "do": "scale",
+    "part": "wings",
+    "by": 1.1
+   },
+   {
+    "do": "scale",
+    "part": "size",
+    "by": 1.3
+   }
+  ]
+ },
+ {
+  "id": "jackalope",
+  "looks": "A jackalope: a hare with the antlers of a deer",
+  "near": "brown_hare",
+  "build": [
+   {
+    "do": "whole",
+    "from": "brown_hare"
+   },
+   {
+    "do": "horns",
+    "from": "roe_deer"
+   },
+   {
+    "do": "scale",
+    "part": "horns",
+    "by": 1.8
+   }
+  ]
+ },
+ {
+  "id": "owlbear",
+  "looks": "An owlbear: the heavy body and paws of a bear with the feathered head of an owl",
+  "near": "brown_bear",
+  "build": [
+   {
+    "do": "whole",
+    "from": "brown_bear",
+    "with": "great_horned_owl",
+    "owners": {
+     "head": "great_horned_owl",
+     "torso": "brown_bear",
+     "front_limbs": "brown_bear",
+     "hind_limbs": "brown_bear",
+     "skin": "brown_bear",
+     "tail": "brown_bear",
+     "extras": "brown_bear"
+    }
+   }
+  ]
+ },
+ {
+  "id": "hippogriff",
+  "looks": "A hippogriff: the body and hind legs of a horse with the head, wings and front claws of an eagle",
+  "near": "horse",
+  "build": [
+   {
+    "do": "whole",
+    "from": "horse",
+    "with": "golden_eagle",
+    "owners": {
+     "head": "golden_eagle",
+     "torso": "horse",
+     "front_limbs": "golden_eagle",
+     "hind_limbs": "horse",
+     "skin": "horse",
+     "tail": "horse",
+     "extras": "golden_eagle"
+    }
+   },
+   {
+    "do": "wings",
+    "from": "golden_eagle"
+   },
+   {
+    "do": "scale",
+    "part": "wings",
+    "by": 1.25
+   }
+  ]
+ },
+ {
+  "id": "ghost",
+  "looks": "A ghost or a spirit: a pale human shape made of light, in a long white robe",
+  "near": "human",
+  "build": [
+   {
+    "do": "whole",
+    "from": "human"
+   },
+   {
+    "do": "dress",
+    "part": "clothes",
+    "value": "robe"
+   },
+   {
+    "do": "paint",
+    "part": "clothes",
+    "value": "white"
+   },
+   {
+    "do": "cover",
+    "value": "energy"
+   },
+   {
+    "do": "paint",
+    "part": "coat",
+    "value": "white"
+   }
+  ]
+ }
+]

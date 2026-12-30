@@ -12,5 +12,7 @@
  {"id": "ringed_fan", "looks": "A flat tail of hard overlapping rings that opens into a fan", "good_for": ["turn quickly", "protect what is behind it"], "suggests": ["armour", "sea floor"], "attaches": ["any"], "build": [{"do": "tail", "from": "european_lobster"}]},
  {"id": "rolled_spiral", "looks": "A thin tail rolled up in a tight spiral", "good_for": ["hold on to something"], "suggests": ["patience", "play", "trees"], "attaches": ["any"], "build": [{"do": "tail", "from": "panther_chameleon"}]},
  {"id": "heavy_ridge", "looks": "A long heavy tail, as thick as the body where it begins", "good_for": ["keep its balance", "knock things over"], "suggests": ["age", "power", "long ago"], "attaches": ["any"], "build": [{"do": "tail", "from": "nile_crocodile"}]},
+ {"id": "four_spikes", "looks": "A strong tail with four long bony spikes at its end", "good_for": ["strike from a distance", "knock things over"], "suggests": ["danger", "long ago", "courage"], "attaches": ["any"], "build": [{"do": "tail", "from": "stegosaurus"}]},
+ {"id": "bone_club", "looks": "A stiff tail that ends in a heavy club of bone", "good_for": ["knock things over", "protect what is behind it"], "suggests": ["armour", "stubbornness", "long ago"], "attaches": ["any"], "build": [{"do": "tail", "from": "ankylosaurus"}]},
  {"id": "tuft", "looks": "A tiny round tail like a ball of wool", "good_for": ["make people laugh"], "suggests": ["innocence", "comedy", "softness"], "attaches": ["any"], "build": [{"do": "tail", "from": "european_rabbit"}]}
 ]

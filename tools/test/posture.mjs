@@ -11,7 +11,7 @@ export async function layOut(ph) {
   let body; globalThis.FORGE_PARTS = (_, laid) => { body = laid; return true; }; try { await assemble(ph.plan, load, .46); } finally { delete globalThis.FORGE_PARTS; }
   const all = [...body.meshes, ...body.details], pos = new Float32Array(all.reduce((s, m) => s + m.pos.length, 0)), joints = new Uint16Array(pos.length / 3 * 4), weights = new Float32Array(joints.length); let v = 0;
   for (const m of all) { pos.set(m.pos, v * 3); joints.set(m.joints, v * 4); weights.set(m.weights, v * 4); v += m.pos.length / 3; }
-  body.pos = pos; body.joints = joints; body.weights = weights; body.count = v; body.extras = extras(body, { ...ph, clothes: null, hair: null, beard: null, worn: (ph.worn || []).filter(w => !['helmet', 'bandana', 'judge_wig'].includes(w.shape)) });          // clothes, hair and what lies close on a skull are cut from the finished skin, which is not made here
+  body.pos = pos; body.joints = joints; body.weights = weights; body.count = v; body.extras = extras(body, { ...ph, look: null, mouth: null, clothes: null, hair: null, beard: null, worn: (ph.worn || []).filter(w => !['helmet', 'bandana', 'judge_wig'].includes(w.shape)) });          // a face, clothes, hair and what lies close on a skull are laid on or cut from the finished skin, which is not made here
   return body;
 }
 
@@ -59,9 +59,9 @@ export function faults(b, ph) {
     const floor = soles.length ? Math.min(...soles) : 0; for (const y of soles) if (!ring && y - floor > .05 * U) bad('a foot hangs in the air', (y - floor) / U); if (low < floor - .06 * U) bad(`${who} under the ground`, (low - floor) / U); if (low > .06 * U) bad('hangs in the air', low / U);
   }
   // Tails start at the hips and stay behind the legs.
-  const [sy, sz] = spine(T), hind = lone.filter(l => !l.front && !many), curled = P.tail?.coil || P.tail?.curl;
+  const snake = ph.plan.trunk?.part === 'trunk_serpent', [sy, sz] = spine(T), hind = lone.filter(l => !l.front && !many), curled = P.tail?.coil || P.tail?.curl;
   for (const c of b.chains.filter(c => c.kind === 'tail')) {
-    const pts = [...c.bones.map(i => B[i].head), B[c.bones.at(-1)].tail], r = pts[0], o = sub(r, T.joints[0]), along = (o[1] * sy + o[2] * sz) / U; if (along > .12) bad('tail starts above the hips', along);
+    const pts = [...c.bones.map(i => B[i].head), B[c.bones.at(-1)].tail], r = pts[0], o = sub(r, T.joints[0]), along = (o[1] * sy + o[2] * sz) / U; if (along > .12 && !snake) bad('tail starts above the hips', along); /* a snake is a tail from the neck on */
     if (!curled) { const ahead = Math.max(...pts.filter(q => q[1] < T.joints[3][1]).map(q => (q[2] - r[2]) / U)); if (ahead > .10) bad('tail comes forward', ahead); }
     let worst = 0; for (const l of hind) { const L = [...l.bones.map(i => B[i].head), B[l.bones.at(-1)].tail]; for (const q of pts.slice(1)) for (let n = 1; n < L.length; n++) { const a = L[n - 1], d = L[n]; if (q[1] > Math.max(a[1], d[1]) || q[1] < Math.min(a[1], d[1]) || Math.abs(q[0]) > Math.abs(a[0]) + .02 * U) continue; worst = Math.max(worst, (q[2] - Math.max(L[0][2], a[2] + (d[2] - a[2]) * (a[1] - q[1]) / ((a[1] - d[1]) || 1))) / U); } }
     if (worst > .02) bad('tail between the legs', worst);
@@ -74,7 +74,7 @@ export function faults(b, ph) {
   for (const [n, H] of heads.entries()) { const [l, r] = B.filter(q => q.parent === H.i && /^ear/.test(q.name)); if (!straight(n) || !r) continue; const d = Math.hypot(l.head[0] + r.head[0], l.head[1] - r.head[1], l.head[2] - r.head[2]) / U; if (d > .02) bad('ears not level', d); }
   for (const e of b.extras) { const x = points(e).map(q => q[0]).sort((p, q) => p - q), d = x.length ? Math.abs(x[0] + x.at(-1)) / U : 0; if (d > .03) bad(`${e.name} uneven`, d); }
   // Wings sit on the back: the side away from the belly.
-  for (const e of b.extras.filter(e => /wing/.test(e.name))) { const c = mean(points(e)), d = Math.max(...S.slice(0, 4).map(q => dot(sub(c, q), [0, uz, -uy]))) / U; if (d < -.04) bad('wings not on the back', d); }
+  for (const e of b.extras.filter(e => /wing/.test(e.name))) { const c = mean(points(e)), d = Math.max(...S.slice(0, 4).map(q => dot(sub(c, q), [0, uz, -uy]))) / U; if (d < -.05) bad('wings not on the back', d); /* a mantis folds them flat and low */ }
   for (const [name, n] of Object.entries(adrift(b, U))) bad(`${name} touches nothing`, n);
   // Sizes, against the length of the trunk.
   const ext = ids => { const l = [[], [], []]; for (let i = 0; i < b.count; i++) if (ids.has(b.joints[i * 4])) for (let k = 0; k < 3; k++) l[k].push(b.pos[i * 3 + k]); return l.map(v => v.length ? part(v, .99) - part(v, .01) : 0); }, chain = l => Math.max(0, ...l.map(c => c.reduce((s, i) => s + len(sub(B[i].tail, B[i].head)), 0)));
@@ -82,7 +82,7 @@ export function faults(b, ph) {
   // How large each thing is against the body's height (the larger of how tall and how long it stands).
   const reach = set => Math.max(0, ...ext(new Set(B.map((q, i) => set.test(q.name) ? i : -1).filter(i => i >= 0)))) / U, long_ = l => chain(l) / U;
   const of = { head: Math.max(...h3) / U, ears: reach(/^ear/), belly: Math.min(...ext(new Set(T.ids.slice(0, 4))).slice(0, 2)) / U, arms: long_(b.arms.map(a => a.bones)), legs: long_(b.legs.map(l => l.bones)), neck: chain([B.map((q, i) => /^neck\d*$/.test(q.name) ? i : -1).filter(i => i >= 0)]) / U, tail: long_(b.chains.filter(c => c.kind === 'tail').map(c => c.bones)) };
-  for (const [k, [least, high]] of Object.entries(LIMITS)) { const low = k === 'arms' && ph.plan.thing ? .12 : least; if (!(k === 'neck' && ph.plan.thing) && of[k] && (of[k] < low || of[k] > high)) bad(`${k} out of proportion`, of[k]); }          // no belly, tail or neck means nothing to measure. A thing has no neck, and a tall one may have the tiny arms it was given
+  for (const [k, [least, high]] of Object.entries(LIMITS)) { const low = k === 'arms' && ph.plan.thing ? .12 : least; if (!((k === 'neck' || k === 'belly') && ph.plan.thing) && !(k === 'tail' && snake) && of[k] && (of[k] < low || of[k] > high)) bad(`${k} out of proportion`, of[k]); }          // no belly, tail or neck means nothing to measure. A thing has no neck and no belly, a snake is nearly all tail, and a tall thing may have the tiny arms it was given
   return { faults: out, of, size: { trunk: long / U, wide: t3[0] / long, head: big(h3) / (big(t3) || 1), legs: chain(b.legs.map(l => l.bones)) / long, arms: chain(b.arms.map(l => l.bones)) / long, tail: chain(b.chains.filter(c => c.kind === 'tail').map(c => c.bones)) / long } };
 }
 

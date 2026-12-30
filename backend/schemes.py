@@ -154,10 +154,13 @@ def low_and_long(plan: dict, a, state: dict) -> None:
         plan["tail"] = {"part": "stalk", "coil": round(1.55 * long * a.factor("tail_length") ** .5, 3), "thick": 1.0}; plan["limbs"] = []; plan["stand"] = round(.075 * bulk, 3); body("One long body in a coil, the head raised above it"); a.why["tail"] = []; a.because("tail", "The body runs on into a thin tip", "body_scheme"); a.why["legs"] = []; a.because("legs", "No legs: it slides on its belly", "leg_count")
         if not alike: plan["heads"][0]["size"] = round(plan["heads"][0]["size"] * .62, 3)
     elif domed(torso) or shelled(a, natural):
-        fins = a["medium"] in {"deep_water", "shallow_water"}; plan["trunk"] = {"part": "trunk_turtle", "length": round(long, 3), "width": round(bulk, 3), "depth": 1.0, "chest": 1.0, "hips": 1.0, "arch": 0.0, "pitch": 0.0, "neck": {"length": round(a.factor("neck_length"), 3), "girth": 1.0, "pitch": .12}}; plan["back"] = []; plan["stand"] = .30
+        fins = a["medium"] in {"deep_water", "shallow_water"} or bool(a["sculpted"] and torso in having("paddles") and (owner(a, "hind_limbs") or torso) == torso); plan["trunk"] = {"part": "trunk_turtle", "length": round(long, 3), "width": round(bulk, 3), "depth": 1.0, "chest": 1.0, "hips": 1.0, "arch": 0.0, "pitch": 0.0, "neck": {"length": round(a.factor("neck_length"), 3), "girth": 1.0, "pitch": .12}}; plan["back"] = []; plan["stand"] = .30
+        if a["sculpted"] and fins and torso in having("paddles"): plan.update(swims=True, stand=.50)
         if fins: plan["limbs"] = [{"part": "flipper", "at": 1.0, "role": "arm", "length": round(.98 * a.factor("leg_length"), 3), "thick": .95, "sweep": True}, {"part": "flipper", "at": 0.0, "role": "arm", "length": round(.52 * a.factor("leg_length"), 3), "thick": .85, "sweep": True}]; a.why["legs"] = []; a.because("legs", "Four paddles: two long ones that pull, two short ones that steer", "medium"); a.why["feet"] = []; a.because("feet", "No feet: the limbs are blades", "medium")
         else:
-            for l in legs: l.update(part=("fore" if l["at"] > .5 else "hind") + "_bear", length=round(.36 * a.factor("leg_length"), 3), thick=.62, foot=.62, splay=.22, round=True)
+            for l in legs:
+                l.update(part=("fore" if l["at"] > .5 else "hind") + "_bear", length=round(.36 * a.factor("leg_length"), 3), thick=.62, foot=.62, splay=.22, round=True)
+                if a["sculpted"]: l.update(part="leg_tortoise", length=round(a.factor("leg_length"), 3), thick=1.0, foot=1, splay=0.0, spread=1.0); l.pop("round")          # legs like columns, turned out from under the shell
         plan["tail"] = {"part": "tail_feline", "length": round(.24 * a.factor("tail_length"), 3), "thick": 1.1, "lift": .05}; body("A domed shell of plates over a low body", "defence")
     elif kin == "crocodilian" and len(legs) == 2:
         trunk.update(width=round(trunk["width"] * 1.45, 3), depth=round(trunk["depth"] * .84, 3), length=round(trunk["length"] * 1.60, 3)); neck.update(length=round(neck["length"] * .72, 3), girth=round(neck["girth"] * 1.5, 3), pitch=-.30); plan["heads"][0]["size"] = round(plan["heads"][0]["size"] * 1.05, 3)

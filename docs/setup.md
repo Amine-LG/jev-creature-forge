@@ -2,6 +2,31 @@
 
 The [README](../README.md) has the short way. This page has the details.
 
+## If the start needs help
+
+- **Windows:** when you install Python, tick *Add python.exe to PATH*.
+- **macOS:** if it blocks `start-mac.command`, allow it in *System Settings → Privacy & Security*, then double-click it again.
+- The first start downloads three small packages, which takes about a minute. Then your browser opens at <http://127.0.0.1:8050>. To stop, close the window that opened.
+- One command that is the same everywhere: `python start.py`
+
+## With Docker
+
+In the folder of this project:
+
+```
+docker compose up
+```
+
+Then open <http://127.0.0.1:8050>. The image is about 155 MB and holds no key. To bring your own [Jev key](https://console.typesafe.ai/keys), put one line in a file named `.env` in the same folder, or export the variable before you start:
+
+```
+TYPESAFE_API_KEY=your-key
+```
+
+Only your own computer can reach the page, the app does not run as root, and its data stays in the volume `creatures` when the container is replaced. Another port: `FORGE_PORT=9000 docker compose up`. Without Compose: `docker build -t creature-forge .`, then `docker run --rm -p 127.0.0.1:8050:8050 -e TYPESAFE_API_KEY creature-forge`.
+
+*Tested with:* `docker compose up` from a fresh copy, with Docker Compose 5.5 on the Podman engine. It has not been run on Docker's own engine yet. With Podman, `podman build` and `podman run` work the same way; for Compose, Podman's API socket has to run (`systemctl --user start podman.socket`).
+
 ## What you need
 
 - Python **3.11 or newer**. On Ubuntu and Debian also the package `python3-venv`.

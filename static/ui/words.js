@@ -1,8 +1,9 @@
 // Words the page offers. They are only ever things to ask for: what they mean is Jev's to decide.
 // Two ideas at a time, one absurd and one beautiful, only for what this creature does not have yet, and never the ones just shown.
-const kind = (ph, part) => ph?.parts?.[part]?.kind || '', head = (ph, animal) => (ph?.plan?.heads || []).some(h => h.part === `head_${animal}`), all = ph => [ph?.looks?.all?.material, ph?.looks?.all?.over?.kind].filter(Boolean), arms = ph => !!ph?.plan?.rise || (ph?.plan?.limbs || []).some(l => l.role === 'arm') || head(ph, 'human') || head(ph, 'woman'), legs = ph => 2 * (ph?.plan?.limbs || []).filter(l => l.role === 'leg').length;
-export const ABSURD = [['Give it human arms', arms], ['Give it a dinosaur head', ph => head(ph, 'dinosaur')], ['Give it an owl head', ph => head(ph, 'owl')], ['Give it eight legs', ph => legs(ph) > 6 || !!ph?.plan?.ring], ['Give it rabbit ears', () => false], ['Give it a scorpion tail', ph => kind(ph, 'tail') === 'scorpion'], ['Make it slightly pink', () => false], ['Put it in armour', ph => all(ph).includes('armour')], ['Give it enormous blue feet', ph => !legs(ph)], ['Give it tiny bat wings', ph => !!ph?.parts?.wings], ['Give it a horse head', ph => head(ph, 'equine')]];
-export const BEAUTIFUL = [['Give it butterfly wings', ph => kind(ph, 'wings') === 'insect'], ['Give it feathered wings', ph => !!ph?.parts?.wings], ['Turn it to glass', ph => all(ph).includes('glass')], ['Cover it in moss', ph => all(ph).includes('moss')], ['Cover it in frost', ph => all(ph).includes('frost')], ['Cover it in flowers', ph => all(ph).includes('flowers')], ['Make it out of gold', ph => all(ph).includes('gold')], ['Give it antlers', ph => !!ph?.parts?.horns], ['Make it lonelier', () => false], ['Make it look as if it has a secret', () => false], ['Let crystals grow on it', ph => all(ph).includes('crystals') || all(ph).includes('crystal')]];
+const kind = (ph, part) => ph?.parts?.[part]?.kind || '', head = (ph, animal) => (ph?.plan?.heads || []).some(h => h.part === `head_${animal}`), all = ph => [ph?.looks?.all?.material, ph?.looks?.all?.over?.kind].filter(Boolean);
+const wears = (ph, id) => (ph?.worn || []).some(w => w.id === id);
+export const ABSURD = [['Make it square', () => false], ['Give it a human face', ph => head(ph, 'human') || head(ph, 'woman')], ['Give it a dinosaur body', () => false], ['Give it gorilla arms', () => false], ['Give it octopus legs', ph => !!ph?.plan?.ring], ['Give it a shark head', ph => head(ph, 'white') || head(ph, 'shark')], ['Put it in a suit', ph => !!ph?.clothes || !!ph?.plan?.thing], ['Give it sunglasses', ph => wears(ph, 'dark_glasses')], ['Make it sleepy', () => false]];
+export const BEAUTIFUL = [['Change it completely', () => false], ['Make it fly', ph => !!ph?.flies], ['Make it perfectly round', () => false], ['Turn it into a star', () => false], ['Give it dragonfly wings', ph => !!ph?.parts?.wings], ['Give it a peacock tail', ph => kind(ph, 'tail') === 'eyes'], ['Make it out of ice', ph => all(ph).includes('ice')], ['Cover it in feathers', ph => ph?.cover === 'feathers'], ['Give it a golden crown', ph => wears(ph, 'crown')], ['Give it silver stripes', ph => ph?.pattern === 'stripes']];
 let shown = [];
 export function dares(ph) { const one = list => { const fits = list.filter(([, has]) => !has(ph)).map(([t]) => t), fresh = fits.filter(t => !shown.includes(t)); return pick(fresh.length ? fresh : fits.filter(t => !shown.slice(0, 2).includes(t)).concat(fits.length < 2 ? fits : [])); }, two = [one(ABSURD), one(BEAUTIFUL)]; shown = [...two, ...shown].slice(0, 8); return two; }
 
@@ -33,23 +34,40 @@ export function quick(part, now = '', ph = null) {
   return [part === 'trunk' ? ['Longer', 'make its trunk longer'] : ['Bigger', `make ${them} bigger`], special, LOOSE.has(part) ? ['Remove', `remove ${them}`] : ['Smaller', `make ${them} smaller`]];
 }
 
-// What a new one could be, the best eight at the front. Ideas come first: no animal and no part of a body is named, so everything you see is Jev's judgment. A mixture or two at the end.
-export const IDEAS = ['A phone call from my mother', 'My alarm clock, if it hated me', 'The group chat at 3 AM', 'The last slice of pizza, and it knows', 'The sound a printer makes when it gives up', 'The confidence of someone who watched one tutorial', 'A Monday that thinks it is a Friday', 'The sock that never came back from the laundry', 'The last light in an empty station', 'A promise nobody kept', 'Monday morning', 'The silence after an argument', 'Something that guards a sleeping town', 'The thing that eats lost socks', 'A very old secret', 'What the thunder is looking for', 'The first day of the holidays', 'Homesickness', 'A rumour that got out of hand', 'The smell of rain', 'Someone who never forgets a debt', 'The keeper of a forgotten garden', 'A joke only one person understood', 'The hour before a storm', 'An apology that came too late', 'The feeling of being watched', 'A lullaby for a volcano', 'The patience of a mountain'];
-export const MIXTURES = ['Half gorilla, half crab', 'A horse with antlers', 'A snow fox with butterfly wings', 'A tiny elephant with a peacock tail', 'An owl crossed with an octopus', 'A panther with eight legs', 'A lion covered in flowers', 'A giraffe with a scorpion tail'];
+// What a new one could be, the best eight at the front. No animal and no part of a body is named, so everything you see is Jev's judgment. Eight mixtures for the end. Each was made with Jev and looked at.
+export const IDEAS = [
+  'a parking ticket that feels a little guilty', 'a lighthouse that is afraid of the dark', 'the email I should not have sent', 'a sunflower that prefers the night',
+  'a kettle about to lose its temper', 'a gingerbread man who fears the rain', 'a traffic light with trust issues', 'a pineapple in sunglasses who is on holiday forever',
+  'a bus that never stops', 'the small noise in the kitchen at 2 AM', 'a snowflake who looks like all the others', 'a library book forty years late',
+  'the wind that stole my hat', 'a laptop with ninety tabs open', 'the last leaf of autumn, holding on', 'a boiled egg who cracks under pressure',
+  'a compass that is always lost', 'a wardrobe full of secrets', 'a microwave that can\'t wait', 'a puddle that wants to be an ocean',
+  'a vacuum cleaner that is afraid of dust', 'a mango on its first date', 'a goblin who returns lost wallets', 'a sandcastle waiting for the tide',
+  'a croissant who feels fancy', 'a radio that only plays yesterday\'s news', 'a statue that blinked', 'a grandmother who is secretly a superhero',
+];
+export const MIXTURES = ['half zebra, half lobster', 'a flamingo crossed with a dinosaur', 'a camel with a toucan beak', 'a hippo with dragonfly wings', 'a polar bear with swan wings', 'a fox with a peacock tail', 'a wolf with deer antlers', 'a giraffe with butterfly wings'];
 // The empty page shows the front of the list; two at a time, they go through it in order.
 let turn = 0;
 export function ideas(n, mixed = 0) { const from = mixed ? 0 : turn, some = Array.from({ length: n }, (_, i) => IDEAS[(from + i) % IDEAS.length]), odd = [...MIXTURES]; if (!mixed) turn = (turn + n) % IDEAS.length; for (let i = 0; i < mixed; i++) some.push(...odd.splice(Math.floor(Math.random() * odd.length), 1)); return some; }
 
-// Animals for a surprise: everyday names.
-export const ANIMALS = ['human', 'wolf', 'red fox', 'fennec fox', 'lion', 'tiger', 'cheetah', 'house cat', 'brown bear', 'polar bear', 'giant panda', 'red deer', 'moose', 'horse', 'zebra', 'giraffe', 'sheep', 'goat', 'bison', 'elephant', 'rhinoceros', 'kangaroo', 'rabbit', 'red squirrel', 'otter', 'badger', 'raccoon', 'gorilla', 'chimpanzee', 'lemur', 'golden eagle', 'barn owl', 'raven', 'macaw', 'flamingo', 'ostrich', 'penguin', 'swan', 'peacock', 'toucan', 'dolphin', 'orca', 'great white shark', 'hammerhead shark', 'goldfish', 'crocodile', 'komodo dragon', 'chameleon', 'cobra', 'frog', 'axolotl', 'mantis', 'stag beetle', 'honey bee', 'monarch butterfly', 'tarantula', 'scorpion', 'crab', 'octopus', 'tyrannosaurus', 'velociraptor', 'triceratops'];
-export const a = noun => `${/^[aeiou]/i.test(noun) ? 'an' : 'a'} ${noun}`;
-function two() { const x = pick(ANIMALS); let y = x; while (y === x) y = pick(ANIMALS); return [x, y]; }
-
-const WHO = ['retired', 'very proud', 'nervous', 'sleepy', 'vain', 'grumpy', 'overconfident', 'suspicious', 'heartbroken', 'ancient', 'clumsy', 'dramatic'], WITH = ['butterfly wings', 'antlers', 'a scorpion tail', 'eight legs', 'bat wings', 'bull horns', 'the head of an owl', 'the head of a tyrannosaurus', 'the tail of a peacock'], OF = ['glass', 'gold', 'wet stone', 'crystal', 'ice', 'bark and moss', 'slime'], DOES = ['that guards an empty theatre', 'that steals sandwiches', 'that has never lost an argument', 'that is afraid of its own feet', 'that sings to the moon', 'that thinks it is a horse', 'that eats thunderstorms', 'that collects lost umbrellas', 'that lives behind a waterfall'];
-// The front eight come first, in any order; after them everything.
-const front = IDEAS.slice(0, 8);
-export function surprise() {
-  if (front.length) return front.splice(Math.floor(Math.random() * front.length), 1)[0];
-  if (Math.random() < .5) return pick(IDEAS);
-  const animal = pick(ANIMALS.slice(1)), t = pick([() => `${a(pick(WHO))} ${animal} with ${pick(WITH)}`, () => `${a(pick(WHO))} ${animal} ${pick(DOES)}`, () => `${a(animal)} made of ${pick(OF)} ${pick(DOES)}`, () => { const [x, y] = two(); return `${a(x)} crossed with ${a(y)} ${pick(DOES)}`; }, () => `${a(animal)} with ${pick(WITH)} ${pick(DOES)}`])(); return t[0].toUpperCase() + t.slice(1);
+// "Surprise me": a hundred sentences, those above among them, each tried with Jev and looked at. They come in any order, and none comes back before all of them had their turn, also after a reload.
+export const SURPRISES = [...IDEAS, ...MIXTURES,
+  'a raccoon who found your password', 'a koala after eleven coffees', 'a mole with a brand new pair of glasses', 'a panda with a cup of tea and no plans', 'an owl with a monocle who corrects your grammar',
+  'a rooster who overslept', 'a donkey who won the horse race', 'a poodle who joined a biker gang', 'a moose stuck in a video call', 'homework that ate the dog',
+  'an otter who reads the terms and conditions', 'a goat who climbed too high and won\'t admit it', 'a shopping trolley with one bad wheel', 'the leftover noodles at the back of the fridge', 'my neighbour\'s dog, the manager of the whole street',
+  'a rabbit with a crocodile tail', 'an eagle with the legs of a horse', 'a crab who only walks forwards', 'a giraffe with a sore throat', 'a skunk who owns a perfume shop',
+  'a beaver who built a skyscraper', 'a sheep who can\'t fall asleep', 'a porcupine who just wants to cuddle', 'a mouse who is not afraid of the cat', 'a gorilla who loves knitting',
+  'a crow who collects shiny things', 'a camel who is always thirsty', 'a pug in a superhero cape', 'a cheetah stuck in traffic', 'a seal who wants applause for everything',
+  'a wild boar at a tea party', 'a clock that is always five minutes late', 'a guitar with one string left', 'a garden gnome who escaped', 'a key that fits no door',
+  'an onion that makes itself cry', 'a lemon trying to be sweet', 'a burger on a diet', 'a watermelon on its last summer day', 'an avocado that was ripe for ten minutes',
+  'a doughnut searching for its missing middle', 'a dragon who is allergic to smoke', 'a yeti who loves hot chocolate', 'a robot butler who broke one plate', 'a knight who is afraid of horses',
+  'a ninja who can\'t stop sneezing', 'a cat in a space suit', 'a mailbox that only gets bills', 'a hippo in a pink tutu', 'an ostrich who sells sunglasses',
+  'a bulldog in a chef\'s hat', 'a frying pan that has had enough', 'a teddy bear who works the night shift', 'a rubber duck who wants to see the ocean', 'a robot gardener covered in flowers',
+  'a tiger with dragonfly wings', 'a pelican who has eaten your lunch', 'a toucan who sells ice cream', 'an armadillo who takes everything personally', 'a snail with a golden shell',
+  'a dragon covered in flowers', 'a rhino with butterfly wings', 'a strawberry who lifts weights', 'a wolf made of ice',
+];
+const HAD = 'creature-forge-surprises'; let had = [], unsaved = false;
+export function surprise(store) {
+  try { store ??= globalThis.localStorage; const kept = JSON.parse(store.getItem(HAD)); if (Array.isArray(kept) && !unsaved) had = kept; } catch { /* a browser that keeps nothing: remembered until the page closes */ }
+  let left = SURPRISES.filter(t => !had.includes(t)); if (!left.length) { left = SURPRISES.filter(t => t !== had.at(-1)); had = []; }
+  const one = pick(left); had = [...had, one]; try { store.setItem(HAD, JSON.stringify(had)); unsaved = false; } catch { unsaved = true; } return one;
 }

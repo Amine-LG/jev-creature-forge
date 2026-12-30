@@ -37,6 +37,8 @@ const FAN = {
   veil: { half: [1.15, 1.15], r: s => .72 + .42 * Math.abs(2 * s - 1) ** 1.1, rays: 13, bend: .55, dent: .10 },
   shark: { half: [.86, .98], r: s => .34 + .82 * Math.max(0, 2 * s - 1) ** 1.2 + .40 * Math.max(0, 1 - 2 * s) ** 1.2, rays: 3, bend: .20, dent: .01, thick: .045 },
   flukes: { half: [1.20, 1.20], r: s => .36 + .64 * Math.abs(2 * s - 1) ** .85 - .10 * Math.exp(-(((s - .5) / .05) ** 2)), rays: 2, bend: .42, dent: .0, thick: .060 },
+  // The two hind feet of a seal, held together and split down the middle.
+  hindFeet: { half: [.53, .53], r: s => .12 + .88 * Math.sin(Math.PI * s) ** .35 * (1 - Math.exp(-(((s - .5) / .065) ** 2))), rays: 10, bend: .10, dent: .045, thick: .075 },
 };
 FAN.fish = FAN.fork;
 export function tailFin({ kind, tip, out, root, size, bone, level = false }) {
@@ -58,7 +60,7 @@ export function plateFan({ tip, out, size, bone, claw = 0 }) {
 }
 // Short thorns all over a body, evenly spread, each leaning back a little.
 export function prickles(D, mesh, bones, U) {
-  const S = new Sheet(), gap = (D.gap ?? .062) * U, L = (D.size ?? .045) * U, taken = [], P = mesh.pos, N = mesh.normal, n = P.length / 3; for (let k = 0; k < n && taken.length < 170; k++) { const i = (k * 7919) % n, p = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], m = [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]]; if (Math.hypot(...m) < .5 || taken.some(q => Math.abs(q[0] - p[0]) < gap && Math.abs(q[1] - p[1]) < gap && Math.abs(q[2] - p[2]) < gap && len(sub(q, p)) < gap)) continue; taken.push(p);
-    const d = unit(add(m, [0, .05, -.45])), b = [0, 1, 2, 3].map(j => [mesh.joints[i * 4 + j], mesh.weights[i * 4 + j]]).filter(q => q[1] > .02), at = [-.25, .3, .75, 1].map(t => add(p, d, L * t)); S.tube(at, s => { const r = L * (.13 * (1 - s) + .004); return [r, r]; }, () => ({ region: REGION.nose, claw: 1, dir: d, bones: b }), 5, Math.abs(d[1]) > .9 ? [1, 0, 0] : [0, 1, 0]); }
+  const S = new Sheet(), gap = (D.gap ?? .062) * U, L = (D.size ?? .045) * U, taken = [], P = mesh.pos, N = mesh.normal, n = P.length / 3; for (let k = 0; k < n && taken.length < (D.many || 170); k++) { const i = (k * 7919) % n, p = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], m = [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]]; if (Math.hypot(...m) < .5 || taken.some(q => Math.abs(q[0] - p[0]) < gap && Math.abs(q[1] - p[1]) < gap && Math.abs(q[2] - p[2]) < gap && len(sub(q, p)) < gap)) continue; taken.push(p);
+    const d = D.straight ? m : unit(add(m, [0, .05, -.45])), b = [0, 1, 2, 3].map(j => [mesh.joints[i * 4 + j], mesh.weights[i * 4 + j]]).filter(q => q[1] > .02), at = [-.25, .3, .75, 1].map(t => add(p, d, L * t)); S.tube(at, s => { const r = L * ((D.thin ?? .13) * (1 - s) + .004); return [r, r]; }, () => ({ region: REGION.nose, claw: 1, dir: d, bones: b }), 5, Math.abs(d[1]) > .9 ? [1, 0, 0] : [0, 1, 0]); }
   void bones; return S.v.length ? { ...S.build(), grown: 3 } : null;
 }

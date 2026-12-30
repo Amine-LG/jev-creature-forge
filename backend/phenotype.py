@@ -7,6 +7,7 @@ then Jev's answers; then rules and defaults written here. Every visible choice r
 from __future__ import annotations
 
 
+from . import figures, people
 from .bodies import built
 from .bodyplan import BOOKS, WORDS_ORIGIN, Answers, clamp, design, interpolate, lead
 from .bodies_water import form
@@ -14,7 +15,7 @@ from .clothes import dressed, stand_out, wear
 from .card import dance, manner, ratings
 from .crosses import body as anatomy
 from .plainly import spoken_plainly
-from .revise import BROAD, PARTS, copied, count, paint as repaint, person, spoken as called_colour, MADE, MATERIAL_TONE, SETTING, SETTINGS, Cannot, called, dress, look, made_of, over, revise, say, skins, spoken, there, tint
+from .revise import BROAD, PARTS, SCULPTED, copied, count, paint as repaint, person, spoken as called_colour, MADE, MATERIAL_TONE, SETTING, SETTINGS, Cannot, called, dress, look, made_of, over, revise, say, skins, spoken, there, tint
 from .schemes import edge
 from .special import both_show, born, mirror
 from .species import NONE, blend_weights, library
@@ -173,17 +174,24 @@ def parts_of(a: Answers, state: dict, coat: dict) -> dict:
         parts["horns"] = {"kind": "antlers" if antler and kind != "palmate" else kind, "scale": round(scale, 3), "main": colour("horn_color", base), "tip": colour("horn_color", linear("d8c8a8") if antler else [x * .5 for x in base]), "gloss": {"matte": .05, "gloss": .9}.get(a["horn_finish"], .3)}
         gene = "has_horns" if a["has_horns"] else "defence"; a.because("horns", f"{'Antlers' if antler else 'A crown of spikes' if kind == 'crown' else 'Horns'}{' shaped like those of a ' + donor['name'].lower() if given and kind == given and donor else ''}" + (" to defend itself" if gene == "defence" else ""), "appendage_like" if given and kind == given and not a.said("has_horns") else gene)
     if a["has_wings"] and state.get("folded"): a.because("wings", "Its wings lie folded along its sides, part of the same skin", "has_wings")
+    elif a["has_wings"] and state.get("rest"):          # a bird at rest: main is the colour of the shoulder; whoever repaints it repaints the whole wing
+        row = state["rest"]; own = a["concept_type"] == "ordinary" and not a.said("primary_color"); dyes = [linear(c) for c in row["colors"]] if own else [[min(.9, x * k) for x in coat["saddle"]["main"]] for k in (1.1, .85, .6, .35)]; main = colour("wing_color", dyes[0])
+        parts["wings"] = {"kind": "feathered", "shape": "resting", "scale": round(a.factor("wing_scale"), 3), "main": main, "tip": dyes[3], "spread": 0, "pairs": 1, "long": row["long"], "tall": row["tall"], **{k: row[k] for k in ("top", "taper", "press") if k in row}, **({"bars": linear(row["bars"])} if own and "bars" in row else {}), "colors": dyes, "skin": [round(x, 5) for x in coat["flank"]["main"]]}; a.because("wings", "Two wings folded along its sides, one row of feathers over the next", "has_wings")
     elif a["has_wings"]:
-        kind = WING_KINDS.get(a["wing_style"], "feathered"); main = colour("wing_color", coat["saddle"]["main"] if a["surface"] != "stone" else coat["flank"]["main"]); held = state.get("wing_shape") if kind == "insect" else None; pairs = 1 if held and not a.said("wing_count") else max(1, min(3, {"four": 2, "six": 3}.get(a["wing_count"], 1)))
-        parts["wings"] = {"kind": kind, "scale": round(a.factor("wing_scale"), 3), "main": main, "tip": [x * .35 for x in main], "spread": 1, "pairs": pairs, **({"shape": held} if held else {"shape": "broad"} if kind == "insect" and {a["appendage_like"], a["owner_extras"], a["species_like"]} & BROAD else {})}
+        kind = WING_KINDS.get(a["wing_style"], "feathered"); blade = state.get("blade") if kind == "feathered" else None; main = colour("wing_color", linear(blade) if blade and a["concept_type"] == "ordinary" and not a.said("primary_color") else coat["saddle"]["main"] if a["surface"] != "stone" else coat["flank"]["main"]); held = state.get("wing_shape") if kind == "insect" else None; pairs = 1 if held and not a.said("wing_count") else max(1, min(3, {"four": 2, "six": 3}.get(a["wing_count"], 1)))
+        parts["wings"] = {"kind": kind, "scale": round(a.factor("wing_scale"), 3), "main": main, "tip": [x * .35 for x in main], "spread": 1, "pairs": pairs, **({"shape": held} if held else {"shape": "blade"} if blade else {"shape": "broad"} if kind == "insect" and {a["appendage_like"], a["owner_extras"], a["species_like"]} & BROAD else {})}
         a.because("wings", f"{ {1: 'Two', 2: 'Four', 3: 'Six'}[pairs]} {kind} wings, joined above the shoulder blades", "has_wings")
         if a.said("wing_color"): a.because("wings", f"{a['wing_color'].replace('_', ' ').capitalize()} wings", "wing_color")
     if state.get("feelers"): base = coat["forehead"]["main"]; parts["feelers"] = {"kind": state["feelers"], "scale": 1.0, "main": [x * .45 for x in base]}; a.because("head", "Two feelers to smell and touch with", "owner_head")
     if state.get("fan"):          # a tail that is all feathers: its colours are those of the bird that gives it
         lender = library()[state["fan"]]; roles = lender["coat"]["colors"]; dye = lambda i, r: linear(roles[i]) if a["concept_type"] == "hybrid" and len(roles) > 8 and len(roles[i]) == 6 else list(coat[r]["main"]); eyed = lender["coat"].get("pattern") == "train"
         parts["tail"] = {"kind": "eyes" if eyed else "feathers", "scale": round(max(.5, min(2.0, a.factor("tail_length") if a.said("tail_length") or a["concept_type"] != "ordinary" or eyed else lender["axes"].get("tail_length") or 1.0)), 3), "main": colour("tail_color", dye(7, "tail")), "tip": dye(4, "nape") if eyed else dye(8, "tail_tip")}
+    if row := state.get("plumes"):
+        own = a["concept_type"] == "ordinary" and not a.said("primary_color"); dyes = [linear(c) for c in row["colors"]] if own else [list(coat["tail"]["main"]), [x * .45 for x in coat["tail"]["main"]]]; main = colour("tail_color", dyes[0])
+        parts["tail"] = {"kind": "plumes", "scale": 1.0, "main": main, "tip": dyes[1], **{k: v for k, v in row.items() if k != "colors"}, "colors": dyes}
     if state.get("bill"): parts["beak"] = {"kind": "beak", "scale": 1.0, "main": linear(state["bill"])}
     if state.get("crest"): parts["crest"] = {"kind": "crest", "scale": 1.0, "main": list(coat["nape"]["main"])}
+    elif state.get("tufts"): parts["crest"] = {"kind": "crest", "shape": "tufts", "scale": 1.0, "main": list(coat["forehead"]["main"])}
     if state.get("lamp"): parts["lamp"] = {"kind": "lamp", "scale": 1.0, "main": [1.0, .62, .18]}
     if state.get("gills"): parts["gills"] = {"kind": "feathered", "scale": 1.0, "main": [.42, .055, .065]}; a.because("neck", "Feathery gills that stand out behind the head", "adaptation" if a.said("adaptation") else "owner_head")
     if state["stinger"]:
@@ -228,9 +236,89 @@ def imagined_coat(a: Answers) -> dict:
 
 def build(genome: dict, decisions: list[dict] | None = None, report: list | None = None) -> dict:
     """The complete, deterministic description the renderer draws: the described creature, then every edit in order."""
-    ph = described(genome, decisions); ph["height_m"] = genome.get("metres") or ph["height_m"]; ph = revise(ph, genome.get("built")); first = stand_out(copied(ph), named({**genome, "edits": []})) if genome.get("edits") else None; ph = revise(ph, genome.get("edits"), report); stand_out(ph, named(genome), first); readable(ph); a = Answers(genome, decisions); body = lead(a, "species_like") if a["concept_type"] in {"ordinary", "modified"} else None
+    age = SCULPTED.set(genome.get("sculpted"))
+    try: return _build(genome, decisions, report)
+    finally: SCULPTED.reset(age)
+
+
+def little(ph: dict, genome: dict) -> None:
+    """A baby has a large head, large eyes and short limbs. Bodies with a sculpted row of their own (birds, dinosaurs, reptiles, swimmers) came out as small adults."""
+    plan = ph["plan"]
+    if not genome.get("sculpted") or genome.get("life_stage") != "young" or not plan.get("heads"): return
+    if plan["heads"][0].get("size") != (described({**genome, "life_stage": "adult"}, None)["plan"].get("heads") or [{}])[0].get("size"): return          # its body has a young shape already
+    for h in plan["heads"]: h["size"] = round(min(h.get("size", 1) * 1.36, max(1.9, h.get("size", 1))), 3)
+    plan["eyes"]["size"] = round(plan["eyes"].get("size", 1) * (1.15 if plan["heads"][0].get("part") == "head_owl" else 1.55), 3); T = plan["trunk"]; T["length"] = round(T.get("length", 1) * .84, 3)
+    if (neck := plan["trunk"].get("neck")) and neck.get("length", 1) >= .6: neck["length"] = round(neck.get("length", 1) * .68, 3)
+    for l in plan.get("limbs") or []: l["length"] = round(l.get("length", 1) * .88, 3); l["thick"] = round(l.get("thick", 1) * 1.1, 3)
+    if plan.get("tail") and plan["tail"].get("length"): plan["tail"]["length"] = round(plan["tail"]["length"] * .82, 3)
+
+
+def _build(genome: dict, decisions: list[dict] | None, report: list | None) -> dict:
+    ph = described(genome, decisions); slim = ph["plan"]["trunk"].get("width") or 1; ph["height_m"] = genome.get("metres") or ph["height_m"]; its_tail(ph, genome); its_legs(ph, genome); its_neck(ph, genome); little(ph, genome); ph = revise(ph, genome.get("built")); first = stand_out(copied(ph), named({**genome, "edits": []}) | ({"clothes"} if people.today(genome) else set())) if genome.get("edits") else None; ph = revise(ph, genome.get("edits"), report); stand_out(ph, named(genome) | ({"clothes"} if people.today(genome) else set()), first); readable(ph); people.grow(ph, genome); a = Answers(genome, decisions); body = lead(a, "species_like") if a["concept_type"] in {"ordinary", "modified"} else None
     ph["manner"] = manner(a, ph, body["measures"].get("mass_kg") if body else 70 if genome.get("sources") == ["human"] else None); ph["manner"].update(dance(a, decisions)); genome.get("voice") and ph["manner"].update(voice=genome["voice"]); ph["ratings"] = ratings(genome, decisions); ph["name"] = (genome.get("card") or {}).get("name")
+    if genome.get("sculpted") and len(ph["plan"].get("heads") or []) > 1: ph["plan"]["sculpted"] = 1          # each neck and each single eye is then placed from its own head (assemble.js); saved creatures keep theirs
+    if genome.get("sculpted") and len({i for i, limb in enumerate(ph["plan"].get("limbs") or []) if limb.get("role") == "leg"}) > 1: ph["plan"]["apart"] = 1          # an elbow resting on a knee does not grow together with it (skin.js)
+    if genome.get("sculpted") and ph.get("worn"): ph["worn"] = [{**w, "dim": 1} if w.get("shape") == "phone" else w for w in ph["worn"]]          # a screen lights the hand, not the whole face
+    if genome.get("sculpted"):
+        if ph["plan"].get("thing") and not ph.get("look") and not ph["plan"]["heads"]: ph["look"] = {"mouth": {"curve": .18, "wide": .55}}          # a thing with eyes and no mouth looked unfinished
+        if (tail := ph["plan"].get("tail")) and tail.get("length", 1) > 1 and str(tail.get("part", "")).startswith("tail_"): ph["plan"]["tail"] = {**tail, "neat": 1}          # only what hangs out is made longer, not what lies in the rump
+        if ph["plan"].get("limbs") and not str(ph["plan"]["trunk"].get("part", "")).endswith("frog"):          # folded legs: as long as a giraffe's they were a heap of beams round the body
+            ph["plan"]["limbs"] = [{**x, "length": min(1.0, x.get("length", 1)), "thick": min(1.0 if ph["plan"]["trunk"].get("size", 1) <= 1.2 else .62, x.get("thick", 1))} if str(x.get("part", "")).endswith("frog") else x for x in ph["plan"]["limbs"]]
+        for x in ph["plan"].get("limbs") or []:          # the little arms of a tyrannosaur were sunk in its chest, and drawn out thin they could not be sewn on at all
+            if x.get("part") == "fore_theropod" and x.get("role") == "arm": x["length"] = round(max(1.25, 1.4 * x.get("length", 1)), 3); x["thick"] = round(max(1.15 * x.get("thick", 1), .66 * x["length"]), 3)
+        ph["fine"] = 1          # metal in straight panels and light in its own colour (skin/matter.js)
+        if ph.get("second"): ph["plan"]["ivory"] = 1          # tusks and teeth stay ivory where two skins become one
+        seen_marks(ph); T = ph["plan"]["trunk"]; more = (T.get("width") or 1) / slim
+        if more > 1.05 and any(l["role"] == "leg" and l["at"] > .5 for l in ph["plan"]["limbs"]): heavy(ph["plan"], more)          # weight hangs under the middle of a body on four legs: width alone is only seen from the front
+        if shell := T.pop("bears", None): ph["plan"]["back"] = [b for b in ph["plan"].get("back") or [] if b["kind"] != shell]          # the sculpture of an armadillo wears its shell already
+        own = T.pop("humped", None); there = [b for b in ph["plan"].get("back") or [] if b["kind"] == "hump"]
+        if own and len(there) == 1 and (part := own.get(str(there[0].get("count") or 1))): T["part"] = part; ph["plan"]["back"] = [b for b in ph["plan"]["back"] if b["kind"] != "hump"]          # the sculpture of a camel has its hump already
+        for b in ph["plan"].get("back") or []: b.update(tall=1.35) if b["kind"] == "hump" else None          # a real hump stands higher than the root of the neck beside it
     return spoken_plainly(ph)
+
+
+def its_tail(ph: dict, genome: dict) -> None:
+    """A mixture has the tail of the animal that gives it: a sculpted body kept its own, and the tail of a crocodile or a scorpion was lost."""
+    from .revise import Cannot, tail
+    lends, body, legs = (genome.get(f"owner_{k}") for k in ("tail", "torso", "hind_limbs"))
+    if not genome.get("sculpted") or not genome.get("has_tail") or lends not in library() or body in {None, lends} or genome.get("body_scheme") in {"stacked_torso", "ring_of_arms", "long_limbless", "swimmer"}: return
+    was = copied(ph)
+    try: tail(ph, {"from": lends})
+    except Cannot: ph.clear(); ph.update(was)
+
+
+def its_legs(ph: dict, genome: dict) -> None:
+    """The bare legs of a bird keep their own skin and colour under another body: a cat on chicken legs shows them."""
+    from .revise import donor, lend
+    lends, body = (genome.get(f"owner_{k}") for k in ("hind_limbs", "torso")); limbs = ph["plan"].get("limbs") or []
+    if genome.get("sculpted") and lends in library() and body not in {None, lends} and limbs and all(l.get("part") == "leg_bird" for l in limbs): lend(ph, ph["coat"], donor(lends)["coat"], ("leg_lower", "paw", "pad"))
+
+
+def its_neck(ph: dict, genome: dict) -> None:
+    """Half penguin, half giraffe: who gives the head and the legs of a mixture brings its long neck, too."""
+    from .revise import neck_shape
+    gives, neck = genome.get("owner_head"), ph["plan"]["trunk"].get("neck") or {}; kind = {"giraffe": "towering_neck", "greater_flamingo": "swan_neck", "mute_swan": "swan_neck", "grey_heron": "wading_neck", "common_ostrich": "wading_neck"}.get(gives)
+    if genome.get("sculpted") and kind and genome.get("concept_type") == "hybrid" and genome.get("limb_like") == gives and genome.get("species_like") != gives and neck.get("length", 1) < 1.5 and ph["plan"]["trunk"]["part"].startswith("trunk_"): neck_shape(ph, kind)
+
+
+def heavy(plan: dict, more: float) -> None:
+    """Weight on four legs: a hanging belly, a thicker neck, full cheeks and stout legs. Width alone is only seen from the front."""
+    T = plan["trunk"]; T["belly"] = round(min(1.75, T.get("belly", 1) * (1 + 1.3 * (more - 1))), 3); T["neck"]["girth"] = round(T["neck"].get("girth", 1) * (1 + .5 * (more - 1)), 3)
+    for h in plan["heads"][:1]: axes = dict(h.get("axes") or {}); axes["cheek_width"] = round(axes.get("cheek_width", 0) + .7 * (more - 1), 3); h["axes"] = axes
+    for l in plan["limbs"]: l["thick"] = round(l.get("thick", 1) * (1 + .35 * (more - 1)), 3)
+
+
+def seen_marks(ph: dict) -> None:
+    """An orange tabby has darker orange stripes: marks in the colour of the coat itself could not be seen, so they become a deep shade of it."""
+    ink, coat = ph.get("ink"), ph.get("coat") or {}
+    if ph.get("pattern") in {None, "none"} or not ink or "flank" not in coat: return
+    under = coat["flank"][:3]
+    if max(abs(a - b) for a, b in zip(ink, under)) >= .12 * max(*under, .25): return
+    if max(under) <= .06: ph["ink"] = [round(min(.9, x * 3 + .05), 5) for x in under]; return
+    ph["ink"] = [round(x * .55, 5) for x in under]
+    for region, row in coat.items():          # and between the stripes the coat is paler, as on every real ginger cat
+        if region not in {"nose", "lid", "lip", "pad", "ear_in"} and max(abs(a - b) for a, b in zip(row[:3], under)) < .45 * max(under):
+            for i in (0, 4): row[i:i + 3] = [round(x + (y - x) * .30, 5) for x, y in zip(row[i:i + 3], (.80, .55, .32))] if len(row) >= i + 3 else row[i:i + 3]
 
 
 def named(genome: dict) -> set[str]:
@@ -436,24 +524,29 @@ def drawn_from(genome: dict, decisions: list[dict] | None = None) -> dict:
     if a["life_stage"] == "old": iris = toward(iris, [.35, .36, .36], .25)
     wide = PUPIL.get(pupil, PUPIL["round"]); wide = [min(.62, x * (1.35 if a["light_level"] in {"night", "lightless"} else 1.12 if float(a["comfort"]) > 2.6 else 1)) for x in wide]
 
-    metres = (body["measures"]["shoulder_cm"] or 75) / 100 if body else interpolate((.04, .40, 1.1, 3.2, 9.0), a["size"])
+    metres = (state.get("tall") or (body["measures"]["shoulder_cm"] or 75) / 100) if body else interpolate((.04, .40, 1.1, 3.2, 9.0), a["size"])
     if body and a.said("size"): metres *= interpolate((.4, .7, 1, 1.5, 2.4), a["size"])
     if a["life_stage"] == "young": metres *= .5
     if not body or a.said("size"): a.because("body", f"About {metres:.1f} m at the shoulder" if metres >= 1 else f"About {round(metres * 100)} cm at the shoulder", "size")
     pattern = coat_from["coat"]["pattern"] if coat_from else {"stripes": "stripes", "spots": "spots", "flowing": "flowing", "belly": "none", "gradient": "none", "solid": "none"}.get(a["pattern"], "none")
+    if body and state.get("pattern") and pattern == body["coat"]["pattern"]: pattern = state["pattern"]          # drawn as this animal really wears it
     if a.said("pattern"): pattern = {"stripes": "stripes", "flowing": "flowing", "spots": pattern if pattern in {"tear_spots", "big_spots"} else "spots"}.get(a["pattern"], pattern)
     if pattern in {"stripes", "spots", "tear_spots", "big_spots", "flowing"}: a.because("coat", f"{'Stripes' if pattern == 'stripes' else 'A few large spots' if pattern == 'big_spots' else 'Flowing colours' if pattern == 'flowing' else 'Spots'} that follow the skin around the body", "pattern" if not coat_from or a.said("pattern") else "coat_like")
-    wear = float(a["wear"]); state["scale"] = round(interpolate((150, 130, 110, 92, 78), float(a["menace"]))); state |= {"scales": SCALES.get((coat_from or body or {}).get("family"), 44)} if cover == "scales" else {}; state["moss"] = round(clamp((wear - 1.4) * .42, 0, 1), 3) if cover in {"stone", "bark"} else 0
+    if state.get("skin") and SCULPTED.get() and hybrid and plan["limbs"] and a["owner_head"] != a["owner_hind_limbs"]: state["skin"] = {r: c for r, c in state["skin"].items() if r not in {"paw", "leg_lower"}}          # an eagle's yellow feet are not a lion's
+    if state.get("skin"): figures.dress(coat, {"bare": {r: linear(c) for r, c in state["skin"].items() if not a.said("primary_color") or r in {"nose", "lip", "paw", "leg_lower"}}})          # the bill, the feet and the marks a bird is known by
+    if body and coat_from is body and cover == (state.get("dress") or {}).get("cover", "fur"): figures.dress(coat, state.get("dress"))
+    if (state.get("dress") or {}).get("wool") and coat_from is body and cover == "fur": state["wool"] = True          # tight curls, as on a poodle
+    wear = float(a["wear"]); state["scale"] = round(interpolate((150, 130, 110, 92, 78), float(a["menace"]))); state |= {"scales": state.get("scales") or (coat_from or body or {}).get("axes", {}).get("scales") or SCALES.get((coat_from or body or {}).get("family"), 44)} if cover == "scales" else {}; state["moss"] = round(clamp((wear - 1.4) * .42, 0, 1), 3) if cover in {"stone", "bark"} else 0
     if cover in {"stone", "bark"}:
         plan["relief"] = {"amount": round(.006 + .004 * wear, 4)}
         if state["moss"] > .1: a.because("coat", "Worn by time: eroded, cracked and grown over with moss", "wear")
     parts = parts_of(a, state, coat); primary = a["primary_color"]; glass = linear(COLORS[primary]) if primary in COLORS and primary not in {"white", "gray", "transparent"} else [.72, .86, .84]
     label = f"Measured from {body['name'].lower()}" if body else ", ".join(x for x in (a["role"], {"land": "", "ruins": ""}.get(a["medium"], a["medium"].replace("_", " "))) if x).capitalize() if a.judged("role") else ""
     return {
-        "version": PHENOTYPE_VERSION, "plan": plan, "label": label, "height_m": round(metres, 3), "cover": cover,
+        "version": PHENOTYPE_VERSION, "plan": plan, "label": label, "height_m": round(metres, 3), "cover": cover, **({"looks": {"all": {"material": "wool"}}} if state.pop("wool", False) else {}),
         "coat": {r: [*(round(x, 5) for x in c["main"]), round(c["length"], 5), *(round(x, 5) for x in c["tip"]), round(c["share"], 4), *(round(x, 5) for x in c["root"]), round(c["wet"], 3)] for r, c in coat.items()},
-        "pattern": pattern, "ink": [x * .9 for x in linear("1c130d")] if pattern != "white_spots" else linear("efe6d6"), "material": material, "glass": glass, "parts": parts,
-        "second": second, "eye": {"iris": [round(x, 4) for x in iris], "pupil": [round(x, 3) for x in wide], **HUMAN_EYE} if "human" in plan["heads"][0]["part"] or "woman" in plan["heads"][0]["part"] else {"iris": [round(x, 4) for x in iris], "pupil": [round(x, 3) for x in wide]}, "state": {k: state[k] for k in ("wet", "crouch", "grey", "scars", "moss", "scale", "scales") if k in state}, "movement": a["movement"], "expression": a["expression"],
+        "pattern": pattern, **({"marks": marks} if (marks := state.get("marks") if cover == "fur" else state.get("worn") if cover == "scales" else None) else {}), "ink": linear(coat_from["regions"]["ink"]) if coat_from and "ink" in coat_from["regions"] and pattern == coat_from["coat"]["pattern"] else [x * .9 for x in linear("1c130d")] if "white_spots" not in {pattern, (marks or {}).get(pattern)} else linear("efe6d6"), "material": material, "glass": glass, "parts": parts,
+        "second": second, "eye": {"iris": [round(x, 4) for x in iris], "pupil": [round(x, 3) for x in wide], **HUMAN_EYE} if "human" in plan["heads"][0]["part"] or "woman" in plan["heads"][0]["part"] else {"iris": [round(x, 4) for x in iris], "pupil": [round(x, 3) for x in wide], **({"size": state["iris"]} if state.get("iris") else {})}, "state": {**({"hide": state["hide"]} if state.get("hide") and cover == "skin" else {}), **{k: state[k] for k in ("wet", "crouch", "grey", "scars", "moss", "scale", "scales") if k in state}}, "movement": a["movement"], "expression": a["expression"],
         "scene": {**scene_for({**DEFAULT_PLACE, **{k: genome[k] for k in DEFAULT_PLACE if k in genome}, "medium": a["medium"]}, own), **mood(a, natural)}, "why": a.why, "fallback": None,
         "approx": f"I have no sculpted {called(name_of(body))} yet, so this is the closest I can build." if natural and body and body["family"] in UNSCULPTED and not carved(plan, body["family"]) else None,
     }
@@ -531,7 +624,7 @@ HEAD_OF = {"head_arachnid": {"arachnid"}, "head_owl": {"avian"}, "head_dinosaur"
 
 def carved(plan: dict, family: str) -> bool:
     """Whether a body or a head was sculpted for this kind of animal, so nobody has to apologise for it."""
-    return family in HEAD_OF.get(plan["heads"][0]["part"], ()) or any(plan["heads"][0]["part"] in book.HEAD_SIZE for book in BOOKS) or {"trunk_penguin": "penguin", "trunk_turtle": "squamate"}.get(plan["trunk"]["part"]) == family
+    return family in HEAD_OF.get(plan["heads"][0]["part"], ()) or any(plan["heads"][0]["part"] in book.HEAD_SIZE for book in BOOKS) or plan["heads"][0]["part"] in figures.HEADS or {"trunk_penguin": "penguin", "trunk_turtle": "squamate"}.get(plan["trunk"]["part"]) == family
 
 
 def name_of(animal: dict) -> str: return next(k for k, v in library().items() if v is animal)

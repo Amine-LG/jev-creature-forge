@@ -3,7 +3,7 @@ import { about, clamp, euler, len, mixed, plus, smooth, sub, swing, TAU, times, 
 const wrap = v => v - Math.floor(v), some = (q, k) => { const s = q[3] < 0 ? -1 : 1, x = q[0] * k * s, y = q[1] * k * s, z = q[2] * k * s, w = 1 - k + q[3] * k * s, l = Math.sqrt(x * x + y * y + z * z + w * w); return [x / l, y / l, z / l, w / l]; };
 
 // Who lifts off when asked to walk: thin hard legs in three rows or more and open wings of an insect. If Jev said that it walks more than it flies, it walks.
-const OPEN = { broad: { beats: 3.7, up: 1.15, down: .38, twist: .30, high: .54, drift: .10, bob: .055 }, long: { beats: 9, up: .55, down: .40, twist: .55, drift: .05, bob: .008, darts: 1, apart: Math.PI * .8 }, fly: { beats: 15, up: .85, down: .45, twist: .7, drift: .07, bob: .010 }, clear: { beats: 14, up: .80, down: .42, twist: .7, drift: .08, bob: .012 } }, WALKS = new Set(['scuttle', 'stalk', 'lumber', 'climb', 'swim', 'slither']);
+const OPEN = { broad: { beats: 3.7, up: 1.15, down: .38, twist: .30, high: .54, drift: .10, bob: .055 }, long: { beats: 9, up: .55, down: .40, twist: .55, drift: .05, bob: .008, darts: 1, apart: Math.PI * .8 }, fly: { beats: 15, up: .85, down: .45, twist: .7, drift: .07, bob: .010 }, clear: { beats: 14, up: .80, down: .42, twist: .7, drift: .08, bob: .012 }, dusty: { beats: 8, up: .95, down: .40, twist: .35, drift: .12, bob: .030 } }, WALKS = new Set(['scuttle', 'stalk', 'lumber', 'climb', 'swim', 'slither']);
 export function hoverOf(mo, model) {
   const ph = model.phenotype, W = ph?.parts?.wings; mo.film = W?.kind === 'insect' ? W.shape === 'folded' ? 'folded' : OPEN[W.shape] ? W.shape : 'clear' : null; if (!mo.wings.length || !mo.film || mo.film === 'folded' || mo.rows < 3 || !mo.legs.every(g => g.stiff) || WALKS.has(ph.movement)) return null;
   const m = mo.m, U = mo.U, look = OPEN[mo.film], size = 1 - .35 * m.weight; mo.pace.cycle = look.darts ? 3.2 : 2.6; return { ...look, beats: look.beats * size * (1 + .25 * (m.energy - .5)), high: (look.high || .38) * U, speed: U * (1.1 + .7 * m.energy), at: 0, x: 0, v: 0 };
@@ -19,11 +19,38 @@ export function hover(mo, root, dt, walk, live) {
   if (mo.hear && mo.mode === 'rest' && walk < .16 && mo.flew) { mo.flew = false; mo.hear('step', { limb: 0, side: 1, weight: .1, in: 50 }); } if (walk > .5) mo.flew = true; return p;
 }
 // The clock of the wings: free on the page; whole beats in a loop, and slow enough for its pictures.
-export const beat = mo => { const h = mo.hover; return mo.steady ? mo.phase * TAU * Math.max(1, Math.round(Math.min(h.beats, 5) * mo.pace.cycle)) : mo.t * h.beats * TAU; };
+export const beat = mo => { const h = mo.hover; if (mo.flies) return mo.flaps; return mo.steady ? mo.phase * TAU * Math.max(1, Math.round(Math.min(h.beats, 5) * mo.pace.cycle)) : mo.t * h.beats * TAU; };
+
+// --- told to fly -----------------------------------------------------------------------------------------------------------
+// Any body with wings, when the words asked for it: up in the air at rest as well, forward on a walk, and down on the ground to dance.
+// mo.soar: 0 on the ground, 1 in the air. mo.sail and mo.flaps are the clocks of the body and of the wings.
+const FEATHERS = { beats: 2.5, up: .78, down: .52, twist: .22, drift: .045, bob: .050 }, SKIN = { beats: 2.1, up: .72, down: .58, twist: .16, drift: .045, bob: .055 };
+export function fliesOf(mo, model) {
+  const ph = model.phenotype, W = ph?.parts?.wings; if (!ph?.flies || !W || !mo.wings.length) return null; if (mo.film === 'folded') mo.film = 'clear';
+  const m = mo.m, look = mo.film ? OPEN[mo.film] : W.kind === 'bat' ? SKIN : FEATHERS; return { ...look, beats: look.beats * (1 - .35 * m.weight) * (1 + .3 * (m.energy - .5)), high: (mo.rows === 2 ? .42 : .32) * mo.U, speed: mo.U * (1.2 + .8 * m.energy) };
+}
+export function fly(mo, root, dt, walk, live) {
+  const f = mo.flies, m = mo.m, U = mo.U, T = mo.cycle = 2.6, calm = live ? mo.w.calm : 1, want = f && mo.mode !== 'dance' ? 1 : 0, dance = smooth(mo.w.dance), rest = mo.mode !== 'walk', was = mo.soar;
+  if (!live) mo.soar = f ? 1 - dance : 0; else { mo.soar += (want ? 1 : -1) * dt / (want ? 1.3 : .8); mo.soar = clamp(mo.soar); } const air = smooth(mo.soar);
+  mo.phase += walk > 0 ? dt / T * Math.max(.35, walk) : 0; mo.sail += dt / T * (.6 + .4 * walk) * calm; const beats = f ? Math.min(f.beats, live ? 99 : 5) * (1 + .35 * (1 - air)) : 0; mo.flaps = live ? mo.flaps + dt * beats * TAU * calm : rest ? mo.t * mo.whole(beats * TAU) : mo.phase * TAU * Math.max(1, Math.round(beats * T));
+  const p = live ? mo.sail * TAU : rest ? mo.t * mo.whole(TAU / T * .6) : mo.phase * TAU, sway = Math.sin(p), turn = Math.cos(p), late = Math.sin(p - .9), d = f?.drift ?? .05, b = f?.bob ?? 0, two = mo.rows === 1; mo.travel += dt * (f?.speed ?? 0) * walk * air;
+  root.x += sway * d * U * air; root.rz -= turn * d * 1.3 * air; root.ry += turn * d * air; root.rx += ((two ? .06 + .34 * walk : -.10 + .10 * walk) + .03 * Math.sin(p * 2)) * air; mo.aloft = air * ((f?.high ?? .32 * U) + .03 * U * Math.sin(p * 2 + .6) + b * U * Math.cos(mo.flaps - .7));
+  for (const g of mo.legs) {
+    g.tuck = g.roll = 0; g.step = null; g.down = true; g.told = false; if (!air) { g.up = g.mu = g.rho = g.hang = 0; if (!mo.dancer) { g.x = g.home[0]; g.z = g.home[2]; } continue; }          // the feet hang below it, the fore ones drawn up, and follow a little late; on the way they trail behind
+    const lag = Math.sin(p - .9 - g.row * .5 + g.side * .5), h = g.tall, [near, back, up] = g.stiff ? [.62, .12, .10] : two ? [.80, .10 + .34 * walk, .07] : g.front ? [.85, -.06 + .10 * walk, .30] : [.85, .16 + .22 * walk, .13];
+    const e = live ? 1 - Math.exp(-dt * 10) : 1; g.x += (mixed(g.home[0], g.home[0] * near + .03 * h * lag, air) - g.x) * e; g.z += (mixed(g.home[2], g.home[2] - h * (back + .04 * late * g.side), air) - g.z) * e; g.up = g.hang = h * (up + .035 * lag) * air; g.mu = g.stiff ? 0 : (g.front ? .9 : .35) * air; g.rho = (g.stiff ? .7 : g.front ? .9 : .55) * air; }
+  if (mo.hear && was > 0 && !mo.soar) mo.hear('step', { limb: 0, side: 1, weight: +clamp(.2 + .6 * m.weight).toFixed(2), in: 0 });
+}
+// Arms with feathers or skin: a full stroke, the hand a little later than the shoulder, half closed on the way up. Between two rows of strokes on a long way it glides.
+export function strokes(mo, walk) {
+  const f = mo.flies, k = smooth(mo.soar); if (!k) return; const z = [0, 0, 1], p = mo.steady ? mo.phase * TAU : mo.sail * TAU * .5, glides = 1 - .75 * walk * smooth((Math.sin(p) - .25) / .4);
+  for (const g of mo.wings) { const s = g.side, bones = g.bones, q = mo.flaps - .5 * (g.pair || 0), a = Math.sin(q), rise = Math.max(0, Math.cos(q)), arm = g.arm ||= unit(sub(mo.H[bones[1]], mo.H[bones[0]])), out = unit([s, .12, arm[2] * .30]), open = (a > 0 ? a * f.up : a * f.down) * glides + .10 * (1 - glides);
+    mo.turn(bones[0], times(about(z, s * open * k), times(about(out, -s * f.twist * Math.cos(q) * glides * k), some(g.spread ||= swing(arm, out), k)))); bones.forEach((b, j) => { if (j) mo.turn(b, about(z, s * k * glides * (.14 * Math.sin(q - .7 * j) - .30 * rise * (j === 1 ? 1 : .6)))); }); }
+}
 
 // Wings of insects: spread and beating in the air, a quick flick now and then at rest, a butterfly's slowly opening and closing.
 export function films(mo, t, dt, still, walk, dance) {
-  const kind = mo.film, h = mo.hover, m = mo.m, live = !mo.steady, fly = h ? smooth(walk * 4) : 0, f = mo.flicks ||= { at: 0, next: 1.2, size: 0 }; if (live) { if (t > f.next) { f.next = t + (mo.random() < .35 ? .35 : 1.6 + mo.random() * (6 - 3 * m.nerves)); f.at = t; f.size = .6 + .4 * mo.random(); } }
+  const kind = mo.film, h = mo.hover || mo.flies, m = mo.m, live = !mo.steady, fly = mo.flies ? smooth(mo.soar) : h ? smooth(walk * 4) : 0, f = mo.flicks ||= { at: 0, next: 1.2, size: 0 }; if (live) { if (t > f.next) { f.next = t + (mo.random() < .35 ? .35 : 1.6 + mo.random() * (6 - 3 * m.nerves)); f.at = t; f.size = .6 + .4 * mo.random(); } }
   const u = (t - f.at) / .34, flick = live && u >= 0 && u < 1 ? f.size * Math.sin(Math.PI * u) * Math.sin(u * TAU * 2.5) * still : 0, slow = kind === 'broad' ? still * (live ? smooth(.5 + .9 * Math.sin(t * .9 + .5 * Math.sin(t * .31))) : .5 - .5 * Math.cos(t * mo.whole(1))) : 0, p = fly ? beat(mo) : 0;
   for (const g of mo.wings) {
     const s = g.side, b = g.bones, arm = g.arm ||= unit(sub(mo.H[b[1]], mo.H[b[0]])), z = [0, 0, 1], ease = .03 * Math.sin(t * .8 + (g.pair || 0)) * still * live + .03 * Math.sin(mo.phase * TAU * 2) * walk * (1 - fly);
@@ -42,6 +69,11 @@ export function feel(mo, t, dt, still, walk, dance) {
     else { const c = mo.mode === 'walk' ? mo.phase * TAU : mo.mode === 'dance' ? mo.beat / 4 * TAU : t * mo.whole(1); x = .26 * Math.sin(c + i * 2.1) + .08 * Math.sin(c * 2 + i); y = .24 * Math.cos(c + i * 1.3); }
     g.bones.forEach((b, j) => { const part = j ? .22 : .55, late = .06 * Math.sin(t * (live ? 5.3 : mo.whole(5.3)) - j * .9 + i * 2) * (j / n) * (live ? 1 : +(mo.mode === 'rest')); mo.bend(b, (x + tap * (j ? 1 : .3)) * part * k + late * k * .6, s * y * part * k, 0); });
   });
+}
+// The arms of a starfish: a slow wave runs out along each, one after the other, and grows when it is on its way.
+export function ripple(mo, t, walk, dance) {
+  const H = mo.H, up = unit(sub(H[mo.name.chest ?? 1], H[0])), k = (.07 + .10 * walk) * (1 - .4 * dance); mo.rays.forEach((bones, n) => { const d = unit(sub(H[bones[1]], H[bones[0]])), axis = unit([d[1] * up[2] - d[2] * up[1], d[2] * up[0] - d[0] * up[2], d[0] * up[1] - d[1] * up[0]]), c = mo.steady ? (mo.mode === 'walk' ? mo.phase * TAU : t * mo.whole(1)) : t * (1.1 + .9 * walk);
+    bones.forEach((b, j) => mo.turn(b, about(axis, k * (.3 + .35 * j) * Math.sin(c - n * TAU * 2 / 5 - j * .8)))); });
 }
 // The springing hind legs of a grasshopper: now and then the walk is broken by a leap.
 export const springs = mo => { if (mo.rows < 3 || !mo.legs.every(g => g.stiff)) return false; const long = r => Math.max(...mo.legs.filter(g => g.row === r).map(g => g.stiff.a)); return long(0) > 1.45 * long(1); };

@@ -22,6 +22,7 @@ RULES = {
     "other_animal": "The animal it is built from does not have this colour, so the colour you named is put on.",
     "still_animal": "The words name an animal, so it stays that animal, whatever its role is.",
     "meant": "The words name no animal, so it is an invented being or an idea.",
+    "made_of": "The words name an animal, so it stays that animal, whatever it is made of.",
     "one_part": "Every animal of a mixture keeps at least one part, so this one gives what people know it by.",
     "no_legs": "A creature without legs cannot rest on a body that is made to walk, so its body comes from the animal that never had legs. Only when Jev was not sure whose body it is.",
     "halves": "One half stands on top of the other, so the whole upper half comes from one animal.",

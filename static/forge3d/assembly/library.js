@@ -16,13 +16,18 @@ export async function readPart(buffer) {
   const pos = read(at.POSITION, 3), n = pos.length / 3; for (let i = 0; i < pos.length; i++) pos[i] = pos[i] * s[i % 3] + t[i % 3];
   const d4 = read(at._DIR, 4), dir = new Float32Array(n * 3), claw = new Float32Array(n), aux = read(at._AO), aw = aux.length / n, ao = new Float32Array(n), cap = new Float32Array(n); for (let i = 0; i < n; i++) { dir.set(d4.subarray(i * 4, i * 4 + 3), i * 3); claw[i] = d4[i * 4 + 3]; ao[i] = aux[i * aw]; cap[i] = aux[i * aw + 1]; }
   const regions = new Float32Array(n * 24); for (let k = 0; k < 6; k++) { const r = read(at[`_R${k}`], 4); for (let i = 0; i < n; i++) for (let c = 0; c < 4; c++) regions[i * 24 + k * 4 + c] = r[i * 4 + c]; }
+  // Where each corner lies in the sculptor's own picture of folds and markings, and which picture that is.
+  let duv = null; if (at._UV !== undefined && meta.sheet) { const uv = read(at._UV, 2), id = sheetId(meta.sheet); duv = new Float32Array(n * 3); for (let i = 0; i < n; i++) { duv[i * 3] = uv[i * 2]; duv[i * 3 + 1] = uv[i * 2 + 1]; duv[i * 3 + 2] = claw[i] < -.6 || cap[i] > .5 ? 0 : id; } }
   const deltas = {}; (prim.targets || []).forEach((q, k) => { const d = read(q.POSITION, 3); for (let i = 0; i < d.length; i++) d[i] *= s[i % 3]; deltas[meta.axes[k]] = swap(d); });
   const extra = {}; for (const k of ['eye', 'gaze', 'horn']) if (meta[k]) extra[k] = turn(meta[k]); if (meta.sockets) extra.sockets = Object.fromEntries(Object.entries(meta.sockets).map(([k, v]) => [k, turn(v)]));
   const joints = read(at.JOINTS_0, 4); sides(joints, pos, meta.bones);
-  return { ...meta, ...extra, name: meta.part, count: n, pos: swap(pos), normal: swap(read(at.NORMAL, 3)), tri: Uint32Array.from(read(prim.indices)), dir: swap(dir), claw, ao, cap, regions, joints, weights: read(at.WEIGHTS_0, 4), deltas, bones: meta.bones.map(b => ({ name: b.name, parent: b.parent, head: turn(b.head), tail: turn(b.tail) })) };
+  return { ...meta, ...extra, name: meta.part, count: n, pos: swap(pos), normal: swap(read(at.NORMAL, 3)), tri: Uint32Array.from(read(prim.indices)), dir: swap(dir), claw, ao, cap, duv, regions, joints, weights: read(at.WEIGHTS_0, 4), deltas, bones: meta.bones.map(b => ({ name: b.name, parent: b.parent, head: turn(b.head), tail: turn(b.tail) })) };
 }
+export const SHEETS = ['']; export const sheetId = name => { let i = SHEETS.indexOf(name); if (i < 0) i = SHEETS.push(name) - 1; return i; };
 const store = new Map();
 // A part comes from its file, or from the rule that sculpts it (registry.js); nobody behind this line can tell which.
 export function loadPart(name, fetcher = async n => (await fetch(new URL(`../../assets3d/lite/${n}.glb`, import.meta.url))).arrayBuffer()) { if (!store.has(name)) { const make = Object.hasOwn(grownParts, name) && grownParts[name], job = make ? Promise.resolve().then(() => make({ name, height: .75, REGION, load: n => loadPart(n, fetcher) })).then(p => complete(p, name)) : fetcher(name).then(readPart); job.catch(() => store.delete(name)); store.set(name, job); } return store.get(name); }
+// The full sculpture instead of its light copy, for the parts that have one with a picture of its own. Only High asks for it.
+export const loadFine = async name => (await loadPart(name)).sheet ? loadPart(`${name}*`, async () => (await fetch(new URL(`../../assets3d/parts/${name}.glb`, import.meta.url))).arrayBuffer()) : loadPart(name);
 // A loader that writes down what it was asked for: these names decide whose work is credited on a card, a picture and a 3D file.
 export const noting = load => { const names = new Set(); return { load: name => { names.add(name); return load(name); }, get used() { return [...names].sort(); } }; };

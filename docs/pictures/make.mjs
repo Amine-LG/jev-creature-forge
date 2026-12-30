@@ -1,5 +1,5 @@
 // Makes the pictures of the README from saved creatures. No browser, no key, no question to Jev.
-//   npm install, then: node docs/pictures/make.mjs [why] [before]
+//   npm install, then: node docs/pictures/make.mjs [side] [why] [before]
 import { readFileSync } from 'fs'; import { dirname, join } from 'path'; import { fileURLToPath } from 'url'; import sharp from 'sharp';
 import { modelOf } from '../../tools/test/shot.mjs'; import { Soft } from '../../static/forge3d/soft.js'; import { Habitat, prepare } from '../../static/forge3d/habitat.js';
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, '../..'), TAN = Math.tan(13 * Math.PI / 180), open = f => JSON.parse(readFileSync(join(ROOT, f), 'utf8')), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -26,6 +26,8 @@ const sheet = (w, h, parts, svg, out) => sharp({ create: { width: w, height: h, 
 const jobs = {
   // The same sentence through the same code twice. The first one names what it wants, and code alone gets it right; the others are ideas.
   async why() { const W = 480, H = 320, G = 12, T = 46, list = [['mantis', 'The words say it all: code alone manages.'], ['librarian', '“Librarian” tells code: a person. Which one, it can not tell.'], ['landlord', 'Code alone finds “landlord” and “ocean”, and no more.']], parts = []; let svg = words('Code alone', G, 34, 24, 700) + words('Code with Jev', W + G * 2, 34, 24, 700), y = 50; for (const [n, note] of list) { const [code, jev] = ['code', 'jev'].map(k => open(`docs/pictures/creatures/${n}-${k}.json`)); svg += words(`“${jev.prompt}”`, G, y + 30, 20) + (note && words(note, W + G * 2, y + 30, 16)); y += T; parts.push({ ...await picture(code.phenotype, W, H), left: G, top: y }, { ...await picture(jev.phenotype, W, H), left: W + G * 2, top: y }); y += H; } await sheet(W * 2 + G * 3, y + G, parts, svg, 'why-jev.jpg'); },
+  // The top of the README: one sentence that means something, both ways.
+  async side() { const W = 560, H = 420, G = 12, [code, jev] = ['code', 'jev'].map(k => open(`docs/pictures/creatures/landlord-${k}.json`)); await sheet(W * 2 + G * 3, H + 96, [{ ...await picture(code.phenotype, W, H), left: G, top: 84 }, { ...await picture(jev.phenotype, W, H), left: W + G * 2, top: 84 }], words(`“${jev.prompt}”`, G, 32, 24) + words('Without Jev', G, 70, 24, 700) + words('With Jev', W + G * 2, 70, 24, 700), 'why-side.jpg'); },
   async before() { const W = 560, H = 420, G = 12, a = open('docs/pictures/creatures/glass-swamp.json'), old = await sharp(join(ROOT, 'docs/screenshots/studio-provenance.png')).extract({ left: 440, top: 180, width: 712, height: 534 }).resize(W, H, { fit: 'cover' }).toBuffer(); await sheet(W * 2 + G * 3, H + 62, [{ input: old, left: G, top: 50 }, { ...await picture(a.phenotype, W, H), left: W + G * 2, top: 50 }], words('First release', G, 34, 24, 700) + words('Now', W + G * 2, 34, 24, 700), 'before-after.jpg'); },
 };
 for (const n of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(jobs)) await jobs[n]();

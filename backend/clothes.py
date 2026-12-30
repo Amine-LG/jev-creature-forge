@@ -1,10 +1,13 @@
 """Who wears clothes, which, and the things worn and held. Nothing here is painted on the body: both are meshes of their own."""
 from __future__ import annotations
 
+PLAIN = "59616b"          # cloth nobody said a colour for
+
+
 def wear(ph: dict, colour: str | None) -> None:
     """Remember the garment. It is a layer of its own over the skin (static/forge3d/skin/garments.js): nothing done to the skin can take it off."""
     from .phenotype import COLORS, linear
-    ph["clothes"] = {"kind": "tee", "material": "cloth", "color": [round(x, 5) for x in linear(COLORS.get(colour) or "59616b")]}
+    ph["clothes"] = {"kind": "tee", "material": "cloth", "color": [round(x, 5) for x in linear(COLORS.get(colour) or PLAIN)]}
 
 
 # What clothes can be made of; how each answers to light is in garments.js. Which outfits there are is in library/garments.json.
@@ -46,29 +49,37 @@ def upright(ph: dict) -> bool:
     return bool(person(ph["plan"]))
 
 
+def own_tie(ph: dict) -> bool:
+    """A suit comes with a tie, unless something else is worn round the neck or it was taken off."""
+    c = ph.get("clothes") or {}; return c.get("kind") == "suit" and not c.get("no_tie") and not any(w["id"] in {"tie", "bow_tie"} or w["at"] == "neck" for w in ph.get("worn") or [])
+
+
 def don(ph: dict, o: dict) -> tuple[str, str | None]:
     """Put a thing on, give it another colour, or take it (or everything) off."""
     from .library import load
     from .phenotype import COLORS, linear
-    from .revise import Cannot, there
+    from .revise import SCULPTED, Cannot, there
     things, worn = load()["worn"], ph.get("worn") or []
     what, colour = o.get("value"), o.get("color")
     name = lambda i: what_it_is(i, things)
     if o.get("on") is False:
         left = [w for w in worn if what != "all" and w["id"] != what]
-        if len(left) == len(worn): raise Cannot("It wears no such thing.")
+        tied = what in {"tie", "all"} and (ph.get("clothes") or {}).get("kind") == "suit" and not ph["clothes"].get("no_tie") and (own_tie(ph) or len(left) < len(worn))
+        if len(left) == len(worn) and not tied: raise Cannot("It wears no such thing.")
+        if tied: ph["clothes"]["no_tie"] = True          # nor does the one the suit comes with show up in its place
         ph["worn"] = left; return "Nothing worn" if what == "all" else f"No {name(what)}", None
     row = things[what]
     at = "hand" if row.get("mouth") and row["at"] in UPRIGHT and not upright(ph) and not there(ph, "arms") and there(ph, "muzzle") else row["at"]          # nothing to hang it on: it goes where a dog carries things
+    pack = what == "backpack" and SCULPTED.get() and bool(ph["plan"]["heads"])          # it lies on the back of an animal too
     mouth = at == "hand" and not there(ph, "arms")                                     # no hands: it carries things as a dog does
     if mouth and not there(ph, "muzzle"): raise Cannot(f"It has no hand to hold {an(name(what))}.")
-    if at in UPRIGHT and not upright(ph): raise Cannot(f"Only a body that stands upright can wear {an(name(what))}.")
+    if at in UPRIGHT and not upright(ph) and not pack: raise Cannot(f"Only a body that stands upright can wear {an(name(what))}.")
     if row["at"] != "hand" and not ph["plan"]["heads"] and not (ph["plan"].get("thing") and row["at"] in {"head", "eyes"}): raise Cannot(f"It has no head to carry {an(name(what))}.")
     if row["at"] == "eyes" and not ph["plan"]["eyes"]["count"]: raise Cannot(f"It has no eyes, so {an(name(what))} would hang on nothing.")
     had = next((w for w in worn if w["id"] == what), None)
     if had and (not colour or had["colour"] == colour): raise Cannot(f"It already has {an(name(what))}.")
     colour = colour or (had or {}).get("colour") or row["colour"]
-    thing = {"id": what, "shape": row["shape"], "at": at, "colour": colour, "color": [round(x, 5) for x in linear(COLORS[colour])], "trim": [round(x, 5) for x in linear(COLORS[row["trim"]])]}
+    thing = {"id": what, "shape": row["shape"], "at": at, "colour": colour, "color": [round(x, 5) for x in linear(COLORS[colour])], "trim": [round(x, 5) for x in linear(COLORS[row["trim"]])], **({"lies": 1} if pack and not upright(ph) else {}), **({"much": 1.8} if at == "hand" and row["at"] in UPRIGHT and SCULPTED.get() else {})}
     if had: ph["worn"] = [thing if w["id"] == what else w for w in worn]; return f"Its {name(what)} is {colour.replace('_', ' ')} now", None
     # Only what sits where the new thing goes comes off: nothing is lost that nobody asked to lose. Where that would make five
     # things (both on the face, and one each elsewhere), the other thing on the face makes way, or a thing has to be taken off first.
@@ -77,7 +88,7 @@ def don(ph: dict, o: dict) -> tuple[str, str | None]:
         gone = [w for w in worn if w["at"] in PLACES["face"][0] and row["at"] in PLACES["face"][0]]
         if not gone: raise Cannot("It wears four things already. One has to come off first.")
     ph["worn"] = [w for w in worn if w not in gone] + [thing]
-    return f"It wears {an(name(what))}" if at != "hand" else f"It holds {an(name(what))}{(' with its trunk' if there(ph, 'trunk') and (ph['parts'].get('trunk') or {'kind': 'trunk'})['kind'] == 'trunk' else ' in its mouth') if mouth else ''}", " ".join(f"The {name(w['id'])} came off." for w in gone) or None
+    return f"It wears {an(name(what))}" if at != "hand" else f"It holds {an(name(what))}{(' with its trunk' if there(ph, 'trunk') and (ph['parts'].get('trunk') or {'kind': 'trunk'})['kind'] == 'trunk' else ' in its mouth') if mouth and not any(l["role"] == "arm" for l in ph["plan"].get("limbs") or []) else ''}", " ".join(f"The {name(w['id'])} came off." for w in gone) or None
 
 
 # Two colours nearer than this (as the eye tells them apart: 0 the same, 1 black and white) and one is lost on the other.
@@ -114,8 +125,9 @@ def stand_out(ph: dict, said: set[str], was: dict | None = None) -> dict:
     tree says so. A colour the visitor named (`said`: the things it was named for, "clothes" among them) stays as it is.
     Returns what was chosen, so that an edit to something else does not choose again."""
     from .library import load
-    from .revise import person
+    from .revise import SCULPTED, person
     chosen, was = {}, was or {}
+    if SCULPTED.get() and ph.get("material") == "energy": said = {*said, "clothes"}          # a body of light is seen beside any cloth
     plan = ph.get("plan") or {}; heads = plan.get("heads") or []; other = (ph.get("second") or {}).get("coat"); face = other if other and heads and heads[0].get("owner") else ph["coat"]; body = other if other and (person(plan) or plan.get("trunk") or {}).get("owner") else ph["coat"]
     skin = lambda coat, names: [coat[r][:3] for r in names if len(coat.get(r) or []) >= 3]; cloth = ph.get("clothes")
     tell = lambda part, text: ph["why"].setdefault(part, []).append({"text": text, "kind": "code", "gene": None})
@@ -154,6 +166,12 @@ NOTHING = "nothing"
 TINTED = {"head": "hat", "neck": "thing at the neck", "hand": "thing in the hand"}      # the places whose colour is asked
 
 
+def stands_for(key: str) -> str:
+    """What a thing worn or carried makes people think of."""
+    from .library import load
+    return ", ".join(load()["worn"][key]["suggests"])
+
+
 def things() -> dict[str, str]:
     """Everything it could wear or hold, by its name."""
     from .library import load
@@ -165,4 +183,4 @@ def shelf_of_things() -> str: return ", ".join(things().values())
 
 def choices(place: str) -> dict[str, str]:
     from .library import load
-    return {k: e["looks"] for k, e in load()["worn"].items() if e["at"] in PLACES[place][0]}
+    return {k: f"{e['looks']}, to {e['good_for'][0]}" for k, e in load()["worn"].items() if e["at"] in PLACES[place][0]}

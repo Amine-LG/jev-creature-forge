@@ -24,7 +24,7 @@ def test_every_round_tells_what_it_cost_and_together_they_are_the_total(jev):
 def test_a_choice_by_hand_has_nothing_to_pay(jev):
     from fastapi.testclient import TestClient
     from backend.app import app
-    made = forged("a small grey thing", kind="being"); page = TestClient(app, base_url="http://127.0.0.1", headers={"x-creature-forge": "1"}); calls = len(Jev.calls)
+    made = forged("a small grey thing", kind="unknown"); page = TestClient(app, base_url="http://127.0.0.1", headers={"x-creature-forge": "1"}); calls = len(Jev.calls)
     got = page.post("/api/phenotype", json={"genome": made["genome"], "history": made["decisions"]}).json()
     assert got["phenotype"]["plan"] and "totals" not in got and "spent" not in got and len(Jev.calls) == calls
 

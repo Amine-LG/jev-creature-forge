@@ -13,39 +13,37 @@ Written by `tools/docs/questions.py` from the code that asks them (`backend/ques
 
 Jev reads: `description`.
 
-**`kind`** · 3 wordings
+**`kind`** · 2 wordings
 
-> What does `description` ask for?
+> Somebody reads `description` and draws the one it speaks of. What must the drawing show?
 >
-> *also:* Somebody draws exactly what `description` names. What is on the paper?
->
-> *also:* To which of these do the words of `description` belong?
+> *also:* Going by what somebody would draw after reading `description`, what does it ask for?
 
-Options: "One real animal, or an ordinary person about whom nothing strange is said: only their kind, age, sex, clothes or everyday trade. Perhaps with something changed: its colour, its size, what it is made of, or an extra part" / "A role or a character with a story: somebody in a place where nobody works or lives, with a task, a fear, a grudge or a fate that makes people smile or wonder. Its whole body should show who it is" / "A mixture of two or more animals or people in one body, also one known from legends" / "A being that does not exist and is not made from animals people know" / "Something that is no living being at all: a feeling, a thought, a thing, a place, a time or a job, to be shown as a creature" / "Nothing that could be shown as a creature".
+Options: "An animal of a kind people know, also when somebody's grandmother, boss or neighbour is said to be one, one that has a human job, a toy or a machine in the shape of such an animal, one that is made of another material, such as glass or wood, or one that is only described and has to be guessed" / "A person, also one with a strange job, a story, a fear or magic powers" / "A being everybody knows from tales, such as a dragon, a ghost or a troll" / "One body with parts of two or more different animals or people" / "A living being of a kind nobody has ever seen or named" / "A thing, a plant, food, a machine or a building, also when it walks, talks, wants or holds something, and when somebody or something is in it or on it" / "A feeling, a thought, a time, a place or an event, which has no body of its own".
 
-**`meant`** · 1 wording
+**`tells`** · 1 wording
 
-> Does `description` say itself that the creature is, or is partly, a real animal, a person or a being known from legends?
+> Does `description` tell something about the creature that nobody can see on its body: a trouble, a wish, a fear, a job, a habit or a story?
 
-Options: "Yes: it names or clearly means one" / "No: it only says what the creature does, how it is or what it stands for".
+Options: "Yes: it tells such a thing" / "No: it only says what it is, what it looks like or where it is".
 
 **`group_1`** · 1 wording
 
-> Which kind of animal or person is the creature in `description`, or the first of those its body is made from?
+> To which kind belongs the first animal or person that `description` names? A trunk, a beak or a shell names none. Only when no animal and no person is named, as in a riddle: which kind is meant?
 
-Options: "None: no such animal or person is part of its body. Also when one is only met, hunted, eaten, feared or guarded by it" / entries of `library/groups.json`
+Options: "None: it is no animal and no person. Also when one is only met, hunted, eaten, feared or guarded by it" / entries of `library/groups.json`
 
 **`group_2`** · 1 wording
 
-> Which kind is the second animal or person that gives the creature in `description` a part of its body, even if it is of the same kind as another one?
+> Which kind is the second animal or person that gives the creature in `description` a part of its body, even if it is of the same kind as another one? "Fox tail" names a fox.
 
-Options: "There is no second one. Also when only a part is mentioned, such as wings or horns, and not whose it is" / entries of `library/groups.json`
+Options: "There is no second one. Also when another one is only met, owned, ridden, hunted, eaten or feared, and when only a part is mentioned, such as wings or horns, and not whose it is" / entries of `library/groups.json`
 
 **`group_3`** · 1 wording
 
-> Which kind is the third animal or person that gives the creature in `description` a part of its body, even if it is of the same kind as another one?
+> Which kind is the third animal or person that gives the creature in `description` a part of its body, even if it is of the same kind as another one? "Fox tail" names a fox.
 
-Options: "There is no third one. Also when only a part is mentioned, such as wings or horns, and not whose it is" / entries of `library/groups.json`
+Options: "There is no third one. Also when another one is only met, owned, ridden, hunted, eaten or feared, and when only a part is mentioned, such as wings or horns, and not whose it is" / entries of `library/groups.json`
 
 **`purpose`** · 3 wordings
 
@@ -87,11 +85,23 @@ Options: entries of `library/features.json`
 
 Options: entries of `library/beliefs.json`
 
-**`speaks_head` … one each for: head, muzzle, beak, trunk, tusks, eyes, ears, horns, mane, neck, body, belly, arms, legs, feet, tail, wings, shell, fin, back, coat, clothes** · 1 wording
+**`speaks_head` … one each for: head, muzzle, beak, trunk, tusks, eyes, ears, horns, mane, neck, body, belly, legs, feet, tail, wings, shell, fin, back, coat, clothes** · 1 wording
 
 > Does `description` itself say anything about the creature's *part*?
 
 Options: "No: these words do not mention this part" / "Yes: that it has this part, or what it is like" / "Yes: that it does not have this part".
+
+**`speaks_arms`** · 1 wording
+
+> Does `description` itself say anything about the creature's arms, hands, tentacles, or the pincers of a crab or a scorpion (paws, claws, hooves and feet that an animal walks on are its feet, not these)?
+
+Options: "No: these words do not mention this part" / "Yes: that it has this part, or what it is like" / "Yes: that it does not have this part".
+
+**`flies`** · 1 wording
+
+> Does `description` itself say that the creature is flying, or can fly?
+
+Options: "No: these words do not say so, even when its kind can fly by nature" / "Yes: it flies, hovers, soars or is up in the air".
 
 **`number_1` … one each for: 1, 2** · 1 wording
 
@@ -116,17 +126,17 @@ Options: The members of the group that won, with a close second group (`library/
 
 Options: "Yes, by this name or by a more general one" / "No, it is another one".
 
-**`colour_head` … one each for: head, muzzle, beak, trunk, tusks, eyes, ears, horns, mane, neck, body, belly, arms, legs, feet, tail, wings, shell, fin, back, coat, clothes** · 1 wording
+**`colour_head` … one each for: head, muzzle, beak, trunk, tusks, eyes, ears, horns, mane, neck, body, belly, arms, legs, tail, wings, shell, fin, back, coat, clothes** · 1 wording
 
 > Which colour does `description` give to the creature's *part*?
 
-Options: "`description` does not say which colour" / entries of `library/colours.json`
+Options: "`description` does not say which colour, or it gives a colour only to clothes or to a thing that the creature wears or holds, or only to its hair, beard, moustache, eyes, ears or nose" / entries of `library/colours.json`
 
 **`made_head` … one each for: head, muzzle, beak, trunk, tusks, eyes, ears, horns, mane, neck, body, belly, arms, legs, feet, tail, wings, shell, fin, back, coat** · 1 wording
 
 > What does `description` say the creature's *part* is made of, covered with or overgrown with?
 
-Options: "`description` does not say what it is made of" / entries of `library/skins.json` and `library/growths.json`
+Options: "`description` does not say what it is made of, or it speaks only of hair, a beard or a moustache" / entries of `library/skins.json` and `library/growths.json`
 
 **`size_head` … one each for: head, muzzle, beak, tusks, eyes, ears, horns, belly, feet, wings, shell, fin, back** · 1 wording
 
@@ -136,9 +146,9 @@ Options: "`description` does not say how big" / "Small" / "Big" / "Very big".
 
 **`kind_head` … one each for: head, eyes, crown, neck, arms, legs, tail, back** · 1 wording
 
-> Which of these does `description` describe as the creature's *part*?
+> Every animal and person has the *part* of its own kind. Does `description` say that this creature has another one instead, and which of these is it?
 
-Options: "`description` does not say what it looks like, or it is none of these" / the shapes of this part that can sit on the body (the `library/*.json` of the part).
+Options: "Its own: `description` says nothing else, or only how it feels, what it does with it, or its colour, size, hair or age" / the shapes of this part that can sit on the body (the `library/*.json` of the part).
 
 **`size_trunk` … one each for: trunk, mane, neck, body, arms, legs, tail, coat** · 1 wording
 
@@ -146,11 +156,17 @@ Options: "`description` does not say what it looks like, or it is none of these"
 
 Options: "`description` does not say how long" / "Short" / "Long" / "Very long".
 
+**`colour_feet`** · 1 wording
+
+> Which colour does `description` give to the creature's feet, paws, hooves or a bird's talons: what it stands on, or to the socks or shoes on them?
+
+Options: "`description` does not say which colour, or it gives a colour only to other clothes or to a thing that the creature wears or holds" / entries of `library/colours.json`
+
 **`named_colour`** · 1 wording
 
 > Which colour is named in `description` for the creature, even if only inside the name of its kind?
 
-Options: "No colour is named" / entries of `library/colours.json`
+Options: "No colour is named, or only one of clothes or of a thing" / entries of `library/colours.json`
 
 **`pattern_coat`** · 1 wording
 
@@ -163,6 +179,46 @@ Options: "`description` does not say which pattern, or it is the one its kind ha
 > Which colour does `description` give to the creature's spots or stripes?
 
 Options: "`description` names no colour for spots or stripes" / entries of `library/colours.json`
+
+**`stands`** · 3 wordings
+
+> How should `creature` hold itself up, to do what it is there for?
+>
+> *also:* Think of what `description` is about, as a living body. How does it stand there?
+>
+> *also:* In which of these ways would `creature` make people feel what they should feel?
+
+Options: entries of what `library/bodies.json` says in `stands`
+
+**`moves`** · 1 wording
+
+> How should `creature` get from place to place?
+
+Options: entries of what `library/bodies.json` says in `moves`
+
+**`size`** · 1 wording
+
+> How big is `creature`?
+
+Options: entries of `library/sizes.json`
+
+**`weight`** · 1 wording
+
+> How heavily is `creature` built?
+
+Options: entries of `library/weights.json`
+
+**`senses`** · 1 wording
+
+> How should `creature` notice what happens around it?
+
+Options: entries of what `library/bodies.json` says in `senses`
+
+**`animal_1_same`** · 1 wording
+
+> Is the first animal or person of `description` really one of these: *the members of that group*?
+
+Options: "Yes, by this name or by a more general one" / "No, it is another one".
 
 **`stance`** · 1 wording
 
@@ -206,6 +262,12 @@ Options: entries of `library/dances.json`
 
 Options: entries of `library/habitats.json`
 
+**`expression`** · 1 wording
+
+> Do the words of `description` themselves say what the animal feels or does with its face right now? If so, which face does it make?
+
+Options: "The words say nothing about it: the calm face that its kind has by nature" / entries of `library/expressions.json`
+
 **`usual_size`** · 1 wording
 
 > Does `description` say how big the creature is as a whole, against others of its kind?
@@ -230,17 +292,11 @@ Options: entries of `library/garments.json`
 
 Options: "Plain woven cloth" / "Leather" / "Silk, with a soft shine" / "Metal".
 
-**`garment`** · 1 wording
-
-> Which colour should the clothes of `creature` have, thinking of what it does and where it lives?
-
-Options: entries of `library/colours.json`
-
 **`worn_head` … one each for: head, face, neck, body, hand** · 1 wording
 
-> An artist draws `creature` for a picture book, and an animal that is only itself wears nothing. What `description` names counts first: what would it *do*, so that a child sees at once who it is?
+> What does `creature` *do*? What `description` names counts first. Otherwise, is there something that those like it really use nearly every day for what `description` says they are or do, and that is hardly ever seen on others?
 
-Options: "Nothing: it is only itself, and needs nothing of this kind to be known" / entries of `library/worn.json`
+Options: "Nothing: `description` names nothing of this kind, and those like it have nothing there or something else each time" / "A knight's steel helmet with a red plume, to protect its head in a fight" / "A tall black top hat, to look important at a great occasion" / "A round black bowler hat, to look proper and respectable" / "A soft flat cap with a short peak, to keep off the weather at work" / "A golden crown set with jewels, to show that it rules" / "A striped paper party hat with a tuft on top, to celebrate" / "A tall pointed wizard's hat with a wide brim and little stars, to work magic" / "A gnome's soft pointed felt cap with a rolled rim, its tip hanging down, to keep its ears warm at home" / "A tall white chef's hat with a puffed top, to cook" / "A yellow plastic hard hat, to protect its head at work" / "Big headphones over the head, to listen to music" / "A three-cornered hat with a gold edge, to command at sea" / "A cloth tied tight over the head, to keep hair and sweat out of the eyes" / "A soft flat beret, worn to one side, to look like an artist" / "A headset with a little microphone before the mouth, to talk and listen while the hands work" / "A round glass space helmet on a white collar, to breathe where there is no air" / "A white wig with rows of rolled curls, to look like the law itself".
 
 **`names_head` … one each for: head, face, neck, body, hand** · 1 wording
 
@@ -250,7 +306,7 @@ Options: "Yes: `description` names such a thing, whatever kind it is" / "No: `de
 
 **`beyond`** · 1 wording
 
-> The creature in `description` can get all parts of animals and people, any colour and material, clothes, plants, ice, fire, light, and: knight's helmet, top hat, bowler, flat cap, crown, party hat, wizard's hat, chef's hat, hard hat, headphones, dark glasses, round glasses, monocle, moustache, bow tie, tie, scarf, medal, walking stick, umbrella, lantern, briefcase, eye patch, three-cornered hat, bandana, beret, headset, space helmet, judge's wig, stethoscope, sash, sword, cape, backpack, magnifying glass, bucket, book, alarm clock, phone, cup, letter, balloon, bunch of flowers. Which word of `description` names an object that an artist would have to draw on the creature or in its hands, and that is not among these?
+> The creature in `description` can get all parts of animals and people, any colour and material, clothes, plants, ice, fire, light, and: knight's helmet, top hat, bowler, flat cap, crown, party hat, wizard's hat, pointed cap, chef's hat, hard hat, headphones, dark glasses, round glasses, monocle, moustache, bow tie, tie, scarf, medal, walking stick, wrench, fishing rod, rolled fire hose, umbrella, lantern, briefcase, eye patch, three-cornered hat, bandana, beret, headset, space helmet, judge's wig, stethoscope, sash, sword, cape, backpack, magnifying glass, bucket, book, alarm clock, phone, cup, letter, balloon, bunch of flowers. Which word of `description` names an object that an artist would have to draw on the creature or in its hands, and that is not among these?
 
 Options: "None: everything it should have can be made, or the words only tell what it is, does, feels, likes or where it lives" / ""thing"" / ""two"".
 
@@ -264,37 +320,19 @@ Options: "Yes: the object is on the creature, as in a robe, a lamp in its hand, 
 
 > If `description` gives the creature an object that is not in this list, which thing of the list is most like that object and used for the same, so that people would still see what is meant?
 
-Options: "Nothing in this list is like it" / "Knight's helmet" / "Top hat" / "Bowler" / "Flat cap" / "Crown" / "Party hat" / "Wizard's hat" / "Chef's hat" / "Hard hat" / "Headphones" / "Dark glasses" / "Round glasses" / "Monocle" / "Moustache" / "Bow tie" / "Tie" / "Scarf" / "Medal" / "Walking stick" / "Umbrella" / "Lantern" / "Briefcase" / "Eye patch" / "Three-cornered hat" / "Bandana" / "Beret" / "Headset" / "Space helmet" / "Judge's wig" / "Stethoscope" / "Sash" / "Sword" / "Cape" / "Backpack" / "Magnifying glass" / "Bucket" / "Book" / "Alarm clock" / "Phone" / "Cup" / "Letter" / "Balloon" / "Bunch of flowers".
+Options: "Nothing in this list is like it" / "Knight's helmet" / "Top hat" / "Bowler" / "Flat cap" / "Crown" / "Party hat" / "Wizard's hat" / "Pointed cap" / "Chef's hat" / "Hard hat" / "Headphones" / "Dark glasses" / "Round glasses" / "Monocle" / "Moustache" / "Bow tie" / "Tie" / "Scarf" / "Medal" / "Walking stick" / "Wrench" / "Fishing rod" / "Rolled fire hose" / "Umbrella" / "Lantern" / "Briefcase" / "Eye patch" / "Three-cornered hat" / "Bandana" / "Beret" / "Headset" / "Space helmet" / "Judge's wig" / "Stethoscope" / "Sash" / "Sword" / "Cape" / "Backpack" / "Magnifying glass" / "Bucket" / "Book" / "Alarm clock" / "Phone" / "Cup" / "Letter" / "Balloon" / "Bunch of flowers".
 
 **`in_place`** · 1 wording
 
 > Is there an object in `description` that takes the place of a part of the creature's body? Of which part?
 
-Options: "No: no object stands in place of a part" / "In place of its head or face" / "In place of its snout, mouth or nose" / "In place of its beak" / "In place of its trunk, the long nose of an elephant" / "In place of its tusks" / "In place of its eyes" / "In place of its ears" / "In place of its horns or antlers" / "In place of its mane or the hair on its head" / "In place of its neck or throat" / "In place of its body, from chest to hips" / "In place of its belly" / "In place of its arms, hands or tentacles, or the claws and pincers it grips with" / "In place of its legs" / "In place of its feet, paws, hooves or a bird's talons: what it stands on" / "In place of its tail, or the sting at its end" / "In place of its wings" / "In place of its shell, hump or quills on its back" / "In place of its fins, flippers or a sail on its back" / "In place of its spikes, spines or plates along its back" / "In place of its fur, feathers or skin all over, or its colour or material as a whole" / "In place of its clothes".
+Options: "No: no object stands in place of a part" / "In place of its head or face" / "In place of its snout, mouth or nose" / "In place of its beak" / "In place of its trunk, the long nose of an elephant" / "In place of its tusks" / "In place of its eyes" / "In place of its ears" / "In place of its horns, antlers or feelers" / "In place of its mane or the hair on its head" / "In place of its neck or throat" / "In place of its body, from chest to hips" / "In place of its belly" / "In place of its arms, hands or tentacles, or the claws and pincers it grips with" / "In place of its legs" / "In place of its feet, paws, hooves or a bird's talons: what it stands on" / "In place of its tail, or the sting at its end" / "In place of its wings" / "In place of its shell, hump or quills on its back" / "In place of its fins, flippers or a sail on its back" / "In place of its spikes, spines or plates along its back" / "In place of its fur, feathers or skin all over, or its colour or material as a whole" / "In place of its clothes".
 
 **`tint_head` … one each for: head, neck, hand** · 1 wording
 
 > If `creature` had a *thing*, which colour would it be?
 
 Options: "The usual colour of such a thing" / entries of `library/colours.json`
-
-**`hair`** · 1 wording
-
-> If `creature` has a human head, how is its hair, going by what `description` says it is and does?
-
-Options: "No hair: a bare head" / entries of `library/hair.json`
-
-**`beard`** · 1 wording
-
-> If `creature` has a human head, does it have a beard?
-
-Options: "No beard" / entries of `library/hair.json`
-
-**`hair_colour`** · 1 wording
-
-> If `creature` has a human head, which colour is its hair?
-
-Options: "Dark brown" / "Light brown" / "Blond" / "Ginger" / "Auburn" / "Grey" / entries of `library/colours.json`
 
 **`name`** · 1 wording
 
@@ -332,12 +370,6 @@ Options: "It looks away at once, or cannot see" / "It gets distracted quickly" /
 
 Options: "It would leave it tidier" / "Some hair on the sofa" / "A broken vase" / "The furniture is gone" / "There is no living room any more".
 
-**`animal_1_same`** · 1 wording
-
-> Is the first animal or person of `description` really one of these: *the members of that group*?
-
-Options: "Yes, by this name or by a more general one" / "No, it is another one".
-
 **`animal_2`** · 1 wording
 
 > Which of these is the second animal or person that the creature in `description` is or is made from, or the most usual kind of it, or else the one most like it?
@@ -368,44 +400,46 @@ Options: "No: they are mixed, crossed or half and half, or no part is named" / "
 
 Options: entries of what `library/bodies.json` says in `stands`
 
-**`stands`** · 3 wordings
+**`thing`** · 2 wordings
 
-> How should `creature` hold itself up, to do what it is there for?
+> The thing in `description` comes to life. Which of these shapes is most like it, so that people see at once what it is?
 >
-> *also:* Think of what `description` is about, as a living body. How does it stand there?
->
-> *also:* In which of these ways would `creature` make people feel what they should feel?
+> *also:* Somebody turns `description` into one single thing with a face. Which shape does that thing have?
+
+Options: entries of `library/things.json`
+
+**`stands`** · 1 wording
+
+> If `description` were a living body, how would it hold itself up?
 
 Options: entries of what `library/bodies.json` says in `stands`
 
-**`moves`** · 1 wording
+**`kind_head` … one each for: head, eyes, crown, neck, arms, legs, tail, back** · 1 wording
 
-> How should `creature` get from place to place?
+> Which of these does `description` describe as the creature's *part*?
 
-Options: entries of what `library/bodies.json` says in `moves`
-
-**`size`** · 1 wording
-
-> How big is `creature`?
-
-Options: entries of `library/sizes.json`
-
-**`weight`** · 1 wording
-
-> How heavily is `creature` built?
-
-Options: entries of `library/weights.json`
-
-**`senses`** · 1 wording
-
-> How should `creature` notice what happens around it?
-
-Options: entries of what `library/bodies.json` says in `senses`
+Options: "`description` does not say what it looks like, or it is none of these" / the shapes of this part that can sit on the body (the `library/*.json` of the part).
 
 
 ## Round 3: Its body, and what each part is for
 
-Jev reads: `description`, `creature.it_is_there_to`, `creature.people_should_feel`, `creature.nobody_should_forget`, `creature.people_must_believe`, `creature.how_it_stands`, `creature.it_is_made_from`, `creature.how_it_moves`, `creature.how_it_notices_the_world`, `creature.how_big_it_is`, `creature.how_heavily_it_is_built`.
+Jev reads: `description`, `creature.it_is_there_to`, `creature.people_should_feel`, `creature.nobody_should_forget`, `creature.people_must_believe`, `creature.how_it_stands`, `creature.how_it_moves`, `creature.how_it_notices_the_world`, `creature.how_big_it_is`, `creature.how_heavily_it_is_built`, `creature.it_is_made_from`.
+
+**`body`** · 3 wordings
+
+> Which of these bodies suits `creature` best?
+>
+> *also:* An artist turns `description` into one living body. In which of these would people recognise what it is about?
+>
+> *also:* Which of these bodies makes people feel and think what `description` is about?
+
+Options: entries of `library/bodies.json`
+
+**`job_head` … one each for: head, neck, eyes, mouth, crown, arms, legs, tail, back** · 1 wording
+
+> What should the *part* of `creature` be able to do, above all?
+
+Options: The jobs (`good_for`) that the shapes of this part can do (the `library/*.json` of the part), and "none at all" where a body can be without it.
 
 **`colour`** · 1 wording
 
@@ -499,15 +533,69 @@ Options: "None: only the face that its kind has by nature" / entries of `library
 
 **`usual_size`** · 1 wording
 
-> Does `description` say how big the creature is as a whole, against others of its kind?
+> Does `description` say how tall the person is, next to others of the same kind?
 
-Options: "No" / "Smaller than usual" / "Bigger than usual" / "Many times bigger than usual".
+Options: "No, it does not say" / "Short" / "Tall" / "Many times taller than anybody".
 
-**`usual_weight`** · 1 wording
+**`flesh`** · 1 wording
 
-> Does `description` say how heavily the creature is built, against others of its kind?
+> Does `description` say how much flesh is on the person's body?
 
-Options: "No" / "Thinner than usual" / "Heavier or stronger than usual".
+Options: "No, it does not say" / "Very thin: skin and bones" / "Slim or slender" / "Plump, chubby or stout" / "Fat, heavy, obese" / "Enormously fat".
+
+**`strength`** · 1 wording
+
+> Does `description` say how strong the person's body is?
+
+Options: "No, it does not say" / "Weak or frail, without muscles" / "Athletic or fit" / "Muscular, strong or powerful" / "A bodybuilder or strongman: bulging muscles everywhere".
+
+**`figure`** · 1 wording
+
+> Does `description` say anything else about the build of the person?
+
+Options: "No, it does not say" / "A big belly" / "Broad: wide shoulders and a wide chest" / "Narrow or lanky: a thin frame" / "Wide hips" / "Long legs" / "Short legs" / "Long arms" / "Hunched: a bent back" / "A big head" / "Big hands" / "Big feet".
+
+**`years`** · 1 wording
+
+> In any language, a girl, a boy or a kid is a child. Do the words of `description` say or clearly mean how old the person is?
+
+Options: "No, it does not say" / "A baby, not yet two" / "A small child of about four" / "A child of about nine" / "A teenager" / "A young adult" / "A grown person" / "Middle-aged" / "Old" / "Very old" / "Two ages at once: the words call one person both a baby or a child and old".
+
+**`sex`** · 1 wording
+
+> In many languages the form of a word says it already: una enfermera, une danseuse and eine Lehrerin are women, un enfermero and un danseur are men. Does `description` say whether the person is a man or a woman, a boy or a girl?
+
+Options: "No, it does not say" / "A man or a boy" / entries of the names in `library/groups.json`
+
+**`known_skin`** · 1 wording
+
+> Does `description` name one certain person, real or invented, whom many people know by sight? Which skin does that person have?
+
+Options: The parts this animal has: "Its *part*".
+
+**`known_flesh`** · 1 wording
+
+> Does `description` name one certain person, real or invented, whom many people know by sight? How much flesh is on that person's body?
+
+Options: The parts this animal has: "Its *part*".
+
+**`known_height`** · 1 wording
+
+> Does `description` name one certain person, real or invented, whom many people know by sight? How tall is that person?
+
+Options: The parts this animal has: "Its *part*".
+
+**`known_years`** · 1 wording
+
+> Does `description` name one certain person, real or invented, whom many people know by sight? At which age do people picture that person?
+
+Options: The parts this animal has: "Its *part*".
+
+**`known_sex`** · 1 wording
+
+> Does `description` name one certain person, real or invented, whom many people know by sight? Is that person a man or a woman?
+
+Options: The parts this animal has: "Its *part*".
 
 **`outfit`** · 1 wording
 
@@ -525,13 +613,13 @@ Options: "Plain woven cloth" / "Leather" / "Silk, with a soft shine" / "Metal".
 
 > Which colour should the clothes of `creature` have, thinking of what it does and where it lives?
 
-Options: entries of `library/colours.json`
+Options: "Any colour would do: `description` tells of no work, place or custom that has a colour of its own" / entries of `library/colours.json`
 
 **`worn_head` … one each for: head, face, neck, body, hand** · 1 wording
 
-> An artist draws `creature` for a picture book, and an animal that is only itself wears nothing. What `description` names counts first: what would it *do*, so that a child sees at once who it is?
+> What does `creature` *do*? What `description` names counts first. Otherwise, is there something that those like it really use nearly every day for what `description` says they are or do, and that is hardly ever seen on others?
 
-Options: "Nothing: it is only itself, and needs nothing of this kind to be known" / entries of `library/worn.json`
+Options: "Nothing: `description` names nothing of this kind, and those like it have nothing there or something else each time" / "A knight's steel helmet with a red plume, to protect its head in a fight" / "A tall black top hat, to look important at a great occasion" / "A round black bowler hat, to look proper and respectable" / "A soft flat cap with a short peak, to keep off the weather at work" / "A golden crown set with jewels, to show that it rules" / "A striped paper party hat with a tuft on top, to celebrate" / "A tall pointed wizard's hat with a wide brim and little stars, to work magic" / "A gnome's soft pointed felt cap with a rolled rim, its tip hanging down, to keep its ears warm at home" / "A tall white chef's hat with a puffed top, to cook" / "A yellow plastic hard hat, to protect its head at work" / "Big headphones over the head, to listen to music" / "A three-cornered hat with a gold edge, to command at sea" / "A cloth tied tight over the head, to keep hair and sweat out of the eyes" / "A soft flat beret, worn to one side, to look like an artist" / "A headset with a little microphone before the mouth, to talk and listen while the hands work" / "A round glass space helmet on a white collar, to breathe where there is no air" / "A white wig with rows of rolled curls, to look like the law itself".
 
 **`names_head` … one each for: head, face, neck, body, hand** · 1 wording
 
@@ -541,7 +629,7 @@ Options: "Yes: `description` names such a thing, whatever kind it is" / "No: `de
 
 **`beyond`** · 1 wording
 
-> The creature in `description` can get all parts of animals and people, any colour and material, clothes, plants, ice, fire, light, and: knight's helmet, top hat, bowler, flat cap, crown, party hat, wizard's hat, chef's hat, hard hat, headphones, dark glasses, round glasses, monocle, moustache, bow tie, tie, scarf, medal, walking stick, umbrella, lantern, briefcase, eye patch, three-cornered hat, bandana, beret, headset, space helmet, judge's wig, stethoscope, sash, sword, cape, backpack, magnifying glass, bucket, book, alarm clock, phone, cup, letter, balloon, bunch of flowers. Which word of `description` names an object that an artist would have to draw on the creature or in its hands, and that is not among these?
+> The creature in `description` can get all parts of animals and people, any colour and material, clothes, plants, ice, fire, light, and: knight's helmet, top hat, bowler, flat cap, crown, party hat, wizard's hat, pointed cap, chef's hat, hard hat, headphones, dark glasses, round glasses, monocle, moustache, bow tie, tie, scarf, medal, walking stick, wrench, fishing rod, rolled fire hose, umbrella, lantern, briefcase, eye patch, three-cornered hat, bandana, beret, headset, space helmet, judge's wig, stethoscope, sash, sword, cape, backpack, magnifying glass, bucket, book, alarm clock, phone, cup, letter, balloon, bunch of flowers. Which word of `description` names an object that an artist would have to draw on the creature or in its hands, and that is not among these?
 
 Options: "None: everything it should have can be made, or the words only tell what it is, does, feels, likes or where it lives" / ""thing"" / ""two"".
 
@@ -555,13 +643,19 @@ Options: "Yes: the object is on the creature, as in a robe, a lamp in its hand, 
 
 > If `description` gives the creature an object that is not in this list, which thing of the list is most like that object and used for the same, so that people would still see what is meant?
 
-Options: "Nothing in this list is like it" / "Knight's helmet" / "Top hat" / "Bowler" / "Flat cap" / "Crown" / "Party hat" / "Wizard's hat" / "Chef's hat" / "Hard hat" / "Headphones" / "Dark glasses" / "Round glasses" / "Monocle" / "Moustache" / "Bow tie" / "Tie" / "Scarf" / "Medal" / "Walking stick" / "Umbrella" / "Lantern" / "Briefcase" / "Eye patch" / "Three-cornered hat" / "Bandana" / "Beret" / "Headset" / "Space helmet" / "Judge's wig" / "Stethoscope" / "Sash" / "Sword" / "Cape" / "Backpack" / "Magnifying glass" / "Bucket" / "Book" / "Alarm clock" / "Phone" / "Cup" / "Letter" / "Balloon" / "Bunch of flowers".
+Options: "Nothing in this list is like it" / "Knight's helmet" / "Top hat" / "Bowler" / "Flat cap" / "Crown" / "Party hat" / "Wizard's hat" / "Pointed cap" / "Chef's hat" / "Hard hat" / "Headphones" / "Dark glasses" / "Round glasses" / "Monocle" / "Moustache" / "Bow tie" / "Tie" / "Scarf" / "Medal" / "Walking stick" / "Wrench" / "Fishing rod" / "Rolled fire hose" / "Umbrella" / "Lantern" / "Briefcase" / "Eye patch" / "Three-cornered hat" / "Bandana" / "Beret" / "Headset" / "Space helmet" / "Judge's wig" / "Stethoscope" / "Sash" / "Sword" / "Cape" / "Backpack" / "Magnifying glass" / "Bucket" / "Book" / "Alarm clock" / "Phone" / "Cup" / "Letter" / "Balloon" / "Bunch of flowers".
 
 **`in_place`** · 1 wording
 
 > Is there an object in `description` that takes the place of a part of the creature's body? Of which part?
 
 Options: "No: no object stands in place of a part" / "In place of its head or face" / "In place of its tail, or the sting at its end".
+
+**`clue`** · 1 wording
+
+> `description` tells of a trouble, a wish, a job or a habit that nobody can see on the creature's body. A cartoonist who may not write a word adds one single thing to the creature, so that people guess it and smile. Which thing helps most?
+
+Options: "Nothing of this helps: the body and the face say it already" / "Knight's helmet: makes people think of knights, battle, courage" / "Top hat: makes people think of wealth, ceremony, a stage magician" / "Bowler: makes people think of a clerk, old city streets, good manners" / "Flat cap: makes people think of honest work, the countryside, a grandfather" / "Crown: makes people think of kings and queens, power, winning" / "Party hat: makes people think of a birthday, a party, silliness" / "Wizard's hat: makes people think of wizards and witches, spells, old secrets" / "Pointed cap: makes people think of gnomes, winter evenings, a garden" / "Chef's hat: makes people think of a kitchen, food, a baker" / "Hard hat: makes people think of building sites, an engineer, digging" / "Headphones: makes people think of music, a disc jockey, being young" / "Dark glasses: makes people think of coolness, secrets, a bodyguard" / "Round glasses: makes people think of learning, teachers, old age" / "Monocle: makes people think of old money, a judge of things, disapproval" / "Moustache: makes people think of age, dignity, a disguise" / "Bow tie: makes people think of waiters, weddings, cleverness" / "Tie: makes people think of business, a promotion, rules" / "Scarf: makes people think of winter, comfort, a student" / "Medal: makes people think of victory, heroes, pride" / "Walking stick: makes people think of old age, a gentleman, long journeys" / "Wrench: makes people think of a mechanic, a plumber, engines" / "Fishing rod: makes people think of a fisherman, catching fish, bait" / "Rolled fire hose: makes people think of firefighters, water, rescue" / "Umbrella: makes people think of rain, caution, a city" / "Lantern: makes people think of night, a guide, a watchman" / "Briefcase: makes people think of an office, a lawyer, business" / "Eye patch: makes people think of a pirate, old fights, danger" / "Three-cornered hat: makes people think of a pirate captain, old sailing ships, highwaymen" / "Bandana: makes people think of a pirate, hard work, rebels" / "Beret: makes people think of painters, a quiet café, soldiers off duty" / "Headset: makes people think of a pilot, a call centre, a sports commentator" / "Space helmet: makes people think of astronauts, rockets, the moon" / "Judge's wig: makes people think of judges, a courtroom, old customs" / "Stethoscope: makes people think of doctors, nurses, a hospital" / "Sash: makes people think of pirates, a mayor, a dancer" / "Sword: makes people think of knights and pirates, a guard, adventure" / "Cape: makes people think of heroes, royalty, magic and night" / "Backpack: makes people think of a hiker, a schoolchild, an explorer" / "Magnifying glass: makes people think of a detective, clues, a collector" / "Bucket: makes people think of a gardener, cleaning, a farm" / "Book: makes people think of a teacher, a scholar, old stories" / "Alarm clock: makes people think of mornings, being late, waiting" / "Phone: makes people think of messages, being always reachable, today" / "Cup: makes people think of breakfast, a break, tired people" / "Letter: makes people think of post, an apology, bad or good news" / "Balloon: makes people think of a birthday, joy, childhood" / "Bunch of flowers: makes people think of love, a wedding, spring".
 
 **`tint_head` … one each for: head, neck, hand** · 1 wording
 
@@ -623,42 +717,56 @@ Options: "It looks away at once, or cannot see" / "It gets distracted quickly" /
 
 Options: "It would leave it tidier" / "Some hair on the sofa" / "A broken vase" / "The furniture is gone" / "There is no living room any more".
 
-**`body`** · 3 wordings
+**`body`** · 1 wording
 
-> Which of these bodies suits `creature` best?
->
-> *also:* An artist turns `description` into one living body. In which of these would people recognise what it is about?
->
-> *also:* Which of these bodies makes people feel and think what `description` is about?
+> Which body does it have?
 
 Options: entries of `library/bodies.json`
 
-**`job_head` … one each for: head, neck, eyes, mouth, crown, arms, legs, tail, back** · 1 wording
+**`skin`** · 1 wording
 
-> What should the *part* of `creature` be able to do, above all?
+> What is the thing in `description` itself made of, so that people know it at once? Not the animals or people that are in it or that lend it a part.
 
-Options: The jobs (`good_for`) that the shapes of this part can do (the `library/*.json` of the part), and "none at all" where a body can be without it.
+Options: entries of `library/skins.json`
+
+**`colour`** · 1 wording
+
+> Which colour has most of the thing in `description`, or which one do people think of with it?
+
+Options: entries of `library/colours.json`
+
+**`second_colour`** · 1 wording
+
+> Which second colour belongs to the thing in `description`?
+
+Options: entries of `library/colours.json`
+
+**`pattern`** · 1 wording
+
+> Which pattern is on the thing in `description`?
+
+Options: entries of `library/patterns.json`
+
+**`growth`** · 2 wordings
+
+> Is there something on the body of `creature` that a stranger would miss if it were left out? If so, what?
+>
+> *also:* Which of these does the body of `creature` need, so that a stranger does not miss something about it?
+
+Options: entries of `library/growths.json`
 
 
 ## Round 4: Shapes, surface and character
 
 Jev reads: `description`, `creature.it_is_there_to`, `creature.people_should_feel`, `creature.nobody_should_forget`, `creature.people_must_believe`, `creature.how_it_stands`, `creature.how_it_moves`, `creature.how_it_notices_the_world`, `creature.how_big_it_is`, `creature.how_heavily_it_is_built`, `creature.its_body`.
 
-**`shape_head` … one each for: head, neck, eyes, crown, arms, legs, tail, back** · 3 wordings
+**`shape_head` … one each for: head, neck, eyes, crown, legs, tail, back, arms** · 3 wordings
 
 > The *part* of `creature` should above all *job*. Which of these does that best and suits `creature`?
 >
 > *also:* An artist turns `description` into a living body. Which *part* would tell people most about it?
 >
 > *also:* Which *part* would people remember, because it says what `description` is about?
-
-Options: the shapes of this part that can sit on the body (the `library/*.json` of the part), and "none at all" where that is possible.
-
-**`other_head` … one each for: head, neck, eyes, crown, legs, tail, back** · 2 wordings
-
-> Suppose `creature` had this body: "*body*". The *part* of `creature` should above all *job*. Which of these does that best and suits `creature`?
->
-> *also:* Suppose `creature` had this body: "*body*". An artist turns `description` into a living body. Which *part* would tell people most about it?
 
 Options: the shapes of this part that can sit on the body (the `library/*.json` of the part), and "none at all" where that is possible.
 
@@ -730,12 +838,6 @@ Options: entries of `library/dances.json`
 
 Options: entries of `library/habitats.json`
 
-**`dressed`** · 1 wording
-
-> How would an artist draw `creature`, so that people see at once who it is?
-
-Options: "Dressed, the way one expects of somebody in its role" / "Without clothes: only its own skin, fur or shell".
-
 **`expression`** · 1 wording
 
 > Which face does `creature` make, in the situation it is in?
@@ -754,12 +856,6 @@ Options: entries of `library/garments.json`
 
 Options: "Plain woven cloth" / "Leather" / "Silk, with a soft shine" / "Metal".
 
-**`garment`** · 1 wording
-
-> Which colour should the clothes of `creature` have, thinking of what it does and where it lives?
-
-Options: entries of `library/colours.json`
-
 **`hair`** · 1 wording
 
 > If `creature` has a human head, how is its hair, going by what `description` says it is and does?
@@ -777,6 +873,72 @@ Options: "No beard" / entries of `library/hair.json`
 > If `creature` has a human head, which colour is its hair?
 
 Options: "Dark brown" / "Light brown" / "Blond" / "Ginger" / "Auburn" / "Grey" / entries of `library/colours.json`
+
+**`usual_size`** · 1 wording
+
+> Does `description` say how tall the person is, next to others of the same kind?
+
+Options: "No, it does not say" / "Short" / "Tall" / "Many times taller than anybody".
+
+**`flesh`** · 1 wording
+
+> Does `description` say how much flesh is on the person's body?
+
+Options: "No, it does not say" / "Very thin: skin and bones" / "Slim or slender" / "Plump, chubby or stout" / "Fat, heavy, obese" / "Enormously fat".
+
+**`strength`** · 1 wording
+
+> Does `description` say how strong the person's body is?
+
+Options: "No, it does not say" / "Weak or frail, without muscles" / "Athletic or fit" / "Muscular, strong or powerful" / "A bodybuilder or strongman: bulging muscles everywhere".
+
+**`figure`** · 1 wording
+
+> Does `description` say anything else about the build of the person?
+
+Options: "No, it does not say" / "A big belly" / "Broad: wide shoulders and a wide chest" / "Narrow or lanky: a thin frame" / "Wide hips" / "Long legs" / "Short legs" / "Long arms" / "Hunched: a bent back" / "A big head" / "Big hands" / "Big feet".
+
+**`years`** · 1 wording
+
+> In any language, a girl, a boy or a kid is a child. Do the words of `description` say or clearly mean how old the person is?
+
+Options: "No, it does not say" / "A baby, not yet two" / "A small child of about four" / "A child of about nine" / "A teenager" / "A young adult" / "A grown person" / "Middle-aged" / "Old" / "Very old" / "Two ages at once: the words call one person both a baby or a child and old".
+
+**`sex`** · 1 wording
+
+> In many languages the form of a word says it already: una enfermera, une danseuse and eine Lehrerin are women, un enfermero and un danseur are men. Does `description` say whether the person is a man or a woman, a boy or a girl?
+
+Options: "No, it does not say" / "A man or a boy" / entries of the names in `library/groups.json`
+
+**`known_skin`** · 1 wording
+
+> Does `description` name one certain person, real or invented, whom many people know by sight? Which skin does that person have?
+
+Options: The parts this animal has: "Its *part*".
+
+**`known_flesh`** · 1 wording
+
+> Does `description` name one certain person, real or invented, whom many people know by sight? How much flesh is on that person's body?
+
+Options: The parts this animal has: "Its *part*".
+
+**`known_height`** · 1 wording
+
+> Does `description` name one certain person, real or invented, whom many people know by sight? How tall is that person?
+
+Options: The parts this animal has: "Its *part*".
+
+**`known_years`** · 1 wording
+
+> Does `description` name one certain person, real or invented, whom many people know by sight? At which age do people picture that person?
+
+Options: The parts this animal has: "Its *part*".
+
+**`known_sex`** · 1 wording
+
+> Does `description` name one certain person, real or invented, whom many people know by sight? Is that person a man or a woman?
+
+Options: The parts this animal has: "Its *part*".
 
 **`name`** · 1 wording
 
@@ -814,6 +976,20 @@ Options: "It looks away at once, or cannot see" / "It gets distracted quickly" /
 
 Options: "It would leave it tidier" / "Some hair on the sofa" / "A broken vase" / "The furniture is gone" / "There is no living room any more".
 
+**`other_head` … one each for: head, neck, eyes, crown, legs, tail, back** · 2 wordings
+
+> Suppose `creature` had this body: "*body*". The *part* of `creature` should above all *job*. Which of these does that best and suits `creature`?
+>
+> *also:* Suppose `creature` had this body: "*body*". An artist turns `description` into a living body. Which *part* would tell people most about it?
+
+Options: the shapes of this part that can sit on the body (the `library/*.json` of the part), and "none at all" where that is possible.
+
+**`garment`** · 1 wording
+
+> Which colour should the clothes of `creature` have, thinking of what it does and where it lives?
+
+Options: entries of `library/colours.json`
+
 
 ## Round 5: Three complete designs
 
@@ -829,6 +1005,60 @@ Jev reads: `description`, `creature.it_is_there_to`, `creature.people_should_fee
 
 Options: The up to three complete designs, each told in words from the library.
 
+**`habitat_fits`** · 1 wording
+
+> Does `creature` really belong in this place: "*where it is at home*"?
+
+Options: "Yes" / "No, it belongs somewhere else".
+
+**`worn_head` … one each for: head, face, neck, body, hand** · 1 wording
+
+> What does `creature` *do*? What `description` names counts first. Otherwise, is there something that those like it really use nearly every day for what `description` says they are or do, and that is hardly ever seen on others?
+
+Options: "Nothing: `description` names nothing of this kind, and those like it have nothing there or something else each time" / "A knight's steel helmet with a red plume, to protect its head in a fight" / "A tall black top hat, to look important at a great occasion" / "A round black bowler hat, to look proper and respectable" / "A soft flat cap with a short peak, to keep off the weather at work" / "A golden crown set with jewels, to show that it rules" / "A striped paper party hat with a tuft on top, to celebrate" / "A tall pointed wizard's hat with a wide brim and little stars, to work magic" / "A gnome's soft pointed felt cap with a rolled rim, its tip hanging down, to keep its ears warm at home" / "A tall white chef's hat with a puffed top, to cook" / "A yellow plastic hard hat, to protect its head at work" / "Big headphones over the head, to listen to music" / "A three-cornered hat with a gold edge, to command at sea" / "A cloth tied tight over the head, to keep hair and sweat out of the eyes" / "A soft flat beret, worn to one side, to look like an artist" / "A headset with a little microphone before the mouth, to talk and listen while the hands work" / "A round glass space helmet on a white collar, to breathe where there is no air" / "A white wig with rows of rolled curls, to look like the law itself".
+
+**`names_head` … one each for: head, face, neck, body, hand** · 1 wording
+
+> Does `description` itself say that the creature has something to *do*?
+
+Options: "Yes: `description` names such a thing, whatever kind it is" / "No: `description` names nothing of the kind".
+
+**`beyond`** · 1 wording
+
+> The creature in `description` can get all parts of animals and people, any colour and material, clothes, plants, ice, fire, light, and: knight's helmet, top hat, bowler, flat cap, crown, party hat, wizard's hat, pointed cap, chef's hat, hard hat, headphones, dark glasses, round glasses, monocle, moustache, bow tie, tie, scarf, medal, walking stick, wrench, fishing rod, rolled fire hose, umbrella, lantern, briefcase, eye patch, three-cornered hat, bandana, beret, headset, space helmet, judge's wig, stethoscope, sash, sword, cape, backpack, magnifying glass, bucket, book, alarm clock, phone, cup, letter, balloon, bunch of flowers. Which word of `description` names an object that an artist would have to draw on the creature or in its hands, and that is not among these?
+
+Options: "None: everything it should have can be made, or the words only tell what it is, does, feels, likes or where it lives" / ""thing"" / ""two"".
+
+**`on_it`** · 1 wording
+
+> Does `description` itself say that an object is on the creature: that it wears it, holds it, carries it, plays or uses it, rides on it, or has it in place of a part of its body?
+
+Options: "Yes: the object is on the creature, as in a robe, a lamp in its hand, or keys for teeth" / "No: `description` names no object, or only one that it wants, waits for, makes, takes, guards, sees, uses at its work, or is".
+
+**`closest`** · 1 wording
+
+> If `description` gives the creature an object that is not in this list, which thing of the list is most like that object and used for the same, so that people would still see what is meant?
+
+Options: "Nothing in this list is like it" / "Knight's helmet" / "Top hat" / "Bowler" / "Flat cap" / "Crown" / "Party hat" / "Wizard's hat" / "Pointed cap" / "Chef's hat" / "Hard hat" / "Headphones" / "Dark glasses" / "Round glasses" / "Monocle" / "Moustache" / "Bow tie" / "Tie" / "Scarf" / "Medal" / "Walking stick" / "Wrench" / "Fishing rod" / "Rolled fire hose" / "Umbrella" / "Lantern" / "Briefcase" / "Eye patch" / "Three-cornered hat" / "Bandana" / "Beret" / "Headset" / "Space helmet" / "Judge's wig" / "Stethoscope" / "Sash" / "Sword" / "Cape" / "Backpack" / "Magnifying glass" / "Bucket" / "Book" / "Alarm clock" / "Phone" / "Cup" / "Letter" / "Balloon" / "Bunch of flowers".
+
+**`in_place`** · 1 wording
+
+> Is there an object in `description` that takes the place of a part of the creature's body? Of which part?
+
+Options: "No: no object stands in place of a part" / "In place of its head or face" / "In place of its snout, mouth or nose" / "In place of its beak" / "In place of its trunk, the long nose of an elephant" / "In place of its tusks" / "In place of its eyes" / "In place of its ears" / "In place of its horns, antlers or feelers" / "In place of its mane or the hair on its head" / "In place of its neck or throat" / "In place of its body, from chest to hips" / "In place of its belly" / "In place of its arms, hands or tentacles, or the claws and pincers it grips with" / "In place of its legs" / "In place of its feet, paws, hooves or a bird's talons: what it stands on" / "In place of its tail, or the sting at its end" / "In place of its wings" / "In place of its shell, hump or quills on its back" / "In place of its fins, flippers or a sail on its back" / "In place of its spikes, spines or plates along its back" / "In place of its fur, feathers or skin all over, or its colour or material as a whole" / "In place of its clothes".
+
+**`clue`** · 1 wording
+
+> `description` tells of a trouble, a wish, a job or a habit that nobody can see on the creature's body. A cartoonist who may not write a word adds one single thing to the creature, so that people guess it and smile. Which thing helps most?
+
+Options: "Nothing of this helps: the body and the face say it already" / "Knight's helmet: makes people think of knights, battle, courage" / "Top hat: makes people think of wealth, ceremony, a stage magician" / "Bowler: makes people think of a clerk, old city streets, good manners" / "Flat cap: makes people think of honest work, the countryside, a grandfather" / "Crown: makes people think of kings and queens, power, winning" / "Party hat: makes people think of a birthday, a party, silliness" / "Wizard's hat: makes people think of wizards and witches, spells, old secrets" / "Pointed cap: makes people think of gnomes, winter evenings, a garden" / "Chef's hat: makes people think of a kitchen, food, a baker" / "Hard hat: makes people think of building sites, an engineer, digging" / "Headphones: makes people think of music, a disc jockey, being young" / "Dark glasses: makes people think of coolness, secrets, a bodyguard" / "Round glasses: makes people think of learning, teachers, old age" / "Monocle: makes people think of old money, a judge of things, disapproval" / "Moustache: makes people think of age, dignity, a disguise" / "Bow tie: makes people think of waiters, weddings, cleverness" / "Tie: makes people think of business, a promotion, rules" / "Scarf: makes people think of winter, comfort, a student" / "Medal: makes people think of victory, heroes, pride" / "Walking stick: makes people think of old age, a gentleman, long journeys" / "Wrench: makes people think of a mechanic, a plumber, engines" / "Fishing rod: makes people think of a fisherman, catching fish, bait" / "Rolled fire hose: makes people think of firefighters, water, rescue" / "Umbrella: makes people think of rain, caution, a city" / "Lantern: makes people think of night, a guide, a watchman" / "Briefcase: makes people think of an office, a lawyer, business" / "Eye patch: makes people think of a pirate, old fights, danger" / "Three-cornered hat: makes people think of a pirate captain, old sailing ships, highwaymen" / "Bandana: makes people think of a pirate, hard work, rebels" / "Beret: makes people think of painters, a quiet café, soldiers off duty" / "Headset: makes people think of a pilot, a call centre, a sports commentator" / "Space helmet: makes people think of astronauts, rockets, the moon" / "Judge's wig: makes people think of judges, a courtroom, old customs" / "Stethoscope: makes people think of doctors, nurses, a hospital" / "Sash: makes people think of pirates, a mayor, a dancer" / "Sword: makes people think of knights and pirates, a guard, adventure" / "Cape: makes people think of heroes, royalty, magic and night" / "Backpack: makes people think of a hiker, a schoolchild, an explorer" / "Magnifying glass: makes people think of a detective, clues, a collector" / "Bucket: makes people think of a gardener, cleaning, a farm" / "Book: makes people think of a teacher, a scholar, old stories" / "Alarm clock: makes people think of mornings, being late, waiting" / "Phone: makes people think of messages, being always reachable, today" / "Cup: makes people think of breakfast, a break, tired people" / "Letter: makes people think of post, an apology, bad or good news" / "Balloon: makes people think of a birthday, joy, childhood" / "Bunch of flowers: makes people think of love, a wedding, spring".
+
+**`tint_head` … one each for: head, neck, hand** · 1 wording
+
+> If `creature` had a *thing*, which colour would it be?
+
+Options: "The usual colour of such a thing" / entries of `library/colours.json`
+
 **`surprise`** · 2 wordings
 
 > Which of these creatures is the most surprising one and still right for `description`?
@@ -843,64 +1073,10 @@ Options: The up to three complete designs, each told in words from the library.
 
 Options: "No: everything goes together" / "Yes, *part*: *what it is*", one for each part of that design.
 
-**`habitat_fits`** · 1 wording
-
-> Does `creature` really belong in this place: "*where it is at home*"?
-
-Options: "Yes" / "No, it belongs somewhere else".
-
-**`worn_head` … one each for: head, face, neck, body, hand** · 1 wording
-
-> An artist draws `creature` for a picture book, and an animal that is only itself wears nothing. What `description` names counts first: what would it *do*, so that a child sees at once who it is?
-
-Options: "Nothing: it is only itself, and needs nothing of this kind to be known" / entries of `library/worn.json`
-
-**`names_head` … one each for: head, face, neck, body, hand** · 1 wording
-
-> Does `description` itself say that the creature has something to *do*?
-
-Options: "Yes: `description` names such a thing, whatever kind it is" / "No: `description` names nothing of the kind".
-
-**`beyond`** · 1 wording
-
-> The creature in `description` can get all parts of animals and people, any colour and material, clothes, plants, ice, fire, light, and: knight's helmet, top hat, bowler, flat cap, crown, party hat, wizard's hat, chef's hat, hard hat, headphones, dark glasses, round glasses, monocle, moustache, bow tie, tie, scarf, medal, walking stick, umbrella, lantern, briefcase, eye patch, three-cornered hat, bandana, beret, headset, space helmet, judge's wig, stethoscope, sash, sword, cape, backpack, magnifying glass, bucket, book, alarm clock, phone, cup, letter, balloon, bunch of flowers. Which word of `description` names an object that an artist would have to draw on the creature or in its hands, and that is not among these?
-
-Options: "None: everything it should have can be made, or the words only tell what it is, does, feels, likes or where it lives" / ""thing"" / ""two"".
-
-**`on_it`** · 1 wording
-
-> Does `description` itself say that an object is on the creature: that it wears it, holds it, carries it, plays or uses it, rides on it, or has it in place of a part of its body?
-
-Options: "Yes: the object is on the creature, as in a robe, a lamp in its hand, or keys for teeth" / "No: `description` names no object, or only one that it wants, waits for, makes, takes, guards, sees, uses at its work, or is".
-
-**`closest`** · 1 wording
-
-> If `description` gives the creature an object that is not in this list, which thing of the list is most like that object and used for the same, so that people would still see what is meant?
-
-Options: "Nothing in this list is like it" / "Knight's helmet" / "Top hat" / "Bowler" / "Flat cap" / "Crown" / "Party hat" / "Wizard's hat" / "Chef's hat" / "Hard hat" / "Headphones" / "Dark glasses" / "Round glasses" / "Monocle" / "Moustache" / "Bow tie" / "Tie" / "Scarf" / "Medal" / "Walking stick" / "Umbrella" / "Lantern" / "Briefcase" / "Eye patch" / "Three-cornered hat" / "Bandana" / "Beret" / "Headset" / "Space helmet" / "Judge's wig" / "Stethoscope" / "Sash" / "Sword" / "Cape" / "Backpack" / "Magnifying glass" / "Bucket" / "Book" / "Alarm clock" / "Phone" / "Cup" / "Letter" / "Balloon" / "Bunch of flowers".
-
-**`clue`** · 1 wording
-
-> `description` tells of a trouble, a wish, a job or a habit that nobody can see on the creature's body. A cartoonist who may not write a word adds one single thing to the creature, so that people guess it and smile. Which thing helps most?
-
-Options: "Nothing of this helps: the body and the face say it already" / "Knight's helmet" / "Top hat" / "Bowler" / "Flat cap" / "Crown" / "Party hat" / "Wizard's hat" / "Chef's hat" / "Hard hat" / "Headphones" / "Dark glasses" / "Round glasses" / "Monocle" / "Moustache" / "Bow tie" / "Tie" / "Scarf" / "Medal" / "Walking stick" / "Umbrella" / "Lantern" / "Briefcase" / "Eye patch" / "Three-cornered hat" / "Bandana" / "Beret" / "Headset" / "Space helmet" / "Judge's wig" / "Stethoscope" / "Sash" / "Sword" / "Cape" / "Backpack" / "Magnifying glass" / "Bucket" / "Book" / "Alarm clock" / "Phone" / "Cup" / "Letter" / "Balloon" / "Bunch of flowers".
-
-**`tint_head` … one each for: head, neck, hand** · 1 wording
-
-> If `creature` had a *thing*, which colour would it be?
-
-Options: "The usual colour of such a thing" / entries of `library/colours.json`
-
-**`in_place`** · 1 wording
-
-> Is there an object in `description` that takes the place of a part of the creature's body? Of which part?
-
-Options: "No: no object stands in place of a part" / "In place of its head or face" / "In place of its snout, mouth or nose" / "In place of its beak" / "In place of its trunk, the long nose of an elephant" / "In place of its tusks" / "In place of its eyes" / "In place of its ears" / "In place of its horns or antlers" / "In place of its mane or the hair on its head" / "In place of its neck or throat" / "In place of its body, from chest to hips" / "In place of its belly" / "In place of its arms, hands or tentacles, or the claws and pincers it grips with" / "In place of its legs" / "In place of its feet, paws, hooves or a bird's talons: what it stands on" / "In place of its tail, or the sting at its end" / "In place of its wings" / "In place of its shell, hump or quills on its back" / "In place of its fins, flippers or a sail on its back" / "In place of its spikes, spines or plates along its back" / "In place of its fur, feathers or skin all over, or its colour or material as a whole" / "In place of its clothes".
-
 
 ## Round 6: Does it hold together?
 
-Jev reads: `description`, `creature.it_is_there_to`, `creature.people_should_feel`, `creature.nobody_should_forget`, `creature.people_must_believe`, `creature.how_it_stands`, `creature.how_it_moves`, `creature.how_it_notices_the_world`, `creature.how_big_it_is`, `creature.how_heavily_it_is_built`, `creature.its_size`, `creature.its_age`, `creature.its_temper`, `creature.where_it_lives`, `creature.what_it_looks_like`.
+Jev reads: `description`, `creature.it_is_there_to`, `creature.people_should_feel`, `creature.nobody_should_forget`, `creature.people_must_believe`, `creature.how_it_stands`, `creature.how_big_it_is`, `creature.how_heavily_it_is_built`, `creature.its_size`, `creature.its_age`, `creature.its_temper`, `creature.where_it_lives`, `creature.what_it_looks_like`.
 
 **`again_shape_head`** · 1 wording
 
@@ -911,7 +1087,7 @@ Options: The options that this part was chosen from in round 4.
 
 ## An edit
 
-Jev reads: `request`, `creature_now`, `what_it_was_made_for`, `what_it_should_become`, `tapped_part`. `what_it_was_made_for`, `what_it_should_become` and `tapped_part` are there only when they are known.
+Jev reads: `request`, `creature_now`, `what_it_should_become`, `tapped_part`. `what_it_was_made_for`, `what_it_should_become` and `tapped_part` are there only when they are known.
 
 ### What your words touch
 
@@ -951,13 +1127,19 @@ Options: "No: `request` is about a part, a colour, a material, a size, a feeling
 
 > Which animal or person does `request` name first? When it is not in the list, which one has the body most like it?
 
-Options: "`request` names no animal or person" / entries of the measured animals (`backend/species.json`) and the names in `library/groups.json`
+Options: "`request` names no animal or person" / "A dwarf" / "A gnome" / "An elf" / "A giant" / "An ogre" / "A troll" / "A goblin" / "A fairy" / "A ghost or a spirit" / entries of the measured animals (`backend/species.json`) and the names in `library/groups.json`
 
 **`second`** · 1 wording
 
 > Which animal or person does `request` name second? When it is not in the list, which one has the body most like it?
 
-Options: "`request` names no second animal or person" / entries of the measured animals (`backend/species.json`) and the names in `library/groups.json`
+Options: "`request` names no second animal or person" / "A dwarf" / "A gnome" / "An elf" / "A giant" / "An ogre" / "A troll" / "A goblin" / "A fairy" / "A ghost or a spirit" / entries of the measured animals (`backend/species.json`) and the names in `library/groups.json`
+
+**`remake`** · 1 wording
+
+> What does `request` do with the body of the creature as a whole?
+
+Options: "Nothing like that: it is about a part such as its head, face, hands, legs or tail, about a colour, a covering, a size, a weight, a feeling, clothes or a place, or it names an animal, a person or a thing for all of it to become" / "It gives the whole creature another outline, named as a shape: round, square, flat, long, pointed, a star, a heart or the like" / "It gives it the body of an animal or a person that `request` names, and not a single part of one: "a horse's body"" / "It wants all of it to be different, new or something else, and leaves open what it should be".
 
 **`scale`** · 1 wording
 
@@ -969,7 +1151,7 @@ Options: "`request` says nothing about the size of the whole creature" / "A litt
 
 > How fat, thin or strong should the creature be after `request`?
 
-Options: "`request` says nothing about its weight or build" / "Thinner, leaner or bonier" / "Very thin" / "Heavier, fatter, stronger or more muscular" / "Very fat or very strong".
+Options: "`request` says nothing about its weight or build" / "Thinner, leaner or bonier" / "Very thin" / "Heavier, fatter or rounder" / "Very fat" / "Stronger or more muscular".
 
 **`age`** · 1 wording
 
@@ -995,6 +1177,12 @@ Options: "`request` names no place, climate or season" / entries of `library/hab
 
 Options: "`request` says nothing about scars, wounds or water" / "Scarred or wounded" / "Wet or soaked" / "Dry again".
 
+**`flies`** · 1 wording
+
+> Should the creature be up in the air after `request`?
+
+Options: "`request` says nothing about flying, hovering, taking off or landing" / "Yes: it should fly, hover, take off or be in the sky" / "No: it should land, come down or stop flying".
+
 **`wearing`** · 1 wording
 
 > After `request`, should what the creature wears on its head, face or neck, or holds in its hand, be another than now: a hat, a helmet, a crown, glasses, a moustache, a tie, a scarf, a medal, headphones, an umbrella, a bag? What it wears and holds now is in `creature_now`.
@@ -1005,7 +1193,7 @@ Options: "`request` does not speak of such a thing" / "Yes: `request` gives it s
 
 > What should the creature wear on its body after `request`?
 
-Options: "`request` does not speak of clothes; hats, glasses and things in the hand do not count" / "Clothes, such as a shirt, a jacket, a dress, a robe or a cape" / "No clothes: `request` takes them off".
+Options: "`request` does not speak of clothes; hats, glasses, socks, shoes and things in the hand do not count" / "Clothes, such as a shirt, a jacket, a dress, a robe or a cape" / "No clothes: `request` takes them off".
 
 **`hair`** · 1 wording
 
@@ -1101,7 +1289,7 @@ Options: "Yes, or `request` names no second one" / "No: it is another kind of an
 
 > Does `request` leave open what should change? It does when it names a feeling, a character or a judgment (such as scarier, cuter, more royal or better), or only tells what has happened to the creature, where it goes, or what it has learned or found out, without saying what exactly should look different.
 
-Options: "Yes: a feeling, a character, a judgment or an event, and what should change is left open" / "No: everything it asks for is a part, a number, a size, a colour, a material, an animal, an age, clothes or a place".
+Options: "Yes: a feeling, a character, a judgment or an event, and what should change is left open" / "No: everything it asks for is a part, a number, a size, a colour, a material, an animal, an age, clothes, a place, or that it should fly or land".
 
 **`fresh`** · 1 wording
 
@@ -1130,7 +1318,7 @@ Options: "`request` says nothing about how big this part should be" / "A little 
 
 > Whose *part* should the creature have after `request`?
 
-Options: "`request` does not say whose, or keeps its own" / "That of the first animal or person `request` names" / "That of the second animal or person `request` names" / "That of a third animal or person `request` names".
+Options: "`request` names no animal or person for it, or keeps its own" / "That of the first animal or person `request` names, also when only the kind is named, as in "cat ears" or "a human face"" / "That of the second animal or person `request` names" / "That of a third animal or person `request` names".
 
 **`colour_head` … one each for: head, muzzle, beak, eyes, ears, neck, mane, body, belly, back, legs, feet, arms, tail, wings, horns, trunk, tusks, shell, fin, coat** · 1 wording
 
@@ -1160,7 +1348,7 @@ Options: "`request` names no colour for stripes or spots" / entries of `library/
 
 > Which colour should the creature's clothes have after `request`?
 
-Options: "`request` names no colour for clothes" / entries of `library/colours.json`
+Options: "`request` names no colour for clothes, or only one for socks or shoes" / entries of `library/colours.json`
 
 **`wears_kind`** · 1 wording
 
@@ -1339,7 +1527,7 @@ Asked only when a part comes from a third animal.
 
 > Which animal or person should the creature's *part* come from after `request`? When it is not in the list, which one has the body most like it?
 
-Options: entries of the measured animals (`backend/species.json`) and the names in `library/groups.json`
+Options: "A dwarf" / "A gnome" / "An elf" / "A giant" / "An ogre" / "A troll" / "A goblin" / "A fairy" / "A ghost or a spirit" / entries of the measured animals (`backend/species.json`) and the names in `library/groups.json`
 
 
 ### What people would see

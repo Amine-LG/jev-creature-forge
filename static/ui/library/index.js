@@ -41,6 +41,11 @@ export function record(c) {
   done.then(tell, e => console.error(e)); if (c.picture) done.then(quiet).then(() => thumb(c.picture)).then(t => { if (!t) return; if (here?.version === v.id) here.base.thumb = t; return store.thumb(id, v.id, t); }).then(tell).catch(e => console.warn('No small picture', e));
   return { id, version: v.id };
 }
+// Jev was asked and nothing changed: what that cost belongs to the version that stands there.
+export function spent(facts) {
+  if (!here) return; here.base = { ...here.base, facts }; const { version, ready } = here; if (ready || !version) return;
+  store.act(async t => { const b = await t.get('bodies', version); if (b) await t.put('bodies', { ...b, facts: safeFacts(facts) }); }).catch(e => console.warn('The cost was not kept', e));
+}
 export function at(c) {
   if (!c) { here = null; tell(); return; }
   if (c.ready && here?.origin?.id === c.id) c = { id: here.id, version: here.origin.version };      // Undo back to the ready-made one: that is the first version of yours

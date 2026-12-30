@@ -67,3 +67,25 @@ test('a coat, a gown and a robe hang from the hips and the legs stay under them'
     }
   }
 });
+
+test('a belt lies on a body of its own measures, and keeps its place on a creature saved before', async () => {
+  const b = await assemble(person, load, .2), belt = plan => { const e = extras(b, { plan, parts: {}, clothes: { kind: 'gown', color: [.2, .1, .1], material: 'cloth', asked: true } }).find(e => e.name === 'clothes_belt'); let far = 0; for (let i = 0; i < e.pos.length; i += 3) far += Math.hypot(e.pos[i], e.pos[i + 2]); return far / e.pos.length * 3; };
+  // Saved: as far out as the widest place a hand above or below it. New: as far as the body is at that height, so never further out.
+  assert.ok(belt({ ...person, figure: { axes: {} } }) < belt(person));
+});
+
+// A person's shoulders, as they are measured, may rise beside the neck above its root. The shirt had a hole there on every broad body.
+test('a shirt covers the shoulders up to the neck on a fat, a broad and a slender body', async () => {
+  const of = p => `${p}_folk_human`, base = { ...person, trunk: { part: of('bust') }, limbs: [{ part: of('hind'), at: 0, role: 'leg' }], heads: [{ part: of('head'), size: 1, axes: {} }] };
+  for (const [name, axes] of Object.entries({ slender: { thin: .8 }, fat: { sex: -1, fat: 1.45, fat_sex: -1.45, throat: .5, belly: .7, shoulders: .3 }, broad: { sex: -1, fat: .6, muscle: 1.1, shoulders: 1, throat: 1.6, deep: .9 } })) {
+    const plan = { ...base, figure: { axes } }, b = await assemble(plan, load, .3), more = extras(b, { plan, parts: {}, clothes: { kind: 'tee', color: [.2, .1, .1], material: 'cloth', asked: true } }), shirt = more.find(e => e.name === 'clothes_top');
+    const neck = b.bones.find(q => q.name === 'neck1').head, wide = Math.max(...Array.from({ length: shirt.pos.length / 3 }, (_, i) => Math.abs(shirt.pos[i * 3]))), rims = more.filter(e => e.name === 'clothes_top_hem'), collar = rims.filter(e => { let y = 0, x = 0; for (let i = 0; i < e.pos.length; i += 3) { y += e.pos[i + 1]; x += e.pos[i]; } return Math.abs(x / e.pos.length * 3) < .1 * wide && y / e.pos.length * 3 > neck[1] - .1 * b.height; });
+    assert.equal(collar.length, 1, `${name}: one opening for the neck, ${collar.length} found`); let far = 0; for (let i = 0; i < collar[0].pos.length; i += 3) far = Math.max(far, Math.abs(collar[0].pos[i]));
+    assert.ok(far < .5 * wide, `${name}: the collar reaches ${(far / wide).toFixed(2)} of the way to the end of the sleeve`);
+  }
+});
+
+test('the short strands at the edge of the hair are a few hundred, on every head', async () => {
+  const of = p => `${p}_folk_human`, plan = { ...person, trunk: { part: of('bust') }, limbs: [{ part: of('hind'), at: 0, role: 'leg' }], heads: [{ part: of('head'), size: 1, axes: {} }], figure: { axes: {} } }, b = await assemble(plan, load, .3);
+  for (const style of ['short', 'long_hair', 'side_parting']) { const hair = extras(b, { plan, parts: {}, coat: {}, hair: { style, color: [.1, .05, .03] } }).find(e => /hair/.test(e.name)); assert.ok(hair.pos.length / 3 < 9000, `${style}: ${hair.pos.length / 3} corners`); }
+});

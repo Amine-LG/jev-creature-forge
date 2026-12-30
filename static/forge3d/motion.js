@@ -3,8 +3,9 @@
 // no step. Feet stay where they were put down until they are lifted. World axes: +Y up, +Z forward, +X the animal's left.
 import { hang, swung } from './drape.js';
 import { cue, perform, reprise } from './dance.js';
-import { feel, films, hover, hoverOf, springs } from './flight.js';
+import { feel, films, fliesOf, fly, hover, hoverOf, ripple, springs, strokes } from './flight.js';
 import { ribs } from './swim.js';
+import { above, beneath } from './floor.js';
 import { arms, carried, first, follow, glide, paceOf, reaching, rolled, soles, step, wayOf } from './gait.js';
 export const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); }, mixed = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2;
 const wave = (t, a, b) => Math.sin(t * a) * .6 + Math.sin(t * b + 1.7) * .4;                       // never repeats visibly
@@ -18,6 +19,7 @@ export const about = (n, a) => { const s = Math.sin(a / 2); return [n[0] * s, n[
 export const euler = (x, y, z) => { const a = Math.cos(x / 2), b = Math.cos(y / 2), c = Math.cos(z / 2), d = Math.sin(x / 2), e = Math.sin(y / 2), f = Math.sin(z / 2); return [d * b * c + a * e * f, a * e * c - d * b * f, a * b * f - d * e * c, a * b * c + d * e * f]; };     // Y, then X, then Z
 export const swing = (a, b) => { const w = 1 + dot(a, b); if (w < 1e-6) return [1, 0, 0, 0]; const c = cross(a, b), l = 1 / Math.sqrt(c[0] ** 2 + c[1] ** 2 + c[2] ** 2 + w * w); return [c[0] * l, c[1] * l, c[2] * l, w * l]; };
 const part = (q, k) => { const w = q[3] < 0 ? -1 : 1, x = [q[0] * k * w, q[1] * k * w, q[2] * k * w, 1 - k + q[3] * k * w], l = Math.sqrt(x[0] ** 2 + x[1] ** 2 + x[2] ** 2 + x[3] ** 2); return x.map(v => v / l); };
+const between = (a, b, k) => { if (k <= 0) return a; if (k >= 1) return b; const s = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -k : k, x = a.map((v, i) => v * (1 - k) + b[i] * s), l = Math.hypot(...x) || 1; return x.map(v => v / l); };
 export const turned = (q, v) => { const [x, y, z, w] = q, a = 2 * (y * v[2] - z * v[1]), b = 2 * (z * v[0] - x * v[2]), c = 2 * (x * v[1] - y * v[0]); return [v[0] + w * a + y * c - z * b, v[1] + w * b + z * a - x * c, v[2] + w * c + x * b - y * a]; };
 
 // --- joints for parts that move by themselves ------------------------------------------------------------------------
@@ -65,8 +67,8 @@ export class Motion {
     this.steady = steady; this.model = model; this.m = mannerOf(manner); const B = this.bones = model.bones, n = this.n = B.length, rig = model.rig || {}; this.U = model.unit || 1; this.H = B.map(b => [...b.head]); this.parent = B.map((b, i) => b.parent !== i && b.parent < n ? b.parent : -1); this.name = Object.fromEntries(B.map((b, i) => [b.name, i]).reverse());
     this.L = B.map(() => [0, 0, 0, 1]); this.R = B.map(() => [0, 0, 0, 1]); this.P = B.map((_, i) => this.H[i]); this.M = new Float32Array(n * 12); this.swell = new Float32Array(n);
     const deep = i => { let d = 0; for (let p = this.parent[i]; p >= 0 && d < 200; p = this.parent[p]) d++; return d; }; this.order = B.map((_, i) => [deep(i), i]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
-    this.all = rig.legs || legsByName(B); this.arms = (rig.arms || []).filter(a => !a.soft); this.held = model.extras; this.fins = (rig.arms || []).filter(a => a.soft); this.drapes = (rig.drapes || []).map(D => ({ ...D, legs: D.legs.map(l => ({ ...l, rest: l.bones.map(i => this.H[i]) })) })); this.soft = this.all.filter(l => l.soft); this.feathers = model.phenotype?.cover === 'feathers'; const tail = B.map((b, i) => /^tail/.test(b.name) ? i : -1).filter(i => i >= 0); this.chains = rig.chains || (tail.length ? [{ kind: 'tail', bones: tail }] : []); this.upper = rig.upper || null; this.wings = rig.wings || []; this.sting = rig.sting || null; this.feelers = [...(rig.feelers || []), ...(rig.chains || []).filter(c => c.kind === 'feeler' && /antenna|lure/.test(c.of)).map(c => ({ side: Math.sign(this.H[c.bones.at(-1)][0]) || 1, bones: c.bones }))]; this.veils = rig.veils || []; this.bell = rig.bell || null; this.give = rig.give ?? .30; this.girth = null; this.heading = 0;
-    const named = r => B.map((b, i) => r.test(b.name) ? i : -1).filter(i => i >= 0); this.heads = named(/^head/); this.ears = named(/^ear/); this.spine = ['spine1', 'spine2', 'chest'].map(k => this.name[k]).filter(i => i !== undefined); this.necks = ['neck1', 'neck2'].map(k => this.name[k]).filter(i => i !== undefined); this.limb = new Set(); this.setLegs(); this.paddles = []; if (model.phenotype?.plan?.swims) { this.paddles = this.all.filter(l => !l.soft); this.all = this.all.filter(l => l.soft); this.setLegs(); this.limb.clear(); } soles(this, model); this.pace = this.legs.length ? paceOf(this, model) : null; this.ground = model.ground ??= groundOf(this, model); this.carry = []; this.hover = this.pace ? hoverOf(this, model) : null; this.springy = !!this.pace && !this.hover && springs(this); this.aloft = 0;
+    this.all = rig.legs || legsByName(B); this.arms = (rig.arms || []).filter(a => !a.soft); this.held = model.extras; this.crouched = !!model.phenotype?.plan?.limbs?.some(l => /_rabbit$/.test(l.part)); this.fins = (rig.arms || []).filter(a => a.soft); this.drapes = (rig.drapes || []).map(D => ({ ...D, legs: D.legs.map(l => ({ ...l, rest: l.bones.map(i => this.H[i]) })) })); this.soft = this.all.filter(l => l.soft); this.feathers = model.phenotype?.cover === 'feathers'; const tail = B.map((b, i) => /^tail/.test(b.name) ? i : -1).filter(i => i >= 0); this.chains = rig.chains || (tail.length ? [{ kind: 'tail', bones: tail }] : []); this.upper = rig.upper || null; this.wings = rig.wings || []; this.sting = rig.sting || null; this.rays = [0, 1, 2, 3, 4].map(n => B.map((b, i) => b.name.startsWith(`ray#${n}.`) ? i : -1).filter(i => i >= 0)).filter(r => r.length > 1); this.feelers = [...(rig.feelers || []), ...(rig.chains || []).filter(c => c.kind === 'feeler' && /antenna|lure/.test(c.of)).map(c => ({ side: Math.sign(this.H[c.bones.at(-1)][0]) || 1, bones: c.bones }))]; this.veils = rig.veils || []; this.bell = rig.bell || null; this.give = rig.give ?? .30; this.girth = null; this.heading = 0;
+    const named = r => B.map((b, i) => r.test(b.name) ? i : -1).filter(i => i >= 0); this.heads = named(/^head/); this.ears = named(/^ear/); this.spine = ['spine1', 'spine2', 'chest'].map(k => this.name[k]).filter(i => i !== undefined); this.necks = ['neck1', 'neck2'].map(k => this.name[k]).filter(i => i !== undefined); this.limb = new Set(); this.setLegs(); this.paddles = []; if (model.phenotype?.plan?.swims) { this.paddles = this.all.filter(l => !l.soft); this.all = this.all.filter(l => l.soft); this.setLegs(); this.limb.clear(); } soles(this, model); this.pace = this.legs.length ? paceOf(this, model) : null; this.ground = model.ground ??= groundOf(this, model); this.carry = []; this.hover = this.pace ? hoverOf(this, model) : null; if (model.phenotype?.flies) { this.film ||= model.phenotype.parts?.wings?.kind === 'insect' ? 'clear' : null; this.flies = fliesOf(this, model); } if (this.flies) this.hover = null; this.soar = +!!this.flies; this.sail = this.flaps = 0; this.springy = !!this.pace && !this.hover && springs(this); this.aloft = 0;
     this.span = sub(this.H[this.name.chest ?? 0], this.H[0]); this.span = len(...this.span) > .05 * this.U ? unit(this.span) : [0, 0, 1]; this.kind = this.legs.length ? 'legs' : this.soft.length > 2 ? 'ring' : 'none'; this.afloat = this.kind === 'none' && (!!model.phenotype?.plan?.swims || (model.box?.min?.[1] ?? 0) > .06 * this.U || this.fins.length > 0); this.lidless = model.eyes?.length > 0 && model.eyes.every(e => e.facets);
     this.way = wayOf(this, model); this.lidless ||= !!this.way?.gills; this.carry = carried(this, model); this.t = 0; this.w = { walk: 0, dance: 0, calm: 1 }; this.mode = 'rest'; this.settle = false; this.phase = 0; this.travel = 0; this.beat = 0; this.yaw = 0; this.look = { x: 0, y: 0, tx: 0, ty: 0, until: -9 }; this.glance = { x: 0, y: 0, next: 1 }; this.lids = 0; this.blinkAt = 1.4; this.blinkFrom = -9; this.flick = [0, 0]; this.flickAt = [1.8, 3.1]; this.poked = null; this.seed = 7; this.centre = [0, this.legs.length ? this.legs.reduce((a, g) => a + g.home[2], 0) / this.legs.length : ((model.box?.min?.[2] ?? 0) + (model.box?.max?.[2] ?? 0)) / 2]; this.update(0);
   }
@@ -78,7 +80,7 @@ export class Motion {
     const hard = this.all.filter(l => !l.soft && l.bones.length >= 3); this.rows = new Set(hard.map(l => l.pair)).size || 1;
     this.legs = hard.map(l => {
       const b = l.bones, pts = b.map(i => this.H[i]), stiff = l.hard && b.length >= 4 ? this.hinges(b) : null, home = stiff ? stiff.toe : pts[pts.length - 1]; let reach = 0; for (let i = 1; i < (pts.length === 4 ? 3 : pts.length); i++) reach += len(...sub(pts[i], pts[i - 1])); b.forEach(i => this.limb.add(i));
-      return { ...l, stiff, home, reach: stiff ? stiff.a + stiff.c : reach, tall: Math.max(.05, pts[0][1] - home[1]), wait: 0, x: home[0], z: home[2], up: 0, roll: 0, mu: 0, rho: 0, down: true, from: null, step: null, tuck: 0 };
+      return { ...l, stiff, home, reach: stiff ? stiff.a + stiff.c : reach, tall: Math.max(.05, pts[0][1] - home[1]), wait: 0, x: home[0], z: home[2], up: 0, roll: 0, mu: 0, rho: 0, flown: 0, down: true, from: null, step: null, tuck: 0 };
     }); this.hip = this.legs.length ? this.legs.reduce((a, l) => a + l.tall, 0) / this.legs.length : .4 * this.U;
   }
   // A leg in a hard skin: it fans about its root as one piece, and folds at two hinges only, all in one upright plane. The foot of an insect is a piece of its own: it lies where it was set down and is peeled off over its claws.
@@ -95,7 +97,7 @@ export class Motion {
   poke(side = 0) { const m = this.m, kind = [['hop', m.play * 1.1 + m.energy * .3], ['flinch', m.nerves * 1.5], ['lunge', m.menace * 1.35], ['huff', m.pride * 1.2], ['lean', m.weight * .8 + m.grace * .2]].sort((a, b) => b[1] - a[1])[0][0]; this.poked = { at: this.t, kind, side: Math.sign(side) || 1 }; return kind; }
   get busy() { return !!this.poked || this.w.walk > 0 || this.w.dance > 0 || this.w.calm > 0 || Math.abs(this.look.x - this.look.tx) + Math.abs(this.look.y - this.look.ty) > .004 || this.legs.some(g => g.step); }
   // Moving fast enough to need many pictures a second: after a poke, on the way in or out of a walk, following the cursor.
-  get brisk() { const L = this.look; return !!this.poked || this.w.walk > 0 || this.w.dance > 0 || this.legs.some(g => g.step) || this.t < L.until && Math.abs(L.x - L.tx) + Math.abs(L.y - L.ty) > .05; }
+  get brisk() { const L = this.look; return !!this.poked || this.w.walk > 0 || this.w.dance > 0 || this.soar > 0 && this.w.calm > 0 || this.legs.some(g => g.step) || this.t < L.until && Math.abs(L.x - L.tx) + Math.abs(L.y - L.ty) > .05; }
   // Speeds that close a six second loop, and the clock of slow waves: free on the page, tied to the step or the beat in a loop.
   whole(rate) { return this.steady ? Math.max(1, Math.round(rate * LOOP / TAU)) * TAU / LOOP : rate; }
   clock(rate, times = 1) { return !this.steady ? this.t * rate : this.mode === 'walk' ? this.phase * TAU * times : this.mode === 'dance' ? this.beat / 4 * TAU * times : this.t * this.whole(rate); }
@@ -108,8 +110,8 @@ export class Motion {
     for (let i = 0; i < this.n; i++) { const l = this.L[i]; l[0] = l[1] = l[2] = 0; l[3] = 1; this.swell[i] = 0; } const walk = smooth(w.walk), dance = smooth(w.dance), calm = w.calm, still = calm * (1 - walk) * (1 - dance), root = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, air: 0 }; this.yaw = 0; this.flare = 0; this.jab = 0; for (const [b, x] of this.carry) this.bend(b, x);
     const live = this.steady ? 0 : 1; this.breathe(t, dt, calm, walk, dance); this.watch(t, dt, still, live, walk, dance); this.posture(root, 1 - dance * .5);
     this.stand(root, t, dt, still, live);
-    const ph = this.gait(root, dt, walk, live); arms(this, walk, dance, still); if (dance > 0) perform(this, root, dt, dance); if (this.aloft) this.lift(root, this.aloft); if (this.poked) this.react(root, t);           // all of the dance, from the feet to the wing tips, is in dance.js; what follows fades out for it
-    this.tails(t, still, walk, ph); if (this.film) films(this, t, dt, still, walk, dance); else this.flap(t, still * live, walk, dance, ph); if (this.feelers.length) feel(this, t, dt, still, walk, dance); if (this.soft.length && (this.kind !== 'ring' || walk < 1)) this.crawl(root, t, calm * (1 - dance), walk);
+    const ph = this.gait(root, dt, walk, live); arms(this, walk, dance, still); if (dance > 0) perform(this, root, dt, dance); if (!this.dancer) for (const g of this.legs) g.flown = 0; if (this.aloft) this.lift(root, this.aloft); if (this.poked) this.react(root, t);           // all of the dance, from the feet to the wing tips, is in dance.js; what follows fades out for it
+    this.tails(t, still, walk, ph); if (this.film) films(this, t, dt, still, walk, dance); else this.flap(t, still * live, walk, dance, ph); if (this.feelers.length) feel(this, t, dt, still, walk, dance); if (this.rays.length) ripple(this, t, walk, dance); if (this.soft.length && (this.kind !== 'ring' || walk < 1)) this.crawl(root, t, calm * (1 - dance), walk);
     this.solve(root, dt, walk, dance); return this.M;
   }
   // Rest: now and then the weight settles on the other side, stays there for a while, and the free hip sinks; a heavy beast rests a hind foot on its toe.
@@ -135,7 +137,7 @@ export class Motion {
   }
   // Every foot has a place on the ground and stays there until its turn to swing, whatever the body does above it (gait.js).
   gait(root, dt, walk, live) {
-    this.aloft = 0; if (this.hover && walk > 0) hover(this, root, dt, walk, live); else if (this.legs.length) step(this, root, dt, walk, live); else glide(this, root, dt, this.w.calm * (1 - smooth(this.w.dance)), walk); return this.phase * TAU;
+    this.aloft = 0; if (this.flies || this.soar > 0) { if (!this.legs.length) glide(this, root, dt, this.w.calm * (1 - smooth(this.w.dance)), walk); fly(this, root, dt, walk, live); } else if (this.hover && walk > 0) hover(this, root, dt, walk, live); else if (this.legs.length) step(this, root, dt, walk, live); else glide(this, root, dt, this.w.calm * (1 - smooth(this.w.dance)), walk); return this.phase * TAU;
   }
   tails(t, still, walk, ph) {
     const m = this.m, wag = (.05 + .16 * m.play + .05 * m.energy) * (1 - .8 * m.menace * (1 - m.play)), airy = this.steady ? 1 : .35 + .65 * clamp(.5 + 1.1 * wave(t, .31, .53)), fast = this.whole(1.2 + 5.5 * m.play * m.energy + 2 * m.nerves), slow = this.whole(.9), chains = this.chains.filter(c => c.kind === 'tail' && !c.bones.some(b => this.limb.has(b))).map(c => c.bones); if (this.sting) chains.push(this.sting);
@@ -147,11 +149,11 @@ export class Motion {
   }
   // Wings: half folded and shuffling at rest, opened on the beat, beating when nothing else carries the body.
   flap(t, still, walk, dance, ph) {
-    if (!this.wings.length) return; const m = this.m, fly = this.kind === 'none' ? 1 - dance : 0, shuffle = still * Math.max(0, Math.sin(t * .55 + 1)) ** 18, A = this.span, p = this.clock(5 + 3 * m.energy, 2);
+    if (!this.wings.length) return; const down = 1 - smooth(this.soar); if (this.flies) strokes(this, walk); if (!down) return; const m = this.m, fly = this.kind === 'none' && !this.flies ? 1 - dance : 0, shuffle = still * Math.max(0, Math.sin(t * .55 + 1)) ** 18, A = this.span, p = this.clock(5 + 3 * m.energy, 2);
     const away = walk * (1 - fly) * (1 - dance); for (const g of this.wings) {
       const s = g.side, lag = (g.pair || 0) * .6, fold = (.30 + .22 * m.nerves - .30 * m.pride) * (1 - fly) * (1 - dance), a = -fold + fly * (.5 + .2 * walk) * Math.sin(p - lag) + shuffle * .28 * Math.sin(t * 13 - lag) + .03 * wave(t, .8, 1.3) * still + walk * (1 - fly) * .07 * Math.sin(ph * 2 - lag) + this.flare;
-      if (away > 0) this.turn(g.bones[0], part(g.fold ||= folded(this, g), away * .95));      // carried along the body on a walk
-      g.bones.forEach((b, j) => { this.turn(b, about(A, s * (j ? a * .28 + fly * .35 * Math.sin(p - lag - j * .8) : a))); if (j) this.bend(b, 0, s * fold * .55, 0); });
+      if (away > 0) this.turn(g.bones[0], part(g.fold ||= folded(this, g), away * down * .95));      // carried along the body on a walk
+      g.bones.forEach((b, j) => { this.turn(b, about(A, s * down * (j ? a * .28 + fly * .35 * Math.sin(p - lag - j * .8) : a))); if (j) this.bend(b, 0, s * fold * down * .55, 0); });
     }
   }
   // Tentacles: a slow wave runs outwards, each arm a little later than its neighbour; walking lifts and reaches in turn.
@@ -180,7 +182,7 @@ export class Motion {
     place(0); let drop = 0;
     // A planted foot never leaves its place: if a leg is too short for the pose, the body comes down to it.
     const hipOf = g => { const u = g.bones[0], p = parent[u]; return p < 0 ? H[u] : plus(turned(R[p], sub(H[u], H[p])), P[p]); }; for (let go = 0; go < 3 && this.legs.length; go++) { let more = 0; for (const g of this.legs) { const a = this.root(g, hipOf(g)), e = this.ankle(g), x = a[0] - e[0], z = a[2] - e[2], y = a[1] - e[1], most = g.reach * .992, room = Math.sqrt(Math.max(0, most * most - x * x - z * z)); if (y > room) more = Math.max(more, Math.min(y - room, .5 * g.tall)); } if (more < 1e-4) break; drop += more; place(drop); }
-    this.dropped = drop; for (const g of this.legs) this.leg(g, hipOf(g)); if (this.kind === 'ring' && walk > 0) reaching(this, walk); follow(this, dt, walk, dance); this.drape(); if (this.yaw) this.spin(this.yaw);
+    { const up = dance < 1 && !this.aloft ? beneath(this) * (1 - dance) : 0; if (up > 0) { drop -= up; place(drop); } } this.dropped = drop; for (const g of this.legs) this.leg(g, hipOf(g)); if (this.kind === 'ring' && walk > 0) reaching(this, walk); follow(this, dt, walk, dance); if (!root.air || this.aloft) above(this, 1 - dance, dt); this.drape(); if (this.yaw) this.spin(this.yaw);
     // A limb that is only just growing (or on its way out) is drawn small, from its own root.
     const g = this.sprout, at = g ? [] : P; if (g) for (const i of this.order) { const p = parent[i], k = p < 0 || !g.on.has(p) ? 1 : g.size; at[i] = p < 0 ? P[i] : plus(at[p], sub(P[i], P[p]), k); }
     for (let i = 0; i < this.n; i++) { const [x, y, z, w] = R[i], h = H[i], p = at[i], s = (1 + this.swell[i]) * (g && g.on.has(i) ? Math.max(.01, g.size) : 1), o = i * 12, M = this.M, a = (1 - 2 * (y * y + z * z)) * s, b = 2 * (x * y - z * w) * s, l = g && g.on.has(i) ? s : 1, c = 2 * (x * z + y * w) * l, d = 2 * (x * y + z * w) * s, e = (1 - 2 * (x * x + z * z)) * s, f = 2 * (y * z - x * w) * l, q = 2 * (x * z - y * w) * s, r = 2 * (y * z + x * w) * s, u = (1 - 2 * (x * x + y * y)) * l; M[o] = a; M[o + 1] = b; M[o + 2] = c; M[o + 3] = p[0] - a * h[0] - b * h[1] - c * h[2]; M[o + 4] = d; M[o + 5] = e; M[o + 6] = f; M[o + 7] = p[1] - d * h[0] - e * h[1] - f * h[2]; M[o + 8] = q; M[o + 9] = r; M[o + 10] = u; M[o + 11] = p[2] - q * h[0] - r * h[1] - u * h[2]; const wide = this.girth?.[i]; if (wide) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const v = M[o + r * 4 + c], n = v * wide[c]; M[o + r * 4 + c] = n; M[o + r * 4 + 3] += (v - n) * h[c]; } }
@@ -210,16 +212,37 @@ export class Motion {
   footOf(g) { const a = g.rho + (g.roll > 0 ? .75 : 1) * g.roll, t = g.roller ? rolled(g.roller, a) : [Math.max(0, a) * .037 * this.U, 0]; const l = g.lean; return l ? [g.x + l[0], g.home[1] + g.up + l[1], g.z + g.tuck + l[2]] : [g.x, g.home[1] + g.up + t[0] - (g.gap ? g.gap * Math.max(.55 * smooth(this.w.walk), smooth((g.mu + g.roll) * 5)) : 0), g.z + g.tuck + t[1]]; }
   // Where the leg proper has to reach: the ankle above a paw or hoof, or the foot itself.
   ankle(g) { if (g.stiff) return this.aim(g); const f = this.footOf(g); if (g.bones.length !== 4) return f; const [, , m, p] = g.bones; return plus(f, turned(euler(g.mu + (g.front ? 1 : .8) * g.roll, 0, 0), sub(this.H[m], this.H[p]))); }
+  // What a leg turns with. On the ground it stands in the world; a body that rolls over, or a limb in the air, takes the limb along, or it would be wrung at the hip.
+  frame(g) { const p = this.parent[g.bones[0]], B = p < 0 ? null : this.R[p]; if (!B) return [0, 0, 0, 1]; const tilt = Math.acos(clamp(1 - 2 * (B[0] * B[0] + B[2] * B[2]), -1, 1)), w = Math.max(this.loose(g), smooth((tilt - .30) / .45)); return w >= 1 ? B : w > 0 ? part(B, w) : [0, 0, 0, 1]; }
+  // How far a foot is off the ground and belongs to its limb, not to the floor.
+  loose(g) { return g.flown > 0 ? g.flown * smooth((g.up - .02 * this.hip) / (.16 * this.hip)) : 0; }
   // From the hip to a foot that is already placed: the leg keeps the bend it was born with.
   leg(g, A) {
     if (g.stiff) return this.stiffLeg(g, A);
-    const { H, R, P } = this, b = g.bones, n = b.length, foot = this.footOf(g), last = b[n - 1];
+    const { H, R, P } = this, b = g.bones, n = b.length, foot = this.footOf(g), last = b[n - 1], F = this.frame(g), own = v => turned(F, v);
     if (n === 4) {
-      const [u, l, m, p] = b, target = this.ankle(g), uR = sub(H[l], H[u]), lR = sub(H[m], H[l]), a = len(...uR), c = len(...lR), d = sub(target, A), far = len(...d), soft = (a + c) * .03, D = Math.max(Math.abs(a - c) * 1.05 + .001, far > a + c - soft ? a + c - soft * Math.exp((a + c - soft - far) / soft) * .97 - soft * .03 : far), dir = unit(d), rest = unit(sub(H[m], H[u])); let pole = turned(swing(rest, dir), plus(uR, rest, -dot(uR, rest))); pole = unit(plus(pole, dir, -dot(pole, dir)));
-      const x = (D * D + a * a - c * c) / (2 * D), h = Math.sqrt(Math.max(0, a * a - x * x)), knee = plus(plus(A, dir, x), pole, h), end = plus(A, dir, D); R[u] = swing(unit(uR), unit(sub(knee, A))); P[u] = A; R[l] = swing(unit(lR), unit(sub(end, knee))); P[l] = knee; R[m] = swing(unit(sub(H[p], H[m])), unit(sub(foot, end))); P[m] = end; P[p] = foot; R[p] = euler(g.rho + (g.roll > 0 ? .75 : 1) * g.roll, 0, 0); return;
+      const [u, l, m, p] = b, uR = own(sub(H[l], H[u])), lR = own(sub(H[m], H[l])), a = len(...uR), c = len(...lR), soft = (a + c) * .03, rest = unit(own(sub(H[m], H[u]))), foreleg = sub(H[p], H[m]);
+      // An elbow points back and a knee forward. A limb that was born nearly straight says nothing about that: what it bends beyond its first shape goes the way of the joint, not to the side its bones happen to stand.
+      const born = plus(uR, rest, -dot(uR, rest)), born0 = len(...born), way = own([.22 * g.side, 0, g.front ? -1 : 1]), bends = unit(plus(way, rest, -dot(way, rest))), high = own([0, 1, 0]), out = own([.8 * g.side, 0, -.6]), plain = 1 - smooth((born0 / (a + c) - .14) / .10);
+      const reach = target => {
+        const d = sub(target, A), far = len(...d), D = Math.max(Math.abs(a - c) * 1.05 + .001, far > a + c - soft ? a + c - soft * Math.exp((a + c - soft - far) / soft) * .97 - soft * .03 : far), dir = unit(d); const x = (D * D + a * a - c * c) / (2 * D), h = Math.sqrt(Math.max(0, a * a - x * x)); const more = plain * 3 * Math.max(0, h - born0), first = turned(swing(rest, dir), born), flat = v => plus(v, dir, -dot(v, dir)); let pole = unit(flat(plus(first, turned(swing(rest, dir), bends), more)));
+        // No shoulder lets an elbow stand up behind the back: close to the floor it goes out to the side, as in a press-up.
+        if (g.front && more > 0) { const rise = q => dot(unit(plus(plus([0, 0, 0], dir, x), q, h)), high), over = smooth((rise(pole) - .25) / .5); if (over > 0) { const to = plus(pole, flat(out), 1.4 * over); if (len(...to) > .1) pole = unit(to); } }
+        const knee = plus(plus(A, dir, x), pole, h), end = plus(A, dir, D); R[u] = times(swing(unit(uR), unit(sub(knee, A))), F); P[u] = A; R[l] = times(swing(unit(lR), unit(sub(end, knee))), F); P[l] = knee; return P[m] = end;
+      };
+      let end = reach(this.ankle(g)); R[m] = swing(unit(foreleg), unit(sub(foot, end))); P[p] = foot; R[p] = euler(g.rho + (g.roll > 0 ? .75 : 1) * g.roll, 0, 0);
+      // In the air a hand goes where its forearm goes, and a foot where its shin goes; the wrist only gives a little.
+      const w = this.loose(g); if (w > 0) {
+        const flat = R[p], stand = euler(g.mu + (g.front ? 1 : .8) * g.roll, 0, 0), give = (g.front ? .55 : .30) * clamp(g.roll), toe = sub(this.bones[p].tail, H[p]), low = H[p][1] + toe[1];
+        for (let go = 0; go < 4; go++) { R[m] = between(stand, times(R[l], euler(.35 * give, 0, 0)), w); end = reach(sub(foot, turned(R[m], foreleg))); } P[p] = plus(end, turned(R[m], foreleg));
+        if (P[p][1] < H[p][1]) { const loose = R[m], direct = swing(unit(foreleg), unit(sub(foot, end))), at = k => (P[p] = plus(end, turned(R[m] = between(loose, direct, k), foreleg)))[1] - H[p][1]; let a = 0, c = 1; if (at(1) > 0) for (let i = 0; i < 9; i++) { const k = (a + c) / 2; if (at(k) < 0) a = k; else c = k; } if (at(c) < 0) P[p][1] = H[p][1]; }           // out of reach: it stretches for its place and does not sink
+        const hand = times(R[l], euler(give, 0, 0)), put = k => { R[p] = between(flat, hand, k); return P[p][1] + turned(R[p], toe)[1] - low; };
+        if (put(w) < 0) { let a = 0, c = w; for (let i = 0; i < 9; i++) { const k = (a + c) / 2; if (put(k) < 0) c = k; else a = k; } put(a); }           // no claw goes through the floor
+      }
+      return;
     }
-    const rest = b.map(i => H[i]), S = rest.slice(1).map((p, i) => len(...sub(p, rest[i]))), pts = rest.map((p, i) => { const k = i / (n - 1); return plus(plus(p, sub(A, rest[0]), 1 - k), sub(foot, rest[n - 1]), k); }); for (let go = 0; go < 9; go++) { pts[n - 1] = foot; for (let i = n - 2; i >= 0; i--) pts[i] = plus(pts[i + 1], unit(sub(pts[i], pts[i + 1])), S[i]); pts[0] = A; for (let i = 1; i < n; i++) pts[i] = plus(pts[i - 1], unit(sub(pts[i], pts[i - 1])), S[i - 1]); }
-    for (let i = 0; i < n - 1; i++) { R[b[i]] = swing(unit(sub(rest[i + 1], rest[i])), unit(sub(pts[i + 1], pts[i]))); P[b[i]] = pts[i]; } P[last] = foot; R[last] = euler(g.roll * .4, 0, 0);
+    const rest = b.map(i => plus(H[b[0]], own(sub(H[i], H[b[0]])))), S = rest.slice(1).map((p, i) => len(...sub(p, rest[i]))), pts = rest.map((p, i) => { const k = i / (n - 1); return plus(plus(p, sub(A, rest[0]), 1 - k), sub(foot, rest[n - 1]), k); }); for (let go = 0; go < 9; go++) { pts[n - 1] = foot; for (let i = n - 2; i >= 0; i--) pts[i] = plus(pts[i + 1], unit(sub(pts[i], pts[i + 1])), S[i]); pts[0] = A; for (let i = 1; i < n; i++) pts[i] = plus(pts[i - 1], unit(sub(pts[i], pts[i - 1])), S[i - 1]); }
+    for (let i = 0; i < n - 1; i++) { R[b[i]] = times(swing(unit(sub(rest[i + 1], rest[i])), unit(sub(pts[i + 1], pts[i]))), F); P[b[i]] = pts[i]; } P[last] = foot; R[last] = between(euler(g.roll * .4, 0, 0), R[b[n - 2]], this.loose(g));
   }
 }
 // How a wing is put away: it goes back along the flank and hangs down. One too broad for that would drag on the ground and wrap the legs, so it stays up, a little closed.
@@ -235,8 +258,9 @@ function legsByName(B) { const out = [], id = new Map(B.map((b, i) => [b.name, i
 // -> [{ name, times, turns: [per bone: [x,y,z,w] per frame], places: [per bone: [x,y,z] per frame, from its parent] }]
 export function loops(model, manner = model.manner, fps = 24) {
   return ['rest', 'walk', 'dance'].map(mode => {
-    const mo = new Motion(model, manner, { steady: true }); mo.play(mode); mo.w = { walk: +(mode === 'walk'), dance: +(mode === 'dance'), calm: 1 }; const step = 1 / 60, lead = mode === 'walk' ? Math.max(3, Math.ceil(4 / (mo.pace?.cycle || 1.3))) : 0; let time = LOOP; mo.update(0);
-    if (mode === 'walk') { while (mo.phase < lead) mo.update(Math.min(step, (lead - mo.phase) * mo.cycle + 1e-9)); time = mo.cycle; } else if (mode === 'dance') time = reprise(mo);
+    const mo = new Motion(model, manner, { steady: true }); if (mo.flies && mode === 'dance') mo.legs.forEach(g => { g.x = g.home[0]; g.z = g.home[2]; g.up = g.mu = g.rho = g.hang = 0; }); mo.play(mode);          // it dances on the ground from the first picture
+    mo.w = { walk: +(mode === 'walk'), dance: +(mode === 'dance'), calm: 1 }; const step = 1 / 60, lead = mode === 'walk' ? Math.max(3, Math.ceil(4 / (mo.pace?.cycle || 1.3))) : 0; let time = LOOP; mo.update(0);
+    if (mo.flies && mode === 'rest') for (let i = 0; i < LOOP * 60; i++) mo.update(step); if (mode === 'walk') { while (mo.phase < lead) mo.update(Math.min(step, (lead - mo.phase) * mo.cycle + 1e-9)); time = mo.cycle; } else if (mode === 'dance') time = reprise(mo);
     const n = Math.max(8, Math.round(time * fps)), dt = time / n, name = mode[0].toUpperCase() + mode.slice(1), clip = { name, times: new Float32Array(n + 1), turns: mo.bones.map(() => []), places: mo.bones.map(() => []) };
     for (let f = 0; f <= n; f++) { mo.update(f ? dt : 0); clip.times[f] = f * dt; for (let i = 0; i < mo.n; i++) { const p = mo.parent[i], back = p < 0 ? [0, 0, 0, 1] : [-mo.R[p][0], -mo.R[p][1], -mo.R[p][2], mo.R[p][3]], T = clip.turns[i]; let q = times(back, mo.R[i]); const l = Math.hypot(...q), last = T[f - 1], sign = last && last[0] * q[0] + last[1] * q[1] + last[2] * q[2] + last[3] * q[3] < 0 ? -1 : 1; T.push(q.map(v => v * sign / l)); clip.places[i].push(p < 0 ? [...mo.P[i]] : turned(back, sub(mo.P[i], mo.P[p]))); } }
     return clip;

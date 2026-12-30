@@ -16,10 +16,10 @@ from jev_stub import Jev, collect, forged, jev, parts  # noqa: F401  (fixture)
 GROUP = {m: g for g, row in L.load()["groups"].items() for m in row["members"]}; LEVEL, UPRIGHT = list(L.ways("stands"))[:2]
 
 
-def real(animal: str) -> dict: return dict(kind="real", meant=.95, group_1=GROUP[animal], animal_1=animal)
+def real(animal: str) -> dict: return dict(kind="somebody" if GROUP[animal] == "people" else "animal", group_1=GROUP[animal], animal_1=animal)
 
 
-def mixture(one: str, two: str, **says) -> dict: return {**dict(kind="mixture", meant=.95, group_1=GROUP[one], group_2=GROUP[two], animal_1=one, animal_2=two, stands=LEVEL), **says}
+def mixture(one: str, two: str, **says) -> dict: return {**dict(kind="mixture", group_1=GROUP[one], group_2=GROUP[two], animal_1=one, animal_2=two, stands=LEVEL), **says}
 
 
 def test_without_a_key_nothing_is_forged(monkeypatch):
@@ -28,9 +28,11 @@ def test_without_a_key_nothing_is_forged(monkeypatch):
 
 
 @pytest.mark.parametrize("words", ["a red dragon with a horn and a blue tail", "a wolf crossed with an owl", "a giant glass deer in a red shirt"])
-def test_words_alone_decide_nothing(jev, words):
-    """The same quiet answers give the same creature, whatever stands in the sentence: no code reads it."""
-    want, got = forged("nothing in particular", kind="being"), forged(words, kind="being"); bare = lambda d: {k: v for k, v in d["genome"].items() if k not in {"card", "judged"}}
+def test_words_alone_decide_nothing(jev, words, monkeypatch):
+    """The same quiet answers give the same creature, whatever stands in the sentence: no code reads it. Only a person's own number is made from the letters, so that two people are not twins."""
+    from backend import people
+    monkeypatch.setattr(people, "number_of", lambda words: 7)
+    want, got = forged("nothing in particular", kind="unknown"), forged(words, kind="unknown"); bare = lambda d: {k: v for k, v in d["genome"].items() if k not in {"card", "judged"}}
     assert bare(got) == bare(want) and got["phenotype"]["plan"] == want["phenotype"]["plan"]
 
 
@@ -40,20 +42,20 @@ def test_the_answers_of_another_creature_make_another_creature(jev):
 
 
 def test_the_page_gets_each_round_as_it_is_answered(jev):
-    Jev.says = dict(kind="idea", purpose="guard"); events = collect(forge.generate("a promise nobody kept")); rounds = [e for e in events if e["type"] == "decisions"]; done = events[-1]
+    Jev.says = dict(kind="idea", thing="living", purpose="guard"); events = collect(forge.generate("a promise nobody kept")); rounds = [e for e in events if e["type"] == "decisions"]; done = events[-1]
     assert [e["level"] for e in rounds] == [1, 2, 3, 4, 5] == [t["level"] for t in done["tree"]] and all(e["title"] and e["items"] for e in rounds) and len(done["raw"]) == len(Jev.calls) == 5
     for row in (r for t in done["tree"] for r in t["items"] if r["options"]): assert row["winner"] and row["ask"].endswith("?") and row["source"] in {"jev", "words", "tap", "code"}
 
 
 def test_asking_again_from_an_early_answer_keeps_what_came_before(jev):
     from backend.questions import back_to
-    first = forged("a promise nobody kept", kind="idea", purpose="guard"); judged, last = back_to(first["genome"]["judged"], "purpose", "comfort")
+    first = forged("a promise nobody kept", kind="idea", thing="living", purpose="guard"); judged, last = back_to(first["genome"]["judged"], "purpose", "comfort")
     again = collect(forge.generate(judged["description"], judged, last)); assert len(Jev.calls) == 4 and [e["level"] for e in again if e["type"] == "decisions"] == [1, 2, 3, 4, 5]
     row = next(r for r in again[-1]["tree"][0]["items"] if r["id"] == "purpose"); assert row["winner"] == "comfort" and row["source"] == "tap"
 
 
 def test_where_nothing_fits_the_closest_is_built_and_said(jev):
-    assert "closest one" in forged("a quokka", **real("red_kangaroo"), animal_1_same=.1)["note"] and "None of my places" in forged("a promise", kind="idea", habitat_fits=.1)["note"] and forged("a wolf", **real("grey_wolf"))["note"] is None
+    assert "closest one" in forged("a quokka", **real("red_kangaroo"), animal_1_same=.1)["note"] and "None of my places" in forged("a promise", kind="idea", thing="living", habitat_fits=.1)["note"] and forged("a wolf", **real("grey_wolf"))["note"] is None
 
 
 SAVED = Path(__file__).parent / "fixtures" / "judged"
@@ -82,7 +84,7 @@ def test_every_animal_of_a_mixture_keeps_at_least_one_part():
 
 
 def test_an_animal_that_lends_one_part_leaves_the_rest_alone():
-    genome, ph, rows = saved("seal_with_antlers"); plain = build(forged_facts("harbour_seal"), [])
+    genome, ph, rows = saved("seal_with_antlers"); plain = build({**forged_facts("harbour_seal"), "sculpted": genome.get("sculpted")}, [])
     assert genome["owner_torso"] == "harbour_seal" == genome["owner_hind_limbs"] and there(ph, "horns") and ph["plan"]["trunk"]["part"] == plain["plan"]["trunk"]["part"] and [l["part"] for l in ph["plan"]["limbs"]] == [l["part"] for l in plain["plan"]["limbs"]]
     assert not [k for k in rows if k.startswith("known_")] and "Not needed" in rows["stands"]["did"]
 
@@ -104,7 +106,7 @@ def test_whose_hooves_it_has_also_says_whose_legs(jev):
     assert "whose_legs" in asked() and "whose_legs" not in asked(speaks_feet="yes", whose_feet="second")
 
 
-@pytest.mark.parametrize("says", [dict(kind="idea"), dict(kind="being"), real("king_cobra"), mixture("human", "grey_heron")], ids=["idea", "being", "real", "mixture"])
+@pytest.mark.parametrize("says", [dict(kind="idea"), dict(kind="unknown"), real("king_cobra"), mixture("human", "grey_heron")], ids=["idea", "being", "real", "mixture"])
 def test_a_new_creature_can_be_opened_tapped_and_changed(jev, says):
     """The server takes back what it gave, its questions are short, and every row reads like a sentence."""
     from backend.app import GenomeBody
@@ -115,7 +117,7 @@ def test_a_new_creature_can_be_opened_tapped_and_changed(jev, says):
 
 @pytest.mark.parametrize("way", list(L.ways("stands")))
 def test_no_job_is_asked_for_a_part_that_no_body_on_offer_has(jev, way):
-    judged = forged("something new", kind="being", stands=way)["genome"]["judged"]; lib = L.load(); could = {x for b in judged["asked"]["body"]["options"] for x in lib["bodies"][b]["has"]}
+    judged = forged("something new", kind="unknown", stands=way)["genome"]["judged"]; lib = L.load(); could = {x for b in judged["asked"]["body"]["options"] for x in lib["bodies"][b]["has"]}
     assert {k[4:] for k in judged["asked"] if k.startswith("job_")} <= could
 
 
@@ -123,7 +125,7 @@ def test_no_job_is_asked_for_a_part_that_no_body_on_offer_has(jev, way):
 def test_every_animal_jev_can_name_is_built(jev, animal):
     """And whatever the server hands out it takes back: an edit always sends the whole genome."""
     from backend.app import GenomeBody
-    done = forged("an animal", **real(animal)); ph = done["phenotype"]; legs = {"none": 0, "two": 1, "four": 2, "six": 3, "eight": 4, "ten": 5}[done["genome"]["leg_count"]]
+    done = forged("an animal", **real(animal)); ph = done["phenotype"]; legs = {"none": 0, "two": 1, "four": 2, "six": 3, "eight": 4, "ten": 5, "many": 15}[done["genome"]["leg_count"]]; legs = {"california_sea_lion": 2, "harbour_seal": 1, "walrus": 1, "green_sea_turtle": 0, "ruby_throated_hummingbird": 0, "western_gorilla": 2, **dict.fromkeys(("chimpanzee", "bornean_orangutan", "rhesus_macaque", "mandrill", "lar_gibbon", "ring_tailed_lemur", "tasmanian_devil"), 2)}.get(animal, legs)          # apes walk on their knuckles, and a lemur and a devil on four paws. Flippers: a seal props itself up on them and has no legs, a turtle rows with them; a hummingbird in the air has drawn its legs in
     assert done["genome"]["sources"] == [animal] and ph["plan"]["trunk"]["part"] and len([l for l in ph["plan"]["limbs"] if l["role"] == "leg"]) in {legs, legs - 1 if legs == 3 else legs} and GenomeBody(genome=done["genome"], history=done["decisions"])      # the front pair of a mantis grasps
 
 
@@ -141,7 +143,7 @@ def test_a_person_is_always_covered(jev, half, skin, who):
 
 @pytest.mark.parametrize("skin", list(L.load()["skins"]))
 @pytest.mark.parametrize("body", ["person", "half_beast"])
-def test_an_invented_person_is_covered(jev, body, skin): covered(forged("someone", kind="being", stands=L.load()["bodies"][body]["stands"][0], body=body, skin=skin)["phenotype"])
+def test_an_invented_person_is_covered(jev, body, skin): covered(forged("someone", kind="unknown", stands=L.load()["bodies"][body]["stands"][0], body=body, skin=skin)["phenotype"])
 
 
 def covered(ph: dict) -> None:
@@ -152,8 +154,8 @@ def covered(ph: dict) -> None:
 
 
 def test_animal_legs_start_slim_under_the_hips_of_a_person(jev):
-    man = forged("a man", **real("human")); edited = build({**man["genome"], "edits": [{"do": "legs", "from": "domestic_goat"}]}, man["decisions"])
-    born = forged("a goat man", **mixture("human", "domestic_goat", stands=UPRIGHT, whose_head="human", whose_body="human", whose_arms="human", whose_legs="domestic_goat", known_1="arms", known_2="legs"))["phenotype"]
+    man = forged("a man", **{**real("human"), "age": "grown"}); edited = build({**man["genome"], "edits": [{"do": "legs", "from": "domestic_goat"}]}, man["decisions"])
+    born = forged("a goat man", **mixture("human", "domestic_goat", stands=UPRIGHT, whose_head="human", whose_body="human", whose_arms="human", whose_legs="domestic_goat", known_1="arms", known_2="legs", age="grown"))["phenotype"]
     for ph in (edited, born): assert [(l["part"], l["under"], l["thick"], l["root"]) for l in ph["plan"]["limbs"] if l["role"] == "leg"] == [("hind_ungulate", True, .62, .35)]
 
 
@@ -170,7 +172,67 @@ def test_a_part_the_words_borrow_arrives(jev, part, who):
     if part == "tail": assert plan.get("tail") or ph["parts"].get("tail")
     if part == "legs": assert all(ph["coat"][r][:3] == d["coat"][r][:3] for r in LEGS) or done["genome"]["owner_hind_limbs"] == who
     if part == "wings": assert ph["parts"]["wings"]["kind"] == ("feathered" if family(who) in FEATHERED else "insect")
-    if part == "horns": assert ph["parts"]["horns"]["kind"] == d["parts"]["horns"]["kind"] and extras(who) == "horns"
+    if part == "horns" and family(who) == "insect": assert ph["parts"]["feelers"]["kind"] == d["parts"]["feelers"]["kind"]
+    elif part == "horns": assert ph["parts"]["horns"]["kind"] == d["parts"]["horns"]["kind"] and extras(who) == "horns"
     if part == "head": assert done["genome"]["owner_head"] == who
     if part == "coat": assert ph["cover"] == d["cover"] and ph["coat"]["flank"][:3] == d["coat"]["flank"][:3]
     if part == "trunk": assert there(ph, "trunk")
+
+
+def test_the_feet_and_the_ears_that_were_asked_for_are_put_on(jev):
+    made = forged("a horse, but with duck feet", **mixture("horse", "mallard", speaks_feet="yes", whose_feet="second", whose_legs="horse", whose_head="horse", whose_body="horse", whose_coat="horse", age="grown"))["phenotype"]["plan"]
+    assert made["trunk"]["part"] == "trunk_equine" and {l["part"] for l in made["limbs"]} == {"leg_web"}
+    from backend.revise import SCULPTED, born, revise
+    token = SCULPTED.set(1)
+    try: assert revise(born("common_frog", None, None), [{"do": "ears", "from": "european_rabbit"}])["plan"]["heads"][0]["ears"]["kind"] == "long"
+    finally: SCULPTED.reset(token)
+
+
+def test_a_beak_a_snout_or_a_belly_comes_without_the_rest_of_its_owner(jev):
+    kept = dict(whose_legs="horse", whose_body="horse", whose_coat="horse", age="grown")
+    beaked = forged("a horse with the beak of a toucan", **mixture("horse", "toco_toucan", speaks_head="yes", speaks_beak="yes", whose_beak="second", whose_head={"second": .7, "first": .3}, **kept))["phenotype"]["plan"]["heads"][0]
+    assert beaked["part"] == "head_equine" and beaked["beak"]["long"] > 1.5, "only the beak was asked for"
+    snouted = forged("a horse with the snout of a pig", **mixture("horse", "domestic_pig", speaks_muzzle="yes", whose_muzzle="second", whose_head="horse", **kept))
+    assert any(o["do"] == "muzzle" and o["from"] == "domestic_pig" for o in snouted["genome"]["built"]), "every animal has a snout to lend"
+    from backend.revise import SCULPTED, born, revise
+    token = SCULPTED.set(1)
+    try: assert revise(born("house_mouse", None, None), [{"do": "look", "value": "heartbroken"}])["plan"]["trunk"]["neck"]["pitch"] >= -.3, "it crouches: bent further its nape would tear"
+    finally: SCULPTED.reset(token)
+
+
+def test_a_new_body_keeps_what_it_is_known_by():
+    from backend.revise import SCULPTED, born, revise
+    token = SCULPTED.set(1)
+    try:
+        assert revise(born("common_octopus", None, None), [{"do": "count", "part": "arms", "n": 4}])["plan"]["ring"] != born("common_octopus", None, None)["plan"]["ring"], "an octopus stands on its arms"
+        wings = revise(born("human", None, None), [{"do": "wings"}])["parts"]["wings"]; assert wings["kind"] == "feathered" and min(wings["main"]) > .7, "nobody has wings of human skin"
+    finally: SCULPTED.reset(token)
+
+
+def test_an_animal_that_stands_in_for_a_person_is_the_animal():
+    from backend.questions import groups_of
+    asked = {"kind": {"options": {"animal": "", "somebody": "", "mixture": ""}}, **{f"group_{i}": {"options": {"people": "", "farm": "", "none": ""}} for i in (1, 2, 3)}}
+    judged = {"description": "my teacher as a camel", "asked": asked, "answers": {"kind": {"animal": .93, "mixture": .06, "somebody": .01}, "group_1": {"people": .9, "farm": .1}, "group_2": {"none": .75, "people": .18, "farm": .07}, "group_3": {"none": .85, "farm": .08, "people": .07}}}
+    assert groups_of(judged)[0] == ["farm"], "Jev said: draw an animal"
+
+
+def test_an_animal_on_human_legs_stays_the_whole_animal(jev):
+    made = forged("an owl with human legs", **mixture("great_horned_owl", "human", speaks_legs="yes", whose_legs="second", rest="first"))
+    assert made["phenotype"]["plan"]["trunk"]["part"] == "trunk_owl" and "owners" not in made["genome"], "nothing else of it is a person"
+    legs = [l["part"] for l in made["phenotype"]["plan"]["limbs"] if l["role"] == "leg"]; assert legs and all(x.startswith("hind_") and x.endswith("human") for x in legs)
+
+
+def test_a_walrus_has_two_tusks_and_the_arms_of_a_person_are_bare():
+    from backend.revise import SCULPTED, born, revise, rows_of
+    token = SCULPTED.set(1)
+    try:
+        tusks = revise(born("walrus", None, None), [{"do": "tusks", "on": True}, {"do": "scale", "part": "tusks", "by": 2.0}])["plan"]["tusks"]; assert tusks == {"kind": "walrus", "scale": 2.0}, "its own grow; it gets no second pair"
+        horse, armed = born("horse", None, None), revise(born("horse", None, None), [{"do": "arms", "from": "human"}]); own = rows_of(armed, "arms")[0]
+        assert own["leg_lower"] != horse["coat"]["leg_lower"] and armed["coat"]["leg_lower"] == horse["coat"]["leg_lower"], "bare arms, and the legs of a horse"
+    finally: SCULPTED.reset(token)
+
+
+def test_a_vampire_has_skin_and_a_werewolf_has_fur(jev):
+    being = dict(kind="legend", group_1="legend_beasts", animal_1="human", animal_1_same=.03)
+    assert forged("a vampire", **being, skin={"fur": .52, "bare_skin": .37})["phenotype"]["cover"] == "skin"
+    assert forged("a werewolf", **being, skin={"fur": .97, "bare_skin": .01})["phenotype"]["cover"] == "fur"

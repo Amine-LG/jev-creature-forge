@@ -23,5 +23,5 @@ export async function growNose(spec, m, p, face, bone, parent, tag, load, U) {
   if (!part.closed) { const more = rims(part.tri).flatMap(l => l.slice(1, -1).flatMap((_, q) => [l[q + 2], l[q + 1], l[0]])); if (more.length) part.tri = Uint32Array.from([...part.tri, ...more]); part.closed = true; }
   const t = posed(part, M, ids); t.owner = m.owner || 0; t.blend = { k: .55 * r, r: 1.5 * r, at: from, w: .1 * U }; t.graft = { at: mix(J[0], J[1], .72), dir: unit(sub(J[2] || J[1], J[0])), margin: .30 * r };
   const head = { ...m, past: null }, back = [1.3, 1.6, 1.0, 1.9, 2.3].map(k => ({ at: add(face.at, F, -k * r), dir: mul(F, -1), margin: .35 * r })).find(c => rings(head, c) === 1); if (back) head.graft = back; else delete head.graft;
-  const o = fuse([head, t], r / 7.5, { U }); for (const k of ['pos', 'normal', 'dir', 'claw', 'ao', 'regions', 'joints', 'weights', 'kin', 'tri', 'count']) m[k] = o[k]; return ids;
+  const o = fuse([head, t], r / 7.5, { U }); for (const k of ['pos', 'normal', 'dir', 'claw', 'ao', 'regions', 'joints', 'weights', 'kin', 'duv', 'tri', 'count']) m[k] = o[k]; return ids;
 }

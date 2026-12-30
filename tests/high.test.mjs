@@ -15,8 +15,11 @@ test('every place of the other levels is there in High too, with its plants, sto
   assert.deepEqual(Object.keys(rows).sort(), [...PLACES].sort());
   for (const [name, row] of Object.entries(rows)) { for (const [, what] of row.matchAll(/\['(\w+)', [\d.]+, [\d.]+, [\d.]+, [\d.]+, [\d.]+\]/g)) assert.ok(/^(grass|clover|reed)$/.test(what) || new RegExp(`^  ${what}: `, 'm').test(shapes), `${name}: nothing draws ${what}`); const speck = /speck: '(\w+)'/.exec(row)?.[1]; assert.ok(!speck || specks.includes(`'${speck}'`), `${name}: ${speck}`); }
 });
+test('a skin that light does not go through is not asked for the light behind it', () => {        // a creature of cloud had eyes and a mouth, and no body
+  const code = readFileSync(new URL('../static/forge3d/high/glsl.js', import.meta.url), 'utf8'), part = code.slice(code.indexOf('const THROUGH'), code.indexOf('const FINISH')); assert.match(part, /attenuationColor/); assert.match(part, /#if [^\n]*defined\(USE_TRANSMISSION\)[^#]*attenuationColor/);
+});
 test('grey stays grey: the plain studio light is almost white, and fur only gets lighter or darker', () => {
   const sun = /studio: \{[^\n]*?sun: \[([^\]]+)\]/.exec(world)[1].split(',').map(Number); assert.ok(sun[0] / sun[2] < 1.27, 'the studio lamp is no warmer than in Light (1.25)');
-  const fur = /float shade; float a = strand[^\n]+/.exec(read('static/forge3d/high/glsl.js'))[0]; assert.match(fur, /diffuseColor\.rgb \*= shade \* mix\([\d., ]+, pow\(vLayer, [\d.]+\)\);/);
+  const fur = /float shade; float a = strand[\s\S]+?discard; diffuseColor\.a = a;[^\n]+/.exec(read('static/forge3d/high/glsl.js'))[0]; assert.match(fur, /diffuseColor\.rgb \*= shade \* mix\([\d., ]+, pow\(vLayer, [\d.]+\)\);/);
 });
 test('High is finer than Medium', () => { const { medium: m, high: h } = LEVELS; assert.equal(h.renderer, 'webgl'); assert.ok(h.detail > m.detail && h.texture >= m.texture && h.hairs > m.hairs && h.shells >= 16 && h.shadow.size >= 2048); });

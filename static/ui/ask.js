@@ -8,9 +8,13 @@ const WORDS = {
 export const longest = mode => WORDS[mode].max;
 const $ = id => document.getElementById(id);
 
+// "Remove the glasses" or "make it fly", typed while a creature stands there and New is on: nobody means a new creature by that. Only words that can mean nothing else.
+const IT = '(?:it|him|her|them|its|his|their|the)', CHANGE = new RegExp(`^(?:please |now |can you |could you |and )*(?:(?:remove|delete|lose|drop) (?!of )|take (?:off|away) |take ${IT} [\\w' -]+ (?:off|away)|get rid of |(?:give|make|turn|paint|colou?r|dress|let) ${IT}\\b|(?:change|replace|swap) ${IT}\\b|put [\\w' -]+ (?:on|in) ${IT}\\b|add )`, 'i');
+export const changes = text => CHANGE.test(String(text || '').trim());
+
 export class Ask {
   constructor(submit) {
-    this.mode = 'new'; this.exists = false; this.dares = []; this.ideas = []; this.history = new History(); const field = this.field = $('words'), send = e => { e.preventDefault(); submit(field.value, this.mode, e.timeStamp); };
+    this.mode = 'new'; this.exists = false; this.dares = []; this.ideas = []; this.history = new History(); const field = this.field = $('words'), send = e => { e.preventDefault(); if (this.mode === 'new' && this.exists && changes(field.value)) this.choose('edit'); submit(field.value, this.mode, e.timeStamp); };
     $('ask').addEventListener('submit', send);
     // A held Enter repeats. Only its first press counts, wherever the focus is.
     $('ask').addEventListener('keydown', e => { if (e.key === 'Enter' && e.repeat && !(e.target === field && e.shiftKey)) e.preventDefault(); else if (e.key === 'Enter' && e.target === field && !e.shiftKey && !e.isComposing) send(e); });

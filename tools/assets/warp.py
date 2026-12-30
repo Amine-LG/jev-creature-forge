@@ -10,7 +10,7 @@ from scipy.spatial.distance import cdist
 
 
 class Warp:
-    def __init__(self, src, dst, smooth=0.0):
+    def __init__(self, src, dst, smooth=0.0, soft=0.0):          # soft: how far from a landmark the bend is rounded off; without it each landmark leaves a small point in the skin
         src, dst = np.asarray(src, float), np.asarray(dst, float)
         # Near-duplicate landmarks make the system singular: keep the first.
         keep = []
@@ -19,16 +19,18 @@ class Warp:
                 keep.append(i)
         self.src, dst = src[keep], dst[keep]
         n = len(self.src)
-        k = cdist(self.src, self.src) - smooth * np.eye(n)
+        self.soft = soft; k = self.far(self.src) - smooth * np.eye(n)
         p = np.hstack([np.ones((n, 1)), self.src])
         a = np.block([[k, p], [p.T, np.zeros((4, 4))]])
         self.w = lu_solve(lu_factor(a), np.vstack([dst, np.zeros((4, 3))]))
+
+    def far(self, q): return np.sqrt(cdist(q, self.src) ** 2 + self.soft ** 2) if self.soft else cdist(q, self.src)
 
     def __call__(self, v):
         out = np.empty_like(v)
         for i in range(0, len(v), 4096):
             q = v[i:i + 4096]
-            out[i:i + 4096] = cdist(q, self.src) @ self.w[:-4] + np.hstack([np.ones((len(q), 1)), q]) @ self.w[-4:]
+            out[i:i + 4096] = self.far(q) @ self.w[:-4] + np.hstack([np.ones((len(q), 1)), q]) @ self.w[-4:]
         return out
 
 

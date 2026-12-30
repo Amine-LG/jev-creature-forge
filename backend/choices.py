@@ -117,7 +117,7 @@ def attempt(ph: dict, order: dict) -> tuple[dict | None, dict]:
 
 def lends(source: str, part: str, note: str) -> bool:
     """Whether this animal has such a part itself. The wings of a cat are not a kind of wing, nor the legs of a cobra a kind of leg."""
-    return " has no " not in note and (part == "wings" or all(R.there(x, part) for x in (R.donor(source) if source in {HUMAN, "woman"} else R._donor(source), *([R._born(source, None, ())] if source in library() and part in {"legs", "feet"} else []))))      # only looked at, so the cached ones need no copy
+    return " has no " not in note and not (part == "beak" and R.really(part, source) == "trunk") and (part == "wings" or all(R.there(x, part) for x in (R.donor(source) if source in {HUMAN, "woman"} else R._donor(source), *([R._born(source, None, ())] if source in library() and part in {"legs", "feet"} else []))))      # only looked at, so the cached ones need no copy
 
 
 def already(row: dict) -> bool: return not row["done"] and str(row.get("note") or "").startswith("It already")
@@ -420,9 +420,9 @@ def choices(part: str, genome: dict, decisions: list[dict] | None, phenotype: di
 
 
 def everything(part: str, genome: dict, decisions: list[dict] | None, phenotype: dict | None = None, lib: dict | None = None) -> dict:
-    _now.memo = {}
+    _now.memo = {}; age = R.SCULPTED.set(genome.get("sculpted"))          # what is tried on a saved creature is borrowed from the sculptures of its own time
     try: return panel(part, genome, decisions, phenotype, lib)
-    finally: _now.memo = None
+    finally: _now.memo = None; R.SCULPTED.reset(age)
 
 
 def panel(part: str, genome: dict, decisions: list[dict] | None, phenotype: dict | None, lib: dict | None) -> dict:
@@ -443,6 +443,17 @@ PLAIN = ("red_fox", HUMAN, "great_white_shark", "golden_eagle", "lion")
 
 
 def jobs():
+    """What the panel offers for a new creature, and after it what it offers only for one that was saved before the animals had bodies of their own."""
+    seen = set()
+    for age in (1, None):
+        was = R.SCULPTED.set(age)
+        try:
+            for part, key, ph in drawn_of():
+                if (part, key) not in seen: seen.add((part, key)); yield part, key, ph
+        finally: R.SCULPTED.reset(was)
+
+
+def drawn_of():
     """(panel part, id, plan of a creature that has exactly this): one picture for every part and every id that a panel can offer.
     An animal's part is drawn on that animal, after the very order the panel sends."""
     plain = [R.donor(s) for s in PLAIN]

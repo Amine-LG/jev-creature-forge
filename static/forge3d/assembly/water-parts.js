@@ -1,2 +1,3 @@
-// Water parts sculpted by rule: name -> maker. See registry.js for what a maker returns.
-export const waters = {};
+// Water and shore parts sculpted by rule: name -> maker. See registry.js for what a maker returns.
+const from = (what, ...a) => () => import('./shore.js').then(m => m[what](...a)), kinds = ['harbourseal', 'walrus', 'sealion', 'toad', 'salamander', 'slug', 'worm', 'urchin'], legs = ['sealfore', 'sealionfore', 'sealionhind', 'toad', 'toadfore', 'tortoise', 'oar', 'oarhind'];
+export const waters = { ...Object.fromEntries(kinds.flatMap(k => [[`trunk_${k}`, from('trunk', k)], [`head_${k}`, from('head', k)]])), head_swordfish: from('head', 'swordfish'), head_starfish: from('head', 'starfish'), trunk_starfish: () => import('./shore.js').then(m => m.trunk('starfish', m.extra.starfish())), ...Object.fromEntries(legs.map(k => [`leg_${k}`, from('leg', `leg_${k}`)])), tail_salamander: from('tail', 'salamander'), tail_worm: from('tail', 'worm') };

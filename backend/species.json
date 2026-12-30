@@ -3980,6 +3980,72 @@
    "lifestyle": "herding"
   }
  },
+ "highland_cow": {
+  "name": "Highland cow",
+  "latin": "Bos taurus",
+  "family": "bovine",
+  "measures": {
+   "shoulder_cm": 115.0,
+   "body_cm": 200.0,
+   "tail_cm": 80.0,
+   "mass_kg": 500.0
+  },
+  "sources": {
+   "page": "Highland cattle",
+   "url": "https://en.wikipedia.org/wiki/Highland_cattle",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a0683e",
+    "a56e43",
+    "b07c50",
+    "9c6840",
+    "a26a40",
+    "b58a62",
+    "965f38",
+    "a0683e",
+    "a87248"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 120.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "1f120a",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "like": "equine:equine:ungulate",
+   "horns": "wide",
+   "form": ":bovine",
+   "neck_length": 0.72,
+   "neck_thickness": 1.28,
+   "leg_length": 0.9,
+   "bulk": 1.18
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "cold",
+   "diet": "grazing",
+   "lifestyle": "herding"
+  }
+ },
  "blue_wildebeest": {
   "name": "Blue wildebeest",
   "latin": "Connochaetes taurinus",
@@ -6700,6 +6766,126 @@
    "lifestyle": "swimming"
   }
  },
+ "common_toad": {
+  "name": "Toad",
+  "latin": "Bufo bufo",
+  "family": "amphibian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 11.0,
+   "tail_cm": null,
+   "mass_kg": 0.06
+  },
+  "sources": {
+   "page": "Common toad",
+   "url": "https://en.wikipedia.org/wiki/Common_toad?oldid=1392462308",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "7a5e3e",
+    "8c6e4a",
+    "c8b490"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "c8762a",
+   "pupil": "horizontal"
+  },
+  "axes": {
+   "like": "bear:bear:feline",
+   "muzzle_length": 0.45,
+   "muzzle_width": 1.8,
+   "cheek_width": 1.3,
+   "head_size": 1.2,
+   "neck_length": 0.4,
+   "neck_thickness": 1.4,
+   "leg_length": 0.6,
+   "leg_thickness": 0.9,
+   "torso_length": 0.85
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "insects",
+   "lifestyle": "nocturnal"
+  }
+ },
+ "fire_salamander": {
+  "name": "Salamander",
+  "latin": "Salamandra salamandra",
+  "family": "amphibian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 20.0,
+   "tail_cm": 8.0,
+   "mass_kg": 0.03
+  },
+  "sources": {
+   "page": "Fire salamander",
+   "url": "https://en.wikipedia.org/wiki/Fire_salamander?oldid=1357521317",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "The fire salamander is one of Europe's largest salamanders and  can grow to be 15–25 centimetres (5.9–9.8 in) long.\n\n\n== Reproduction ==\nMales and females look very similar, except during the breeding season, when the most conspicuous difference is a swollen gland around the male's vent."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "14120f",
+    "17140f",
+    "1c1814"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {
+   "like": "bear:canine:feline",
+   "muzzle_length": 0.45,
+   "muzzle_width": 1.6,
+   "cheek_width": 1.2,
+   "head_size": 1.1,
+   "neck_length": 0.4,
+   "neck_thickness": 1.2,
+   "leg_length": 0.5,
+   "leg_thickness": 0.7,
+   "build": "standing_on_legs+four+none+whip+skin"
+  },
+  "regions": {
+   "browspot": "e8c01c"
+  },
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "insects",
+   "lifestyle": "nocturnal"
+  }
+ },
  "axolotl": {
   "name": "Axolotl",
   "latin": "Ambystoma mexicanum",
@@ -6810,15 +6996,60 @@
   "name": "Ladybird",
   "latin": "Coccinella septempunctata",
   "family": "insect",
-  "measures": {"shoulder_cm": null, "body_cm": 0.72, "tail_cm": null, "mass_kg": 0.00004},
-  "sources": {"page": "Coccinella septempunctata", "url": "https://en.wikipedia.org/wiki/Coccinella_septempunctata?oldid=1391452367", "licence": "CC BY-SA 4.0", "measures": {"body_cm": {"checked": true, "evidence": "It has a body length of 6.5–7.8 mm (0.26–0.31 in) and a width of about 4 mm (0.16 in)."}, "mass_kg": {"checked": false}}},
-  "coat": {"colors": ["b4160c", "a8140b", "1a1210"], "tip_share": 0.0, "hair_mm": 0.0, "pattern": "big_spots"},
-  "eye": {"iris": "14100e", "pupil": "round"},
-  "axes": {"wings": "hidden"},
-  "regions": {"forehead": "120d0b", "muzzle": "120d0b", "nape": "120d0b", "cheek": "120d0b", "leg_upper": "120d0b", "leg_lower": "120d0b", "paw": "120d0b"},
-  "ecology": {"habitat": "forest", "climate": "temperate", "diet": "insects", "lifestyle": "ground"}
-},
-"stag_beetle": {
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 0.72,
+   "tail_cm": null,
+   "mass_kg": 4e-05
+  },
+  "sources": {
+   "page": "Coccinella septempunctata",
+   "url": "https://en.wikipedia.org/wiki/Coccinella_septempunctata?oldid=1391452367",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "It has a body length of 6.5–7.8 mm (0.26–0.31 in) and a width of about 4 mm (0.16 in)."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "b4160c",
+    "a8140b",
+    "1a1210"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "big_spots"
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {
+   "wings": "hidden"
+  },
+  "regions": {
+   "forehead": "120d0b",
+   "muzzle": "120d0b",
+   "nape": "120d0b",
+   "cheek": "120d0b",
+   "leg_upper": "120d0b",
+   "leg_lower": "120d0b",
+   "paw": "120d0b"
+  },
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "insects",
+   "lifestyle": "ground"
+  }
+ },
+ "stag_beetle": {
   "name": "Stag beetle",
   "latin": "Lucanus cervus",
   "family": "insect",
@@ -7011,6 +7242,58 @@
    "lifestyle": "ambush"
   }
  },
+ "castor_bean_tick": {
+  "name": "Tick",
+  "latin": "Ixodes ricinus",
+  "family": "arachnid",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 0.3,
+   "tail_cm": null,
+   "mass_kg": 2e-06
+  },
+  "sources": {
+   "page": "Ixodes ricinus",
+   "url": "https://en.wikipedia.org/wiki/Ixodes_ricinus?oldid=1387640738",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Adult males are 2.4–2.8 mm (0.09–0.11 in) long, and unfed nymphs are 1.3–1.5 mm (0.05–0.06 in) long; females are 3.0–3.6 mm (0.12–0.14 in) long before feeding and 11 mm (0.43 in) long when engorged.\n\n\n== Distribution ==\nIxodes ricinus is found across Europe and into neighbouring parts of North Africa and the Middle East, extending as far north as Iceland and as far east as parts of Russia."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "7a4632",
+    "8a5640",
+    "9a6a50",
+    "2e1a12",
+    "2e1a12",
+    "2e1a12"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {
+   "nape": "23120c"
+  },
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "blood",
+   "lifestyle": "ambush"
+  }
+ },
  "emperor_scorpion": {
   "name": "Emperor scorpion",
   "latin": "Pandinus imperator",
@@ -7196,7 +7479,9 @@
    "iris": "d8a030",
    "pupil": "round"
   },
-  "axes": {},
+  "axes": {
+   "build": "upright_two_legs+two+two+whip+feathers"
+  },
   "regions": {},
   "ecology": {
    "habitat": "desert",
@@ -7424,6 +7709,151 @@
    "climate": "hot",
    "diet": "grazing",
    "lifestyle": "jumping"
+  }
+ },
+ "brown_hare": {
+  "name": "Brown hare",
+  "latin": "Lepus europaeus",
+  "family": "small_mammal",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 65.0,
+   "tail_cm": 10.0,
+   "mass_kg": 4.0
+  },
+  "sources": {
+   "page": "European hare",
+   "url": "https://en.wikipedia.org/wiki/European_hare",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8a6640",
+    "9c7850",
+    "e6dccb",
+    "a07a50",
+    "8e6a46",
+    "c4a67e",
+    "7a5636",
+    "9c7850",
+    "f2efe8"
+   ],
+   "tip_share": 0.3,
+   "hair_mm": 22.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "b07a2a",
+   "pupil": "round"
+  },
+  "axes": {
+   "like": "feline",
+   "ear_length": 4.0,
+   "ear_width": 1.15,
+   "muzzle_length": 0.55,
+   "muzzle_width": 0.85,
+   "cheek_width": 1.15,
+   "head_size": 1.05,
+   "leg_length": 0.9,
+   "leg_thickness": 0.8,
+   "tail_length": 0.14,
+   "tail_thickness": 1.9,
+   "neck_length": 0.6,
+   "torso_length": 0.85,
+   "bulk": 0.9,
+   "known": "ears"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "temperate",
+   "diet": "grazing",
+   "lifestyle": "burrowing"
+  }
+ },
+ "european_mole": {
+  "name": "European mole",
+  "latin": "Talpa europaea",
+  "family": "small_mammal",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 14.0,
+   "tail_cm": 3.0,
+   "mass_kg": 0.1
+  },
+  "sources": {
+   "page": "European mole",
+   "url": "https://en.wikipedia.org/wiki/European_mole",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "2a2624",
+    "302b29",
+    "3a3431",
+    "2a2624",
+    "24201f",
+    "342f2c",
+    "d89a8c",
+    "2a2624",
+    "24201f"
+   ],
+   "tip_share": 0.1,
+   "hair_mm": 6.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "0e0a08",
+   "pupil": "round"
+  },
+  "axes": {
+   "like": "feline:bear:bear",
+   "ear_length": 0.05,
+   "ear_width": 0.05,
+   "muzzle_length": 1.3,
+   "muzzle_width": 0.5,
+   "head_size": 0.8,
+   "leg_length": 0.35,
+   "leg_thickness": 0.9,
+   "tail_length": 0.2,
+   "tail_thickness": 0.8,
+   "neck_length": 0.4,
+   "bulk": 1.15
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "temperate",
+   "diet": "insects",
+   "lifestyle": "burrowing"
   }
  },
  "european_rabbit": {
@@ -8074,6 +8504,611 @@
    "climate": "cold",
    "diet": "meat",
    "lifestyle": "endurance"
+  }
+ },
+ "dachshund": {
+  "name": "Dachshund",
+  "latin": "Canis familiaris",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 23.0,
+   "body_cm": 55.0,
+   "tail_cm": 25.0,
+   "mass_kg": 9.0
+  },
+  "sources": {
+   "page": "Dachshund",
+   "url": "https://en.wikipedia.org/wiki/Dachshund",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5a2e18",
+    "64341c",
+    "8a5230",
+    "6e3c20",
+    "5e301a",
+    "7a4828",
+    "45210f",
+    "5a2e18",
+    "4a2412"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 10.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "3a2010",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "urban",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "herding"
+  }
+ },
+ "pug": {
+  "name": "Pug",
+  "latin": "Canis familiaris",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 30.0,
+   "body_cm": 42.0,
+   "tail_cm": 12.0,
+   "mass_kg": 8.0
+  },
+  "sources": {
+   "page": "Pug",
+   "url": "https://en.wikipedia.org/wiki/Pug",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "d2b184",
+    "d8b98e",
+    "e0c8a4",
+    "d4b488",
+    "c4a074",
+    "1c1815",
+    "2a221c",
+    "d2b184",
+    "caa878"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 10.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "2a170c",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {
+   "eyering": "3a2e26",
+   "bridge": "2a221c",
+   "lip": "0c0a09"
+  },
+  "ecology": {
+   "habitat": "urban",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "herding"
+  }
+ },
+ "english_bulldog": {
+  "name": "Bulldog",
+  "latin": "Canis familiaris",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 38.0,
+   "body_cm": 60.0,
+   "tail_cm": 15.0,
+   "mass_kg": 24.0
+  },
+  "sources": {
+   "page": "Bulldog",
+   "url": "https://en.wikipedia.org/wiki/Bulldog",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a47652",
+    "b0835f",
+    "f0ece5",
+    "eee9e2",
+    "b58e6d",
+    "f3efe9",
+    "976744",
+    "a47652",
+    "b0835f"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 10.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "3a2010",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {
+   "throat": "f3efe9",
+   "bridge": "f3efe9"
+  },
+  "ecology": {
+   "habitat": "urban",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "herding"
+  }
+ },
+ "chihuahua": {
+  "name": "Chihuahua",
+  "latin": "Canis familiaris",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 20.0,
+   "body_cm": 28.0,
+   "tail_cm": 14.0,
+   "mass_kg": 2.5
+  },
+  "sources": {
+   "page": "Chihuahua (dog breed)",
+   "url": "https://en.wikipedia.org/wiki/Chihuahua_(dog_breed)",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "c8955c",
+    "d09f68",
+    "f0e2cc",
+    "d8ac7a",
+    "cf9f6a",
+    "f0e4d2",
+    "b07c48",
+    "c8955c",
+    "b98650"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 10.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "2a170c",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {
+   "throat": "f0e4d2"
+  },
+  "ecology": {
+   "habitat": "urban",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "herding"
+  }
+ },
+ "golden_retriever": {
+  "name": "Golden Retriever",
+  "latin": "Canis familiaris",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 58.0,
+   "body_cm": 95.0,
+   "tail_cm": 40.0,
+   "mass_kg": 31.0
+  },
+  "sources": {
+   "page": "Golden Retriever",
+   "url": "https://en.wikipedia.org/wiki/Golden_Retriever",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "c98f4a",
+    "d29d5a",
+    "e6c896",
+    "d6a562",
+    "cf9a58",
+    "dcb47c",
+    "b67a38",
+    "d8a866",
+    "e2bc84"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 65.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "3a2010",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {
+   "throat": "e6c896"
+  },
+  "ecology": {
+   "habitat": "urban",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "herding"
+  }
+ },
+ "german_shepherd": {
+  "name": "German Shepherd",
+  "latin": "Canis familiaris",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 62.0,
+   "body_cm": 105.0,
+   "tail_cm": 45.0,
+   "mass_kg": 34.0
+  },
+  "sources": {
+   "page": "German Shepherd",
+   "url": "https://en.wikipedia.org/wiki/German_Shepherd",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "1d1a18",
+    "9a7954",
+    "ab8d68",
+    "a28258",
+    "7f6549",
+    "1e1a18",
+    "28231f",
+    "282320",
+    "141210"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 45.0,
+   "pattern": "saddle_black"
+  },
+  "eye": {
+   "iris": "5a3416",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {
+   "bridge": "1e1a18"
+  },
+  "ecology": {
+   "habitat": "urban",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "herding"
+  }
+ },
+ "poodle": {
+  "name": "Poodle",
+  "latin": "Canis familiaris",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 45.0,
+   "body_cm": 55.0,
+   "tail_cm": 15.0,
+   "mass_kg": 22.0
+  },
+  "sources": {
+   "page": "Poodle",
+   "url": "https://en.wikipedia.org/wiki/Poodle",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "f1ede5",
+    "f3efe8",
+    "f5f2ec",
+    "f1ede5",
+    "efeae2",
+    "e9e2d8",
+    "ebe5db",
+    "f1ede5",
+    "f5f2ec"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 60.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "2a170c",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "urban",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "herding"
+  }
+ },
+ "jack_russell_terrier": {
+  "name": "Terrier",
+  "latin": "Canis familiaris",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 30.0,
+   "body_cm": 45.0,
+   "tail_cm": 13.0,
+   "mass_kg": 7.0
+  },
+  "sources": {
+   "page": "Jack Russell Terrier",
+   "url": "https://en.wikipedia.org/wiki/Jack_Russell_Terrier",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "f3f1ec",
+    "f3f1ec",
+    "f5f3ef",
+    "f3f1ec",
+    "815d40",
+    "f3f1ec",
+    "714d33",
+    "f3f1ec",
+    "f3f1ec"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 12.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "3a2010",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {
+   "forehead": "815d40",
+   "cheek": "815d40",
+   "bridge": "f3f1ec",
+   "throat": "f3f1ec"
+  },
+  "ecology": {
+   "habitat": "urban",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "herding"
+  }
+ },
+ "beagle": {
+  "name": "Beagle",
+  "latin": "Canis familiaris",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 36.0,
+   "body_cm": 50.0,
+   "tail_cm": 25.0,
+   "mass_kg": 11.0
+  },
+  "sources": {
+   "page": "Beagle",
+   "url": "https://en.wikipedia.org/wiki/Beagle",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "28211b",
+    "7f5736",
+    "f3f1ec",
+    "f3f1ec",
+    "9c6d48",
+    "f3f1ec",
+    "835536",
+    "28211b",
+    "f3f1ec"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 12.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "3a2010",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {
+   "bridge": "f3f1ec",
+   "throat": "f3f1ec"
+  },
+  "ecology": {
+   "habitat": "urban",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "herding"
+  }
+ },
+ "pembroke_corgi": {
+  "name": "Corgi",
+  "latin": "Canis familiaris",
+  "family": "canine",
+  "measures": {
+   "shoulder_cm": 28.0,
+   "body_cm": 55.0,
+   "tail_cm": 4.0,
+   "mass_kg": 12.0
+  },
+  "sources": {
+   "page": "Pembroke Welsh Corgi",
+   "url": "https://en.wikipedia.org/wiki/Pembroke_Welsh_Corgi",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "shoulder_cm": {
+     "checked": false
+    },
+    "body_cm": {
+     "checked": false
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "b27d4d",
+    "bb8b5b",
+    "f5f2ec",
+    "f3efe8",
+    "bb8d5e",
+    "f5f2ec",
+    "a77346",
+    "b27d4d",
+    "f5f2ec"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 40.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "3a2010",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {
+   "throat": "f5f2ec",
+   "ruff": "f5f2ec",
+   "bridge": "f5f2ec"
+  },
+  "ecology": {
+   "habitat": "urban",
+   "climate": "temperate",
+   "diet": "meat",
+   "lifestyle": "herding"
   }
  },
  "dalmatian": {
@@ -8766,6 +9801,7 @@
    "pupil": "slit"
   },
   "axes": {
+   "ear_kind": {"kind": "round", "scale": 1.75},
    "like": "bear",
    "tail_length": 0.5,
    "ear_length": 1.9,
@@ -9450,7 +10486,7 @@
   },
   "regions": {},
   "ecology": {
-   "habitat": "ocean",
+   "habitat": "coast",
    "climate": "cold",
    "diet": "meat",
    "lifestyle": "swimming"
@@ -9509,7 +10545,7 @@
   },
   "regions": {},
   "ecology": {
-   "habitat": "ocean",
+   "habitat": "coast",
    "climate": "cold",
    "diet": "meat",
    "lifestyle": "swimming"
@@ -9849,7 +10885,7 @@
    "pupil": "round"
   },
   "axes": {
-   "ear_length": 0.55,
+   "ear_length": 0.7,
    "ear_width": 0.55,
    "nose": "trunk",
    "tusks": "elephant",
@@ -9909,7 +10945,8 @@
   "axes": {
    "shell": 1.0,
    "load": "shell",
-   "known": "shell+head"
+   "known": "shell+head",
+   "paddles": 1.0
   },
   "regions": {},
   "ecology": {
@@ -10487,6 +11524,63 @@
    "lifestyle": "swimming"
   }
  },
+ "california_sea_lion": {
+  "name": "Sea lion",
+  "latin": "Zalophus californianus",
+  "family": "cetacean",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 220.0,
+   "tail_cm": null,
+   "mass_kg": 250.0
+  },
+  "sources": {
+   "page": "California sea lion",
+   "url": "https://en.wikipedia.org/wiki/California_sea_lion?oldid=1391412092",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Males can grow up to 2.5–2.7 m (8.2–8.9 ft) long and weigh around 350 kg (770 lb), while females are typically around 2.1 m (6.9 ft) and weigh around 100 kg (220 lb)."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "4a3426",
+    "5e4432",
+    "7a5c44",
+    "3a281e",
+    "5a4232",
+    "6a5240"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 5.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {
+   "like": "feline",
+   "ear_length": 0.2,
+   "ear_width": 0.2,
+   "muzzle_length": 0.8,
+   "form": "seal",
+   "build": "swimmer+none+none+flukes+fur"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "coast",
+   "climate": "temperate",
+   "diet": "fish",
+   "lifestyle": "swimming"
+  }
+ },
  "blue_whale": {
   "name": "Blue whale",
   "latin": "Balaenoptera musculus",
@@ -10908,6 +12002,208 @@
    "lifestyle": "ambush"
   }
  },
+ "brachiosaurus": {
+  "name": "Brachiosaurus",
+  "latin": "Brachiosaurus altithorax",
+  "family": "dinosaur",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 2000.0,
+   "tail_cm": null,
+   "mass_kg": 35000.0
+  },
+  "sources": {
+   "page": "Brachiosaurus",
+   "url": "https://en.wikipedia.org/wiki/Brachiosaurus?oldid=1390099189",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Brachiosaurus is estimated to have been between 18 and 22 meters (59 and 72 ft) long; body mass estimates of the subadult holotype specimen range from 28.3 to 46.9 metric tons (31.2 to 51.7 short tons)."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "62685c",
+    "747a6a",
+    "a8a48e"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "6a4a28",
+   "pupil": "round"
+  },
+  "axes": {
+   "build": "standing_on_legs+four+none+whip+scales",
+   "known": "neck+tail"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "hot",
+   "diet": "plants",
+   "lifestyle": "herding"
+  }
+ },
+ "ankylosaurus": {
+  "name": "Ankylosaurus",
+  "latin": "Ankylosaurus magniventris",
+  "family": "dinosaur",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 800.0,
+   "tail_cm": null,
+   "mass_kg": 6000.0
+  },
+  "sources": {
+   "page": "Ankylosaurus",
+   "url": "https://en.wikipedia.org/wiki/Ankylosaurus?oldid=1393066971",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Possibly the largest known ankylosaurid, Ankylosaurus is estimated to have been between 6 and 8 m (20 and 26 ft) long and to have weighed between 4.8 and 8 t (5.3 and 8.8 short tons)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Possibly the largest known ankylosaurid, Ankylosaurus is estimated to have been between 6 and 8 m (20 and 26 ft) long and to have weighed between 4.8 and 8 t (5.3 and 8.8 short tons)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5e4c36",
+    "7a6448",
+    "a89472"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "7a4a24",
+   "pupil": "round"
+  },
+  "axes": {
+   "build": "standing_on_legs+four+none+whip+scales",
+   "known": "tail+head"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "hot",
+   "diet": "plants",
+   "lifestyle": "wandering"
+  }
+ },
+ "spinosaurus": {
+  "name": "Spinosaurus",
+  "latin": "Spinosaurus aegyptiacus",
+  "family": "dinosaur",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 1400.0,
+   "tail_cm": null,
+   "mass_kg": 7400.0
+  },
+  "sources": {
+   "page": "Spinosaurus",
+   "url": "https://en.wikipedia.org/wiki/Spinosaurus?oldid=1392644546",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "A 2022 study suggests that S. aegyptiacus could have reached 14 m (46 ft) in length and 7.4 t (8.2 short tons) in body mass."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "A 2022 study suggests that S. aegyptiacus could have reached 14 m (46 ft) in length and 7.4 t (8.2 short tons) in body mass."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "4a5a58",
+    "66766e",
+    "b0a888"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "bands"
+  },
+  "eye": {
+   "iris": "c89a30",
+   "pupil": "slit"
+  },
+  "axes": {
+   "build": "upright_two_legs+two+two+whip+scales",
+   "known": "head+tail"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "swamp",
+   "climate": "hot",
+   "diet": "fish",
+   "lifestyle": "ambush"
+  }
+ },
+ "pteranodon": {
+  "name": "Pteranodon",
+  "latin": "Pteranodon longiceps",
+  "family": "dinosaur",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 180.0,
+   "tail_cm": null,
+   "mass_kg": 25.0
+  },
+  "sources": {
+   "page": "Pteranodon",
+   "url": "https://en.wikipedia.org/wiki/Pteranodon?oldid=1391470526",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "6a5a4c",
+    "84705c",
+    "c8b89c"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "b06a24",
+   "pupil": "round"
+  },
+  "axes": {
+   "wings": "bare_skin",
+   "build": "winged_two_legs+two+none+none+skin",
+   "known": "wings+head"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "coast",
+   "climate": "hot",
+   "diet": "fish",
+   "lifestyle": "flying"
+  }
+ },
  "stegosaurus": {
   "name": "Stegosaurus",
   "latin": "Stegosaurus stenops",
@@ -10947,6 +12243,7 @@
    "pupil": "round"
   },
   "axes": {
+   "build": "standing_on_legs+four+none+whip+scales",
    "load": "plates",
    "known": "shell+tail"
   },
@@ -10956,6 +12253,208 @@
    "climate": "hot",
    "diet": "plants",
    "lifestyle": "herding"
+  }
+ },
+ "ruby_throated_hummingbird": {
+  "name": "Hummingbird",
+  "latin": "Archilochus colubris",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 8.5,
+   "tail_cm": 3.0,
+   "mass_kg": 0.0034
+  },
+  "sources": {
+   "page": "Ruby-throated hummingbird",
+   "url": "https://en.wikipedia.org/wiki/Ruby-throated_hummingbird?oldid=1386483703",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "The species is monotypic: no subspecies are recognised.\n\n\n== Description ==\nThis hummingbird is from 7 to 9 cm (2.8 to 3.5 in) long and has an 8 to 11 cm (3.1 to 4.3 in) wingspan."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "This feat is impressive, as an 800 km (500 mi), non-stop flight over water would seemingly require a caloric energy that far exceeds an adult hummingbird's body weight of 3 g (0.11 oz)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "2a7a44",
+    "3a8a50",
+    "e4e2da",
+    "2a2420",
+    "2a7a44",
+    "1a1614",
+    "0",
+    "23563a",
+    "1a1a1a"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {
+   "neck_length": 0.8,
+   "neck_thickness": 0.9,
+   "leg_length": 0.35,
+   "head_size": 1.05,
+   "beak": 2.2,
+   "hook": 0.0,
+   "bill": "14100e",
+   "known": "trunk+wings"
+  },
+  "regions": {
+   "throat": "b01c30"
+  },
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "nectar",
+   "lifestyle": "flying"
+  }
+ },
+ "rock_dove": {
+  "name": "Pigeon",
+  "latin": "Columba livia",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 33.0,
+   "tail_cm": 11.0,
+   "mass_kg": 0.3
+  },
+  "sources": {
+   "page": "Rock dove",
+   "url": "https://en.wikipedia.org/wiki/Rock_dove?oldid=1393564629",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "The adult of the nominate subspecies of the rock dove is 30 to 35 cm (12 to 14 in) long with a 62 to 68 cm (24 to 27 in) wingspan."
+    },
+    "tail_cm": {
+     "checked": true,
+     "evidence": "For standard measurements, the wing chord is typically around 22.3 cm (8.8 in), the tail is 9.5 to 11 cm (3.7 to 4.3 in), the bill is around 1.8 cm (0.71 in), and the tarsus is 2.6 to 3.5 cm (1.0 to 1.4 in)."
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "Weight for wild or feral rock doves ranges from 238–380 g (8.4–13.4 oz), though overfed domestic and semi-domestic individuals can exceed normal weights."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8a92a0",
+    "98a0ac",
+    "8a90a0",
+    "b8484a",
+    "4a5262",
+    "5a6070",
+    "0",
+    "7a8290",
+    "23262c"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "d8662a",
+   "pupil": "round"
+  },
+  "axes": {
+   "neck_length": 1.0,
+   "neck_thickness": 0.9,
+   "leg_length": 0.6,
+   "head_size": 0.8,
+   "beak": 0.75,
+   "hook": 0.1,
+   "bill": "3a3634"
+  },
+  "regions": {
+   "throat": "4a7a62",
+   "ruff": "6a4a72"
+  },
+  "ecology": {
+   "habitat": "urban",
+   "climate": "temperate",
+   "diet": "seeds",
+   "lifestyle": "foraging"
+  }
+ },
+ "griffon_vulture": {
+  "name": "Vulture",
+  "latin": "Gyps fulvus",
+  "family": "avian",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 105.0,
+   "tail_cm": 28.0,
+   "mass_kg": 8.5
+  },
+  "sources": {
+   "page": "Eurasian griffon vulture",
+   "url": "https://en.wikipedia.org/wiki/Eurasian_griffon_vulture?oldid=1381015164",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "It is also known as the Eurasian griffon or griffon vulture, although the latter term is sometimes used for the genus Gyps as a whole.\n\n\n== Description ==\nThe griffon vulture is 93–122 cm (37–48 in) long with a 2.3–2.8 m (7.5–9.2 ft) wingspan."
+    },
+    "tail_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": true,
+     "evidence": "In the nominate race the males weigh 6.2 to 10.5 kg (14 to 23 lb) and females typically weigh 6.5 to 10.5 kg (14 to 23 lb), while in the Indian subspecies (G. f. fulvescens), the vultures average 7.1 kg (16 lb)."
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8a6a48",
+    "9a7a56",
+    "a88a68",
+    "6a645c",
+    "d8ccc0",
+    "d8ccc0",
+    "0",
+    "2e2620",
+    "1e1814"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "vulture"
+  },
+  "eye": {
+   "iris": "a88a4a",
+   "pupil": "round"
+  },
+  "axes": {
+   "neck_length": 1.6,
+   "neck_thickness": 0.5,
+   "head_size": 0.7,
+   "hook": 0.9,
+   "bill": "8a8478"
+  },
+  "regions": {
+   "ruff": "ece4d6"
+  },
+  "ecology": {
+   "habitat": "mountain",
+   "climate": "hot",
+   "diet": "carrion",
+   "lifestyle": "soaring"
   }
  },
  "great_white_pelican": {
@@ -11320,6 +12819,106 @@
    "habitat": "ocean",
    "climate": "tropical",
    "diet": "meat",
+   "lifestyle": "swimming"
+  }
+ },
+ "ocellaris_clownfish": {
+  "name": "Clownfish",
+  "latin": "Amphiprion ocellaris",
+  "family": "fish",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 9.0,
+   "tail_cm": null,
+   "mass_kg": 0.02
+  },
+  "sources": {
+   "page": "Ocellaris clownfish",
+   "url": "https://en.wikipedia.org/wiki/Ocellaris_clownfish?oldid=1371007271",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "e8661a",
+    "ee741e",
+    "f0862e"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "sashes"
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {
+   "form": "clownfish",
+   "scales": 96.0
+  },
+  "regions": {
+   "ink": "f4f1ea"
+  },
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "tropical",
+   "diet": "omnivore",
+   "lifestyle": "swimming"
+  }
+ },
+ "swordfish": {
+  "name": "Swordfish",
+  "latin": "Xiphias gladius",
+  "family": "fish",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 300.0,
+   "tail_cm": null,
+   "mass_kg": 170.0
+  },
+  "sources": {
+   "page": "Swordfish",
+   "url": "https://en.wikipedia.org/wiki/Swordfish?oldid=1391435463",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "They commonly reach 3 m (10 ft) in length, and the maximum reported is 4.55 m (14 ft 11 in) in length and 650 kg (1,430 lb) in weight.\n\n\n== Taxonomy and etymology ==\nThe swordfish is named after its long, pointed, flat bill, which resembles a sword."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "2a3440",
+    "5a6a78",
+    "d8dcdc"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "1a2a4a",
+   "pupil": "round"
+  },
+  "axes": {
+   "form": "swordfish"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "temperate",
+   "diet": "fish",
    "lifestyle": "swimming"
   }
  },
@@ -11708,6 +13307,214 @@
    "lifestyle": "flying"
   }
  },
+ "american_cockroach": {
+  "name": "Cockroach",
+  "latin": "Periplaneta americana",
+  "family": "insect",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 4.0,
+   "tail_cm": null,
+   "mass_kg": 0.001
+  },
+  "sources": {
+   "page": "American cockroach",
+   "url": "https://en.wikipedia.org/wiki/American_cockroach?oldid=1388485433",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "It has an average length around 4 cm (1.6 in) and is about 7 mm (0.28 in) tall."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "6a3016",
+    "7a3a1c",
+    "8f5028",
+    "5a2a14",
+    "4a2010",
+    "3a1a0c"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {
+   "wings": "hidden"
+  },
+  "regions": {
+   "nape": "c89a58"
+  },
+  "ecology": {
+   "habitat": "urban",
+   "climate": "hot",
+   "diet": "omnivore",
+   "lifestyle": "nocturnal"
+  }
+ },
+ "house_mosquito": {
+  "name": "Mosquito",
+  "latin": "Culex pipiens",
+  "family": "insect",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 0.5,
+   "tail_cm": null,
+   "mass_kg": 3e-06
+  },
+  "sources": {
+   "page": "Culex pipiens",
+   "url": "https://en.wikipedia.org/wiki/Culex_pipiens?oldid=1391355837",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "4a4036",
+    "5e5244",
+    "9a8e78",
+    "2e2822",
+    "3a322a",
+    "2e2822"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "bands"
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "swamp",
+   "climate": "temperate",
+   "diet": "nectar",
+   "lifestyle": "flying"
+  }
+ },
+ "common_wasp": {
+  "name": "Wasp",
+  "latin": "Vespula vulgaris",
+  "family": "insect",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 1.4,
+   "tail_cm": null,
+   "mass_kg": 0.0001
+  },
+  "sources": {
+   "page": "Vespula vulgaris",
+   "url": "https://en.wikipedia.org/wiki/Vespula_vulgaris?oldid=1387515168",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Common wasps are colloquially called \"jaspers\" in some English regions (Dorset, Lincolnshire, and elsewhere in the English Midlands); whether this comes from the Latin vespa or from the abdomen resembling the striped mineral jasper, is not clear.\n\n\n== Description and identification ==\n\nAdult workers of V. vulgaris  measure about 12–17 mm (0.5–0.7 in) from head to tip of abdomen, and weigh 84.1 ± 19.0 mg, whereas the "
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "e6b414",
+    "e6b414",
+    "e6b414",
+    "d89c1c",
+    "17130f",
+    "e6b414"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "bands"
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {
+   "nape": "17130f",
+   "ruff": "17130f"
+  },
+  "ecology": {
+   "habitat": "urban",
+   "climate": "temperate",
+   "diet": "insects",
+   "lifestyle": "flying"
+  }
+ },
+ "emperor_moth": {
+  "name": "Moth",
+  "latin": "Saturnia pavonia",
+  "family": "insect",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 3.0,
+   "tail_cm": null,
+   "mass_kg": 0.001
+  },
+  "sources": {
+   "page": "Saturnia pavonia",
+   "url": "https://en.wikipedia.org/wiki/Saturnia_pavonia?oldid=1387314124",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "8a7a68",
+    "a08e7a",
+    "c8b89e",
+    "5a4a3c",
+    "6a5a4a",
+    "5a4a3c"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {
+   "wings": "broad",
+   "build": "standing_on_legs+six+none+none+fur"
+  },
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "temperate",
+   "diet": "plants",
+   "lifestyle": "nocturnal"
+  }
+ },
  "meadow_grasshopper": {
   "name": "Grasshopper",
   "latin": "Pseudochorthippus parallelus",
@@ -11752,6 +13559,248 @@
    "climate": "temperate",
    "diet": "plants",
    "lifestyle": "ambush"
+  }
+ },
+ "giant_centipede": {
+  "name": "Centipede",
+  "latin": "Scolopendra gigantea",
+  "family": "myriapod",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 26.0,
+   "tail_cm": null,
+   "mass_kg": 0.03
+  },
+  "sources": {
+   "page": "Scolopendra gigantea",
+   "url": "https://en.wikipedia.org/wiki/Scolopendra_gigantea?oldid=1390217515",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "It is capable of overpowering not only other invertebrates such as large insects, worms, snails, spiders, millipedes, scorpions, and even tarantulas, but also small vertebrates including small lizards, frogs (up to 9.5 centimetres [3+3⁄4 in] long), snakes (up to 25 centimetres [10 in] long), sparrow-sized birds, mice, and bats."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "5e1f14",
+    "74291a",
+    "8a5a2a",
+    "d8a028",
+    "a83c1a",
+    "a83c1a"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": "bands"
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "tropical",
+   "diet": "meat",
+   "lifestyle": "nocturnal"
+  }
+ },
+ "red_slug": {
+  "name": "Slug",
+  "latin": "Arion rufus",
+  "family": "gastropod",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 12.0,
+   "tail_cm": null,
+   "mass_kg": 0.012
+  },
+  "sources": {
+   "page": "Arion ater rufus",
+   "url": "https://en.wikipedia.org/wiki/Arion_ater_rufus?oldid=1387319602",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a8481c",
+    "b8582a",
+    "c88a5a",
+    "0",
+    "9a4018",
+    "a8481c"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "forest",
+   "climate": "temperate",
+   "diet": "plants",
+   "lifestyle": "nocturnal"
+  }
+ },
+ "common_earthworm": {
+  "name": "Worm",
+  "latin": "Lumbricus terrestris",
+  "family": "annelid",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 22.0,
+   "tail_cm": null,
+   "mass_kg": 0.005
+  },
+  "sources": {
+   "page": "Lumbricus terrestris",
+   "url": "https://en.wikipedia.org/wiki/Lumbricus_terrestris?oldid=1374796561",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Through much of Europe, it is the largest naturally occurring species of earthworm, typically reaching 20 to 25 cm in length when extended.\n\n\n== Common names ==\nBecause it is widely known, L. terrestris goes under a variety of common names."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "a05a50",
+    "b87064",
+    "cc8e80",
+    "0",
+    "8a4640",
+    "8a4640"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "grassland",
+   "climate": "temperate",
+   "diet": "plants",
+   "lifestyle": "burrowing"
+  }
+ },
+ "purple_sea_urchin": {
+  "name": "Sea urchin",
+  "latin": "Paracentrotus lividus",
+  "family": "echinoderm",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 7.0,
+   "tail_cm": null,
+   "mass_kg": 0.1
+  },
+  "sources": {
+   "page": "Paracentrotus lividus",
+   "url": "https://en.wikipedia.org/wiki/Paracentrotus_lividus?oldid=1383433510",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": false
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "3c2440",
+    "4a2c50",
+    "6a4a64"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "temperate",
+   "diet": "plants",
+   "lifestyle": "foraging"
+  }
+ },
+ "common_starfish": {
+  "name": "Starfish",
+  "latin": "Asterias rubens",
+  "family": "echinoderm",
+  "measures": {
+   "shoulder_cm": null,
+   "body_cm": 25.0,
+   "tail_cm": null,
+   "mass_kg": 0.2
+  },
+  "sources": {
+   "page": "Common starfish",
+   "url": "https://en.wikipedia.org/wiki/Common_starfish?oldid=1379223320",
+   "licence": "CC BY-SA 4.0",
+   "measures": {
+    "body_cm": {
+     "checked": true,
+     "evidence": "Belonging to the family Asteriidae, it has five arms and usually grows to between 10–30 cm across, although larger specimens (up to 52 cm across) are known."
+    },
+    "mass_kg": {
+     "checked": false
+    }
+   }
+  },
+  "coat": {
+   "colors": [
+    "d8622a",
+    "dc7238",
+    "e8b088"
+   ],
+   "tip_share": 0.0,
+   "hair_mm": 0.0,
+   "pattern": null
+  },
+  "eye": {
+   "iris": "14100e",
+   "pupil": "round"
+  },
+  "axes": {},
+  "regions": {},
+  "ecology": {
+   "habitat": "ocean",
+   "climate": "cold",
+   "diet": "meat",
+   "lifestyle": "foraging"
   }
  },
  "garden_snail": {
@@ -11807,5 +13856,8 @@
    "diet": "plants",
    "lifestyle": "nocturnal"
   }
- }
+ },
+ "lioness": {"name": "Lioness", "latin": "Panthera leo", "family": "feline", "measures": {"shoulder_cm": 105.0, "body_cm": 165.0, "tail_cm": 85.0, "mass_kg": 130.0}, "sources": {"page": "Lion", "url": "https://en.wikipedia.org/wiki/Lion?oldid=1391909302", "licence": "CC BY-SA 4.0", "measures": {"shoulder_cm": {"checked": false}, "body_cm": {"checked": false}, "tail_cm": {"checked": false}, "mass_kg": {"checked": false}}}, "coat": {"colors": ["b58a55", "c0965f", "e4d3b4", "c49c68", "b88d58", "e8dcc6", "a67c4a", "b88c56", "241a14"], "tip_share": 0.0, "hair_mm": 9.0, "pattern": null}, "eye": {"iris": "c8923a", "pupil": "round"}, "axes": {}, "regions": {}, "ecology": {"habitat": "savanna", "climate": "hot", "diet": "meat", "lifestyle": "ambush"}},
+ "siamese_cat": {"name": "Siamese cat", "latin": "Felis catus", "family": "feline", "measures": {"shoulder_cm": 24.0, "body_cm": 46.0, "tail_cm": 30.0, "mass_kg": 4.0}, "sources": {"page": "Cat", "url": "https://en.wikipedia.org/wiki/Cat?oldid=1392603044", "licence": "CC BY-SA 4.0", "measures": {"shoulder_cm": {"checked": true, "evidence": "It averages about 46 cm (18 in) in head-to-body length and 23–25 cm (9.1–9.8 in) in height, with about 30 cm (12 in) long tails."}, "body_cm": {"checked": true, "evidence": "It averages about 46 cm (18 in) in head-to-body length and 23–25 cm (9.1–9.8 in) in height, with about 30 cm (12 in) long tails."}, "tail_cm": {"checked": true, "evidence": "It averages about 46 cm (18 in) in head-to-body length and 23–25 cm (9.1–9.8 in) in height, with about 30 cm (12 in) long tails."}, "mass_kg": {"checked": true, "evidence": "Adult domestic cats typically weigh 4–5 kg (8.8–11.0 lb).\n\n\n=== Skeleton ===\nCats have seven cervical vertebrae (as do most mammals); 13 thoracic vertebrae (humans have 12); seven lumbar vertebrae (humans have five); three sacral vertebrae (as do most mammals, but humans have five); and a variable number of caudal vertebrae in the tail (humans have only three to five vestigial caudal vertebrae, fused into an internal"}}}, "coat": {"colors": ["cbb898", "ddcfb4", "ece3d0", "4a3424", "7a5e46", "33231a", "2a1b14", "33231a", "241710"], "tip_share": 0.0, "hair_mm": 9.0, "pattern": null}, "eye": {"iris": "4f8fd8", "pupil": "slit"}, "axes": {"ear_length": 1.5}, "regions": {"ear_in": "5a4234", "cheek": "a88c6e", "forehead": "8e7256", "eyering": "4a3426", "bridge": "33231a", "browspot": "5a4232", "leg_upper": "c9b394", "leg_lower": "4a3526", "paw": "2e1f17", "throat": "e0d2ba", "nape": "c6b290"}, "ecology": {"habitat": "urban", "climate": "temperate", "diet": "meat", "lifestyle": "ambush"}},
+ "persian_cat": {"name": "Persian cat", "latin": "Felis catus", "family": "feline", "measures": {"shoulder_cm": 24.0, "body_cm": 44.0, "tail_cm": 24.0, "mass_kg": 5.0}, "sources": {"page": "Cat", "url": "https://en.wikipedia.org/wiki/Cat?oldid=1392603044", "licence": "CC BY-SA 4.0", "measures": {"shoulder_cm": {"checked": true, "evidence": "It averages about 46 cm (18 in) in head-to-body length and 23–25 cm (9.1–9.8 in) in height, with about 30 cm (12 in) long tails."}, "body_cm": {"checked": true, "evidence": "It averages about 46 cm (18 in) in head-to-body length and 23–25 cm (9.1–9.8 in) in height, with about 30 cm (12 in) long tails."}, "tail_cm": {"checked": true, "evidence": "It averages about 46 cm (18 in) in head-to-body length and 23–25 cm (9.1–9.8 in) in height, with about 30 cm (12 in) long tails."}, "mass_kg": {"checked": true, "evidence": "Adult domestic cats typically weigh 4–5 kg (8.8–11.0 lb).\n\n\n=== Skeleton ===\nCats have seven cervical vertebrae (as do most mammals); 13 thoracic vertebrae (humans have 12); seven lumbar vertebrae (humans have five); three sacral vertebrae (as do most mammals, but humans have five); and a variable number of caudal vertebrae in the tail (humans have only three to five vestigial caudal vertebrae, fused into an internal"}}}, "coat": {"colors": ["d8c8b0", "e4d8c4", "f2ece0", "e2d4be", "dccdb6", "f2ebde", "c8b496", "dccbb2", "d0bea2"], "tip_share": 0.0, "hair_mm": 62.0, "pattern": null}, "eye": {"iris": "c8822c", "pupil": "round"}, "axes": {"muzzle_length": 0.3}, "regions": {}, "ecology": {"habitat": "urban", "climate": "temperate", "diet": "meat", "lifestyle": "ambush"}}
 }

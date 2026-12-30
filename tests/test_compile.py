@@ -72,7 +72,8 @@ def test_close_colours_are_mixed_and_close_shapes_are_not():
 
 
 def test_blend():
-    paint = lambda v: [{"do": "paint", "part": "coat", "value": v}]; assert blend(paint("gold"), paint("teal"), .4) == [{"do": "paint", "part": "coat", "value": "gold", "and": "teal", "by": .4}]
+    paint = lambda v: [{"do": "paint", "part": "coat", "value": v}]; assert blend(paint("navy"), paint("teal"), .4) == [{"do": "paint", "part": "coat", "value": "navy", "and": "teal", "by": .4}]
+    assert blend(paint("black"), paint("yellow"), .47) == paint("black") and blend(paint("magenta"), paint("yellow"), .4) == paint("magenta"), "mud: the likelier colour alone"
     assert blend([{"do": "scale", "part": "eyes", "by": 1.0}], [{"do": "scale", "part": "eyes", "by": 4.0}], .5) == [{"do": "scale", "part": "eyes", "by": 2.0}] and blend(paint("gold"), [{"do": "scars"}], .5) is None
 
 
@@ -209,6 +210,16 @@ def test_a_guitar_that_cannot_be_made_does_not_become_a_book():
     assert hand(nothing=.01, guitar=.99) == "nothing" and hand(nothing=.9, guitar=.1) == "book"
 
 
+def test_something_that_stands_in_place_of_the_clothes_is_told_and_nothing_breaks():
+    """"a mummy who can't find the end of the bandage": clothes are no part of a body, and looking for the part ended in an error."""
+    from types import SimpleNamespace
+    from backend.compile import Judged, beyond
+    ph = json.loads((Path(library.__file__).parents[1] / "static/gallery/copper-quillbottom.json").read_text())["phenotype"]
+    for clothes in (None, {"kind": "suit"}):
+        j = Judged({"answers": {"beyond": {"bandage": .9, "nothing": .1}, "on_it": {"yes": .9, "no": .1}, "in_place": {"clothes": .9, "nothing": .1}}, "asked": {}}, LIB)
+        beyond(j, SimpleNamespace(ph={**ph, "clothes": clothes}, do=lambda *a, **k: False)); assert j.notes == ["I cannot make a bandage yet, " + ("so it keeps its own clothes." if clothes else "so your creature has none.")]
+
+
 def test_what_cannot_be_made_is_said_by_its_own_word():
     from backend.compile import Judged, beyond
     from backend.questions import worn
@@ -228,11 +239,12 @@ def test_what_cannot_be_made_gets_the_closest_thing_or_keeps_its_part():
     cat = made("a cat with wheels instead of legs", group_1="cats", speaks_legs="no", beyond="wheels", closest="walking_stick", in_place="legs"); assert "I cannot make wheels yet, so it keeps its own legs." in cat["notes"] and '"legs"' not in json.dumps(cat["genome"].get("built")) and "walking_stick" not in json.dumps(cat["genome"].get("built"))
     owl = made("an owl with a clock for a face", group_1="owls", speaks_head="yes", beyond="nothing", closest="alarm_clock", in_place="head"); assert "I cannot make its head out of an alarm clock yet, so it carries one." in owl["notes"]
     bare = made("a snake without legs", group_1="cats", speaks_legs="no", beyond="nothing", closest="nothing", in_place="nothing"); assert '"legs"' in json.dumps(bare["genome"].get("built"))          # nothing takes their place, so they go
+    llave = made("a goose with a llave", group_1="water_birds" if "water_birds" in library.load()["groups"] else "birds", beyond="llave", closest="wrench", worn_hand="wrench", names_hand="yes"); assert not any("cannot make" in n for n in llave["notes"]) and '"wrench"' in json.dumps(llave["genome"]["built"])          # it is a wrench, in Spanish
 
 
 def test_an_animal_that_can_be_made_is_never_missing():
     from backend.questions import can_be_made
-    assert all(map(can_be_made, ("butterfly", "butterflies", "owl", "owls", "octopus", "shark", "penguin", "wings", "armour"))) and not any(map(can_be_made, ("guitar", "wheels", "submarine", "horseshoe", "shield", "hammer", "drums", "fan")))
+    assert all(map(can_be_made, ("butterfly", "butterflies", "owl", "owls", "octopus", "shark", "penguin", "wings", "armour"))) and not any(map(can_be_made, ("guitar", "wheels", "accordion", "horseshoe", "shield", "hammer", "drums", "fan")))
 
 
 def test_the_name_of_an_animal_says_nothing_about_its_parts():
@@ -286,7 +298,7 @@ def test_a_colour_the_words_name_tints_what_it_is_made_of():
 def test_whose_part_it_is_says_more_than_what_it_is_like():
     """The head of a crocodile stays one, whatever other shape comes near it."""
     r, ph, rows = made(body="grey_mountain", has_head="yes", whose_head="gharial", kind_head="strong_jaws")
-    assert ph["plan"]["heads"][0]["part"] == "head_crocodile"
+    assert ph["plan"]["heads"][0]["part"] == "head_croc"
 
 
 def test_an_octopus_has_the_head_of_an_octopus_and_eight_arms():
@@ -324,7 +336,7 @@ def test_a_person_of_tales_is_a_person():
     """A dwarf is read as a role or an invented being, and yet as a person: it once got the head of a fox. Who only has a job at the end of the universe stays an invention."""
     from backend.questions import BEING, REAL, ROLE, kind_of
     dwarf = json.loads((Path(__file__).parent / "fixtures/judged/grumpy_dwarf.json").read_text()); r = compile(dwarf); ph = build(r["genome"], r["decisions"])
-    assert kind_of(dwarf) == REAL and ph["plan"]["heads"][0]["part"].startswith("head_human") and ph.get("beard")
+    assert kind_of(dwarf) == REAL and ph["plan"]["heads"][0]["part"].endswith("_human") and ph.get("beard")
     asked = {"kind": {"options": dict.fromkeys("abcdef")}, "group_1": {"options": dict.fromkeys("abcd")}, "meant": {"options": dict.fromkeys("ab")}}
     say = lambda kind, meant, people=.9: kind_of({"answers": {"kind": kind, "meant": {"yes": meant, "no": 1 - meant}, "group_1": {"people": people, "none": 1 - people}}, "asked": asked})
     assert say({ROLE: .97, BEING: .03}, .83) == ROLE and say({ROLE: .53, BEING: .44}, .4) == ROLE and say({BEING: .65, ROLE: .35}, .5) == BEING and say({BEING: .6, REAL: .3}, .99) == REAL
@@ -333,7 +345,7 @@ def test_a_person_of_tales_is_a_person():
 def test_a_person_is_not_told_to_have_a_muzzle():
     """The panel of the dwarf's head once said: a tearing mouth, strong jaw, medium muzzle."""
     judged = json.loads((Path(__file__).parent / "fixtures/judged/grumpy_dwarf.json").read_text()); r = compile(judged); ph = build(r["genome"], r["decisions"])
-    assert ph["plan"]["heads"][0]["part"].startswith("head_human") and "muzzle" not in json.dumps(ph["why"]["head"]) and "human face" in json.dumps(ph["why"]["head"])
+    assert ph["plan"]["heads"][0]["part"].endswith("_human") and "muzzle" not in json.dumps(ph["why"]["head"]) and "human face" in json.dumps(ph["why"]["head"])
 
 
 def test_what_grows_all_over_a_body_needs_more_than_half():
@@ -349,3 +361,98 @@ def test_only_a_creature_without_a_colour_of_its_own_flows_through_the_whole_rai
     assert one_family(S(all={"colour": {"ember": .5, "orange": .3, "blue": .2}}))
     assert not one_family(S(all={"colour": {"ember": .3, "blue": .4, "green": .3}}))
     assert not one_family(S(all={"colour": {"black": .9, "orange": .1}})) and not one_family(S(all={"colour": {}}))
+
+
+def test_a_saved_creature_stays_one_of_its_own_time(monkeypatch):
+    """`sculpted` marks creatures made with the newer sculptures. Neither another answer nor the panel of parts may move an older one over to them."""
+    from backend import choices, revise as R
+    r = compile(judged(kind="real", group_1={"cats": .8, "none": .2}, animal_1="domestic_cat", animal_1_same="yes")); new = r["genome"]; old = {k: v for k, v in new.items() if k != "sculpted"}
+    id, options = next((k, a) for k, a in new["judged"]["answers"].items() if len(a) > 1); option = min(options, key=options.get)
+    assert "sculpted" not in exchanged(old, id, option)["genome"] and exchanged(new, id, option)["genome"]["sculpted"] == 1
+    head = lambda g: build(g, r["decisions"])["plan"]["heads"][0]["part"]; assert head(old) != head(new)
+    monkeypatch.setattr(choices, "panel", lambda *a: R.SCULPTED.get()); assert [choices.everything("head", g, []) for g in (old, new)] == [None, 1] and R.SCULPTED.get() == 1
+
+
+@pytest.mark.parametrize("name, clothes, skin", [("elf_green_tunic", "emerald", None), ("fox_green_coat", "emerald", None), ("purple_ogre_white_shirt", "white", "violet"), ("blue_man", None, "cobalt")])
+def test_the_colour_of_clothes_is_not_the_colour_of_the_skin(name, clothes, skin):
+    """An elf with a green tunic had green skin: the questions about body and skin did not say that clothes do not count, so Jev gave the colour to both."""
+    judged = json.loads((Path(__file__).parent / f"fixtures/judged/{name}.json").read_text()); made = compile(judged)["genome"]["built"]; told = {o["part"]: o["value"] for o in made if o["do"] == "paint" and o["who"] == "words"}
+    assert told.get("clothes") == clothes and {told.get(p) for p in ("coat", "body")} - {None} == ({skin} if skin else set())
+    from backend import questions as Q
+    from backend.library import load
+    for part in ("coat", "body", "head", "legs"): assert "only to clothes" in Q.details(part, load())[f"colour_{part}"]["options"]["unsaid"]
+
+
+def test_a_mixture_has_the_tail_of_the_animal_that_gives_it():
+    """A sculpted body kept its own tail, and the tail of a crocodile or a scorpion was lost."""
+    from backend.phenotype import build
+    from backend.revise import WHOSE, facts
+    def made(body, tail, **more): return build({**facts(body, tail, {**dict.fromkeys(WHOSE, body), "tail": tail}), **more}, [])
+    fish = made("domestic_cat", "goldfish", sculpted=1)["plan"]["tail"]; assert fish["fin"] == "veil" and fish["part"] == "tail_feline"
+    assert made("lion", "great_white_shark", sculpted=1)["plan"]["tail"]["fin"] == "shark"
+    assert made("wolf", "komodo_dragon", sculpted=1)["plan"]["tail"]["part"] == "tail_monitor" and made("lion", "emperor_scorpion", sculpted=1)["parts"]["tail"]["kind"] == "scorpion"
+    assert made("domestic_cat", "goldfish")["plan"]["tail"] != fish          # a creature that was saved before stays as it is
+
+
+def test_a_thing_has_a_mouth():
+    from backend.phenotype import build
+    from backend.revise import facts
+    order = [{"do": "thing", "value": "box"}]; assert build({**facts("human"), "sculpted": 1, "built": order}, [])["look"]["mouth"] and not build({**facts("human"), "built": order}, []).get("look")
+
+
+def test_a_four_legged_body_stays_one_on_the_legs_of_a_bird():
+    """A cat with chicken legs stood up on the chest of a person, and a horse with four flamingo legs became a centaur."""
+    from backend.phenotype import build
+    from backend.revise import facts
+    owners = {"head": "horse", "torso": "horse", "front_limbs": "horse", "skin": "horse", "tail": "horse", "extras": "horse", "hind_limbs": "greater_flamingo"}
+    genome = {**facts("horse", "greater_flamingo", owners), "sculpted": 1, "leg_count": "four", "body_scheme": "standing_on_legs", "arm_count": "none"}; ph = build(genome, []); horse = build({**facts("horse"), "sculpted": 1}, [])
+    assert ph["plan"]["trunk"]["part"] == "trunk_equine" and len(ph["plan"]["limbs"]) == 2 and {l["part"] for l in ph["plan"]["limbs"]} == {"leg_bird"} and not ph["plan"].get("rise")
+    assert ph["coat"]["leg_lower"][:3] != horse["coat"]["leg_lower"][:3] and ph["coat"]["flank"][:3] == horse["coat"]["flank"][:3]
+
+
+def test_a_goldfish_is_not_cast_in_gold():
+    from types import SimpleNamespace
+    from backend import compile as C
+    from backend.library import load
+    j = lambda animal, colour: SimpleNamespace(lib=load(), pick=lambda id: {"named_colour": colour, "animal_1": animal}.get(id), judged={}, all={}, asked={})
+    from unittest.mock import patch
+    with patch.object(C, "named", lambda j: [j.pick("animal_1")]): assert C.own_colour(j("goldfish", "gold")) and not C.own_colour(j("domestic_cat", "gold"))
+
+
+def test_the_little_arms_of_a_tyrannosaur_can_be_seen():
+    from backend.phenotype import build
+    from backend.revise import facts
+    rex = {**facts("tyrannosaurus"), "sculpted": 1}; arm = lambda *orders, **g: next(l for l in build({**rex, **g, "built": list(orders)}, [])["plan"]["limbs"] if l["role"] == "arm")
+    plain, tiny, long = arm(), arm({"do": "scale", "part": "arms", "by": .5}), arm({"do": "scale", "part": "arms", "by": 2.2}); saved = arm(sculpted=None)
+    assert 1.2 < tiny["length"] < plain["length"] < long["length"] and all(l["thick"] >= .65 * l["length"] for l in (plain, tiny, long)) and saved["length"] < 1
+
+
+def test_an_animal_of_two_colours_has_both():
+    """ "a black and white cat" was black, and the riddle of the panda painted the panda black."""
+    from test_questions import told
+    from backend.compile import compile
+    def made(words, animal, group, *two):
+        r = compile(told(words, kind="animal", group_1=group, animal_1=animal, animal_1_same="yes", speaks_coat="yes", colour_coat=dict(two), named_colour=dict(two), age="grown")[0]); return [(o.get("part"), o["value"]) for o in r["genome"]["built"] if o["do"] == "paint"]
+    from backend.library import load
+    group = lambda a: next(g for g, row in load()["groups"].items() if a in row["members"])
+    cat = made("a black and white cat", "domestic_cat", group("domestic_cat"), ("black", .56), ("white", .43)); assert ("coat", "black") in cat and {("belly", "white"), ("feet", "white"), ("muzzle", "white")} <= set(cat)
+    assert not made("black and white, eats bamboo", "giant_panda", group("giant_panda"), ("black", .67), ("white", .32)) and not made("a red and blue parrot", "scarlet_macaw", group("scarlet_macaw"), ("crimson", .53), ("cobalt", .34))
+    assert set(made("a black cat", "domestic_cat", group("domestic_cat"), ("black", .95), ("white", .05))) == {("coat", "black")}
+
+
+def test_half_a_giraffe_has_its_long_neck_and_fun_makes_no_baby():
+    from backend.phenotype import build
+    from backend.compile import compile
+    from test_questions import told
+    half = {"concept_type": "hybrid", "species_like": "emperor_penguin", "head_like": "giraffe", "owner_head": "giraffe", "limb_like": "giraffe", "coat_like": "emperor_penguin", "sources": ["emperor_penguin", "giraffe"], "sculpted": 1}
+    assert build(half, [])["plan"]["trunk"]["neck"]["length"] > 2.5
+    stage = lambda young: compile(told("a frog having the time of his life", kind="animal", group_1="amphibians", animal_1="common_frog", animal_1_same="yes", age={"young": young, "grown": 1 - young})[0])["genome"].get("life_stage")
+    assert stage(.57) != "young" and stage(.9) == "young"
+
+
+def test_two_greens_are_one_colour():
+    from backend.compile import Judged, other_colour
+    from backend.library import load
+    class J: lib = load(); all = {}
+    j = J(); seen = lambda **odds: (setattr(j, "all", {"colour_coat": odds}), other_colour(j, "colour_coat", max(odds, key=odds.get)))[1]
+    assert seen(emerald=.59, lime=.26) is None and seen(orange=.6, crimson=.4) is None and seen(violet=.66, emerald=.24) == "emerald" and seen(pink=.55, yellow=.45) == "yellow" and seen(black=.95, white=.05) is None

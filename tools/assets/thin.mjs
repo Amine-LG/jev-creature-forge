@@ -1,0 +1,4 @@
+// Fewer corners, same shape. node tools/assets/thin.mjs IN.bin OUT.bin TRIANGLES     (thin() in beast.py writes and reads these: counts, corners, triangles)
+import { readFileSync, writeFileSync } from 'fs'; import { MeshoptSimplifier as M } from 'meshoptimizer'; await M.ready;
+const [src, out, goal] = process.argv.slice(2), b = readFileSync(src), [n, t] = new Uint32Array(b.buffer, b.byteOffset, 2), pos = new Float32Array(b.buffer.slice(b.byteOffset + 8, b.byteOffset + 8 + n * 12)), tri = new Uint32Array(b.buffer.slice(b.byteOffset + 8 + n * 12, b.byteOffset + 8 + n * 12 + t * 12));
+const [less, error] = M.simplify(tri, pos, 3, Math.floor(goal) * 3, .05, []); console.log(t, '->', less.length / 3, 'triangles, error', error.toFixed(4)); writeFileSync(out, Buffer.from(less.buffer, less.byteOffset, less.byteLength));

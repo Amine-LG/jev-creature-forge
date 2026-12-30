@@ -15,8 +15,16 @@ export const kindOf = cover => OF[cover] || 0;
 const R = [0, 0, false];
 // Energy in a warm colour is fire: it is painted as lava. In a cold one it is lightning.
 export const warm = c => !!c && c[0] > .12 && c[1] < .66 * c[0] && c[2] < .34 * c[0];
-export function matter(cover, c, x, y, z, big, up, wet) {
+// fine: a creature made since 2.1. Those saved before keep the metal and the light they were born with.
+export function matter(cover, c, x, y, z, big, up, wet, fine) {
   let h = 0, j = 0, k = 1, dull = false;
+  if (fine && cover === 9) {                          // sheet metal: long straight panels one above the other, a thin seam, a row of rivets along it, brushed and only a little scuffed
+    const T = .17, row = Math.floor(y / T), v = y - row * T, side = row & 1 ? x - z : x + z, L = .46, u = side / L + row * .37, col = Math.floor(u), e = (u - col) * L, own = ((row * 7.3 + col * 3.7) % 1 + 1) % 1, seam = Math.min(v, T - v), end = Math.min(e, L - e) * .7;
+    const gap = 1 - smooth(Math.min(seam, end), .0025, .0065), a = side / .052, r = Math.hypot((a - Math.round(a)) * .052 * .7, seam - .017), riv = 1 - smooth(r, .0055, .0085), foot = (1 - riv) * (1 - smooth(r, .0085, .013)), brush = pn(x * 14, y * 170, z * 14), film = smooth(fbm(x * 6 + 3, y * 6 + 3, z * 6 + 3), .50, .72), scuff = smooth(pn(x * 22, y * 150, z * 40 + own * 9), .78, .90) * smooth(pn(x * 5, y * 5 + 4, z * 5), .5, .7);
+    k = (.92 + .10 * own) * (.94 + .10 * brush) * (1 - .16 * film) * (1 - .62 * gap) * (1 - .28 * foot) * (1 + .16 * riv + .25 * scuff); j = riv > .5 ? 4 : 0; dull = gap > .6; h = .003 * (1 - gap) + .003 * riv;
+  } else if (fine && cover === 16) {                  // light: the whole body glows in its own colour, brighter along soft veins. Only a dark one is a night with lightning in it
+    const w = pn(x * 5, y * 5, z * 5) * 2.2, v = Math.abs(pn(x * 9 + w, y * 9 + w, z * 9) * 2 - 1), glow = Math.exp(-v * 5), core = Math.exp(-v * 30), low = .30 + .45 * smooth(Math.max(c[0], c[1], c[2]), .15, .75); for (let q = 0; q < 3; q++) c[q] = mix(c[q] * (low + (1 - low) * glow), Math.min(1, c[q] * .55 + .50), core * (1 - .35 * low));
+  } else
   if (cover === 9) {                                  // plain metal: big plates with dark seams, rivets beside them, brushing, scuffs down to bright metal and a dull film
     cells(x * 6.5 + 2, y * 6.5, z * 6.5); const seam = CELL[1], own = CELL[2]; cells(x * 27, y * 27, z * 27); const riv = seam > .09 && seam < .24 ? 1 - smooth(CELL[0], .20, .27) : 0, foot = seam > .09 && seam < .24 ? smooth(CELL[0], .20, .27) * (1 - smooth(CELL[0], .30, .38)) : 0;
     const gap = 1 - smooth(seam, .018, .045), brush = pn(x * 170, y * 14, z * 14), film = smooth(fbm(x * 8 + 3, y * 8 + 3, z * 8 + 3), .44, .66), scuff = smooth(pn(x * 22, y * 150, z * 40 + own * 9), .74, .86) * smooth(pn(x * 5, y * 5 + 4, z * 5), .45, .65);

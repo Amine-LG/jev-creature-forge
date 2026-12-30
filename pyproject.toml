@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "creature-forge"
-version = "2.0.0"
+version = "2.1.1"
 description = "Turns a sentence into a living 3D creature: Jev decides what your words mean, code builds the body"
 readme = "README.md"
 requires-python = ">=3.11"

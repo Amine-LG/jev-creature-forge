@@ -33,7 +33,7 @@ def saved() -> dict:
 
 def test_one_version_everywhere():
     package, lock, project = json.loads((ROOT / "package.json").read_text()), json.loads((ROOT / "package-lock.json").read_text()), tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
-    assert {about.VERSION, server.app.version, package["version"], lock["version"], lock["packages"][""]["version"], project["version"]} == {"2.0.0"}
+    assert {about.VERSION, server.app.version, package["version"], lock["version"], lock["packages"][""]["version"], project["version"]} == {"2.1.1"}
     assert package["repository"]["url"] == about.ABOUT["repo"] + ".git" and project["urls"]["Repository"] == about.ABOUT["repo"] and f"Version {about.VERSION}, by [Amine-LG]" in (ROOT / "README.md").read_text()
 
 

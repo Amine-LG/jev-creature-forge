@@ -46,6 +46,7 @@
   <main class="stage" id="stage">
     <canvas id="creature" tabindex="0" role="img" aria-label="Your creature. Drag to turn it, scroll or pinch to zoom, tap a part to change it."></canvas>
     <!-- Jev deciding, as a tree that grows out of your words (ui/tree). -->
+    <div class="working" aria-hidden="true"></div>
     <div id="tree"></div>
     <section class="empty" id="empty" aria-labelledby="empty-title">
       <div><h2 id="empty-title">What shall live here?</h2>
@@ -69,15 +70,18 @@
       <h2 id="name">Creature Forge</h2>
       <button class="bare" id="more" type="button" aria-label="Show details" title="Show details" aria-expanded="false" aria-controls="who-more" hidden><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></button>
     </div>
-    <!-- On a phone its sentence stands here in one line; a tap opens all of it. -->
-    <button class="said" id="said" type="button" aria-expanded="false" aria-controls="who-more" hidden></button>
+    <!-- On a phone its sentence stands here in one line; a tap on it or on the arrow opens all of it. -->
+    <p class="said" id="said" hidden></p>
     <div class="who-more" id="who-more">
       <p id="manner"></p>
       <p class="asked" id="asked" hidden><q id="prompt"></q><button class="bare" id="copy" type="button" aria-label="Copy these words" title="Copy these words"><svg class="i" aria-hidden="true"><use id="copy-icon" href="#i-copy"/></svg></button></p>
       <p class="paid" id="paid" hidden></p>
     </div>
-    <p class="facts" id="facts" hidden><span id="cost"></span><button id="why" type="button">How Jev made it</button><button id="versus" type="button" hidden>Why Jev?</button></p>
+    <p class="cost" id="cost" role="status" hidden></p>
+    <p class="facts" id="facts" hidden><button id="why" type="button">How Jev made it</button><button id="versus" type="button" hidden>Why Jev?</button></p>
   </section>
+  <!-- A kept creature on its way: who it is stands here from the first moment, while its decisions grow and its body is built. -->
+  <section class="coming" id="coming" aria-live="polite" hidden><img id="coming-picture" alt="" hidden><div><b id="coming-name"></b><q id="coming-words"></q></div></section>
   <div class="slot" id="slot">
     <section class="shelf" id="shelf-panel" aria-labelledby="shelf-title" hidden><h2 id="shelf-title">Or open one of these</h2><div id="shelf"></div><p id="shelf-says" aria-hidden="true" hidden></p></section>
   </div>

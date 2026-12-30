@@ -28,5 +28,8 @@
   {"id": "marsupial", "near": ["ungulate", "canine", 1.0], "plan": "generalized", "body": ["upright_two_legs", "two", "two", "whip", "fur"], "outer_ears": true},
   {"id": "small_mammal", "near": ["canine", "feline", 0.7], "plan": "generalized", "outer_ears": true},
   {"id": "human", "body": ["upright_two_legs", "two", "two", "none", "skin"], "outer_ears": true},
-  {"id": "gastropod", "body": ["long_limbless", "none", "none", "none", "skin"], "features": {"cover": "skin", "head": [0.2, 0.6, 0.2]}, "near": ["bear", "bear", 0.5]}
+  {"id": "gastropod", "body": ["long_limbless", "none", "none", "none", "skin"], "features": {"cover": "skin", "head": [0.2, 0.6, 0.2]}, "near": ["bear", "bear", 0.5]},
+  {"id": "myriapod", "body": ["standing_on_legs", "many", "none", "none", "chitin"], "features": {"cover": "chitin"}, "near": ["bear", "ungulate", 0.5], "hard": true, "known_by": ["legs"]},
+  {"id": "annelid", "body": ["long_limbless", "none", "none", "none", "skin"], "features": {"cover": "skin", "head": [0.3, 0.4, 0.2]}, "near": ["bear", "bear", 0.5]},
+  {"id": "echinoderm", "body": ["long_limbless", "none", "none", "none", "skin"], "features": {"cover": "skin", "head": [0.05, 1.0, 0.1]}}
 ]

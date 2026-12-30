@@ -23,13 +23,16 @@ lib = L.load()
 WEARERS = [g for g, row in lib["groups"].items() if row.get("wears")]
 OTHERS = [g for g in lib["groups"] if g not in WEARERS]
 BODIES = [b for b, row in lib["bodies"].items() if row.get("wears")][:1] + [b for b, row in lib["bodies"].items() if not row.get("wears")][:1]
+THING = next(b for b, row in lib["bodies"].items() if row.get("thing"))
 WORDS = "a thing with two heads and 3 tails"
 # The made-up answers that open each branch. A name that ends in "_" stands for every question that begins so.
 BRANCHES = [
-    {"kind": "real", "meant": "yes", "group_1": WEARERS[0], "group_2": "none", "animal_1_same": "no", "speaks_": "yes"},
-    {"kind": "mixture", "meant": "yes", "group_1": OTHERS[0], "group_2": WEARERS[0], "group_3": "none", "speaks_head": "yes", "speaks_tail": "yes", "speaks_": "unsaid", "rest": "none"},
-    {"kind": "role", "meant": "no", "group_": "none", "speaks_": "unsaid", "body": BODIES, "against_one": 1},
-    {"kind": "being", "meant": "no", "group_": "none", "speaks_": "yes", "body": BODIES},
+    {"kind": "person", "tells": "yes", "group_1": WEARERS[0], "group_2": "none", "animal_1_same": "no", "speaks_": "yes"},
+    {"kind": "animal", "tells": "no", "group_1": OTHERS[0], "group_2": "none", "animal_1_same": "no", "speaks_": "yes"},
+    {"kind": "mixture", "tells": "yes", "group_1": OTHERS[0], "group_2": WEARERS[0], "group_3": "none", "speaks_head": "yes", "speaks_tail": "yes", "speaks_": "unsaid", "rest": "none"},
+    {"kind": "thing", "tells": "yes", "group_": "none", "speaks_": "unsaid", "thing": THING},
+    {"kind": "idea", "tells": "yes", "group_": "none", "speaks_": "unsaid", "thing": "living", "body": BODIES, "against_one": 1},
+    {"kind": "unknown", "tells": "no", "group_": "none", "speaks_": "yes", "body": BODIES},
 ]
 
 

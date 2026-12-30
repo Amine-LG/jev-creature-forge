@@ -11,5 +11,7 @@
  {"id": "long_tail", "looks": "a very long tail", "part": null, "build": [{"do": "scale", "part": "tail", "by": 1.5}]},
  {"id": "long_neck", "looks": "a very long neck", "part": null, "build": [{"do": "scale", "part": "neck", "by": 1.6}]},
  {"id": "round_body", "looks": "a round body, nearly as wide as it is long, on short legs", "part": null, "build": [{"do": "scale", "part": "weight", "by": 1.4}, {"do": "scale", "part": "legs", "by": 0.7}]},
- {"id": "short_legs", "looks": "very short legs", "part": null, "build": [{"do": "scale", "part": "legs", "by": 0.55}]}
+ {"id": "short_legs", "looks": "very short legs", "part": null, "build": [{"do": "scale", "part": "legs", "by": 0.55}]},
+ {"id": "three_heads", "looks": "three heads", "part": null, "build": [{"do": "count", "part": "head", "n": 3}]},
+ {"id": "many_heads", "looks": "many heads on long necks", "part": null, "build": [{"do": "count", "part": "head", "n": 5}, {"do": "scale", "part": "neck", "by": 1.5}]}
 ]

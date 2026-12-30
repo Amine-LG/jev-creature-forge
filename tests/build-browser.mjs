@@ -17,7 +17,7 @@ try {
   broken = false; await p.locator('#retry').click(); await idle(); const first = await stands(); assert(first.some && first.shown && first.asked === 1, 'trying again asks nothing'); console.log('ok the first creature, and trying again');
   // Another one, with the creature before it kept.
   await p.locator('.choice label').nth(1).click(); broken = true; held = 0;
-  await p.evaluate(() => { [...document.querySelectorAll('#shelf button')].find(b => /Wobblethorn/i.test(b.innerText + b.title + (b.getAttribute('aria-label') || ''))).click(); }).catch(() => {}); await p.waitForTimeout(500); await idle(); await p.waitForTimeout(300);
+  await p.evaluate(() => { [...document.querySelectorAll('#shelf button')].find(b => /Professor Blaze/i.test(b.innerText + b.title + (b.getAttribute('aria-label') || ''))).click(); }).catch(() => {}); await p.waitForTimeout(500); await idle(); await p.waitForTimeout(300);
   assert(held > 0, 'it was really kept from building'); assert.match(await said(), /could not be built\. The one before it is still here/); const kept = await stands(); assert.equal(kept.genome, first.genome); assert(kept.shown, 'the creature before it stands on the stage'); assert.equal(kept.asked, 1);
   broken = false; await p.locator('#retry').click(); await p.waitForFunction(g => !CreatureForge.state.busy && JSON.stringify(CreatureForge.state.genome) !== g, first.genome); const next = await stands(); assert(next.shown && next.asked === 1); console.log('ok a creature that is opened');
   console.log('all good');

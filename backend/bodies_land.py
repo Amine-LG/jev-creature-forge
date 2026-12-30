@@ -11,13 +11,13 @@ COUNT = {k: i for i, k in enumerate(("none", "one", "two", "three", "four", "fiv
 # What each animal is made of stands in library/measures, region by region; this file only knows how to lay parts out.
 # insects  head: jaws, tube, pads and eyes as sculpted; body: how thorax, waist and abdomen are built; legs: [length, girth]; front, hind: a pair
 #          that is not made for walking; wings: how they are held; feelers: their shape; rises: the chest a person can rise from; walkers: how far
-#          along the chest the walking legs reach
-# land     legs: hind and fore; on: how much longer they grow under a foreign body; stand: how high a body without legs is carried
+#          along the chest the walking legs reach; pairs, fan: how many pairs of legs, and which way the first and the last pair point
+# land, dinosaurs  neck: how long and how thick it is already, next to a dog's; arms: the part that hangs from the chest of whoever walks on two legs; short: legs smaller than sculpted; legs: hind and fore; on: how much longer they grow under a foreign body; stand: how high a body without legs is carried
 # fliers   head and foot of each kind of flier. grow: size of the skull; beak: length; bill, long: how small and slim the bill is
 # ideas    bodies that no animal has. Jev chooses one for a being that is no animal; surface, colours, material and size stay Jev's own answers
 # lent_head everywhere: the size of the head on a foreign body
 INSECTS, LAND, FLIERS, ALIENS = (measures(k) for k in ("insects", "land", "fliers", "ideas"))
-FEATURES, NEAR = {}, {}                                     # its families stand in library/measures/families.json
+LAND.update(measures("dinosaurs")); FEATURES, NEAR = {}, {}                                     # its families stand in library/measures/families.json
 HEAD_SIZE: dict = {f"head_{row.get('head') or row['kind']}": row["lent_head"] for book in (INSECTS, LAND) for row in book.values()}
 # Fliers with a sculpted face of their own keep it.
 FACED, LEATHER = set(having("figure")), {k for k, v in having("wings").items() if v == "bare_skin"}
@@ -30,7 +30,7 @@ LEG_OF, STUMP = {"leg_bird": (.56, .62), "leg_penguin": (.24, .52)}, "tail_canin
 def head(a, animal: str | None, natural: bool) -> str | None:
     """The head part that belongs to this library animal, or None."""
     mine = a["owner_head"]; animal = animal if natural or mine in {None, "none", MIX} else mine
-    return f"head_{INSECTS[animal]['head']}" if animal in INSECTS else f"head_{LAND[animal]['kind']}" if animal in LAND else None
+    return f"head_{INSECTS[animal]['head']}" if animal in INSECTS else f"head_{LAND[animal]['kind']}" if animal in LAND and (a["sculpted"] or not LAND[animal].get("new")) else None
 
 
 def owners(a) -> dict:
@@ -68,10 +68,11 @@ def insects(plan: dict, a, state: dict, who: dict) -> None:
         a.why["body"] = []; a.because("body", f"{body['words'][1][0].upper()}{body['words'][1][1:]}", "species_like" if who["torso"] == a["species_like"] else "owner_torso")
     walkers = kin["hind_limbs"] or (body if not old else None)
     if walkers and (body or any(l["part"] == "fore_arthropod" for l in old)):
-        ln, th = walkers["legs"]; grasp = walkers.get("front") and not said and body and kin["front_limbs"] is walkers; pairs = max(1, (n + 1) // 2) if said else 2 if grasp else 3; spots = [1.0] if pairs == 1 else [1 - i / (pairs - 1) for i in range(pairs)]
+        ln, th = walkers["legs"]; grasp = walkers.get("front") and not said and body and kin["front_limbs"] is walkers; many = walkers.get("pairs", 3); pairs = max(1, (n + 1) // 2) if said and not (many > 4 and a["leg_count"] == "many") else 2 if grasp else many; spots = [1.0] if pairs == 1 else [1 - i / (pairs - 1) for i in range(pairs)]
         if body and body.get("walkers"): spots = [s * body["walkers"] for s in spots]                                    # the walking legs keep to the back of a long chest
         scale = 1.0 if body else 1.18
-        plan["limbs"] = [leg(walkers["hind"] if walkers.get("hind") and i == pairs - 1 else "leg_insect", s, ln * long * scale * (1.15 if walkers.get("hind") and i == pairs - 1 else 1), th * thick * (1.25 if not body else 1), mark) for i, s in enumerate(spots)] + arms
+        plan["limbs"] = [leg(walkers["hind"] if walkers.get("hind") and i == pairs - 1 else "leg_insect", s, ln * long * scale * ((walkers.get("spring", 1.15) if a["sculpted"] else 1.15) if walkers.get("hind") and i == pairs - 1 else 1), th * thick * (1.25 if not body else 1), mark) for i, s in enumerate(spots)] + arms
+        if walkers.get("fan") and len(spots) > 1: first, last = walkers["fan"]; [l.update(fan=round(last + (first - last) * l["at"])) for l in plan["limbs"][:len(spots)]]          # where the first and the last pair point, in degrees from straight ahead
         a.why["legs"] = []; a.because("legs", f"{len(spots) * 2} thin jointed legs" + (", all on the chest" if body else "") + (", the last two folded high for jumping" if walkers.get("hind") else ""), "leg_count"); a.why["feet"] = []; a.because("feet", "Each leg ends in two small hooks", "contact"); state["crouch"] = 0.0
     if kin["front_limbs"] and kin["front_limbs"].get("front"):                     # grasping arms belong to whoever gives the front limbs, on any body
         arm = {"part": kin["front_limbs"]["front"], "at": 1.0, "role": "arm", "length": round((1.0 if body else .86) * a.factor("arm_length"), 3), "thick": round(1.0 if body else 1.1, 3), "foot": 1, "spread": 1.0, **({"on": "rise"} if rise else {})}
@@ -91,29 +92,43 @@ def insects(plan: dict, a, state: dict, who: dict) -> None:
     elif kin["torso"] is lender and not a.said("has_wings"): a.g["has_wings"] = False
 
 
+def lands(a) -> bool:
+    """Seals come ashore unless the words put them into the water. A creature from before they could keeps the body it was saved with."""
+    return bool(a["sculpted"]) and a["medium"] not in {"deep_water", "shallow_water"}
+
+
 def land(plan: dict, a, state: dict, who: dict) -> None:
-    kin = {k: LAND.get(v) for k, v in who.items()}
+    kin = {k: row if (row := LAND.get(v)) and (not row.get("ashore") or lands(a)) and (not row.get("new") or a["sculpted"]) else None for k, v in who.items()}
     if not any(kin.values()): return
     body, said, rise = kin["torso"], a.said("leg_count"), plan.get("rise"); gene = lambda k: "species_like" if who["torso"] == a["species_like"] and body else f"owner_{k}"
     legs, arms = [l for l in plan["limbs"] if l["role"] == "leg"], [l for l in plan["limbs"] if l["role"] == "arm"]; mark = legs[0].get("owner", 0) if legs else 0
+    if body and body.get("ashore") and not a.said("arm_count"): arms = [l for l in arms if l["part"] != "flipper"]          # the swimming body's paddles: ashore its flippers are its legs
     if body:
         wide = max(.75, min(1.45, a.factor("bulk") * a.factor("torso_width") ** .5)); owner = {k: v for k, v in plan["trunk"].items() if k == "owner"}
         plan["trunk"] = {"part": f"trunk_{body['kind']}", "length": round(a.factor("torso_length"), 3), "width": round(wide, 3), "depth": round(wide ** .6, 3), "chest": 1.0, "hips": 1.0, "arch": 0.0, "pitch": 0.0, "neck": {"length": round(a.factor("neck_length"), 3), "girth": 1.0, "pitch": 0.0}, **owner}
-        plan["back"] = [b for b in plan["back"] if a.said("adaptation")]; plan.pop("stand", None); a.why["body"] = []; a.because("body", f"{body['words'][1][0].upper()}{body['words'][1][1:]}", gene("torso"))
+        state.update({k: body[k] for k in ("scales", "tall", "dress", "pattern") if k in body})
+        if body.get("tall") and who["front_limbs"] in {None, who["torso"]} and not a.said("arm_count"): arms = [{"part": body["arms"], "at": 1.0, "role": "arm", "length": round(a.factor("arm_length"), 3), "thick": 1.0, "foot": 1, "spread": 1.0}] if body.get("arms") else []          # without arms all four are legs
+        if body.get("arms"): a.why["arms"] = []; a.because("arms", body["arm_words"], gene("torso"))
+        if body.get("lean") and kin["head"] is body: plan["trunk"].update(pitch=body["lean"]); plan["trunk"]["neck"]["pitch"] = round(body["lean"] * .65, 3); plan["heads"][0]["pitch"] = body["lean"]          # leans towards whoever looks, so that every arm shows; a head of another animal keeps it flat
+        plan["back"] = [b for b in plan["back"] if a.said("adaptation")] + [dict(b) for b in body.get("back", [])]; [plan.pop(k, None) for k in ("stand", "swims", "swim", "fins")]; a.why["body"] = []; a.because("body", f"{body['words'][1][0].upper()}{body['words'][1][1:]}", gene("torso"))
         if not a.said("tail_style") and (natural_tail := who["torso"] == who["hind_limbs"] or not plan.get("tail")):
             plan.pop("tail", None)
             if body["tail"]: plan["tail"] = {**body["tail"], "length": round(a.factor("tail_length"), 3)}; a.why["tail"] = []; a.because("tail", body["tail_words"], gene("torso"))
     lender = kin["hind_limbs"] or (body if not legs and not arms else None)
     if body and body["legs"] is None and not said and (who["hind_limbs"] == who["torso"] or kin["hind_limbs"]):
-        plan["limbs"] = arms; plan["stand"] = body["stand"]; a.why["legs"] = []; a.because("legs", body["stance"][0].upper() + body["stance"][1:], gene("torso")); a.why.pop("feet", None)
+        plan["limbs"] = arms; plan["stand"] = body["propped"] if plan["trunk"]["pitch"] and body.get("propped") else body["stand"]; a.why["legs"] = []; a.because("legs", body["stance"][0].upper() + body["stance"][1:], gene("torso")); a.why.pop("feet", None)
     elif lender and lender["legs"] and (legs or body):
-        n = COUNT.get(a["leg_count"], 4) if said else 4 if body else max(2, len(legs) * 2); pairs = max(1, (n + 1) // 2); own = body is lender; spots = [0.0] if pairs == 1 else [1 - i / (pairs - 1) for i in range(pairs)]; scale = 1.0 if body else lender["on"]
+        n = COUNT.get(a["leg_count"], 4) if said else 4 if body else max(2, len(legs) * 2); pairs = max(1, (n + 1) // 2); own = body is lender; spots = lender["at"] if own and lender.get("at") and not said else [0.0] if pairs == 1 else [1 - i / (pairs - 1) for i in range(pairs)]; scale = lender.get("short", 1.0) if body is lender else 1.0 if body else lender["on"]
         plan["limbs"] = [leg(lender["legs"][1 if s > .5 else 0], s, scale * (a.factor("leg_length") if not own else 1.0), scale ** .6 * a.factor("leg_length") ** .3 * (1 if own else .95), mark) for s in spots] + arms
+        if own and lender.get("haul"): [l.update(haul=True) for l in plan["limbs"] if l["role"] == "leg"]
         a.why["legs"] = []; a.because("legs", lender["stance"][0].upper() + lender["stance"][1:], gene("hind_limbs")); state["crouch"] = 0.0
     if kin["head"] and not rise:
         name = f"head_{kin['head']['kind']}"; own = body is kin["head"]; h = plan["heads"][0]; h.update(part=name, axes={}, size=round(a.factor("head_ratio") * (1.0 if own else HEAD_SIZE[name]), 3)); h.pop("beak", None); h.pop("ears", None)
         size = a.factor("eye_scale"); plan["eyes"] = {"count": plan["eyes"]["count"], "size": round(size if a.said("eye_scale") else max(.75, min(1.27, size)), 3), "disc": 0.0, "forward": 0.0}; state["bare_face"] = True
         a.why["head"] = []; a.because("head", f"{kin['head']['words'][0][0].upper()}{kin['head']['words'][0][1:]}", gene("head")); a.why["ears"] = []; a.because("ears", "No outer ears", gene("head"))
+        if kin["head"].get("blind") and not a.said("eye_count"): plan["eyes"]["count"] = 0; a.why["eyes"] = []; a.because("eyes", "No eyes: it feels its way", gene("head"))
+        if kin["head"].get("tusked"): plan.pop("tusks", None)          # its own are sculpted with the head
+        if kin["head"].get("whiskers"): state["whiskers"] = kin["head"]["whiskers"]
     if kin["head"] and kin["head"].get("gills") or a["adaptation"] == "gills" and a.said("adaptation"): state["gills"] = True
 
 

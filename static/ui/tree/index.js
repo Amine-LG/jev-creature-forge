@@ -37,17 +37,17 @@ export function mountTree(el, { onLand = () => {}, onPick = null, avoid = '.top'
   function glide(now) { if (aim === null || !on) return; const to = Math.max(aim, -top()), left = to - frame.scrollTop, part = 1 - Math.exp(-Math.min(60, Math.max(8, now - last)) / 130); last = now; if (Math.abs(left) < 1.5) { frame.scrollTop = to; aim = null; return; } frame.scrollTop += Math.sign(left) * Math.max(1, Math.abs(left) * part); step = requestAnimationFrame(glide); }
   function hold(yes) { follows = !yes; if (yes) aim = null; latest.hidden = !yes || !on; }
   // Only a person's own movement counts: a finger, the wheel, the keys, the bar at the side.
-  let hand = 0; const touched = e => { hand = performance.now(); if (aim !== null && /wheel|touchmove/.test(e.type) && !there()) hold(true); };
+  let hand = -1e4; const touched = e => { hand = performance.now(); if (aim !== null && /wheel|touchmove/.test(e.type) && !there()) hold(true); };
   for (const e of ['wheel', 'touchmove', 'pointerdown', 'keydown']) frame.addEventListener(e, touched, { passive: true }); frame.tabIndex = 0; frame.setAttribute('aria-label', 'Jev’s decisions');
   frame.addEventListener('scroll', () => { if (!on || change) return; if (there()) hold(false); else if (performance.now() - hand < 900) { hand = performance.now(); hold(true); } }, { passive: true });
-  latest.addEventListener('click', () => { hand = 0; hold(false); follow(); });
+  latest.addEventListener('click', () => { hand = -1e4; hold(false); follow(); });
 
   // Where nodes may stand: on both sides of the stem, from the words upwards. On a phone one above the other.
   function plan(free) {
     W = el.clientWidth || innerWidth; H = el.clientHeight || innerHeight; const tall = 124, bar = document.querySelector(avoid)?.getBoundingClientRect(); box = { x: free.left || 0, y: Math.max(free.top || 0, bar?.height && bar.top < H / 3 ? bar.bottom + 8 : 0) }; box.w = W - box.x - (free.right || 0); box.h = Math.max(120, H - box.y - (free.bottom || 0)); phone = box.w < 720; slots = []; used = 0;
     box.root = box.h - (phone ? change ? 6 : 64 : 8);          // under the words of a phone there is room for "Latest"
     two = !phone && box.w >= 1210; const wide = box.wide = phone ? 214 : Math.round(Math.min(250, two ? (box.w - 354) / 4 : (box.w - 270) / 2)); box.cx = phone ? 20 : box.w / 2; box.gap = Math.max(250, Math.min(430, box.w * .27, two ? box.w - wide * 4 - 104 : 430)); column = 0; if (!change) return;
-    if (phone) { for (let i = 0; i < 3; i++) slots.push({ x: 50, y: box.root - 104 - (i + 1) * 94 + 8, w: Math.min(340, box.w - 62), side: 1 }); return; }
+    if (phone) { const half = (Math.min(box.w, 640) - 24) / 2; for (let i = 0; i < 2; i++) slots.push({ x: 8 + i * (half + 8), y: 4, w: half, side: 1 }); return; }      // two beside each other, above the creature
     const far = box.gap / 2 + wide + 40; for (let r = 0; r < Math.max(2, Math.floor((box.h - 16) / tall)); r++) { const y = box.h - 16 - (r + 1) * tall; for (const side of [-1, 1]) slots.push({ x: side < 0 ? box.cx - box.gap / 2 - wide : box.cx + box.gap / 2, y, w: wide, side }); if (two && y - tall / 2 > 0) for (const side of [-1, 1]) slots.push({ x: side < 0 ? box.cx - far - wide : box.cx + far, y: y - tall / 2, w: wide, side, out: true }); }
     slots = slots.filter(s => s.y < box.h * .8 && (!two || s.out)).slice(0, 5);
   }

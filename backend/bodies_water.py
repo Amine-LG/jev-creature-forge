@@ -34,7 +34,8 @@ def head(a, animal: str | None, natural: bool) -> str | None:
 def shape(plan: dict, a, state: dict) -> None:
     """Lay the plan out for bodies of this book; leave all others alone."""
     natural = a["concept_type"] in {"ordinary", "modified"}; first = plan["heads"][0]
-    def whose(part): v = a[f"owner_{part}"]; return v if v not in NOBODY else a["species_like"] if natural and a["species_like"] not in NOBODY else None
+    ashore = {k for k, row in measures("land").items() if row.get("ashore")} if a["sculpted"] and a["medium"] not in {"deep_water", "shallow_water"} else ()          # those bodies stand in the book of the land
+    def whose(part): v = a[f"owner_{part}"]; v = v if v not in NOBODY else a["species_like"] if natural and a["species_like"] not in NOBODY else None; return None if v in ashore else v
     if form(whose("skin")) == "jelly" and a["surface"] in {"skin", "fur", None} and not a.said("surface"): a.g["surface"] = "glass"; a.why["coat"] = []; a.because("coat", "Clear jelly that light passes through", "species_like" if natural else "owner_skin")
     if form(whose("skin")) in SMOOTH and a["surface"] == "scales" and not a.said("surface"): a.g["surface"] = "skin"; a.why["coat"] = []; a.because("coat", "Bare smooth skin: this kind of fish shows no scales", "species_like" if natural else "owner_skin")
     if first["part"] == "head_jelly" and not a.said("eye_count"): plan["eyes"]["count"] = 0; a.why["eyes"] = []; a.because("eyes", "No eyes: only light-sensing dots along the rim", "species_like" if natural else "owner_head")
@@ -45,7 +46,7 @@ def shape(plan: dict, a, state: dict) -> None:
     upper = plan.get("rise") or plan.get("ring") or plan["trunk"]["part"].split("_")[0] == "bust"
     if tail and tail != body and (t := FORMS[tail].get("tail")) and t.get("fin") and plan.get("tail") and plan["tail"].get("fin"): plan["tail"].update(fin=t["fin"], fan=round(1.15 * t.get("fan", .8), 3))
     if not body or upper: hang(first); return
-    F, trunk, gene = FORMS[body], plan["trunk"], "species_like" if natural else "owner_torso"; bulk = max(.7, min(1.6, a.factor("bulk") * a.factor("torso_width")))
+    F, trunk, gene = {**FORMS[body], **(FORMS[body].get("now", {}) if a["sculpted"] else {}), **(FORMS[body].get("kin", {}).get(whose("torso"), {}) if a["sculpted"] else {})}, plan["trunk"], "species_like" if natural else "owner_torso"; bulk = max(.7, min(1.6, a.factor("bulk") * a.factor("torso_width")))
     legs = [l for l in plan["limbs"] if l["role"] == "leg"] if not natural and not F.get("legs") else []                       # a cross may walk on the other animal's legs
     own = first["part"] in {f"head_{F['head']}", f"head_{form(whose('torso'), 1)}"}; girth = F.get("girth", 1.0)
     plan["trunk"] = {"part": f"trunk_{F['trunk']}", "length": round(a.factor("torso_length") * F.get("short", 1), 3), "width": round(bulk * F.get("wide", 1), 3), "depth": round(bulk ** .8 * F.get("deep", 1), 3), "chest": 1.0, "hips": 1.0, "arch": 0.0, "pitch": F.get("pitch", 0.0), "neck": {"length": round(max(1.0, a.factor("neck_length")), 3), "girth": girth, "pitch": 0.0, "own": True}, **({"owner": trunk["owner"]} if trunk.get("owner") else {})}
@@ -65,6 +66,7 @@ def shape(plan: dict, a, state: dict) -> None:
         for part, text in (("legs", STEER[F["swim"]]), ("feet", "No feet")): a.why[part] = []; a.because(part, text, gene)
     if t := F.get("tail"): plan["tail"] = {"part": "stalk", "fit": True, "thick": 1.0, **t, "swim": F["swim"], "length": round(t["length"] * a.factor("tail_length"), 3)}; a.because("tail", TAILS[F["swim"]] if t.get("fin") or F["swim"] == "ripple" else "The body runs on into its tail", gene)
     else: plan.pop("tail", None); a.because("tail", "No tail", gene)
+    if a["sculpted"] and body == "seal" and plan.get("tail") and not a.said("tail_style"): plan["tail"].update(paired=True, fan=.48); a.why["tail"] = []; a.because("tail", "Two hind flippers held together", gene)
     plan["swim"] = F["swim"]; hang(first)
 
 
@@ -81,7 +83,7 @@ def hard(plan: dict, a, state: dict, F: dict, gene: str) -> None:
     if (part := head(a, a["owner_head"] if a["owner_head"] not in NOBODY else a["species_like"], gene == "species_like")): plan["heads"][0].update(part=part, size=round(a.factor("head_ratio"), 3), axes={}); plan["heads"][0].pop("beak", None); plan["heads"][0].pop("ears", None); a.why["head"] = []; a.because("head", "Eyes on short stalks, and small jaws below them", gene)
     long = a.factor("leg_length"); mark = {"owner": plan["trunk"]["owner"]} if plan["trunk"].get("owner") else {}; c = F["claws"]; arms = max(1, COUNT.get(a["arm_count"], 2) // 2) if a.said("arm_count") else 1
     plan["limbs"] = [{"part": "fore_arthropod", "at": round(1 - i / (n - 1), 3) if n > 1 else .5, "role": "leg", "length": round((F.get("stride", .76) - .05 * abs(i - 1)) * long, 3), "thick": round(F.get("girth", .72) * a.factor("bulk") ** .5, 3), "spread": 1.0, "slope": F["slope"], "fan": round(118 - 66 * (1 - i / max(1, n - 1)) if n > 1 else 90, 1), **mark} for i in range(n)]
-    plan["limbs"] += [{"part": "arm_pincer", "at": round(1.0 - .12 * i, 3), "role": "arm", "length": round(c["length"] * a.factor("arm_length"), 3), "thick": c["thick"], "swing": .1 * i, **mark} for i in range(arms)]
+    plan["limbs"] += [{"part": "arm_pincer", "at": round(1.0 - .12 * i, 3), "role": "arm", "length": round(c["length"] * a.factor("arm_length"), 3), "thick": c["thick"], "swing": .1 * i, **{k: c[k] for k in ("turn", "rise") if k in c}, **mark} for i in range(arms)]
     plan["stand"] = round(F["stand"] * (.6 + .4 * long), 3); state["crouch"] = 0.0
     if t := F.get("tail"): plan["tail"] = {**t, "length": round(t["length"] * a.factor("tail_length"), 3), **mark}; a.because("tail", "A tail in rings that ends in a fan", gene)
     else: plan.pop("tail", None); a.because("tail", "The tail is folded away under the shell", gene)

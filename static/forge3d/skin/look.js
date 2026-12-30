@@ -11,8 +11,9 @@ export function look(body, ph, make) {
   const lay = (p, N, deep, lift) => { const from = add(p, N, -deep), d = outward([body], from, N); return d > 0 && d < deep * 4 ? add(from, N, d + lift) : null; };
   // What a face looks with: the two eyes that look ahead the most, or the single one.
   const c = [M.c[0], 0, 0], side = e => Math.sign(dot(sub(e.at, c), X)) || 1, eyes = body.eyes.filter(e => thing || e.bone === M.head), best = s => eyes.filter(e => side(e) === s && Math.abs(dot(sub(e.at, c), X)) > .2 * e.r).sort((a, b) => b.r + b.dir[2] * .4 * b.r - a.r - a.dir[2] * .4 * a.r)[0], two = [best(1), best(-1)].filter(Boolean), top = Math.max(...eyes.map(e => e.at[1])), inner = eyes.filter(e => e.at[1] > top - e.r).sort((a, b) => Math.abs(dot(sub(a.at, c), X)) - Math.abs(dot(sub(b.at, c), X))), seen = thing && eyes.length > 3 ? inner.slice(0, 2) : two.length === 2 ? two : eyes.slice(0, 1); if (!seen.length) return [];
-  const face = ph.coat?.[thing ? 'flank' : 'forehead'] || [.5, .5, .5], dark = luma(face) < .05, limb = thing && ph.coat?.leg_lower, ink = dark ? PALE : limb ? INK.map((v, i) => v * .6 + Math.min(.12, limb[i] * .22)) : INK, bushy = ph.plan?.thing?.brow ?? 1, r0 = seen.reduce((s, e) => s + e.r, 0) / seen.length, B = L.brow;
-  if (B && r0 > .012 * body.height) {
+  // On an animal the brow is a ridge of its own fur, not a line of ink.
+  const face = ph.coat?.[thing ? 'flank' : 'forehead'] || [.5, .5, .5], dark = luma(face) < .05, limb = thing && ph.coat?.leg_lower, furry = ph.fine && !thing && !ph.plan?.figure, ink = L.brow?.color || (dark ? (furry ? face.map(v => v * 2.6 + .05) : PALE) : furry ? face.map(v => v * .30 + .003) : limb ? INK.map((v, i) => v * .6 + Math.min(.12, limb[i] * .22)) : INK), bushy = ph.plan?.thing?.brow ?? (furry ? .8 : 1), r0 = seen.reduce((s, e) => s + e.r, 0) / seen.length, B = L.brow;
+  if (B && (B.color || r0 > .012 * body.height)) {
     const sets = new Map(); for (const e of seen) {
       if (!sets.has(e.bone)) sets.set(e.bone, make()); const m = sets.get(e.bone);
       const great = !thing && (seen.length < 2 || e.r > .30 * M.W);
@@ -27,7 +28,7 @@ export function look(body, ph, make) {
       let deep = [], known = []; for (let k = 0; k < 5; k++) { if (k) pts = pts.map(p => add(p, U, -r * .17)); deep = pts.map(p => { const q = lay(p, N, r * 1.6, 0); return q ? dot(sub(q, p), N) : null; }); known = deep.filter(v => v !== null && v > -r * .9); if (known.length > 9) break; } if (known.length < 8) continue; const least = r * .25; let d = deep.map(v => Math.max(least, v ?? known.reduce((a, b) => a + b) / known.length)); for (let k = 0; k < 3; k++) d = d.map((v, i) => Math.max(v, (d[Math.max(0, i - 1)] + d[Math.min(d.length - 1, i + 1)]) / 2)); const t = r * .20 * (B.thick ?? 1) * bushy;
       // Never inside the eye or its lid: a brow that comes down in a smile rests on them.
       const ball = r * 1.10 + t * .5; d = d.map((v, i) => { const q = sub(pts[i], e.at), n = dot(q, N), room = n * n - dot(q, q) + ball * ball; return room > 0 ? Math.max(v, Math.sqrt(room) - n) : v; });
-      m.sweep(pts.map((p, i) => add(p, N, d[i] + t * .25)), q => { const k = Math.sin(Math.PI * clamp(.10 + .82 * (s * (q * 2 - 1) < 0 ? 1 - (1 - q) : q), 0, 1)) ** .55; return [t * .55 * k, t * k]; }, () => ink, { up: N, sides: 8 });
+      m.sweep(pts.map((p, i) => add(p, N, d[i] + t * .25 + (B.color ? r * .045 : 0))), q => { const k = Math.sin(Math.PI * clamp(.10 + .82 * (s * (q * 2 - 1) < 0 ? 1 - (1 - q) : q), 0, 1)) ** .55; return [t * .55 * k, t * k]; }, () => ink, { up: N, sides: 8 });
     } for (const [bone, m] of sets) if (m.count) out.push({ ...m.done('worn_brows', bone, 0), own: true, part: 'eyes' });
   }
   // Eyes that look out of a plain body have no lids of their own: a cap from above, and one from below, stand in for them.

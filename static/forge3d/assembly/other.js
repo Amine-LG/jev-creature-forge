@@ -1,12 +1,13 @@
 // Frog, chameleon, axolotl, snail and octopus part by part, and the heads and feet of birds and bats. All modelled in clay from cross-sections; a head and a body of the same animal
 // share one neck, so they close without a step, and on any other body the assembler fits that neck to the one it meets.
+import { add, sub, unit } from './pose.js';
 import { Clay, bone, ease, lerp } from './other-clay.js';
-const over = (t, p, N) => N[1] > .30 ? [['saddle', 1]] : N[1] < -.40 ? [['belly', 1]] : [['flank', 1]], neckly = (t, p, N) => N[1] < -.35 ? [['throat', 1]] : [['nape', 1]];
+export const over = (t, p, N) => N[1] > .30 ? [['saddle', 1]] : N[1] < -.40 ? [['belly', 1]] : [['flank', 1]], neckly = (t, p, N) => N[1] < -.35 ? [['throat', 1]] : [['nape', 1]];
 const spine = (J, extra = 0) => ['pelvis', 'spine1', 'spine2', 'chest', 'neck1', 'neck2'].map((name, i) => bone(name, i - 1, J[i], J[i + 1]));
 // Weights along a line of spine joints: whichever stretch of it a point lies beside, softly at the borders.
 const beside = (J, w = .05) => (t, side, p) => { let best = 9, at = 0; for (let i = 0; i < 6; i++) { const a = J[i], b = J[i + 1], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = d[1] ** 2 + d[2] ** 2 || 1e-9, u = Math.min(1, Math.max(0, ((p[1] - a[1]) * d[1] + (p[2] - a[2]) * d[2]) / l)), q = Math.hypot(p[1] - a[1] - d[1] * u, p[2] - a[2] - d[2] * u); if (q < best - 1e-6) { best = q; at = i + u; } } const i = Math.min(5, Math.floor(at)), f = at - i, L = Math.hypot(J[i + 1][1] - J[i][1], J[i + 1][2] - J[i][2]) || 1, e = Math.min(.5, w / L); return f < e && i > 0 ? [[i, .5 + f / e * .5], [i - 1, .5 - f / e * .5]] : f > 1 - e && i < 5 ? [[i, .5 + (1 - f) / e * .5], [i + 1, .5 - (1 - f) / e * .5]] : [[i, 1]]; };
 
-const BODIES = {
+export const BODIES = {
   frog: { J: [[0, .20, -.36], [0, .26, -.22], [0, .305, -.07], [0, .345, .07], [0, .375, .15], [0, .385, .20], [0, .390, .25]], neck: [.165, .125], fore: [.135, .285, .085], hind: [.105, .205, -.30], tail: [0, .20, -.44],
     clay: c => c.loft([[0, .165, -.44], [0, .215, -.35], [0, .275, -.18], [0, .325, .00], [0, .365, .13], [0, .385, .22], [0, .390, .27]], [[.050, .045], [.125, .095], [.180, .140], [.190, .150], [.180, .138], [.165, .125], [.165, .122]], { region: over, k: .03 }).lump([0, .185, -.10], [.150, .085, .20], { region: 'belly', k: .06 }) },
   chameleon: { J: [[0, .405, -.36], [0, .445, -.22], [0, .465, -.08], [0, .450, .07], [0, .455, .18], [0, .475, .24], [0, .490, .29]], neck: [.062, .095], fore: [.052, .385, .12], hind: [.050, .375, -.30], tail: [0, .395, -.43],
@@ -21,7 +22,7 @@ const BODIES = {
 };
 // Feathers and colour of the neck run up into those of the head.
 const collar = (t, a, b, N, own) => { const h = ease(a, b, t), f = ease(-.1, .5, N[2]); return [[own, h + .001], ['throat', (1 - h) * f], ['nape', (1 - h) * (1 - f)]]; };
-const FORMS = {
+export const FORMS = {
   frog(c) { c.loft([[0, .390, .20], [0, .392, .26], [0, .386, .34], [0, .366, .42], [0, .350, .462]], [[.165, .125], [.174, .116], [.174, .104], [.140, .080], [.078, .044]], { region: (t, p, N) => N[1] < -.25 ? [['throat', .6], ['chin', .4]] : p[1] < .365 ? 'cheek' : 'forehead', bones: hinge(.25), k: .03, n: 26 });
     c.lump([.100, .482, .300], [.060, .056, .064], { region: 'browspot', k: .035 }).lump([.158, .405, .215], [.018, .030, .030], { region: 'cheek', k: .008 }); c.loft([[0, .330, .520], [.080, .336, .478], [.142, .346, .400], [.182, .360, .290], [.184, .352, .235]], [[.010, .0065], [.008, .0065], [.008, .0065], [.008, .0065], [.004, .004]], { cut: true, k: .010 }); c.loft([[0, .346, .502], [.078, .352, .466], [.138, .362, .388], [.176, .376, .285]], [.010, .010, .010, .008], { region: 'lip', k: .014 }); c.lump([.032, .402, .472], [.008, .007, .010], { cut: true, k: .006 });
     return { eye: [.112, .492, .312], eyeRadius: .047, gaze: [.78, .30, .55], horn: [.050, .500, .230] }; },
@@ -51,18 +52,19 @@ const FORMS = {
     c.loft([[.034, .270, .375], [.050, .350, .415], [.066, .440, .450], [.074, .485, .462]], [.021, .0155, .0135, .017], { region: 'eyering', k: .024 }).lump([.075, .492, .464], [.023, .023, .023], { region: 'eyering', k: .012 }); c.loft([[.026, .205, .435], [.044, .185, .490], [.054, .172, .520]], [.014, .011, .009], { region: 'muzzle', k: .012 }).lump([0, .180, .440], [.018, .010, .012], { cut: true, k: .008 });
     return { eye: [.077, .497, .470], eyeRadius: .0195, gaze: [.45, .25, .86], horn: [.040, .285, .350] }; },
 };
-const hinge = at => t => t < at - .10 ? [[0, 1]] : t > at + .10 ? [[1, 1]] : [[0, .5 - (t - at) * 5], [1, .5 + (t - at) * 5]];
-const JOIN = { frog: [[0, .385, .20], [0, .390, .25], [0, .355, .47]], chameleon: [[0, .475, .24], [0, .490, .29], [0, .460, .50]], axolotl: [[0, .177, .30], [0, .178, .35], [0, .172, .55]], snail: [[0, .185, .25], [0, .215, .29], [0, .205, .44]], octopus: [[0, .490, .010], [0, .520, .015], [0, .720, -.040]], bird: [[0, .580, .185], [0, .650, .230], [0, .664, .362]], penguin: [[0, .615, .175], [0, .685, .225], [0, .692, .395]], bat: [[0, .595, .180], [0, .655, .228], [0, .655, .385]] };
-export function trunk(kind) {
-  const b = BODIES[kind], c = new Clay(), J = b.J; b.clay(c); const W = beside(J); for (const p of c.list) p.bones = W; return c.build({ donor: kind, part: `trunk_${kind}`, kind: 'trunk', bones: spine(J), sockets: { fore: b.fore, hind: b.hind, tail: b.tail, head: J[6] } }, { cell: kind === 'frog' ? .0125 : .0105 });
+export const hinge = at => t => t < at - .10 ? [[0, 1]] : t > at + .10 ? [[1, 1]] : [[0, .5 - (t - at) * 5], [1, .5 + (t - at) * 5]];
+export const JOIN = { frog: [[0, .385, .20], [0, .390, .25], [0, .355, .47]], chameleon: [[0, .475, .24], [0, .490, .29], [0, .460, .50]], axolotl: [[0, .177, .30], [0, .178, .35], [0, .172, .55]], snail: [[0, .185, .25], [0, .215, .29], [0, .205, .44]], octopus: [[0, .490, .010], [0, .520, .015], [0, .720, -.040]], bird: [[0, .580, .185], [0, .650, .230], [0, .664, .362]], penguin: [[0, .615, .175], [0, .685, .225], [0, .692, .395]], bat: [[0, .595, .180], [0, .655, .228], [0, .655, .385]] };
+export function trunk(kind, more = []) {
+  const b = BODIES[kind], c = new Clay(), J = b.J; b.clay(c); const W = beside(J); for (const p of c.list) p.bones ||= W; if (more.length) more = [['scapula.L', 1], ['scapula.R', -1]].map(([n, s]) => bone(n, 3, [s * b.fore[0] * .3, ...b.fore.slice(1)], [s * b.fore[0], ...b.fore.slice(1)])).concat(more);          // places 6 and 7 belong to the shoulders
+  return c.build({ donor: kind, part: `trunk_${kind}`, kind: 'trunk', bones: [...spine(J), ...more], sockets: { fore: b.fore, hind: b.hind, tail: b.tail, head: J[6] } }, { cell: b.cell || (kind === 'frog' ? .0125 : .0105), paint: b.paint });
 }
 export function head(kind) {
   const c = new Clay(), e = FORMS[kind](c), [a, b, n] = JOIN[kind]; for (const p of c.list.slice(1)) p.bones = kind === 'bat' && p.bones === 2 ? (t, s) => s < 0 ? 3 : 2 : 1; const x = Math.max(.03, (e.horn?.[0] ?? .04) * 1.2), y = e.horn?.[1] ?? b[1] + .08, z = e.horn?.[2] ?? b[2];
-  return c.build({ donor: kind, part: `head_${kind}`, kind: 'head', sealed: false, billed: !!e.billed, bones: [bone('neck2', -1, a, b), bone('head', 0, b, n), bone('ear.L', 1, [x, y, z], [x * 1.4, y + .02, z]), bone('ear.R', 1, [-x, y, z], [-x * 1.4, y + .02, z])], ...e }, { cell: kind === 'frog' ? .0085 : .007 });
+  return c.build({ donor: kind, part: `head_${kind}`, kind: 'head', sealed: false, billed: !!e.billed, bones: [bone('neck2', -1, a, b), bone('head', 0, b, n), bone('ear.L', 1, [x, y, z], [x * 1.4, y + .02, z]), bone('ear.R', 1, [-x, y, z], [-x * 1.4, y + .02, z])], ...e }, { cell: e.cell || (kind === 'frog' ? .0085 : .007) });
 }
 
 // Legs stand as they are drawn: hip at the top, sole on the ground, already bent the way this animal bends them.
-const LIMBS = {
+export const LIMBS = {
   // The long hind leg of a frog, folded like a spring: knee up beside the belly, heel by the rump, five toes with skin between them.
   leg_frog: { J: [[.105, .205, -.30], [.265, .235, -.02], [.205, .055, -.335], [.255, .026, -.115], [.300, .012, .075]], r: [[.078, .082], [.062, .064], [.044, .046], [.036, .036], [.026, .024], [.030, .018]], toes: [5, .165, .62, .95, .0115], web: true, regions: ['leg_upper', 'leg_upper', 'leg_lower', 'paw'] },
   leg_frogfore: { J: [[.135, .285, .085], [.205, .160, .020], [.175, .034, .110], [.165, .012, .185]], r: [[.052, .054], [.040, .042], [.030, .032], [.024, .020]], toes: [4, .085, -.10, 1.5, .0115], regions: ['leg_upper', 'leg_lower', 'paw'] },
@@ -80,8 +82,11 @@ export function leg(name) {
   const nail = (o, a, len, r) => { const d = [Math.sin(a), 0, Math.cos(a)], P = (q, y) => [o[0] + d[0] * q, y, o[2] + d[2] * q]; c.loft([P(len * .92, r * 1.25), P(len * 1.12, r * 1.5), P(len * 1.32, r * .35)], [r * .72, r * .55, r * .12], { region: 'paw', claw: 1, bones: last, k: .003, n: 7 }); };
   const toe = (o, a, len, r, tips) => { if (l.claws) nail(o, a, len, r); const d = [Math.sin(a), 0, Math.cos(a)], P = q => [o[0] + d[0] * len * q, Math.max(r * .9, lerp(o[1], r, ease(0, .5, q))), o[2] + d[2] * len * q]; c.loft([o, P(.35), P(.72), P(1)], [r * 1.15, r, r * .92, r * (tips || 1)], { region: 'paw', bones: last, k: .008, n: 7 }); return P; };
   if (l.mitten) { for (const [s, w, len] of [[-1, .021, .072], [1, .026, .080]]) { const o = [foot[0] + s * .012, .030, foot[2] + .004], a = s * .55 + .1, d = [Math.sin(a), 0, Math.cos(a)]; c.loft([o, [o[0] + d[0] * len * .6, .024, o[2] + d[2] * len * .6], [o[0] + d[0] * len, .014, o[2] + d[2] * len]], [[w * .9, .022], [w, .020], [w * .62, .012]], { region: 'paw', bones: last, k: .008 }); for (const f of [-1, 0, 1]) if (s > 0 || f) c.loft([[o[0] + d[0] * len * .9 + f * .012, .016, o[2] + d[2] * len * .9], [o[0] + d[0] * len * 1.25 + f * .014, .004, o[2] + d[2] * len * 1.25]], [.0070, .0025], { region: 'paw', claw: 1, bones: last, k: .004 }); } }
-  else { const [N, len, turn, fan, r] = l.toes, o = foot.map((v, k) => lerp(v, tip[k], .45)), rays = []; for (let i = 0; i < N; i++) { const u = N > 1 ? i / (N - 1) - .5 : 0, a = aim + turn * .2 + u * fan; rays.push([toe(o, a, len * (1 - .42 * Math.abs(u + .12) ** 1.2 * 2 * .5), r, l.web || l.claws ? 1 : 1.25), a]); } if (l.heel) toe(foot, aim + Math.PI - .1, l.heel, r * .95); if (l.web) for (let i = 0; i < N - 1; i++) { const [A] = rays[i], [B] = rays[i + 1], M = q => { const a = A(q), b = B(q); return [(a[0] + b[0]) / 2, .0085, (a[2] + b[2]) / 2]; }, half = q => Math.hypot(A(q)[0] - B(q)[0], A(q)[2] - B(q)[2]) / 2; c.loft([M(.1), M(.4), M(.68)], [[Math.max(.008, half(.1)), .0065], [half(.4), .0060], [half(.68), .0055]], { region: 'paw', bones: last, k: .008, ends: .6, up: [0, 1, 0], n: 6 }); } }
-  return c.build({ donor: { newt: 'axolotl', frogfore: 'frog', bird: 'bird' }[name.slice(4)] || name.slice(4), part: name, kind: 'leg', bones }, { cell: l.cell || (name === 'leg_frog' ? .0085 : .0075), one: true });
+  else if (l.hand) {          // fingers hang free and end in hooks
+    const [N, len, , fan, r] = l.toes, D = unit(sub(tip, foot)); for (let i = 0; i < N; i++) { const u = N > 1 ? i / (N - 1) - .5 : 0, d = unit(add(D, [u * fan, 0, 0])), P = (q, y = 0) => [tip[0] + (d[0] * q + u * .10) * len, tip[1] + d[1] * q * len - y * len, tip[2] + d[2] * q * len], k = 1 - .3 * Math.abs(u); c.loft([foot.map((v, j) => (v + tip[j]) / 2), P(.10 * k), P(.55 * k), P(.95 * k)], [r * 1.5, r * 1.2, r, r * .9], { region: 'paw', bones: last, k: .006, n: 9 }); c.loft([P(.88 * k), P(1.20 * k), P(1.42 * k, .22)], [r * 1.0, r * .7, r * .15], { region: 'nose', claw: 1, bones: last, k: .003, n: 8 }); }
+  } else { const [N, len, turn, fan, r] = l.toes, o = foot.map((v, k) => lerp(v, tip[k], .45)), rays = []; for (let i = 0; i < N; i++) { const u = N > 1 ? i / (N - 1) - .5 : 0, a = aim + turn * .2 + u * fan; rays.push([toe(o, a, len * (1 - .42 * Math.abs(u + .12) ** 1.2 * 2 * .5), r, l.web || l.claws ? 1 : 1.25), a]); } if (l.heel) toe(foot, aim + Math.PI - .1, l.heel, r * .95); if (l.web) for (let i = 0; i < N - 1; i++) { const [A] = rays[i], [B] = rays[i + 1], M = q => { const a = A(q), b = B(q); return [(a[0] + b[0]) / 2, .0085, (a[2] + b[2]) / 2]; }, half = q => Math.hypot(A(q)[0] - B(q)[0], A(q)[2] - B(q)[2]) / 2; c.loft([M(.1), M(.4), M(.68)], [[Math.max(.008, half(.1)), .0065], [half(.4), .0060], [half(.68), .0055]], { region: 'paw', bones: last, k: .008, ends: .6, up: [0, 1, 0], n: 6 }); } }
+  if (l.blade) c.loft(l.blade, l.wide, { region: 'paw', bones: t => t < .3 ? [[1, 1]] : [[2, 1]], k: .02, n: 20 }); l.more?.(c, last);
+  return c.build({ donor: l.donor || { newt: 'axolotl', frogfore: 'frog', bird: 'bird' }[name.slice(4)] || name.slice(4), part: name, kind: 'leg', bones }, { cell: l.cell || (name === 'leg_frog' ? .0085 : .0075), one: true });
 }
 
 export function tail(kind) {

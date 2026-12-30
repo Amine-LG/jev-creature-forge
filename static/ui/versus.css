@@ -1,5 +1,5 @@
 /* What was just paid, under the creature. */
-.cost { margin: 10px 0 0; font-size: 15px; opacity: .8; font-variant-numeric: tabular-nums; }
+
 
 /* "Why Jev?": two creatures side by side, one title, one line. */
 #versus-dialog { width: min(1100px, calc(100vw - 24px)); }

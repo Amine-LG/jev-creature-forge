@@ -200,7 +200,7 @@ def test_a_feeling_is_shown_by_the_parts_jev_picks():
 
 
 def test_jev_says_how_much_of_the_body_a_feeling_may_change():
-    sure = lambda v, p=1.0: {"probabilities": {v: p, "own": 1 - p}}; wish = {**end(), "open": {"noul": 1.0}, "shape_head": sure("great_predator", .6), "shape_legs": sure("pillars", .9), "shape_crown": sure("coiled")}; got = {}
+    sure = lambda v, p=1.0: {"probabilities": {v: p, "own": 1 - p}}; wish = {**end(), "open": {"noul": 1.0}, "shape_head": sure("great_predator", .7), "shape_legs": sure("pillars", .9), "shape_crown": sure("coiled")}; got = {}
     for much in ("none", "one", "several"):
         before, after, r = change("wolf", {**wish, "reach": {"probabilities": {much: 1.0}}}); new = lambda f: f(after["plan"]) != f(before["plan"])
         got[much] = (new(lambda p: p["heads"][0]["part"]), new(lambda p: p["limbs"])); assert after["parts"]["horns"] and not before["parts"].get("horns")      # what it did not have is only added
@@ -324,3 +324,177 @@ def test_every_order_on_a_body_without_a_head_is_done_or_refused_in_words(caplog
     for part in revising.PARTS:
         for o in ({"do": part, "from": "human"}, {"do": part, "from": "garden_snail"}, {"do": part, "on": True}, {"do": part, "on": False}, {"do": "scale", "part": part, "by": 1.7}, {"do": "paint", "part": part, "value": "gold"}): revising.revise(copy.deepcopy(ph), [o])
     assert not [r for r in caplog.records if r.exc_info]
+
+
+def test_no_question_has_more_options_than_jev_takes():
+    """With 260 animals and beings in one list Jev refused every change by words."""
+    from backend import edits as E, looks
+    ends = end_questions(); third = E.last_questions({"has_head": {"probabilities": {"yes": 1.0}}, "whose_head": {"probabilities": {"another": 1.0}}}); assert set(third) == {"lender_head"}
+    for k, row in {**ends, **third, **looks.look_questions("lion")}.items(): assert len(row.get("criteria") or ()) <= E.MOST, (k, len(row["criteria"]))
+    assert {"dragon", "unicorn", "griffin", "mermaid", "lion", "dwarf", "woman"} <= set(ends["first"]["criteria"])
+
+
+def test_a_being_from_tales_can_be_named_in_a_change():
+    """Its everyday name was missing, and a change that named a dragon or a dwarf stopped."""
+    from backend import people, tales
+    names = {k: revising.a(revising.called(k)) for k in (*people.LEGENDS, *tales.names())}; assert names["dragon"] == "a dragon" and names["dwarf"] == "a dwarf" and names["yeti"] == "a yeti" and names["unicorn"] == "a unicorn" and names["owlbear"] == "an owlbear"
+
+
+def become(into, **more):
+    """"Turn it into a toaster": another body, and no animal is named."""
+    kind = {k: {"probabilities": {"kind": 1.0}} for k in ("turns", "turns_again")}; said = {"into": into, "into_skin": "metal", "into_colour": "silver"}
+    return {**end(**more), **kind, **{k: {"probabilities": {v: 1.0}} for k, v in said.items()}}
+
+
+def test_a_creature_can_become_a_thing():
+    from backend import edits as E
+    who = next(iter(CREATURES)); before, after, r = change(who, become("alive_box")); assert after["plan"].get("thing") and not after["plan"]["heads"] and after["looks"]["all"]["material"] == "metal", after["plan"]
+    assert [c["text"] for c in r["changes"]] == ["Now it has the shape of a box with straight sides and sharp corners"] and valid(r["genome"]["edits"]) and not r["note"]
+    assert exchanged(r["genome"], CREATURES[who]["decisions"], "edit1.into", "alive_box")["phenotype"]["plan"].get("thing")
+    assert "into" in later_questions(become("alive_box"), before) and "into" not in later_questions(end(has_tail="no"), before) and "into" not in later_questions({**become("alive_box"), **end(whole="first", first="lion")}, before)
+    _, other, r = change(who, become("living")); assert not other["plan"].get("thing")
+
+
+def test_a_wish_for_the_whole_body():
+    """A wish for the whole body gives it another outline, the body of another animal, or somebody else altogether."""
+    said = lambda what, **more: {**end(remake=what, has_coat="yes"), **{k: {"probabilities": {v: 1.0}} for k, v in more.items()}}
+    for who in CREATURES:
+        before, after, r = change(who, said("outline", outline="alive_ball")); assert after["plan"].get("thing") and not after["plan"]["heads"] and [c["text"] for c in r["changes"]] == ["Now it has the shape of a perfectly round ball"] and valid(r["genome"]["edits"]) and not r["note"], (who, r["changes"], r["note"])
+        _, again, r = change({"genome": r["genome"], "decisions": r["decisions"]}, said("outline", outline="alive_box")); assert after["plan"]["thing"] != again["plan"]["thing"] and again["coat"] == after["coat"]          # another shape in the same colours
+        assert exchanged(r["genome"], CREATURES[who]["decisions"], "edit2.remake", "outline")["phenotype"]["plan"].get("thing")
+    before, after, r = change("wolf", said("body", first="tyrannosaurus", first_fits="yes") | {"first_fits": {"noul": .95}}); assert after["plan"]["heads"][0]["part"] == before["plan"]["heads"][0]["part"] and after["plan"]["trunk"]["part"] != before["plan"]["trunk"]["part"] and len(r["changes"]) == 1 and "the body of a dinosaur" in r["changes"][0]["text"]
+    worn = change("wolf", end())[2]; hat = {"genome": {**worn["genome"], "edits": [{"do": "don", "value": "dark_glasses"}]}, "decisions": worn["decisions"]}; assert [w["id"] for w in change(hat, said("outline", outline="alive_box"))[1]["worn"]] == ["dark_glasses"]
+    before, after, r = change("wolf", {**said("anything", other="emperor_penguin"), "open": {"noul": .97}}); assert "penguin" in r["changes"][0]["text"] and after["plan"]["trunk"] != before["plan"]["trunk"]
+
+
+def test_which_shape_or_who_is_only_asked_when_the_whole_body_changes():
+    before = change("wolf", end())[0]; asked = lambda **said: set(later_questions(end(**said), before))
+    assert "outline" in asked(remake="outline") and "other" in asked(remake="anything", open=.97) and not {"outline", "other"} & asked(has_tail="no") and not {"outline", "other"} & asked(whole="first", first="lion", remake="body")
+    assert not any(k.startswith("shape_") for k in asked(remake="anything", open=.97)) and later_questions(end(remake="anything"), before)["other"] == later_questions(end(remake="anything"), before)["other"]          # the same creature is offered the same handful
+    assert later_questions(end(remake="anything"), change("wolf", end(has_tail="no"))[1])["other"] != later_questions(end(remake="anything"), before)["other"]
+
+
+def test_no_beard_takes_the_beard_off():
+    """"none" is an answer about a beard, and was read as if nobody had spoken of one."""
+    from backend.revise import facts
+    man = {"genome": {**facts("human"), "sculpted": 1, "folk": {"value": "human", "to": {"sex": "man", "years": "old"}, "n": 1}, "built": [{"do": "beard", "value": "long_beard"}]}, "decisions": []}
+    before, after, r = change(man, end(beard="none", weight="heavier", wearing="no")); assert before.get("beard") and not after.get("beard") and not r["note"] and {c["text"] for c in r["changes"]} == {"No beard", "Heavier: more flesh on the bones"}
+
+
+def test_more_muscles_are_not_more_fat():
+    from backend.revise import facts
+    man = {"genome": {**facts("human"), "sculpted": 1, "folk": {"value": "human", "to": {"sex": "man", "years": "grown"}, "n": 1}}, "decisions": []}; axes = lambda ph: ph["plan"]["figure"]["axes"]
+    before, after, r = change(man, end(weight="stronger")); assert axes(after)["muscle"] > axes(before).get("muscle", 0) + .5 and axes(after).get("belly", 0) <= axes(before).get("belly", 0) + .01 and [c["text"] for c in r["changes"]] == ["More muscles"]
+    before, after, r = change(next(iter(CREATURES)), end(weight="stronger")); assert without(before) != without(after) and [c["text"] for c in r["changes"]] == ["More muscles"]
+
+
+def test_ears_and_tails_of_animals_on_a_person():
+    """Cat ears were two flat plates behind the head, and the tail was wider than the hips."""
+    from backend.revise import facts
+    girl = {**facts("woman"), "sculpted": 1, "folk": {"value": "woman", "to": {"years": "child"}, "n": 3}}; ph = build({**girl, "built": [{"do": "ears", "from": "domestic_cat"}, {"do": "tail", "from": "domestic_cat"}]}, [])
+    assert ph["plan"]["heads"][0]["ears"]["kind"] == "pointed" and ph["plan"]["tail"]["thick"] < .5
+    assert build({**girl, "built": [{"do": "ears", "from": "european_rabbit"}]}, [])["plan"]["heads"][0]["ears"]["kind"] == "long"
+
+
+def test_growing_old_and_being_a_child_again_show_on_a_person():
+    from backend.revise import facts
+    man = {"genome": {**facts("human"), "sculpted": 1, "folk": {"value": "human", "to": {"sex": "man", "years": "old"}, "n": 1}, "built": [{"do": "hair", "value": "ring", "color": "white"}, {"do": "beard", "value": "long_beard"}]}, "decisions": []}; axes = lambda ph: ph["plan"]["figure"]["axes"]
+    before, after, r = change(man, end(age="young", whole="first", first="human")); assert axes(after).get("child", 0) > .5 and not after.get("beard") and after["hair"]["style"] == "short" and "whole" not in {c["order"]["do"] for c in r["changes"] if c.get("order")}
+    young = {**man, "genome": {**man["genome"], "folk": {"value": "human", "to": {"sex": "woman", "years": "young"}, "n": 2}, "built": [{"do": "hair", "value": "bun", "color": "brown"}]}}
+    before, after, r = change(young, end(age="old")); assert axes(after)["old"] > axes(before).get("old", 0) and after["hair"]["style"] == "bun" and after["hair"]["color"] != before["hair"]["color"]
+
+
+def test_an_open_wish_leaves_alone_what_could_as_well_stay():
+    """"Surprised" grew moss on an old man: .42 for moss, .41 for leaving it as it is."""
+    from backend import edits as E
+    who = next(iter(CREATURES)); wish = {**end(open=1.0), "growth": {"probabilities": {"moss": .42, "own": .41}}, "skin": {"probabilities": {"gold": .8, "own": .1}}, "reach": {"probabilities": {"none": 1.0}}}
+    before, after, r = change(who, wish); assert not any(c["order"]["do"] == "over" for c in r["changes"] if c.get("order")) and any(c["order"].get("value") == "gold" for c in r["changes"] if c.get("order"))
+
+
+def test_what_the_words_name_is_done_once():
+    """A blue scarf was also a blue coat, and a bunch of flowers in the hand also grew all over the nurse."""
+    from backend.revise import facts
+    fox = {"genome": {**facts("red_fox"), "sculpted": 1}, "decisions": []}
+    before, after, r = change(fox, {**end(wearing="yes", wears="clothes"), **{k: {"probabilities": {v: 1.0}} for k, v in {"worn_add": "scarf", "worn_tint": "cobalt", "wears_colour": "cobalt"}.items()}})
+    assert [w["id"] for w in after["worn"]] == ["scarf"] and not after.get("clothes")
+
+
+def test_an_ice_one_instead_of_fire_is_still_a_bird():
+    from backend.revise import facts
+    bird = {"genome": {**facts("scarlet_macaw"), "sculpted": 1}, "decisions": []}
+    odds = lambda a, b: {**become("living"), "into": {"probabilities": {"alive_snowflake": a, "living": b}}, "into_skin": {"probabilities": {"ice": 1.0}}, "into_colour": {"probabilities": {"ice_blue": 1.0}}}
+    before, after, r = change(bird, odds(.52, .47)); assert not after["plan"].get("thing") and any(c["order"].get("value") == "ice" for c in r["changes"] if c.get("order"))
+    before, after, r = change(bird, odds(.9, .1)); assert after["plan"].get("thing")
+
+
+def test_only_the_part_of_a_tail_that_hangs_out_is_made_longer():
+    from backend.revise import facts
+    cat = {**facts("domestic_cat"), "sculpted": 1}; longer = [{"do": "scale", "part": "tail", "by": 2.0}]
+    assert build({**cat, "built": longer}, [])["plan"]["tail"].get("neat") and not build(cat, [])["plan"]["tail"].get("neat") and not build({**cat, "sculpted": None, "built": longer}, [])["plan"]["tail"].get("neat")
+
+
+def test_shorter_is_not_answered_with_stilts():
+    from backend.revise import facts
+    bird = {"genome": {**facts("greater_flamingo"), "sculpted": 1}, "decisions": []}; legs = lambda ph: ph["plan"]["limbs"][0]["length"]
+    before, after, r = change(bird, {**end(has_legs="yes", size_legs="much_less"), "kind_legs": {"probabilities": {"stilts": .85, "not_mentioned": .15}}}); assert legs(after) < .8 * legs(before), r["changes"]
+
+
+def test_folded_legs_are_not_drawn_out_to_the_length_of_the_body_they_carry():
+    """Half a frog and half a giraffe was a heap of beams; a frog keeps its own."""
+    from backend.revise import facts
+    owl = {**facts("great_horned_owl"), "sculpted": 1, "built": [{"do": "legs", "from": "common_frog"}]}; long = [{"do": "scale", "part": "legs", "by": 2.5}]
+    for l in build({**owl, "built": owl["built"] + long}, [])["plan"]["limbs"]: assert not l["part"].endswith("frog") or l["length"] <= 1
+
+
+def test_a_flower_on_the_head_grows_on_the_head():
+    """It grew all over, although the words say where."""
+    from backend.revise import facts
+    bear = {"genome": {**facts("brown_bear"), "sculpted": 1}, "decisions": []}
+    before, after, r = change(bear, {**end(has_head="yes"), "thing": {"probabilities": {"flowers": 1.0}}, "made_head": {"probabilities": {"flowers": 1.0}}}); parts = [c["order"].get("part") for c in r["changes"] if c.get("order") and c["order"]["do"] == "over"]
+    assert parts == ["head"], r["changes"]
+
+
+def test_growing_up_and_getting_younger_can_be_seen():
+    """A baby dinosaur, owl or crocodile was a small adult, and an old baker made younger kept his white hair."""
+    from backend.phenotype import build
+    from backend.revise import facts
+    for animal in ("nile_crocodile", "mallard", "triceratops", "common_frog", "harbour_seal"):
+        old, new = (build({**facts(animal), "sculpted": 1, "life_stage": s}, [])["plan"] for s in ("adult", "young")); assert new["heads"][0]["size"] > 1.25 * old["heads"][0]["size"] and new["eyes"]["size"] > old["eyes"]["size"], animal
+    dragon = {"genome": {**facts("triceratops"), "sculpted": 1, "life_stage": "young"}, "decisions": []}; before, after, r = change(dragon, end(age="grown"))
+    assert after["plan"]["heads"][0]["size"] < before["plan"]["heads"][0]["size"] and after["height_m"] > 1.5 * before["height_m"]
+    baker = {"genome": {**facts("human"), "sculpted": 1, "life_stage": "old", "folk": {"value": "human", "to": {"sex": "man", "years": "old"}, "n": 1}, "built": [{"do": "hair", "value": "short", "color": "white"}]}, "decisions": []}
+    before, after, r = change(baker, end(age="grown")); assert before["hair"]["colour"] == "white" and after["hair"]["colour"] == "brown" and after["hair"]["style"] == "short"
+
+
+def test_legs_asked_for_a_thing_are_not_lost_under_it():
+    from backend.phenotype import build
+    from backend.revise import facts
+    clock = {**facts("human"), "sculpted": 1, "built": [{"do": "thing", "value": "dial"}, {"do": "legs", "from": "golden_eagle"}, {"do": "scale", "part": "weight", "by": 1.32}, {"do": "legs", "from": "domestic_chicken"}]}
+    legs = [l for l in build(clock, [])["plan"]["limbs"] if l["role"] == "leg"]; assert legs and all(l["length"] >= .8 for l in legs)
+
+
+def test_a_backpack_lies_on_the_back_of_an_animal():
+    from backend.phenotype import build
+    from backend.revise import facts
+    from backend.library import load
+    from backend.roles import can_hold
+    pack = [{"do": "don", "value": "backpack", "color": "crimson"}]
+    for animal in ("red_fox", "garden_snail", "barn_owl", "green_sea_turtle"): ph = build({**facts(animal), "sculpted": 1, "built": pack}, []); assert [(w["id"], w.get("lies")) for w in ph["worn"]] == [("backpack", 1)] and can_hold(load()["worn"]["backpack"], ph), animal
+    assert [w.get("lies") for w in build({**facts("human"), "sculpted": 1, "built": pack}, [])["worn"]] == [None] and not build({**facts("red_fox"), "built": pack}, []).get("worn")
+
+
+def test_an_open_wish_gives_a_thing_to_hold_sooner_than_it_grows_moss():
+    """"Make it funnier": the lighthouse keeper gets the balloon Jev chose with .57 against .34. "Surprised" still grows no moss on an old man (.42 against .41)."""
+    from types import SimpleNamespace
+    from backend.edits import torn
+    says = lambda **answers: SimpleNamespace(all=answers, instead={})
+    assert not torn(says(worn={"balloon": .57, "own": .34}), "worn") and torn(says(worn={"party_hat": .32, "own": .29}), "worn")
+    assert torn(says(growth={"moss": .42, "own": .41}), "growth") and torn(says(colour={"yellow": .49, "own": .36}), "colour")
+
+
+def test_make_it_fly_opens_its_wings_or_gives_it_some_and_it_keeps_them_when_it_lands():
+    from backend.revise import add, facts, revise, takes_off, valid
+    for who, orders, kind in (("golden_eagle", ["fly"], "feathered"), ("african_elephant", ["wings", "fly"], "bat"), ("human", ["wings", "fly"], "feathered")):
+        ph = build({**facts(who), "sculpted": 1}, []); up = takes_off(ph); assert [o["do"] for o in up] == orders and valid(up); air = revise(ph, up); wings = air["parts"]["wings"]; assert air["flies"] is True and wings["kind"] == kind and wings.get("shape") != "resting" and wings["spread"] == 1
+        report = []; down = revise(ph, add(up, [{"do": "fly", "on": False}]), report); assert "flies" not in down and down["parts"].get("wings"); assert "flies" not in revise(air, [{"do": "wings", "on": False}]), "without wings it stands"
+        report = []; revise(air, [{"do": "fly"}], report); assert report[0]["note"] == "It flies already."

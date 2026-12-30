@@ -4,7 +4,7 @@ export function gear(T) {
   const { add, sub, mul, dot, cross, unit, len, mix, clamp, pct, each, line, curve, frame, ring, lathe, ball, tube, seat, neckline, hand, smoothed, pour, dark, pale, cut, lay, hems, UP, TAU, INK, STEEL } = T;
   const list = s => each(s.pos.length / 3, i => [s.pos[i * 3], s.pos[i * 3 + 1], s.pos[i * 3 + 2]]);
   // A thing held up in front of the body: where the fingers close on it, and the way its face looks. In a mouth it hangs below the jaw, and is larger there to be seen.
-  const held = (M, drop = .19) => { const h = hand(M, -1); if (!h) return null; const S = h.size * (h.away ? 1.5 : 1), n = unit(add(add(M.F, UP, .10), h.out, h.away ? 0 : .22)), up = unit(add(UP, n, -dot(UP, n))); return { ...h, S, n, up, side: cross(up, n), grip: h.rest ? add(h.at, UP, .03 * S) : h.away ? add(add(h.at, UP, -drop * S), M.F, .012 * S) : add(add(h.at, h.out, h.wide * .45), M.F, .03 * S) }; };
+  const held = (M, drop = .19) => { const h = hand(M, -1); if (!h) return null; const S = h.size * (h.away ? 1.5 : 1), n = unit(add(add(M.F, UP, .10), h.out, h.away ? 0 : .22)), up = unit(add(UP, n, -dot(UP, n))); return { ...h, S, n, up, side: cross(up, n), grip: h.rest ? add(h.at, UP, .03 * S) : h.away ? add(add(h.at, UP, -drop * S), M.F, .012 * S) : h.fist ? h.at : add(add(h.at, h.out, h.wide * .45), M.F, .03 * S) }; };
   const hemmed = (m, shape, r, colour) => { const p = list(shape); for (const h of hems(shape)) { const l = smoothed(h.map(i => p[i]), 3); tube(m, [...l, l[0]], r, colour, { sides: 7 }); } };
   // Cloth or hair lying on the head, above a line that runs from the brow in front down to `low` at the back.
   const scalp = (M, off, brow, low) => {
@@ -39,6 +39,20 @@ export function gear(T) {
   };
   const bone = (M, name) => M.body.bones.find(b => b.name === name), index = (M, name) => Math.max(0, M.id(name));
   const waistline = M => { const a = bone(M, 'spine1') || bone(M, 'spine2'), b = bone(M, 'pelvis'); return a ? a.head[1] * .7 + (b ? b.head[1] * .3 : a.head[1] * .3) : M.body.height * .55; };
+  // A backpack on a body that is carried level: it lies on the back behind the shoulders, held by two bands round the barrel.
+  const packed = (M, c, make) => {
+    const a = bone(M, 'pelvis') || bone(M, 'spine1'), b = bone(M, 'chest'); if (!a || !b) return null; const along = sub(b.head, a.head), L = len(along), A = mul(along, 1 / (L || 1)); if (!L || Math.abs(A[1]) > .96) return null;
+    const side = unit(cross(UP, A)), top = cross(A, side), limb = M.named(/^(humerus|radius|manus|femur|tibia|pes|toe|thigh|shin|foot|hand|wing|tail|ear|head|jaw|neck2)/), T = 36, sets = [{ pos: M.body.pos, normal: M.body.normal, body: 1 }, ...M.others.filter(e => e.pos?.length && /shell|plate|clothes_/.test(e.name || ''))];
+    const hoop = (C, gap) => { const far = new Float64Array(T); for (const s of sets) for (let i = 0; i < s.pos.length / 3; i++) { if (s.body && limb[M.dom[i]]) continue; const v = sub([s.pos[i * 3], s.pos[i * 3 + 1], s.pos[i * 3 + 2]], C); if (Math.abs(dot(v, A)) > .055 * L) continue; const x = dot(v, side), y = dot(v, top), out = s.normal ? (dot([s.normal[i * 3], s.normal[i * 3 + 1], s.normal[i * 3 + 2]], side) * x + dot([s.normal[i * 3], s.normal[i * 3 + 1], s.normal[i * 3 + 2]], top) * y) / (Math.hypot(x, y) || 1) : 1; if (out < .6) continue; const k = Math.round(Math.atan2(y, x) / TAU * T + T) % T; far[k] = Math.max(far[k], Math.hypot(x, y)); }
+      if (far.filter(v => v > 0).length < T * .4) return null; for (let k = 0; k < T; k++) if (!far[k]) { let l = 1, r = 1; while (!far[(k - l + T) % T]) l++; while (!far[(k + r) % T]) r++; far[k] = -((far[(k - l + T) % T] * r + far[(k + r) % T] * l) / (l + r)); } for (let k = 0; k < T; k++) far[k] = Math.abs(far[k]); const usual = 1.2 * pct([...far], .5); for (let k = T / 2; k < T; k++) far[k] = Math.min(far[k], usual);          // not down to the foot of a folded leg
+      const even = Array.from(far, (v, k) => .5 * v + .25 * (far[(k + 1) % T] + far[(k + T - 1) % T])), at = k => add(add(C, side, Math.cos(k / T * TAU) * (even[k % T] + gap)), top, Math.sin(k / T * TAU) * (even[k % T] + gap)); return { at, wide: (even[0] + even[T / 2]) / 2, line: each(T, at) }; };
+    const C = mix(a.head, b.head, .74), l = hoop(C, .012 * L); if (!l) return null; const wide = .86 * l.wide, high = Math.min(.3 * L, wide * 1.15), deep = .52 * wide, o = add(M.clear(l.at(T / 4), .01 * L), top, deep * .72), bag = make(), straps = make(), f = frame(o, A, side);
+    lathe(bag, f, [[.55, -high], [.9, -high * .9], [1, -high * .5], [1, high * .4], [.86, high * .8], [.45, high]], c, { sides: 48, sx: wide, sz: deep, n: 4 });
+    lathe(bag, frame(add(add(o, top, deep * .85), A, -high * .3), A, side), [[.6, -high * .42], [1, -high * .3], [1, high * .22], [.6, high * .34]], dark(c, .22), { sides: 36, sx: wide * .72, sz: deep * .42, n: 4 });
+    tube(bag, curve([add(add(o, side, -wide * .35), A, high * .9), add(add(o, A, high * 1.25), top, deep * .2), add(add(o, side, wide * .35), A, high * .9)], 12), .055 * wide, dark(c, .4), { sides: 6 });
+    for (const s of [.55, -.55]) { const h = hoop(add(C, A, s * high), .014 * L); if (h) tube(straps, [...h.line, h.line[0]], [.075 * wide, .03 * wide], dark(c, .35), { sides: 8, up: A }); }
+    const joint = index(M, 'spine2') || index(M, 'chest'); return [{ mesh: bag, gloss: .18, part: 'body', joint }, { name: 'straps', mesh: straps, gloss: .2, part: 'body', joint, bind: 'each' }];
+  };
   const chestline = M => { const a = bone(M, 'chest'), n = bone(M, 'neck1') || bone(M, 'head'); return a && n ? [a.head[1], n.head[1]] : [M.body.height * .66, M.body.height * .8]; };
 
   return {
@@ -131,7 +145,7 @@ export function gear(T) {
     },
     sword(M, c, t, make) {
       if (M.held) {          // no waist to hang it on: drawn, and carried across the mouth
-        const h = hand(M, -1); if (!h) return []; const S = h.size, dir = h.away ? M.X : M.F, flat = h.away || UP, blade = make(), metal = make(), grip = make(), at = k => add(add(h.at, dir, k * S), flat, .025 * S);
+        const h = hand(M, -1); if (!h) return []; const S = h.size * M.much * (M.near && h.away ? .72 : 1), dir = h.away ? M.X : M.F, flat = h.away || UP, blade = make(), metal = make(), grip = make(), at = k => add(add(h.at, dir, k * S), flat, .025 * S);
         tube(blade, each(15, i => at(.09 + .66 * i / 14)), u => [.036 * S * (u > .82 ? (1 - u) / .18 * .95 + .05 : 1), .007 * S], STEEL, { sides: 8, up: UP });
         tube(metal, [add(at(.085), UP, -.085 * S), add(at(.085), UP, .085 * S)], .014 * S, t, { sides: 8 }); ball(metal, at(-.125), .024 * S, t); tube(grip, [at(-.11), at(.08)], .017 * S, dark(c, .3), { sides: 8 });
         return [{ mesh: blade, mat: 1, part: 'muzzle', joint: h.bone }, { name: 'brass', mesh: metal, mat: 2, part: 'muzzle', joint: h.bone }, { name: 'grip', mesh: grip, gloss: .25, part: 'muzzle', joint: h.bone }];
@@ -166,6 +180,7 @@ export function gear(T) {
       return [{ mesh: cloth, gloss: .25, two: true, part: 'body', joint: index(M, 'chest') }, { name: 'trim', mesh: trim, mat: 2, part: 'body', joint: index(M, 'chest') }];
     },
     backpack(M, c, t, make) {
+      const lies = M.lies && packed(M, c, make); if (lies) return lies;
       const H = M.body.height, [chest, neck] = chestline(M), y = chest + .1 * (neck - chest) - .02 * H, l = girdle(M, y, .012 * H); if (!l) return [];
       const bag = make(), straps = make(), high = .13 * H, wide = clamp(.55 * len(sub(l.at(0), l.mid)), .095 * H, .17 * H), deep = .06 * H, back = l.at(Math.PI * 1.5), o = add(back, M.F, -deep * .9), f = frame(o, UP, M.X);
       lathe(bag, f, [[.55, -high], [.9, -high * .9], [1, -high * .5], [1, high * .4], [.86, high * .8], [.45, high]], c, { sides: 48, sx: wide, sz: deep, n: 4 });
@@ -196,12 +211,12 @@ export function gear(T) {
     },
     phone(M, c, t, make) {
       const h = held(M, .145); if (!h) return []; const { S, n, up, side, bone } = h, w = .046 * S, H = .086 * S, d = .008 * S, O = add(h.grip, up, H * .75), f = frame(O, n, side), box = make(), screen = make(), marks = make(), put = (x, y, z) => add(add(add(O, side, x * w), up, y * H), n, z);
-      lathe(box, f, [[.9, -d], [1, -d * .5], [1, d * .5], [.95, d]], c, { sides: 56, sx: w, sz: H, n: 9 }); lathe(screen, f, [[.001, d * 1.04], [.88, d * 1.04]], [.55, .78, 1], { sides: 56, sx: w, sz: H * 1.0, n: 9 });
+      lathe(box, f, [[.9, -d], [1, -d * .5], [1, d * .5], [.95, d]], c, { sides: 56, sx: w, sz: H, n: 9 }); lathe(screen, f, [[.001, d * 1.04], [.88, d * 1.04]], M.dim ? [.10, .26, .44] : [.55, .78, 1], { sides: 56, sx: w, sz: H * 1.0, n: 9 });
       for (const [x, y, k] of [[-.3, .45, .5], [.22, .12, .6], [-.3, -.22, .5]]) tube(marks, [put(x - k * .55, y, d * 1.5), put(x + k * .55, y, d * 1.5)], [H * .085, d * .3], y === .12 ? t : [.9, .93, .96], { sides: 10, up: n });
-      return [{ mesh: box, gloss: .7, part: 'arms', joint: bone }, { name: 'screen', mesh: screen, mat: 7, part: 'arms', joint: bone }, { name: 'lines', mesh: marks, gloss: .1, part: 'arms', joint: bone }];
+      return [{ mesh: box, gloss: .7, part: 'arms', joint: bone }, { name: 'screen', mesh: screen, ...(M.dim ? { gloss: .6 } : { mat: 7 }), part: 'arms', joint: bone }, { name: 'lines', mesh: marks, gloss: .1, part: 'arms', joint: bone }];
     },
     cup(M, c, t, make) {
-      const h = held(M, .085); if (!h) return []; const { S, side, bone } = h, R = .046 * S, H = .092 * S, O = add(h.grip, h.n, R * .6), f = frame(O), mug = make(), drink = make(), steam = make();
+      const h = held(M, .085); if (!h) return []; const { S, bone } = h, R = .046 * S, H = .092 * S, side = h.fist ? mul(M.F, -1) : h.side, O = h.fist ? add(add(h.grip, M.F, R * 1.62), UP, -.5 * H) : add(h.grip, h.n, R * .6), f = frame(O), mug = make(), drink = make(), steam = make();
       lathe(mug, f, [[.001, 0], [R * .86, 0], [R * .94, .06 * H], [R, .5 * H], [R, H], [R * .9, H], [R * .88, .84 * H]], (v, a) => c, { sides: 40 }); lathe(drink, f, [[.001, .85 * H], [R * .9, .85 * H]], [.045, .018, .008], { sides: 36 });
       tube(mug, curve([[.9, .82], [1.5, .80], [1.72, .5], [1.45, .22], [.92, .2]].map(([x, y]) => add(add(O, side, x * R), UP, y * H)), 22), R * .15, c, { sides: 9 });
       for (const [x, z, k] of [[-.35, .1, 1], [.2, -.2, 1.35], [.35, .3, .85]]) tube(steam, curve([0, .33, .66, 1].map(v => add(add(add(O, M.X, (x + .28 * Math.sin(v * 7 + x * 9)) * R), M.F, z * R), UP, H * (1.02 + v * k))), 22), u => { const r = R * .13 * Math.sin(Math.PI * Math.min(1, .12 + u * .88)); return [r, r]; }, [.80, .82, .84], { sides: 8 });
@@ -222,7 +237,7 @@ export function gear(T) {
     },
     flowers(M, c, t, make) {
       const h = held(M, .15); if (!h) return []; const { S, n, up, side, bone } = h, stems = make(), heads = make(), hearts = make(), wrap = make(), rays = [[0, 1, .1], [-.52, .86, .2], [.52, .86, .2], [-.28, .72, .65], [.28, .72, .65], [0, .60, .9]];
-      lathe(wrap, frame(add(h.grip, up, -.035 * S), up, side), [[.012 * S, 0], [.017 * S, .03 * S], [.05 * S, .105 * S], [.046 * S, .10 * S]], t, { sides: 26 });
+      lathe(wrap, frame(add(h.grip, up, -.035 * S), up, side), [[h.fist ? .006 * S : .012 * S, 0], h.fist ? [.008 * S, .052 * S] : [.017 * S, .03 * S], [.05 * S, .105 * S], [.046 * S, .10 * S]], t, { sides: 26 });
       for (const [i, [x, y, z]] of rays.entries()) { const q = add(add(add(h.grip, side, x * .078 * S), up, y * .135 * S), n, z * .048 * S), look = unit(add(add(mul(up, .5), n), side, x * .8)), a = unit(cross(up, look)), b = cross(look, a), r = .021 * S; tube(stems, curve([h.grip, mix(h.grip, q, .55), q], 10), .0032 * S, [.05, .19, .04], { sides: 6 });
         for (let k = 0; k < 6; k++) { const u = k / 6 * TAU + i, d = unit(add(mul(a, Math.cos(u)), b, Math.sin(u))); lathe(heads, frame(add(add(q, d, r * .82), look, r * .12), unit(add(look, d, -.35)), d), each(6, j => { const v = j / 5 * Math.PI; return [Math.max(.0001, r * .62 * Math.sin(v)), -r * .16 * Math.cos(v)]; }), i % 2 ? c : pale(c, .4), { sides: 12, sx: 1.0, sz: .8 }); } ball(hearts, add(q, look, r * .16), r * .42, [.85, .55, .06], .7); }
       return [{ name: 'stems', mesh: stems, part: 'arms', joint: bone }, { mesh: heads, gloss: .15, part: 'arms', joint: bone }, { name: 'hearts', mesh: hearts, part: 'arms', joint: bone }, { name: 'wrap', mesh: wrap, gloss: .2, part: 'arms', joint: bone }];
@@ -239,8 +254,8 @@ export function gear(T) {
     },
     book(M, c, t, make) {
       const h = hand(M, -1); if (!h) return []; const S = h.size, cover = make(), pages = make(), gold = make(), wide = .062 * S, high = .082 * S, thin = .022 * S;
-      let O = add(add(add(h.at, h.out, thin), M.F, .025 * S), UP, high * .5);
-      for (let k = 0; k < 4; k++) { if (![-1, 0, 1].some(a => [-1, 0, 1].some(b => { const p = add(add(add(O, M.F, a * wide), UP, b * high), h.out, -thin); return len(sub(M.clear(p, .002 * S), p)) > 1e-5; }))) break; O = add(O, h.out, .012 * S); }
+      let O = h.fist ? add(add(h.at, M.F, wide * .8), UP, high * .35) : add(add(add(h.at, h.out, thin), M.F, .025 * S), UP, high * .5);
+      for (let k = 0; k < 4 && !h.fist; k++) { if (![-1, 0, 1].some(a => [-1, 0, 1].some(b => { const p = add(add(add(O, M.F, a * wide), UP, b * high), h.out, -thin); return len(sub(M.clear(p, .002 * S), p)) > 1e-5; }))) break; O = add(O, h.out, .012 * S); }
       const f = frame(O, h.out, M.F), board = (y) => lathe(cover, frame(add(O, h.out, y), h.out, M.F), [[.9, -thin * .16], [1, -thin * .08], [1, thin * .08], [.9, thin * .16]], c, { sides: 56, sx: wide, sz: high, n: 12 });
       board(thin * .86); board(-thin * .86);
       lathe(pages, f, [[.93, -thin * .75], [.93, thin * .75]], [.82, .76, .6], { sides: 56, sx: wide * .97, sz: high * .96, n: 12 });

@@ -194,9 +194,10 @@ class Reading:
         if head == "worn" or key == "outfit":
             return next((w for w in self.worn if w in row["options"]), Q.NOTHING)
         if key == "kind":
-            return Q.BEING if not self.animals else Q.REAL if len(self.animals) == 1 else Q.MIXTURE
-        if key == "meant":
-            return Q.YES if self.animals else Q.NO
+            alone = Q.PERSON if self.animals and self.lib["groups"][self._group(self.animals[0])].get("wears") else Q.ANIMAL
+            return Q.UNKNOWN if not self.animals else alone if len(self.animals) == 1 else Q.MIXTURE
+        if key == "tells":
+            return Q.NO
         if head == "group":
             return self._group(self.animals[nth]) if nth is not None and nth < len(self.animals) else Q.NONE
         if head == "animal":

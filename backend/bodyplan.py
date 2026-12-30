@@ -11,11 +11,11 @@ Every line of `why` says who decided it:
 """
 from __future__ import annotations
 
-from . import forms
+from . import figures, forms
 from .crosses import EARS, HUMAN, MIX, SPECIAL, body as anatomy_of, family
 from .schemes import LEAPERS, OWLS, hard_bodied, human_build, low_and_long, restage, sculpted_head
 from .species import NONE, families, library, measures
-from . import bodies_land, bodies_water
+from . import bodies_air, bodies_land, bodies_low, bodies_water
 
 # What each sculpted part is good at. Parts are chosen by these numbers, not by a name.
 TAILS = {"canine": .3231, "feline": .50, "bear": .0526, "ungulate": .079, "equine": .25}          # how long the sculpted tails are, against head and body: grey wolf, lion, brown bear, red deer, horse
@@ -29,7 +29,7 @@ NEAR = {k: tuple(v) for k, v in families("near").items()}          # which trunk
 #   FEATURES  family -> what its animals lend to a foreign body, as above       NEAR  family -> nearest trunk and legs, as above
 #   head(a, animal, natural) -> the name of a head part of its own, or None     HEAD_SIZE  head part -> its size beside the body
 #   shape(plan, a, state)    lays the finished plan out for its own bodies, part by part and owner by owner; leaves every other plan alone
-BOOKS = (bodies_water, bodies_land)
+BOOKS = (bodies_water, bodies_land, bodies_air, bodies_low)
 for book in BOOKS: FEATURES.update(book.FEATURES); NEAR.update(book.NEAR)
 WORDS_ORIGIN = {"explicit", "edit"}
 
@@ -386,9 +386,12 @@ def design(genome: dict, decisions: list[dict] | None = None) -> tuple[dict, Ans
         own = head_from["axes"].get("ear_length", 1.0) if head_from else made; much = round(clamp(own / made * (a.factor("ear_scale") if a.said("ear_scale") else 1), .3, 2.2), 3)
         if a.said("has_ears") and not a["has_ears"]: head["ears"] = 0
         elif abs(much - 1) > .03: head["ears"] = {"scale": much, **{k: v for k, v in measures("heads")[whole].items() if k == "kind"}}; note("ears", f"{'Smaller' if much < 1 else 'Larger'} ears than others with this head", "owner_head" if a["concept_type"] == "hybrid" else "species_like")
-    restage(plan, a, state); hard_bodied(plan, a, state); low_and_long(plan, a, state); [book.shape(plan, a, state) for book in BOOKS]; person(plan, a, state); leaping(plan, a, state); standing(plan, a, state); perched(plan, a, state); two_skins(plan, a, state)
-    if plan["heads"][0]["part"] in {"head_human", "head_woman", "head_owl", "head_dinosaur", "head_arachnid", "head_serpent", "head_crocodile", "head_turtle", "head_elephant"} or plan["heads"][0]["part"] in {h for book in BOOKS for h in book.HEAD_SIZE}: whiskers = None
-    if head_from and a["owner_head"] not in {None, NONE, MIX} and (key := forms.of_animal(next((k for k, v in library().items() if v is head_from), None))) and plan["heads"]: forms.wear(plan, key)
+    restage(plan, a, state); hard_bodied(plan, a, state); low_and_long(plan, a, state); [book.shape(plan, a, state) for book in BOOKS]; person(plan, a, state); leaping(plan, a, state); standing(plan, a, state); perched(plan, a, state); two_skins(plan, a, state); figures.shape(plan, a, state)
+    if plan["heads"][0]["part"] in {"head_human", "head_woman", "head_owl", "head_dinosaur", "head_arachnid", "head_serpent", "head_crocodile", "head_turtle", "head_elephant"} or plan["heads"][0]["part"] in {h for book in BOOKS for h in book.HEAD_SIZE} or plan["heads"][0]["part"] in figures.HEADS: whiskers = state.get("whiskers")
+    if head_from and a["owner_head"] not in {None, NONE, MIX} and (key := forms.of_animal(next((k for k, v in library().items() if v is head_from), None))) and plan["heads"]:
+        forms.wear(plan, key)
+        if a["sculpted"] and a["adaptation"] != "whiskers" and plan["heads"][0]["part"] == "head_bovine": whiskers = state["whiskers"] = None          # a rhinoceros has no long stiff whiskers
+    elif a["sculpted"] and head_from and head_from["axes"].get("ear_kind") and plan["heads"] and not a.said("ear_scale") and not a.said("has_ears"): plan["heads"][0]["ears"] = dict(head_from["axes"]["ear_kind"])          # the round fluffy ears of a koala
     if plan["heads"] and plan["heads"][0]["part"] in {"head_human", "head_woman"}: a.why["head"] = [row for row in a.why.get("head", []) if row["gene"] != "mouth"]          # what an animal's mouth would look like is not said of a person
     state.update(whiskers=whiskers, stinger=parts.get("stinger", False), soft=soft, natural=natural)
     return plan, a, state

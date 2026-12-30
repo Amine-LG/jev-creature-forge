@@ -7,7 +7,7 @@ const QUIET = /^(none|nothing|unspecified|not mentioned|no|false|neither|plain|o
 const PLACES = [['place', /home|habitat|climate|light_level|medium|place|weather/], ['moves', /dance|voice|move_|walk|gait|quickness|bearing|sound/], ['mind', /purpose|feeling|temper|menace|comfort|role|character|mood|lifestyle|diet|name|feature|wrong|believ|defence|display|age|life_stage/], ['head', /head|eye|ear(?!th)|mouth|muzzle|beak|horn|face|neck|crest|sense|mane|tusk|feeler|jaw/], ['wings', /wing|fin\b|fins|extras/], ['tail', /tail|sting/], ['legs', /stands|leg|feet|foot|arm(?!our|or)|limb|hand|contact|claw/], ['skin', /colou?r|pattern|surface|made_of|growth|skin|coat|marking|accent|material|wear|condition|garment|cover|paint|make_/]];
 export const branch = item => item.part && PLACES.some(([p]) => p === item.part) ? item.part : PLACES.find(([, r]) => r.test(String(item.id).toLowerCase()))?.[0] || 'body';
 // The long options of the first question, said short.
-export const KIND = { idea: 'an idea', being: 'an invented being', mixture: 'a mixture', real: 'a real animal or person', role: 'a character with a story' };
+export const KIND = { idea: 'an idea', being: 'an invented being', mixture: 'a mixture', real: 'a real animal or person', role: 'a character with a story', animal: 'an animal', somebody: 'a person', legend: 'a being from tales', unknown: 'a being nobody has seen', thing: 'a thing' };
 const cut = (t, most) => t.length <= most ? t : t.slice(0, most - 1).replace(/[\s,;:]+\S*$/, '') + '…', clean = t => unquoted(String(t ?? '')).replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
 // Jev is asked about `description`, `edit_request` and so on; on the page those are your words.
 export const unquoted = t => t.replace(/`(?:description|edit_request|request)` does\b/gi, 'your words do').replace(/`(?:description|edit_request|request)`/gi, 'your words').replace(/`/g, '');
@@ -22,7 +22,7 @@ export function plainly(ask) {
 
 // A long question is told by the sentence that asks, and by its main part: "Whose chest does it have, directly below the neck?"
 // The tree has room for two short lines. "The head of `creature` should above all watch in darkness. Which of these does that best and suits it?" is one question here.
-const SAID = { meant: 'Do your words name a creature that exists?', design: 'Which of the whole designs fits best?', surprise: 'Which of them would surprise you most?', against_one: 'Does a part of the first design not fit?', against_two: 'Does a part of the second design not fit?', against_three: 'Does a part of the third design not fit?' };
+const SAID = { meant: 'Do your words name a creature that exists?', tells: 'Is there more to it than one can see?', thing: 'Which thing could it be?', design: 'Which of the whole designs fits best?', surprise: 'Which of them would surprise you most?', against_one: 'Does a part of the first design not fit?', against_two: 'Does a part of the second design not fit?', against_three: 'Does a part of the third design not fit?' };
 const WHOLE = { one: 'The first design', two: 'The second design', three: 'The third design' };
 function asking(t, id = '') {
   if (/^animal_\d$/.test(id)) return id === 'animal_1' ? 'Which animal or person is it?' : 'And which is the other one?'; t = String(t || '');

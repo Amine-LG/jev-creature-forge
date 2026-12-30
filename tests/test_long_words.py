@@ -47,14 +47,14 @@ def test_tricks_are_only_words(jev, words, tmp_path):  # noqa: F811
 
 
 def test_no_database_command_is_built_from_a_value():
-    """Values travel beside the command, never inside it. Only two commands are put together, and only from the names written here."""
+    """Values travel beside the command, never inside it. Only four commands are put together, and only from the names written here."""
     built = {}
     for f in [*(ROOT / "backend").glob("*.py"), *(ROOT / "jev_lab").glob("*.py")]:
         for node in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in {"execute", "executemany", "executescript"} and not (isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)):
                 built.setdefault(f.name, []).append(sorted(n.id for n in ast.walk(node.args[0]) if isinstance(n, ast.Name)))
             if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "asked" and f.name == "money.py": assert isinstance(node.args[2], ast.Constant) and node.args[2].value in {"visitor", "address"}
-    assert built == {"money.py": [["where"], ["column"]]}
+    assert built == {"money.py": [["where"], ["column"]], "runs.py": [["SHORT"], ["SHORT"]]}          # SHORT is a fixed list of column names
 
 
 @pytest.mark.parametrize("words", ["光る沼の透明な生き物" * 99, "x" * 1000, *LONG.values()], ids=lambda w: w[:12])

@@ -1,0 +1,6 @@
+[
+  {"id": "king_cobra", "head": "cobra", "body": "trunk_cobra", "pitch": 0.98, "arch": -0.55, "neck": 0.95, "long": 1.12, "skin": {"lip": "2a1418"}, "words": ["a rounded head with large dark eyes and a tongue that tastes the air", "raised off the ground, the hood spread wide behind the head"], "lent_head": 0.9},
+  {"id": "boa_constrictor", "marks": {"saddles": "snake_saddles"}, "head": "boa", "body": "trunk_serpent", "pitch": 0.46, "arch": -0.42, "neck": 0.02, "long": 1.3, "wide": 1.35, "skin": {"lip": "3a1c20"}, "words": ["a long square snout with rows of pits along the lips", "one long heavy body that lies on the ground"], "lent_head": 0.95},
+  {"id": "western_diamondback", "marks": {"diamonds": "snake_diamonds"}, "head": "viper", "body": "trunk_serpent", "pitch": 0.80, "arch": -0.55, "neck": -0.15, "long": 0.95, "wide": 1.2, "skin": {"lip": "2a1418"}, "rattle": 7, "words": ["a head like an arrow, with hard brows over the eyes", "a thick body in a coil, ready to strike, and a rattle held up at the end of the tail"], "lent_head": 0.95},
+  {"id": "emerald_tree_boa", "marks": {"saddles": "white_spots"}, "head": "boa", "body": "trunk_serpent", "pitch": 0.52, "arch": -0.45, "neck": 0.0, "long": 1.05, "wide": 1.1, "skin": {"lip": "3a1c20"}, "words": ["a long square snout with rows of pits along the lips", "one long body in a coil"], "lent_head": 0.95}
+]

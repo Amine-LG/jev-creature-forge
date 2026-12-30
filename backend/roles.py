@@ -45,8 +45,8 @@ def role(answers: dict | None) -> bool: return turns(answers) == "role"
 
 def can_hold(row: dict, ph: dict) -> bool:
     from .clothes import UPRIGHT, upright
-    from .revise import there
-    return there(ph, "arms") or there(ph, "muzzle") if row["at"] == "hand" else upright(ph) if row["at"] in UPRIGHT else bool(ph["plan"]["heads"])
+    from .revise import SCULPTED, there
+    return there(ph, "arms") or there(ph, "muzzle") if row["at"] == "hand" else upright(ph) or row["id"] == "backpack" and SCULPTED.get() and bool(ph["plan"]["heads"]) if row["at"] in UPRIGHT else bool(ph["plan"]["heads"])
 
 
 def questions(ph: dict) -> dict:

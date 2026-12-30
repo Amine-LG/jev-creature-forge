@@ -165,7 +165,7 @@ def known(prompt: str) -> bool:
 
 
 def examples() -> list[str]:
-    """The sentences the page offers as ideas, read from the page's own list. "Surprise me" also mixes new ones at random."""
+    """The sentences the page offers as ideas, read from the page's own list. "Surprise me" has a list of its own there, which is not made ahead."""
     source = (config.ROOT / "static/ui/words.js").read_text("utf-8"); out = []
     for name in ("IDEAS", "MIXTURES"):
         block = re.search(rf"export const {name} = \[(.*?)\];", source, re.S).group(1)

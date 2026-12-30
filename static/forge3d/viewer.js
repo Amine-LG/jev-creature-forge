@@ -6,7 +6,8 @@ import { known, prepare } from './habitat.js';
 import { LEVELS, current, drawn, use } from './quality.js';
 import { Actor, Change, partOf } from './actor.js';
 import { feather, mix } from './morph.js';
-import { mannerOf } from './motion.js';
+import { tread, trodden } from './floor.js';
+import { Motion, mannerOf } from './motion.js';
 import { inherit } from './dance.js';
 import { Follow, HOME, TAN, area, axes, corners, frame, need, posed } from './frame.js';
 const nap = ms => new Promise(r => setTimeout(r, ms)), PLAIN = { high: [.16, .15, .13], low: [.34, .31, .27], ground: [.38, .34, .28] };          // for the blink of an eye before the first scenery is there
@@ -41,13 +42,13 @@ export class Viewer {
   // An edit: the creature stays, colours cross over and a new shape grows out of the old one.
   update(model) {
     if (this.high?.on && this.model && (model !== this.model || this.waiting)) return this.exchange(model);
-    if (!this.model) return this.show(model); this.settle(); if (model === this.model) this.glow(null); if (model === this.model) { this.touch(); this.wake(); return; } const next = sighted(this.other.load(model)); this.hear(); const old = this.actor, a = old.motion, b = next.motion; for (const k of ['t', 'phase', 'travel', 'beat', 'air', 'mode', 'settle', 'blinkAt', 'flickAt', 'wavelet', 'last', 'speed', 'wary', 'poise']) b[k] = a[k]; Object.assign(b.w, a.w); Object.assign(b.look, a.look); b.glance = a.glance; if (a.legs.length === b.legs.length) b.legs.forEach((g, i) => { const o = a.legs[i]; g.x = g.home[0] + o.x - o.home[0]; g.z = g.home[2] + o.z - o.home[2]; g.down = o.down; g.from = o.from && [g.home[0] + o.from[0] - o.home[0], g.home[2] + o.from[1] - o.home[2]]; g.step = o.step && { a: o.step.a, from: [g.x, g.z] }; });
+    if (!this.model) return this.show(model); this.settle(); if (model === this.model) this.glow(null); if (model === this.model) { this.touch(); this.wake(); return; } const next = sighted(this.other.load(model)); this.hear(); const old = this.actor, a = old.motion, b = next.motion; for (const k of ['t', 'phase', 'travel', 'beat', 'air', 'mode', 'settle', 'blinkAt', 'flickAt', 'wavelet', 'last', 'speed', 'wary', 'poise', 'soar', 'sail', 'flaps']) b[k] = a[k]; Object.assign(b.w, a.w); Object.assign(b.look, a.look); b.glance = a.glance; if (a.legs.length === b.legs.length) b.legs.forEach((g, i) => { const o = a.legs[i]; g.x = g.home[0] + o.x - o.home[0]; g.z = g.home[2] + o.z - o.home[2]; g.down = o.down; g.from = o.from && [g.home[0] + o.from[0] - o.home[0], g.home[2] + o.from[1] - o.home[2]]; g.step = o.step && { a: o.step.a, from: [g.x, g.z] }; });
     next.pose(0); next.soft.world = old.soft.world; this.change = new Change(old, next); this.match(this.change); this.glide = null; this.change.cam = [this.framing(), this.fit(next)]; this.frameFrom(this.change.cam[0]); this.stand(model.habitat ?? this.habitat); this.touch(); this.wake(); this.refine();
   }
   // The corners of both shapes are matched in a worker while the old creature goes on living; without one, between two pictures.
   match(c) {
     if (!c.plan.length) { c.ready = true; return; } const here = () => { c.steps = c.prepare(); }; try { this.matcher ||= new Worker(new URL('./morph.worker.js', import.meta.url), { type: 'module' }); } catch { return here(); }
-    this.matcher.onerror = () => { this.matcher = null; if (!c.ready) here(); }; this.matcher.onmessage = ({ data }) => { if (this.change !== c || c.ready) return; data.error ? here() : c.take(data.found); }; this.matcher.postMessage({ job: c.job() });
+    this.matcher.onerror = () => { this.matcher = null; if (!c.ready) here(); }; const id = this.asked = (this.asked || 0) + 1; this.matcher.onmessage = ({ data }) => { if (data.id !== id || this.change !== c || c.ready) return; data.error ? here() : c.take(data.found); }; this.matcher.postMessage({ id, job: c.job() });      // an answer to an earlier question is not taken for this one
   }
   // A soft light on these parts while the answer to an edit is awaited.
   glow(parts) { if (!this.model) return; if (!parts || !parts.length) { if (!this.glowing) return; this.high?.glow(null); this.actor.dim(); this.glowing = null; this.touch(); this.wake(); return; } this.settle(); this.actor.light([].concat(parts)); if (!this.actor.lit?.length) this.actor.light([].concat(parts).map(p => HOST[p] || p)); this.glowing = { from: performance.now(), parts: [].concat(parts) }; this.touch(); this.wake(); }
@@ -70,8 +71,10 @@ export class Viewer {
     for (;;) {
       const m = c.of = this.newest(); if (c.stop.signal.aborted) c.stop = new AbortController(); let fine = m; if (!m || !m.phenotype && !(card && m.skin.deep)) { this.bare(level); break; }
       try { if (card ? !m.skin.deep : (m.level || 'light') !== level) fine = await this.built(m.phenotype, level, c); } catch (e) { if (gone()) return; if (e.name !== 'AbortError') throw e; await nap(50); continue; }
-      if (gone()) return; if (card) { const h = await this.card(gone); if (gone()) return; const there = await h.load(fine, fine.phenotype); if (gone()) return; if (!there) continue; }
-      while (this.change) { await nap(50); if (gone()) return; } if (card) this.drape(m, fine); else { this.scenery(level); await nap(0); if (this.high?.on && !gone() && !this.change) await this.rehearse(fine, gone); if (gone()) return; if (this.newest() !== m || this.change) continue; this.swap(fine, level); } const now = this.newest(); if (now === m || now === fine) break;
+      // Stopped, or another one is wanted by now: what was built for the one before is not put in.
+      const { signal } = c.stop, stale = () => gone() || signal.aborted || this.newest() !== m; if (gone()) return; if (stale()) continue;
+      if (card) { const h = await this.card(gone); if (gone()) return; if (stale()) continue; const there = await h.load(fine, fine.phenotype, stale); if (gone()) return; if (!there) continue; }
+      while (this.change) { await nap(50); if (gone()) return; } if (stale()) continue; if (card) this.drape(m, fine); else { this.scenery(level); await nap(0); if (this.high?.on && !gone() && !this.change) await this.rehearse(fine, gone); if (gone()) return; if (this.newest() !== m || this.change) continue; this.swap(fine, level); } const now = this.newest(); if (now === m || now === fine) break;
     }
     if (gone()) return; this.choice = null; this.say(level, 'ready'); c.yes(level); this.spare();
   }
@@ -101,13 +104,14 @@ export class Viewer {
   // The graphics card's creature is laid over its light twin, which has the same bones and goes on moving underneath.
   drape(m, fine) {
     const h = this.high; if (!h.checked) { h.checked = true; h.size_((this.canvas.clientWidth || 1) * this.grain(), (this.canvas.clientHeight || 1) * this.grain()); if (!h.check(this.lens(h.canvas.width, h.canvas.height))) throw new Error('High stayed black on this computer.'); } if (this.waiting === m) this.waiting = null; const twin = fine.bones.length === m.bones.length ? m : fine;
+    if (this.glowing && !this.waiting) this.glow(null);
     if (this.model !== twin) { const from = this.framing(), new_ = this.model?.phenotype !== m.phenotype; this.adopt(twin); if (new_) { this.fit(); if (h.on) { this.glide = { from, to: this.framing(), at: performance.now() }; this.frameFrom(from); } } } if (h.on && h.old) this.cross(h.old); h.old = null; use('high'); this.fresh(); h.on = true; this.worn = twin; this.touch(); this.draw(); this.cover(true); this.wake();
   }
   // The finer model takes the place of the one on stage without a visible change: the same pose, the same moment.
   adopt(model) { this.settle(); const was = this.actor, same = was.model?.phenotype === model.phenotype && was.model.bones.length === model.bones.length, next = this.other.load(model, same ? was.motion : null); if (same) next.sight = was.sight; else { sighted(next); this.carry(was.motion, next.motion); } [this.actor, this.other] = [next, this.actor]; this.other.drop(); this.hear(); this.floor = shadowOf(this.actor); this.widest = null; }
-  carry(a, b) { if (!a) return; for (const k of ['t', 'phase', 'travel', 'beat', 'air', 'mode', 'settle', 'blinkAt', 'flickAt', 'wavelet', 'last', 'speed', 'wary', 'poise']) if (k in a) b[k] = a[k]; Object.assign(b.w, a.w); Object.assign(b.look, a.look); b.glance = a.glance; inherit(a, b); }          // a dance goes on in the new body, from the same beat
+  carry(a, b) { if (!a) return; for (const k of ['t', 'phase', 'travel', 'beat', 'air', 'mode', 'settle', 'blinkAt', 'flickAt', 'wavelet', 'last', 'speed', 'wary', 'poise', 'soar', 'sail', 'flaps']) if (k in a) b[k] = a[k]; Object.assign(b.w, a.w); Object.assign(b.look, a.look); b.glance = a.glance; inherit(a, b); }          // a dance goes on in the new body, from the same beat
   // An edit in High: the new creature is made ready behind the old one, then the two cross over.
-  exchange(model) { this.glow(null); this.waiting = model === this.model ? null : model; this.stand(model.habitat ?? this.habitat); this.touch(); this.wake(); this.refine(); }
+  exchange(model) { this.waiting = model === this.model ? null : model; this.stand(model.habitat ?? this.habitat); this.touch(); this.wake(); this.refine(); }
   // The picture as it stands, kept for a cross-over.
   seen() { const o = this.canvas, c = document.createElement('canvas'); c.width = o.width; c.height = o.height; c.getContext('2d').drawImage(o, 0, 0); return c; }
   cross(still, o = this.high.canvas) { const c = this.canvas; still.setAttribute('aria-hidden', 'true'); still.style.cssText = `position:absolute;pointer-events:none;left:${c.offsetLeft}px;top:${c.offsetTop}px;width:${c.clientWidth}px;height:${c.clientHeight}px;opacity:1;transition:opacity .6s;`; o.after(still); requestAnimationFrame(() => requestAnimationFrame(() => { still.style.opacity = 0; })); setTimeout(() => still.remove(), 900); }
@@ -116,7 +120,7 @@ export class Viewer {
   ground() { const late = this.waiting; this.waiting = this.worn = null; if (late) queueMicrotask(() => this.update(late)); const h = this.high; this.canvas.style.opacity = ''; clearTimeout(this.veiled); if (!h) return; this.high = null; h.on = false; h.canvas.style.opacity = 0; if (this.model) { this.actor.pose(0); shadowOf(this.actor, this.floor); } setTimeout(() => { h.canvas.remove(); h.dispose(); }, 480); }
   // How finely the card draws: as fine as the screen, and one step coarser when the pictures come too slowly.
   grain() { const list = LEVELS.high.scales.filter(k => k <= this.dpr() + .01), top = list.length ? list : [1]; const n = this.times.length; if (n > 12 && performance.now() - (this.grainAt || 0) > 1500) { const ms = this.times.reduce((a, b) => a + b) / n; if (ms > 30 && this.fine < top.length + 1) { this.fine++; this.grainAt = performance.now(); this.times.length = 0; } } return [...top, .8, .64][Math.min(this.fine || 0, top.length + 1)]; }
-  drawHigh(k = this.grain()) { const h = this.high, c = this.canvas, m = this.motion, W = (c.clientWidth || 1) * k, H = (c.clientHeight || 1) * k, t = performance.now(); h.size_(W, H); h.pose(m.M, { look: m.look, lids: m.lids, travel: m.travel }); h.frame(this.lens(h.canvas.width, h.canvas.height), t / 1000); this.stats.ms = performance.now() - t; this.stats.scale = k; this.stats.over = 1; this.stats.calls = h.stats.calls; this.stats.triangles = h.stats.triangles; }
+  drawHigh(k = this.grain()) { const h = this.high, c = this.canvas, m = this.motion, W = (c.clientWidth || 1) * k, H = (c.clientHeight || 1) * k, t = performance.now(); h.size_(W, H); h.pose(m.M, { look: m.look, lids: m.lids, travel: m.travel, tread: tread(m) }); h.frame(this.lens(h.canvas.width, h.canvas.height), t / 1000); this.stats.ms = performance.now() - t; this.stats.scale = k; this.stats.over = 1; this.stats.calls = h.stats.calls; this.stats.triangles = h.stats.triangles; }
   newest() { return this.waiting || (this.change ? this.other.model : this.model); }
   // full: the living place. simple: a clean studio. off: the creature alone; a saved picture is then see-through.
   background(mode) { this.back = mode === 'simple' || mode === 'off' ? mode : 'full'; for (const a of [this.actor, this.other]) a.soft.background(this.back); this.stand(this.habitat); this.job++; if (this.high) { this.high.background(this.back).then(() => { this.touch(); this.wake(); }); } if (this.model) { this.touch(); this.wake(); } else this.draw(); }
@@ -137,6 +141,12 @@ export class Viewer {
   // A picture to keep, drawn beside the screen: as it is seen now, or framed for another size. Without a background it is see-through.
   // raw: the drawing itself instead of a file.
   // The creature as it is now: a change that is still growing is finished, and in High the new body is waited for.
+  // Resolves when the newest body is the one on screen: the old shape has become the new one, and in High the finished picture has taken its place.
+  async arrived(signal) {
+    const end = performance.now() + 120000;
+    while (this.waiting || this.change) { signal?.throwIfAborted(); if (document.hidden && this.change) { this.settle(); this.actor.pose(0); this.floor = shadowOf(this.actor); } if (performance.now() > end) throw new Error('The new body took too long to appear.'); await nap(40); }
+    signal?.throwIfAborted(); if (document.hidden) this.draw();
+  }
   async present() { this.settle(); const end = performance.now() + 20000; while (this.high?.on && this.worn !== this.newest() && this.choice && performance.now() < end) await Promise.race([this.choice.done.catch(() => {}), nap(1000)]); this.settle(); }
   async picture({ width, height, raw = false } = {}) { await this.present(); const go = this.hold(); try { const own = this.pictured(width, height); return raw ? own : await png(own); } finally { go(); } }
   // Browsers turn a drawing into a file only while the page does nothing else. A creature that goes on moving kept them waiting for seconds.
@@ -148,7 +158,7 @@ export class Viewer {
     return own;
   }
   // The same picture from the graphics card; in Simple a plain studio stands behind it, in Off nothing does.
-  portrait(own, after) { const m = this.motion, h = this.high, ctx = own.getContext('2d'), cam = this.lens(own.width, own.height); try { h.pose(m.M, { look: m.look, lids: m.lids, travel: m.travel }); if (this.back === 'simple') { const s = this.actor.soft; s.backdrop(s.back, { ...cam, lift: cam.lift || 0 }, PLAIN, { ...this.floor, data: new Float32Array(this.floor.data.length) }); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(s.back, 0, 0, own.width, own.height); } ctx.drawImage(h.picture({ width: own.width, height: own.height, transparent: this.back !== 'full', cam, time: performance.now() / 1000 }), 0, 0); } finally { after(); } return own; }
+  portrait(own, after) { const m = this.motion, h = this.high, ctx = own.getContext('2d'), cam = this.lens(own.width, own.height); try { h.pose(m.M, { look: m.look, lids: m.lids, travel: m.travel, tread: tread(m) }); if (this.back === 'simple') { const s = this.actor.soft; s.backdrop(s.back, { ...cam, lift: cam.lift || 0 }, PLAIN, { ...this.floor, data: new Float32Array(this.floor.data.length) }); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(s.back, 0, 0, own.width, own.height); } ctx.drawImage(h.picture({ width: own.width, height: own.height, transparent: this.back !== 'full', cam, time: performance.now() / 1000 }), 0, 0); } finally { after(); } return own; }
   // Where the ground meets the feet: 0 at the top of the picture, 1 at the bottom.
   horizon() { const c = this.camera(), H = this.canvas.clientHeight || 1, f = this.floor, p = sub([f?.x ?? 0, f?.y ?? 0, f?.z ?? 0], c.eye), w = -dot(p, c.Z); return w < .01 ? 1 : clamp(.5 - c.lift / 2 - dot(p, c.Y) / w / TAN / 2, 0, 1); }
   dispose() { this.off.forEach(f => f()); this.stop(); this.drop(); clearTimeout(this.sparing); this.high?.dispose(); this.high?.canvas.remove(); this.high = null; this.matcher?.terminate(); this.actor.drop(); this.other.drop(); }
@@ -278,8 +288,10 @@ export class Viewer {
   }
 }
 // How far a creature reaches as it stands at rest, taken right after it is loaded, before it moves.
+// Somebody who flies needs room for the whole stroke of the wings, and the ground below stays in the picture.
+function beats(model, c) { const mo = new Motion(model), all = [...c.rest]; for (let i = 0; i < 10; i++) { mo.update(.06); all.push(...posed(c, mo.M)); } all.push(0, mo.ground + .1 * mo.U, 0); return Float32Array.from(all); }
 function sighted(actor) {
-  const m = actor.model, c = actor.sight = m.corners ? { ...m.corners } : corners(m); c.rest = Float32Array.from(posed(c, actor.motion.M)); return actor;
+  const m = actor.model, c = actor.sight = m.corners ? { ...m.corners } : corners(m); c.rest = Float32Array.from(posed(c, actor.motion.M)); if (actor.motion.flies) c.rest = beats(m, c); return actor;
 }
 // The creature's shadow on the ground, drawn into a tiny soft picture; again for every step it takes.
 function shadowOf(actor, f = null) {
@@ -287,7 +299,7 @@ function shadowOf(actor, f = null) {
   if (!f) { const y = actor.motion?.ground ?? Math.min(0, actor.model.box?.min?.[1] ?? 0); let x0 = 9e9, x1 = -9e9, z0 = 9e9, z1 = -9e9; for (const p of sets) for (let i = 0; i < p.length; i += 9) { const h = p[i + 1] - y, x = p[i] - h * S[0], z = p[i + 2] - h * S[1]; x0 = Math.min(x0, x, p[i]); x1 = Math.max(x1, x, p[i]); z0 = Math.min(z0, z, p[i + 2]); z1 = Math.max(z1, z, p[i + 2]); } f = { size, data: new Float32Array(size * size), a: new Float32Array(size * size), b: new Float32Array(size * size), far: LEVELS[drawn()].shadow.soft ? new Float32Array(size * size) : null, top: actor.model.box?.max?.[1] || 1, x: (x0 + x1) / 2, z: (z0 + z1) / 2, y, reach: Math.max(x1 - x0, z1 - z0) / 2 * 1.35 || 1, travel: 0 }; }
   const { a, b, far, x, z, y, reach } = f, high = (f.top - y) * .42, k = size / 4 / reach, put = (t, px, pz, w) => { const u = ((px - x) * k + size / 2) | 0, v = ((pz - z) * k + size / 2) | 0; if (u >= 0 && v >= 0 && u < size && v < size) t[v * size + u] += w; }; a.fill(0); b.fill(0); far?.fill(0);
   for (const p of sets) for (let i = 0; i < p.length; i += step) { const h = p[i + 1] - y; put(far && h > high ? far : a, p[i] - h * S[0], p[i + 2] - h * S[1], 1); if (h < .16) put(b, p[i], p[i + 2], (1 - h / .16) * 1.2); }
-  for (const [t, r, n] of [[a, Math.round(2 * fine), 3], [b, Math.round(fine), 3], ...(far ? [[far, Math.round(4.5 * fine), 3]] : [])]) { for (let i = 0; i < t.length; i++) if (t[i] > 1) t[i] = 1; for (let q = 0; q < n; q++) blur(t, size, r); } for (let i = 0; i < a.length; i++) f.data[i] = Math.min(1, (far ? Math.min(1, a[i] + far[i]) : a[i]) * .62 + b[i] * .85); return f;
+  const under = trodden(tread(actor.motion), f.under ||= new Float32Array(size * size), size, x, z, reach * 4); for (const [t, r, n] of [[a, Math.round(2 * fine), 3], [b, Math.round(fine), 3], ...(far ? [[far, Math.round(4.5 * fine), 3]] : [])]) { for (let i = 0; i < t.length; i++) if (t[i] > 1) t[i] = 1; for (let q = 0; q < n; q++) blur(t, size, r); } for (let i = 0; i < a.length; i++) f.data[i] = Math.min(1, (far ? Math.min(1, a[i] + far[i]) : a[i]) * .62 + b[i] * .85 + under[i] * .9); return f;
 }
 const LINE = new Float32Array(256);
 // Colours of the painted skin, hair, horns, wings and eyes, gathered by hue. Bright and common ones win over grey and rare ones.

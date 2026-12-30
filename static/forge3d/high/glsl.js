@@ -22,7 +22,7 @@ vec3 hairAt(vec3 n, vec3 d, float len, float t) {
 export const FUR = /* glsl */`
 varying float vLayer, vFur; uniform float cells, unit;
 float strand(vec2 uv, out float shade) {
-  vec2 g = uv * cells, c = floor(g / 6.), cf = h32(c).xy; float pull = smoothstep(.1, 1., vLayer) * .42; g += ((c + .25 + .5 * cf) * 6. - g) * pull * (.4 + .6 * h12(c + 7.));
+  float fine = vFur < .009 * unit ? 3.4 : vFur < .019 * unit ? 2.1 : 1.; vec2 g = uv * cells * fine, c = floor(g / 6.), cf = h32(c).xy; float pull = smoothstep(.1, 1., vLayer) * .42 / fine; g += ((c + .25 + .5 * cf) * 6. - g) * pull * (.4 + .6 * h12(c + 7.));
   vec2 id = floor(g), f = fract(g) - .5; vec3 r = h32(id); f += (r.xy - .5) * .5; float tall = (.42 + .58 * sqrt(r.z)) * (.75 + .25 * h12(c + 3.)), w = .60 * (1. - pow(clamp(vLayer / tall, 0., 1.), 1.6)) + .06, aa = clamp(fwidth(g.x) + fwidth(g.y), .02, 1.2) * .5; shade = .78 + .44 * r.x * r.y + .10 * (h12(c) - .5);
   return vLayer > tall ? 0. : smoothstep(w + aa, w - aa, length(f)) ;
 }`;
@@ -80,14 +80,36 @@ varying vec4 vWear; varying float vShelter;
 #ifdef SKIN
 varying float vFur; uniform float unit; uniform sampler2D tKind; int stuff = 0;
 #endif
+#ifdef HIDE
+// Small scales between the painted ones, drawn at whatever size the eye comes close to. They fade out before they would flicker.
+uniform float hide;
+vec2 pebble(vec3 p) { vec3 b = floor(p), f = p - b; float one = 9., two = 9.; for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++) for (int k = -1; k < 2; k++) { vec3 o = vec3(i, j, k), r = vec3(h13(b + o), h13(b + o + 17.3), h13(b + o + 41.7)); float d = length(o + .15 + .7 * r - f); if (d < one) { two = one; one = d; } else if (d < two) two = d; } return vec2(two - one, one); }
+float grainy(vec3 p) { return smoothstep(0., .34, pebble(p).x) + .30 * vn(p * 3.1); }
+#endif
+#ifdef PORES
+// A person's skin: fine pits that show only from close by and fade out before they would flicker.
+float pores() { vec3 p = vRest / unit * 2300.; float near = 1. - smoothstep(.45, 1.3, max(length(dFdx(p)), length(dFdy(p)))); return near < .01 ? 0. : near * (smoothstep(.45, .85, vn(p)) * .65 + smoothstep(.5, .9, vn(p * 2.1 + 7.)) * .35); }
+#endif
+#ifdef SKIN
+vec2 fine() {
+#ifdef HIDE
+  vec3 p = vRest / unit * hide * 2.3, px = dFdx(p), py = dFdy(p); float near = 1. - smoothstep(.25, .7, max(length(px), length(py))); if (near < .01) return vec2(0.);
+  float h = grainy(p); return vec2(grainy(p + px) - h, grainy(p + py) - h) * near * unit * .0011 * smoothstep(.4, .6, vWear.x);
+#else
+  return vec2(0.);
+#endif
+}
+#endif
 #ifdef EYE
 varying vec3 vBall, vToEye, vSunL; uniform vec3 iris, white; uniform vec2 pupil; uniform float irisSize; uniform vec4 made; vec3 inner = vec3(0.);
 vec3 eyeColour() {
-  vec3 N = normalize(vBall), V = normalize(vToEye), R = refract(-V, N, 1. / 1.336); float rim = sqrt(max(.05, 1. - irisSize * irisSize)) - .04, lid = .42 + .58 * smoothstep(.95, .12, N.y); vec2 q = N.xy; if (N.z > rim) q += R.xy * (N.z - rim) / max(-R.z, .25);
+  vec3 N = normalize(vBall), V = normalize(vToEye), R = refract(-V, N, 1. / 1.336); float rim = sqrt(max(.05, 1. - irisSize * irisSize)) - .04, lid = .30 + .70 * smoothstep(.78, .02, N.y); vec2 q = N.xy; if (N.z > rim) q += R.xy * (N.z - rim) / max(-R.z, .25);
   float e = N.z > .0 ? length(q) / irisSize : 9., an = atan(q.y, q.x), warp = vn2(vec2(an * 3., e * 4.)) * .5; float fib = vn2(vec2(an * 26. + warp * 3., e * 3.2)) * .6 + vn2(vec2(an * 61. + warp * 5., e * 5.)) * .4; float ring = smoothstep(.10, .0, abs(e - .52 - .05 * warp)) * .35, crypt = smoothstep(.62, .80, vn2(vec2(an * 9., e * 6. + 3.))) * smoothstep(.35, .6, e) * .35;
   float edge = smoothstep(.70, 1., e), core = smoothstep(.92, 1.06, length(q / irisSize / pupil)), outer = smoothstep(.97, 1.05, e); vec2 sl = normalize(vSunL.xy + 1e-4); float caustic = smoothstep(.1, 1., dot(normalize(q + 1e-4), -sl)) * smoothstep(1., .55, e) * smoothstep(.2, .6, e);
   float pale = max(iris.r, max(iris.g, iris.b)); vec3 hue = iris * min(1., .34 / max(pale, 1e-3));      // a pale eye is a bright colour, not a lamp
-  vec3 g = hue * (.95 + 1.05 * fib + .75 * smoothstep(.75, .35, e) + ring - crypt + 1.1 * caustic); g = mix(g, hue * .12, edge); g = mix(vec3(.0012), g, core); vec3 w = white * (.55 + .12 * vn2(q * 14.)); g = mix(g, w, outer); { float top = max(g.r, max(g.g, g.b)); if (top > .25) g *= (.25 + .27 * (1. - exp((.25 - top) / .27))) / top; }
+  // Layers of an iris: warm and pale round the pupil, cooler and deeper outside, threads between them, a dark rim.
+  float in_ = smoothstep(.85, .30, e), thread = pow(fib, 1.6); vec3 layer = hue * mix(vec3(.66, .84, .80), vec3(1.30, 1.04, .62), in_);
+  vec3 g = layer * (.50 + 1.75 * thread + .60 * in_ + ring - crypt * 1.2 + 1.2 * caustic); g = mix(g, hue * .07, edge * edge); g = mix(vec3(.0012), g, core); vec3 w = white * (.55 + .12 * vn2(q * 14.)); g = mix(g, w, outer); { float top = max(g.r, max(g.g, g.b)); if (top > .25) g *= (.25 + .27 * (1. - exp((.25 - top) / .27))) / top; }
   if (made.w > .5) { g = made.rgb * mix(.12, 1., core) * (made.w > 1.5 ? 1. : .8 + .4 * fib); if (made.w > 1.5) inner += made.rgb * 3. * core; } return g * lid;
 }
 #endif
@@ -107,17 +129,29 @@ if (stuff >= 3 && stuff != 7) discard;
 #endif
 #endif
 { float under = smoothstep(.004, .022, vFur / unit); diffuseColor.rgb *= mix(1., .62, under); }
+#ifdef PORES
+{ vec3 p = vRest / unit; float blood = vn(p * 34.) * .6 + vn(p * 90.) * .4 - .5; diffuseColor.rgb *= (1. - .085 * pores() + .07 * (vn(p * 420.) - .5)) * vec3(1. + .14 * blood, 1. - .24 * blood, 1. - .24 * blood); }          // never one flat colour: blood shines through here more, there less
+#endif
 #ifdef SEE
-vec3 deep = diffuseColor.rgb; diffuseColor.rgb = mix(vec3(1.), pow(max(deep, 1e-3), vec3(stuff == 6 ? .8 : .55)), stuff == 6 ? .92 : .68);      // glass is nearly clear, slime is its colour through and through
+vec3 deep = diffuseColor.rgb; diffuseColor.rgb = mix(vec3(1.), pow(max(deep, 1e-3), vec3(stuff == 6 ? .8 : .55)), stuff == 6 ? .92 : .42);      // glass is nearly clear, slime is its colour through and through
 #endif
 #endif
 #ifdef EYE
 diffuseColor.rgb = eyeColour();
 #endif
+#ifdef FILM
+{ float vein = 1. - smoothstep(.10, .42, dot(diffuseColor.rgb, vec3(.3333))); diffuseColor.a = mix(.26, .96, vein); }      // an insect's wing: clear film between dark veins
+#endif
 #ifdef FURRY
 { // Hair stays off the dark wet places: nose, lips and the rims of the eyes are much darker than what is round them.
   const vec3 E = vec3(.3, .6, .1); float here = dot(textureLod(map, vMapUv, 2.).rgb, E), round_ = dot(textureLod(map, vMapUv, 5.5).rgb, E), bare = (1. - smoothstep(.16, .42, here / max(round_, 1e-3))) * (1. - smoothstep(.02, .05, vFur / unit)); if (vLayer > 1.02 - bare) discard;
-  float shade; float a = strand(vMapUv, shade); if (a < .10) discard; diffuseColor.a = a; diffuseColor.rgb *= shade * mix(.34, 1.30, pow(vLayer, .8)); }
+  float shade; float a = strand(vMapUv, shade);
+#ifdef CURLS
+  // Wool: the hairs stand together in small round curls with dark gaps between them.
+  { vec3 p = vRest / unit * 64.; p += .55 * vec3(vn(p * 1.7), vn(p * 1.7 + 5.), vn(p * 1.7 + 9.)); vec3 b = floor(p), f = p - b; float one = 9., two = 9.; for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++) for (int k = -1; k < 2; k++) { vec3 o = vec3(i, j, k); float d = length(o + .15 + .7 * vec3(h13(b + o), h13(b + o + 17.3), h13(b + o + 41.7)) - f); if (d < one) { two = one; one = d; } else if (d < two) two = d; }
+    float curl = 1. - smoothstep(.10, .80, one), ring = .5 + .5 * sin(one * 17. + 4. * vn(p * 1.3)); if (vLayer > .45 + .60 * curl) discard; a = max(a, step(vLayer, .25 + .45 * curl)); shade = mix(.80, 1.10, curl) * (.93 + .10 * ring); }
+#endif
+  if (a < .10) discard; diffuseColor.a = a; diffuseColor.rgb *= shade * mix(.34, 1.30, pow(vLayer, .8)); diffuseColor.rgb /= max(1., max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) / .95); }          // a tip brighter than white would lose its red first and turn green
 #endif
 #ifdef MOSS
 diffuseColor.rgb *= .8 + .5 * h12(gl_FragCoord.xy * .0 + floor(vRest.xz * 300.));
@@ -126,7 +160,11 @@ diffuseColor.rgb *= .8 + .5 * h12(gl_FragCoord.xy * .0 + floor(vRest.xz * 300.))
 const ROUGH = /* glsl */`
 #include <roughnessmap_fragment>
 #ifdef SKIN
-roughnessFactor = vWear.x; if (stuff == 1) roughnessFactor = .46; if (stuff == 2) roughnessFactor = .19; if (stuff == 7) roughnessFactor = .6;
+roughnessFactor = vWear.x;
+#ifdef PORES
+roughnessFactor = mix(roughnessFactor, .74, .62 * smoothstep(.3, .5, vWear.x)) + .12 * (vn(vRest / unit * 150.) - .5) + .2 * pores();          // powdery cheeks, not a doll's
+#endif
+if (stuff == 1) roughnessFactor = .46; if (stuff == 2) roughnessFactor = .19; if (stuff == 7) roughnessFactor = .6;
 #ifdef SEE
 roughnessFactor = roughness;
 #endif
@@ -136,7 +174,8 @@ const METAL = /* glsl */`
 #include <metalnessmap_fragment>
 #ifdef SKIN
 if (stuff == 1 || stuff == 2) metalnessFactor = stuff == 2 ? 1. : .55;      // worn metal also scatters light: in a bare place a mirror would only be dark
-if (stuff == 7) { float hot = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)); totalEmissiveRadiance += diffuseColor.rgb * diffuseColor.rgb * (2.2 + 9. * hot * hot) * (.88 + .12 * sin(time * 1.9 + vRest.y * 9.)); diffuseColor.rgb *= .05; }
+if (stuff == 7) { float hot = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)); float pale = 1. - smoothstep(.12, .45, (hot - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b))) / max(hot, 1e-3));          // a white ghost only shimmers: as bright as lava it would have no face
+  totalEmissiveRadiance += diffuseColor.rgb * diffuseColor.rgb * mix(2.2 + 9. * hot * hot, .30, pale) * (.88 + .12 * sin(time * 1.9 + vRest.y * 9.)); diffuseColor.rgb *= mix(.05, .62, pale); }
 #endif
 #ifdef FIRE
 totalEmissiveRadiance += diffuseColor.rgb * diffuseColor.rgb * 7.; diffuseColor.rgb *= .05;
@@ -153,13 +192,25 @@ material.clearcoat = stuff > 0 ? (stuff == 7 ? 0. : .5) : vWear.y; material.clea
 #endif
 #endif
 `;
+// Coloured glass is clear where the eye looks straight through and deep in colour along its rim, where the way through it is long.
+const THROUGH = /* glsl */`
+#include <transmission_fragment>
+#if defined(SEE) && defined(SKIN) && defined(USE_TRANSMISSION)
+if (stuff != 6) { vec3 tint = pow(max(attenuationColor / max(max(attenuationColor.r, max(attenuationColor.g, attenuationColor.b)), 1e-3), vec3(.03)), vec3(.6)); float rim = pow(1. - clamp(dot(geometryNormal, geometryViewDir), 0., 1.), 1.5); totalDiffuse *= mix(mix(vec3(1.15), tint, .30), tint * .55, clamp(rim * 1.5, 0., 1.)); }
+#endif
+`;
 const FINISH = /* glsl */`
+#if (defined(SKIN) || defined(FURRY)) && defined(USE_MAP)
+#define AROUND textureLod(map, vMapUv, 5.5).rgb
+#else
+#define AROUND diffuseColor.rgb
+#endif
 #include <aomap_fragment>
 #if NUM_DIR_LIGHTS > 0
 {
   vec3 L = directionalLights[0].direction, Vv = geometryViewDir; float nl = dot(geometryNormal, L), nv = clamp(dot(geometryNormal, Vv), 0., 1.); vec3 sunC = directionalLights[0].color;
 #if defined(SKIN) || defined(FURRY)
-  float sh = mix(.42, 1., vShelter); reflectedLight.indirectDiffuse *= sh; reflectedLight.indirectSpecular *= sh * sh;
+  float sh = mix(.42, 1., vShelter); reflectedLight.indirectDiffuse *= sh; reflectedLight.indirectSpecular *= sh * sh * (vShelter < .5 ? vShelter * 2. : 1.);
 #endif
 #if defined(SKIN) && !defined(SEE)
   // A wet back glints; it does not turn into a lamp.
@@ -169,20 +220,25 @@ const FINISH = /* glsl */`
 #endif
   }
   // Dull skin, moss and bark keep their own colour: hardly any white shine on them.
+  if (stuff == 0) { float sky = smoothstep(.25, .85, vShelter); reflectedLight.indirectSpecular *= sky; reflectedLight.directSpecular *= .15 + .85 * sky;          // nothing shines into a mouth or a deep fold
+#ifdef USE_CLEARCOAT
+    clearcoatSpecularIndirect *= sky; clearcoatSpecularDirect *= .15 + .85 * sky;
+#endif
+  }
   if (stuff == 0) { float dull = smoothstep(.45, .85, roughnessFactor); reflectedLight.indirectSpecular *= 1. - .85 * dull; reflectedLight.directSpecular *= 1. - .65 * dull; }
   // Light that enters the skin and comes out again: redder, and round the edge of the shadow.
   if (stuff == 0) { float wrap = max(0., (nl + .42) / 1.42) - max(0., nl), lit = .35 + .65 * vShelter; reflectedLight.directDiffuse += material.diffuseContribution * vec3(1.15, .48, .30) * sunC * wrap * wrap * 1.6 * vWear.w * lit; }
 #endif
 #ifdef SEE
   // Clear things gather light along their edges and lose none inside.
-  { float edge = pow(1. - nv, 2.5); reflectedLight.indirectSpecular += ((stuff == 6 ? .5 * diffuseColor.rgb : vec3(.30, .36, .40)) + .35 * diffuseColor.rgb) * edge * 1.25 + diffuseColor.rgb * .05; reflectedLight.directSpecular *= 1.3; }
+  { float edge = pow(1. - nv, 2.5); reflectedLight.indirectSpecular += ((stuff == 6 ? .5 * diffuseColor.rgb : vec3(.16, .19, .21)) + .30 * diffuseColor.rgb) * edge * (stuff == 6 ? 1.25 : .7) + diffuseColor.rgb * (stuff == 6 ? .05 : .015); reflectedLight.directSpecular *= 1.3; }
 #endif
 #ifdef FURRY
-  { vec3 T = normalize(vFlow + geometryNormal * .35 + vec3(h12(floor(vMapUv * cells)) - .5) * .30), H = normalize(L + Vv); float a = dot(T, H), s = sqrt(max(0., 1. - a * a)), lum = dot(reflectedLight.directDiffuse, vec3(.33)); reflectedLight.directSpecular *= .2; reflectedLight.directSpecular += (pow(s, 70.) * .05 + pow(s, 14.) * .55 * diffuseColor.rgb) * lum * 2.2 * vLayer; reflectedLight.indirectSpecular *= .3;
+  { vec3 T = normalize(vFlow + geometryNormal * .35 + vec3(h12(floor(vMapUv * cells)) - .5) * .30), H = normalize(L + Vv); float a = dot(T, H), s = sqrt(max(0., 1. - a * a)), lum = dot(reflectedLight.directDiffuse, vec3(.33)); reflectedLight.directSpecular *= .2; reflectedLight.directSpecular += (pow(s, 70.) * .05 + pow(s, 14.) * .55 * diffuseColor.rgb) * lum * 1.15 * vLayer; reflectedLight.indirectSpecular *= .3;
     float rim = pow(1. - nv, 3.); reflectedLight.indirectDiffuse *= 1. + 1.3 * rim * vLayer; reflectedLight.directDiffuse += diffuseColor.rgb * sunC * pow(max(0., dot(-Vv, L)), 3.) * rim * .8; }
 #endif
 #ifdef LOCKS
-  { vec3 T = normalize(cross(geometryNormal, vec3(.3, 1., .2))); reflectedLight.directSpecular *= .5; reflectedLight.indirectDiffuse *= 1. + .7 * pow(1. - nv, 3.); }
+  { vec3 T = normalize(cross(geometryNormal, vec3(.3, 1., .2))); reflectedLight.directSpecular *= .5; reflectedLight.indirectSpecular *= diffuseColor.rgb * 1.5; reflectedLight.indirectDiffuse *= 1. + .7 * pow(1. - nv, 3.); }      // hair mirrors no sky: what it throws back has its own colour
 #endif
 #ifdef VANE
   { float sheen = pow(1. - nv, 2.); reflectedLight.indirectSpecular += diffuseColor.rgb * (.5 + .5 * cos(6.28 * (vec3(0., .33, .67) + nv * 1.3))) * sheen * .12; }
@@ -193,8 +249,24 @@ const FINISH = /* glsl */`
 #ifdef MOSS
   reflectedLight.directSpecular *= .25; reflectedLight.indirectSpecular *= .15; reflectedLight.directDiffuse += material.diffuseContribution * sunC * max(0., .45 - .45 * nl) * .30;
 #endif
+  // White hair in full sun keeps its hairs: the more light it throws back, the less each bit more adds.
+#ifdef CLOTH
+  reflectedLight.directSpecular *= .35; reflectedLight.indirectSpecular *= .4; reflectedLight.indirectDiffuse *= 1. + .35 * pow(1. - nv, 3.);          // woven threads scatter the light and are a little brighter along the edge
+#endif
+#if (defined(SKIN) || defined(FURRY) || defined(LOCKS) || defined(CLOTH)) && !defined(SEE)
+#if defined(SKIN)
+  if (stuff == 0)
+#endif
+  { vec3 all = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + reflectedLight.directSpecular; float hi = max(all.r, max(all.g, all.b)), over = max(0., hi - .55), k = (hi - over + over / (1. + 1.15 * over)) / max(hi, 1e-4); reflectedLight.directDiffuse *= k; reflectedLight.indirectDiffuse *= k; reflectedLight.directSpecular *= k; }
+#endif
   // What is dark takes a rim of light from the sky, or a black head on a black body is one shape (soft.js does the same).
-  totalEmissiveRadiance += vec3(.50, .60, .74) * (1. - smoothstep(.012, .14, dot(diffuseColor.rgb, vec3(.2126, .7152, .0722)))) * pow(1. - clamp(nv, 0., 1.), 3.) * .34;
+#ifndef LOCKS
+  float seen = 1.;
+#if defined(SKIN) || defined(FURRY)
+  seen = smoothstep(.30, .75, vShelter);          // but not in a mouth or a deep fold, where no sky is
+#endif
+  totalEmissiveRadiance += seen * vec3(.50, .60, .74) * (1. - smoothstep(.012, .14, dot(AROUND, vec3(.2126, .7152, .0722)))) * pow(1. - clamp(nv, 0., 1.), 3.) * .34;
+#endif
   totalEmissiveRadiance += vec3(1., .52, .20) * vGlow * (.10 + .55 * pow(1. - nv, 2.)) ;
 }
 #endif
@@ -215,8 +287,8 @@ export function dressed(material, { name, uniforms, defines = {}, vertex = '', f
   material.defines = { ...material.defines, ...defines }; material.customProgramCacheKey = () => name + JSON.stringify(defines);
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms); const locks = defines.LOCKS ? 'uniform float time, wind, unit; uniform vec3 lag;\n' : ''; let v = shader.vertexShader, f = shader.fragmentShader; v = once(v, '#include <common>', '#include <common>\n' + VERTEX + vertex + locks); v = once(v, '#include <begin_vertex>', PLACE);
-    f = once(f, '#include <common>', '#include <common>\n' + FRAGMENT + fragment); f = once(f, '#include <map_fragment>', COLOUR); f = once(f, '#include <roughnessmap_fragment>', ROUGH); f = once(f, '#include <metalnessmap_fragment>', METAL); f = once(f, '#include <lights_physical_fragment>', PHYSICAL); f = once(f, '#include <aomap_fragment>', FINISH);
-    f = once(f, '#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', defines.LOCKS ? '1.0' : 'gl_FrontFacing ? 1.0 : - 1.0')); if (defines.SKIN) f = once(f, '#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('dHdxy_fwd()', 'dHdxy_fwd() * vWear.z'));
+    f = once(f, '#include <common>', '#include <common>\n' + FRAGMENT + fragment); f = once(f, '#include <map_fragment>', COLOUR); f = once(f, '#include <roughnessmap_fragment>', ROUGH); f = once(f, '#include <metalnessmap_fragment>', METAL); f = once(f, '#include <lights_physical_fragment>', PHYSICAL); f = once(f, '#include <aomap_fragment>', FINISH); if (defines.SEE) f = once(f, '#include <transmission_fragment>', THROUGH);
+    f = once(f, '#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', defines.LOCKS ? '1.0' : 'gl_FrontFacing ? 1.0 : - 1.0')); if (defines.SKIN) f = once(f, '#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('dHdxy_fwd()', '(dHdxy_fwd() * vWear.z + fine())'));
     if (defines.SKIN) f = once(f, '#include <clearcoat_normal_fragment_begin>', '#ifdef USE_CLEARCOAT\nvec3 clearcoatNormal = normalize(mix(nonPerturbedNormal, normal, .55));\n#endif'); if (defines.FURRY || defines.LOCKS) f = once(f, '#include <alphatest_fragment>', defines.LOCKS ? 'if (diffuseColor.a < .22) discard; diffuseColor.a = smoothstep(.12, .62, diffuseColor.a);' : ''); shader.vertexShader = v; shader.fragmentShader = f; soften(shader);
   }; return material;
 }

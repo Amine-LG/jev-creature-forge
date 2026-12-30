@@ -1,5 +1,6 @@
 // One place for progress, notes and errors. Each stage starts when that work really starts; there is no percentage. Jev's decisions grow as a tree above it (ui/tree).
 export const STAGES = ['Understanding', 'Choosing the body', 'Growing the skin', 'Finishing'], AGAIN = ['Waking it up', 'Waking it up', 'Growing the skin', 'Finishing'];      // a kept creature was decided long ago
+export const CHANGE = ['Reading your words', 'Jev is deciding', 'Building the new body', 'Building the new body']; export const HAND = CHANGE.map(() => CHANGE[2]);      // a change is over only when the new body stands
 const $ = id => document.getElementById(id);
 
 export class Progress {
@@ -8,8 +9,8 @@ export class Progress {
     if (kind) this.box.dataset.kind = kind; else delete this.box.dataset.kind; if ($('progress-words').textContent !== text) $('progress-words').textContent = text;
     this.act = act; $('retry').hidden = !act; $('retry').textContent = label; $('stop').hidden = kind !== 'stage' || !this.stoppable;
   }
-  stage(i, restart = false, again = false, stoppable = true) {                                            // never goes back within one run
-    if (!restart && i <= this.at) return; if (restart) { this.stoppable = stoppable; this.words = again ? AGAIN : STAGES; } this.at = i; this.put('stage', this.words[i]);
+  stage(i, restart = false, again = null, stoppable = true) {                                            // never goes back within one run
+    if (!restart && i <= this.at) return; if (restart) { this.stoppable = stoppable; this.words = again || STAGES; } this.at = i; this.put('stage', this.words[i]);
     this.box.querySelectorAll('.line i').forEach((e, n) => { e.className = n < i ? 'done' : n === i ? 'now' : ''; });
   }
   // A finer line about the work under way: what Jev has just decided, or what is being built. Only real events speak here.

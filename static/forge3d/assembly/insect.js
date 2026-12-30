@@ -7,7 +7,7 @@ const back = (t, p, N) => N[1] > .35 ? [['saddle', 1]] : N[1] < -.45 ? [['belly'
 const ringed = (n, deep, from = 0, to = 1) => t => { const u = (t - from) / (to - from); if (u < 0 || u > 1) return 1; const f = u * n % 1; return 1 + deep * (f * .6 - 1.4 * Math.exp(-((Math.min(f, 1 - f) / .09) ** 2))); };
 
 // Bodies. abdomen and thorax: points from the front to the back with [half width, half height]; hind and fore: where the last and first legs stand.
-const BODIES = {
+export const BODIES = {
   ant: { thorax: [[0, .405, .17], [0, .435, .09], [0, .425, -.02], [0, .395, -.13]], t: [[.048, .055], [.080, .092], [.066, .074], [.044, .046]], waist: [[0, .385, -.15], [0, .383, -.20], [0, .405, -.235], [0, .385, -.27], [0, .39, -.31]], w: [[.024, .024], [.022, .022], [.036, .056], [.022, .022], [.030, .030]], abdomen: [[0, .39, -.31], [0, .405, -.42], [0, .39, -.56], [0, .345, -.70], [0, .315, -.76]], a: [[.060, .060], [.155, .150], [.170, .160], [.090, .085], [.018, .018]], rings: 4, groove: .05, fore: [.058, .375, .11], hind: [.045, .365, -.09] },
   bee: { thorax: [[0, .40, .18], [0, .43, .08], [0, .43, -.04], [0, .40, -.12]], t: [[.075, .080], [.150, .150], [.152, .148], [.080, .080]], waist: [[0, .395, -.12], [0, .39, -.16], [0, .39, -.20]], w: [[.040, .040], [.034, .034], [.050, .050]], abdomen: [[0, .39, -.19], [0, .40, -.30], [0, .385, -.44], [0, .335, -.60], [0, .285, -.71]], a: [[.075, .070], [.150, .140], [.160, .145], [.105, .095], [.014, .014]], rings: 6, groove: .035, fore: [.085, .33, .12], hind: [.085, .33, -.07] },
   fly: { thorax: [[0, .40, .19], [0, .445, .08], [0, .45, -.06], [0, .41, -.16]], t: [[.070, .075], [.142, .140], [.148, .145], [.080, .075]], waist: [[0, .40, -.15], [0, .395, -.18], [0, .39, -.21]], w: [[.060, .055], [.055, .050], [.065, .060]], abdomen: [[0, .39, -.19], [0, .395, -.29], [0, .375, -.42], [0, .34, -.53]], a: [[.080, .070], [.150, .125], [.140, .110], [.030, .025]], rings: 4, groove: .030, fore: [.085, .34, .12], hind: [.085, .34, -.10] },
@@ -25,20 +25,21 @@ export function trunk(kind) {
   // Spine: two bones for the abdomen, one for the waist, one for the thorax, two for the neck.
   const at = f => { const x = f * (A.length - 1), i = Math.min(A.length - 2, Math.floor(x)); return A[i].map((v, k) => lerp(v, A[i + 1][k], x - i)); }, J = [at(.72), at(.36), A[0], low, N, n1, n2], bones = ['pelvis', 'spine1', 'spine2', 'chest', 'neck1', 'neck2'].map((name, i) => bone(name, i - 1, J[i], J[i + 1]));
   for (const s of [1, -1]) bones.push(bone(s > 0 ? 'scapula.L' : 'scapula.R', 3, [s * W[0], W[1], W[2]], [s * W[0] * 1.6, W[1], W[2]]));
-  c.loft(b.thorax, b.t, { k: .03, region: back, bones: 3, dir: [0, -.2, -1] });
+  c.loft(b.thorax, b.t, { k: .03, region: b.coat || back, bones: 3, dir: [0, -.2, -1] });
   c.loft(b.waist, b.w, { k: .022, region: back, bones: 2 });
-  c.loft(A, b.a, { n: 44, k: .02, region: back, bones: t => t < .36 ? [[1, .5 + ease(.05, .36, t) * .5], [2, .5 - ease(.05, .36, t) * .5]] : [[0, ease(.36, .72, t)], [1, 1 - ease(.36, .72, t)]], shape: ringed(b.rings, b.groove, .12, .96) });
+  c.loft(A, b.a, { n: b.fine || 44, k: .02, region: back, bones: t => t < .36 ? [[1, .5 + ease(.05, .36, t) * .5], [2, .5 - ease(.05, .36, t) * .5]] : [[0, ease(.36, .72, t)], [1, 1 - ease(.36, .72, t)]], shape: ringed(b.rings, b.groove, .12, .96) });
   c.loft([front, N, n1, n2, [0, n2[1] + up, n2[2] + .05]], [[NECK * 1.4, NECK * 1.4], [NECK * 1.2, NECK * 1.2], NECK, NECK, NECK], { k: .03, region: 'nape', bones: t => t < .5 ? [[4, 1]] : [[5, 1]], up: [0, 1, 0] });
   // Wing cases: one hard dome over the abdomen, split down the middle by a fine seam.
   if (b.cases) { c.loft([[0, .425, -.03], [0, .445, -.20], [0, .435, -.42], [0, .400, -.64], [0, .365, -.77]], [[.130, .060], [.215, .115], [.225, .120], [.150, .085], [.030, .020]], { n: 30, k: .008, region: 'saddle', bones: t => [[0, ease(.3, .9, t)], [1, 1 - ease(.3, .9, t)]] }); c.loft([[0, .555, -.06], [0, .578, -.20], [0, .572, -.42], [0, .50, -.64], [0, .40, -.79]], [[.016, .046], [.017, .050], [.017, .050], [.017, .050], [.017, .050]], { cut: true, k: .022 }); c.lump([0, .50, -.035], [.040, .040, .050], { k: .012, region: 'saddle', bones: 3 }); }
   if (b.seam) c.loft([[0, .63, -.02], [0, .712, -.14], [0, .722, -.26], [0, .672, -.39], [0, .50, -.50]], [[.008, .034], [.009, .036], [.009, .036], [.009, .036], [.009, .036]], { cut: true, k: .018 });
   if (b.collar) c.loft([[0, .445, .20], [0, .455, .06], [0, .452, -.10], [0, .445, -.21]], [[.082, .090], [.102, .112], [.112, .112], [.040, .080]], { k: .006, region: 'saddle', bones: 3 });
-  return c.build({ donor: 'insect', part: `trunk_${kind}`, kind: 'trunk', bones, sockets: { fore: b.fore, hind: b.hind, tail: [0, end[1] + .01, end[2] + .03], head: n2 } }, { cell: .0125 });
+  b.more?.(c);
+  return c.build({ donor: 'insect', part: `trunk_${kind}`, kind: 'trunk', long: !!b.long, bones, sockets: { fore: b.fore, hind: b.hind, tail: [0, end[1] + .01, end[2] + .03], head: n2 } }, { cell: .0125 });
 }
 
 // Heads. The neck comes in at (0, .40, .22 to .29); every face is built forward and down from there.
 const jaw = { region: 'chin', claw: .8, k: .010 };
-const FACES = {
+export const FACES = {
   ant(c) { c.lump([0, .405, .425], [.130, .098, .130], { region: 'forehead' }).lump([.062, .425, .365], [.075, .080, .075], { region: 'forehead', k: .03 }).lump([0, .375, .525], [.080, .055, .055], { region: 'muzzle', k: .04 });
     c.loft([[.055, .350, .555], [.098, .342, .615], [.092, .338, .680], [.018, .336, .722]], [[.020, .020], [.024, .020], [.018, .015], [.006, .006]], jaw); for (const t of [.625, .655, .685]) c.lump([.060 - (t - .625) * .3, .338, t + .01], [.018, .008, .007], jaw); return { eye: [.112, .432, .440], eyeRadius: .030, gaze: [.86, .25, .44], horn: [.040, .420, .540] }; },
   bee(c) { c.loft([[0, .478, .375], [0, .42, .385], [0, .315, .390]], [[.092, .052], [.126, .078], [.052, .052]], { region: t => t > .62 ? 'muzzle' : 'forehead', up: [0, 0, 1] }).lump([0, .345, .425], [.052, .045, .035], { region: 'muzzle', k: .03 });

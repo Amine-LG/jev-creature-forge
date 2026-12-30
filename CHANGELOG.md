@@ -1,5 +1,66 @@
 # Changes
 
+## 2.1.1 (30 December 2026)
+
+**Better**
+
+- "Make it fly" makes it fly: it opens its wings, or gets some first, lifts off, flies on its way and lands again to dance or when you tell it to. "A flying pig" flies from the start.
+- Somebody whom many people know by sight has the skin, build and age Jev knows. A job, a role or an everyday first name still says nothing about anybody's skin.
+- *Change it* takes bigger wishes: "make it round" or "square" gives it that shape in its own fur and colours, "a dinosaur body" puts its head on that body, "a human face" gives it one, and "change it completely" makes it somebody nobody would expect.
+- Every foot that stands has a dark spot under it, so nobody seems to float any more.
+- "Remove the glasses" or "give it a hat" changes the creature that stands there, also while *New* is on.
+- What every action cost stands under the name: "New creature: $0.0004", "This change: $0.0005 · total $0.0009", or "Free".
+- A change is finished only when the new body stands there. Until then the old one stays, your words and Jev's new decisions are shown, and then "Building the new body".
+- A ready-made or saved creature says who it is at once: its picture, its name, its sentence and its saved decisions, while the body is built.
+- "Surprise me" has a hundred new sentences, and none comes back before all of them had their turn. The ideas under the box come from the same hundred, and the ideas for a change are new too.
+- Names stay in one line on a wide screen, what can be pressed looks like it, and on a phone an arrow shows that there is more to read.
+- A new README, and [How it works, in detail](docs/how-it-works.md) as a page of its own.
+
+**Fixed**
+
+- A sentence with something in place of clothes that cannot be made ("a mummy who can't find the end of the bandage") no longer ends in an error.
+- "Remove the tie" also takes off the tie that comes with a suit.
+- *Stop* during a change could leave the stopped creature on the screen in *High*, or half of a change in *Light* and *Medium*.
+- Two changes shortly after each other could mix up their shapes.
+- What Jev cost when your words changed nothing is kept with the creature.
+- Trying a ready-made creature again after an error shows its decisions again.
+
+## 2.1.0 (29 December 2026)
+
+Creatures look more like what they are.
+
+**Better**
+
+- Animals with a body of their own instead of a stretched relative: cats from the house cat to the tiger, a lion with a real mane, ten dog breeds, eight dinosaurs, rabbit, hare, kangaroo, gorilla, elephant, sloth, cow, camels, armadillo, pangolin, mole, crocodile, shark, frog, seals, snakes, lizards, birds and insects. 38 more animals and breeds can be named, 230 in all.
+- Faces: eyes that sit in their lids, teeth, tongue, lips and whiskers, and feelings that move the whole face.
+- Monkeys, apes, mice, rats, squirrels, hamsters, pigs, boars, hippos and rhinos have bodies of their own too, and babies look like babies.
+- Only the part you name is taken from another animal: a dog with a duck's beak stays a dog, an owl on human legs stays an owl.
+- Somebody who is an animal is that animal: "my teacher as a camel" is a camel with glasses. The ghost of a cat is a cat in pale light. A vampire, a zombie or a genie is a dressed figure with a skin of its own.
+- People of every build and age, with their own proportions, faces, hair and clothes that fit. Dwarfs, gnomes, elves, giants, ogres, trolls and goblins have their own.
+- 49 things can come to life (24 before), and 19 beasts of legend, such as the griffin, stand as their tales say.
+- Picture quality *High*: fur with length and direction, skin with folds and scales, clear glass. Its speed is now measured on a real graphics card (see the README).
+- The first question asks what the drawing has to show, and needless questions are gone. The same sentence gets a fitting creature more often, for about the same price and in fewer rounds.
+
+**New ready-made creatures**
+
+- Fifty-six new ready-made creatures on eight shelves. Each has the sentence it was made from, Jev's answers and its real price.
+
+**Fixed**
+
+- A bird's wings, held objects and tails no longer hang below the ground, on the page and in the 3D file.
+- A walrus has two tusks, not four. Things held in the mouth are large enough to see.
+- Dances: a body that rolls over takes its legs and arms along, so no hip or shoulder is torn open. A hand or foot in the air goes with its forearm or shin.
+- Elbows bend back and knees forward in every dance, also on animals with nearly straight legs: a gorilla no longer folds its arms through its chest.
+- "Make it funnier" gives a creature something funny to wear or hold again, also when Jev was only fairly sure of it.
+- On its back or its head a winged dancer keeps its wings behind it, not through its belly.
+- High: a creature of cloud has its body, not only its eyes and mouth.
+- An arm that rests on a knee no longer grows together with it.
+
+**Unchanged**
+
+- Creatures saved in older versions open as they were.
+- The twenty ready-made creatures of 2.0.0 are no longer on the shelves, except Professor Blaze, but their files stay at the same addresses.
+
 ## 2.0.0 (24 December 2026)
 
 A new app under the same idea: you describe a creature, Jev decides what it should be, code builds it.

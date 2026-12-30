@@ -47,7 +47,7 @@ def test_an_animal_with_a_story_gets_one_thing_that_gives_it_away():
 def test_a_feeling_moves_the_neck_and_only_a_new_creature_gets_the_large_head():
     wolf = R.born("grey_wolf", None, None); size, pitch = wolf["plan"]["heads"][0]["size"], wolf["plan"]["trunk"]["neck"]["pitch"]
     sad = R.revise(wolf, [{"do": "look", "value": "heartbroken"}]); assert sad["plan"]["heads"][0]["size"] == size and sad["plan"]["trunk"]["neck"]["pitch"] < pitch
-    proud = R.revise(sad, [{"do": "look", "value": "smug"}]); assert proud["plan"]["trunk"]["neck"]["pitch"] == round(pitch + .22, 3)          # one feeling takes the place of the other, they do not add up
+    proud = R.revise(sad, [{"do": "look", "value": "smug"}]); assert proud["plan"]["trunk"]["neck"]["pitch"] == round(pitch + 2.1 * .22, 3)          # one feeling takes the place of the other, they do not add up
     assert R.revise(wolf, [{"do": "look", "value": "smug", "large": True}])["plan"]["heads"][0]["size"] > size
 
 
@@ -72,7 +72,7 @@ def test_by_hand_the_body_of_a_thing_becomes_another_thing_and_never_an_animal()
     box = R.revise(R.born("human", None, None), [{"do": "thing", "value": "box"}, {"do": "look", "value": "worried"}, {"do": "don", "value": "umbrella"}]); rows = C.forms(box, LIB)
     assert C.title(box, "muzzle") == "mouth" and [r["id"] for r in rows if r.get("now")] == ["box"] and {r["id"] for r in rows} == set(LIB["things"])
     for r in rows:
-        after = R.revise(box, r["orders"]); assert after["look"] == box["look"] and after["worn"] == box["worn"] and after["coat"] == box["coat"]
+        after = R.revise(box, r["orders"]); assert after["look"] == box["look"] and after["worn"] == box["worn"] and all(after["coat"][k] == v for k, v in box["coat"].items() if k not in R.trimmed(after))
     said = []; after = R.revise(box, [{"do": "body", "from": "grey_wolf"}], said); assert not said[0]["done"] and after["plan"] == box["plan"]
 
 
@@ -87,3 +87,18 @@ def test_arms_a_thing_already_has_ride_with_it_on_many_legs():
     genome, rest = based(LIB["bodies"]["alive_lamp"]); lamp = build({**genome, "built": [{**o, "who": "jev"} for o in rest]}, [])
     lamp = R.revise(R.revise(lamp, [{"do": "arms", "from": "brown_bear"}], []), [{"do": "legs", "from": "red_wood_ant"}], [])
     arms = [l for l in lamp["plan"]["limbs"] if l["role"] == "arm"]; assert lamp["plan"].get("rise") and arms and all(l["on"] == "rise" for l in arms)
+
+
+def test_wheels_leaves_and_a_sail_keep_their_own_colour():
+    from backend.phenotype import COLORS, linear
+    trims = {k: t["trim"] for k, t in LIB["things"].items() if t.get("trim")}; assert {"car", "flower", "tree"} <= set(trims)
+    for shape, trim in trims.items():
+        ph = R.revise(alive(shape), [{"do": "paint", "part": "coat", "value": "magenta"}])
+        for region, name in trim.items(): assert ph["coat"][region][:3] == [round(x, 5) for x in linear(COLORS[name])], (shape, region)
+        assert ph["coat"]["flank"][:3] != ph["coat"][next(iter(trim))][:3]
+        box = R.revise(ph, [{"do": "thing", "value": "box"}]); assert all(box["coat"][r] == box["coat"]["flank"] for r in trim)
+
+
+def test_a_new_phone_does_not_blind_and_a_saved_one_stays():
+    from backend.phenotype import build
+    genome = {**R.facts("domestic_chicken"), "built": [{"do": "don", "value": "phone"}]}; new, old = (build({**genome, **age}, [])["worn"][0] for age in ({"sculpted": 1}, {})); assert new.get("dim") and "dim" not in old

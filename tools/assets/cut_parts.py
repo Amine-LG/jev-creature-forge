@@ -64,6 +64,13 @@ def piece(v, tri, mask, attrs):
     return ids, new[t]
 
 
+def carry(tri, d, n):
+    """A movement goes on over the corners that were added to close holes: each moves as its neighbours do."""
+    k = len(d); d = np.vstack([d, np.zeros((n - k, 3))]); rows = [np.where((tri >= k).any(1))[0]]; t = tri[rows[0]]; a = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]); a = np.vstack([a, a[:, ::-1]]); a = a[a[:, 0] >= k]; many = np.maximum(np.bincount(a[:, 0], minlength=n), 1)[:, None]
+    for _ in range(300 if n > k else 0): m = np.stack([np.bincount(a[:, 0], d[a[:, 1], c], n) for c in range(3)], 1) / many; d[k:] = m[k:]
+    return d
+
+
 def write(name, v, tri, at, bones, extra, deltas=None):
     nrm = normals(v, tri); g = GLB(); s8 = lambda a: np.clip(np.round(a * 127), -127, 127).astype(np.int8); u8 = lambda a: np.clip(np.round(a * 255), 0, 255).astype(np.uint8)
     d = tangent(at["dir"], nrm); W = at["W"][:, [b["i"] for b in bones]]; order = np.argsort(-W, 1)[:, :4]
@@ -71,8 +78,9 @@ def write(name, v, tri, at, bones, extra, deltas=None):
     w = np.take_along_axis(W, order, 1) if W.shape[1] >= 4 else np.pad(np.take_along_axis(W, order[:, :W.shape[1]], 1), ((0, 0), (0, 4 - W.shape[1]))); w = w / np.maximum(w.sum(1, keepdims=True), 1e-6); w[w.sum(1) < .5, 0] = 1
     q = np.round(w * 255); q[:, 0] += 255 - q.sum(1); R = at["R"]
     a = {"POSITION": g.add(v.astype(np.float32), 34962, bounds=True), "NORMAL": g.add(s8(nrm), 34962, True), "JOINTS_0": g.add(order.astype(np.uint8), 34962), "WEIGHTS_0": g.add(q.astype(np.uint8), 34962, True),
-         "_DIR": g.add(np.hstack([s8(d), at["claw"][:, None].astype(np.int8) * 127]), 34962, True), "_AO": g.add(np.stack([at["ao"], at["cap"]], 1).astype(np.float32), 34962)}
+         "_DIR": g.add(np.hstack([s8(d), s8(at["claw"])[:, None]]), 34962, True), "_AO": g.add(np.stack([at["ao"], at["cap"]], 1).astype(np.float32), 34962)}
     for k in range(6): a[f"_R{k}"] = g.add(u8(R[:, k * 4:k * 4 + 4]), 34962, True)
+    if "uv" in at: a["_UV"] = g.add(np.clip(np.round(at["uv"] * 65535), 0, 65535).astype(np.uint16), 34962, True)          # where this corner lies in the sculptor's own picture (tools/assets/sheet.py)
     axes = [k for k in (deltas or {}) if np.abs(deltas[k]).max() > 1e-5]; targets = [{"POSITION": g.add(deltas[k].astype(np.float32), 34962, bounds=True)} for k in axes]
     ix = g.add(tri.astype(np.uint16 if len(v) < 65536 else np.uint32).ravel(), 34963); fl = lambda x: np.round(np.asarray(x, float), 5).tolist(); at_ = {b["i"]: k for k, b in enumerate(bones)}
     meta = dict(part=name, axes=axes, bones=[dict(name=b["name"], parent=at_.get(b["parent"], -1), head=fl(b["head"]), tail=fl(b["tail"])) for b in bones], **extra)

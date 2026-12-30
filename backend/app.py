@@ -14,7 +14,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import about, door, hosted, line, money, quiet, runs, visitors
+from . import about, door, hosted, line, money, people, quiet, runs, visitors
 from .assets import Assets, Smaller
 from .config import ROOT, MODEL, LEDGER, PASS_ID, PASS_SOFT_CAP
 from .card import valid as valid_card
@@ -114,11 +114,16 @@ class GenomeBody(BaseModel):
     @classmethod
     def genome_valid(cls, v):
         v = {("carriage" if k == "mood" else k): x for k, x in v.items() if k != "growth_on" and not (k == "mood" and "carriage" in v)}      # names an earlier version saved under: such a creature must stay open
-        if not v or set(v) - set(GENES) - {"scoped_properties", "likeness", "sources", "human_build", "edits", "card", "said", "built", "judged", "metres", "carriage", "changes"}:
+        if not v or set(v) - set(GENES) - {"scoped_properties", "likeness", "sources", "human_build", "edits", "card", "said", "built", "judged", "metres", "carriage", "changes", "sculpted", "folk"}:
             raise ValueError("Unknown or empty genome")
+        if v.get("sculpted", 1) != 1 or isinstance(v.get("sculpted"), (bool, float)): raise ValueError("Invalid genome")
         if v.get("hands") == "hooves":                    # creatures forged before this was fixed must stay editable
             v = {**v, "hands": "human"}
         for key, value in v.items():
+            if key == "sculpted": continue
+            if key == "folk":
+                if not people.sound(value): raise ValueError("Invalid person")
+                continue
             if key == "scoped_properties":
                 validate_properties(value)
                 continue
@@ -149,6 +154,7 @@ class GenomeBody(BaseModel):
                 if not sound(value):
                     raise ValueError("Invalid answers")
                 continue
+            if key == "metres" and (isinstance(value, bool) or not isinstance(value, (int, float))): raise ValueError("Invalid metres")
             if key in {"metres", "carriage"}:
                 if not all(isinstance(x, (int, float)) and not isinstance(x, bool) and 0 <= x <= 100 for x in (value.values() if isinstance(value, dict) else [value])):
                     raise ValueError(f"Invalid {key}")
@@ -559,10 +565,10 @@ async def what_if(settings: WhatIfRequest, request: Request):
     """Another answer in place of the winner: the saved answers go through compile() again. No Jev call.
     With `again` Jev is asked all later rounds once more, because they were asked with the old answer in mind. Same events as /api/generate."""
     if settings.again:
-        from .questions import back_to
+        from .questions import back_to, trusted
         judged = settings.genome.get("judged") or {}
-        try: judged, last = back_to(judged, settings.id, settings.option)
-        except KeyError: raise HTTPException(409, "Jev did not weigh that answer, so nothing can be asked from there.") from None
+        try: judged, last = back_to(trusted(judged), settings.id, settings.option)
+        except (KeyError, IndexError, TypeError, ValueError, AttributeError): raise HTTPException(409, "Jev did not weigh that answer, so nothing can be asked from there.") from None
         if hosted.ON and (seconds := door.wait(request, "ask")): raise Closed("too_fast", seconds)
         purse = typed(request, str(judged["description"])); return await begin(generate(judged["description"], judged, last), request, purse, change=True)
     try:

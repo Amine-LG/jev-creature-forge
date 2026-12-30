@@ -7,7 +7,7 @@ for (let i = 0; !await fetch(`${base}/api/info`).then(r => r.ok).catch(() => fal
 const browser = await chromium.launch({ headless: true, executablePath: process.env.FORGE_CHROME || ['/usr/bin/google-chrome'].find(existsSync) });
 try {
   const p = await browser.newPage({ viewport: { width: 1280, height: 800 } }); p.setDefaultTimeout(30000); await p.goto(base); await p.waitForFunction(() => window.CreatureForge?.viewer); await p.waitForSelector('#shelf button');
-  for (const who of ['Professor Blaze', 'Eclipse the Well-Meaning']) {
+  for (const who of ['Professor Blaze', 'Custard of the Lower Shelf', 'Paprika the Easily Startled']) {
     await p.evaluate(n => [...document.querySelectorAll('#shelf button')].find(b => b.getAttribute('aria-label').includes(n)).click(), who); await p.waitForFunction(() => !CreatureForge.state.busy && CreatureForge.state.model);
     for (const width of [1920, 1440, 1280, 1100, 960, 901, 899, 768, 640, 390, 360]) { await p.setViewportSize({ width, height: 900 }); await p.waitForTimeout(120);
       for (const open of [false, true]) { const more = p.locator('#more'); if (open) { if (!await more.isVisible()) continue; await more.click(); await p.waitForTimeout(150); }

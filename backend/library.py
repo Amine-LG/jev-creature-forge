@@ -100,7 +100,7 @@ def problems(lib: dict | None = None) -> list[str]:
 @lru_cache(maxsize=1)
 def vocabulary() -> frozenset:
     """Every word that is the name of something here: what a sentence names with one of these can be made. Of things and garments every word counts, also
-    those that describe them. Elsewhere a word inside a longer id does not: a head like a wide hammer is no hammer, and a tail like a fan no fan."""
-    whole = "worn garments parts colours".split(); skip = {"names", "habitats", "dances", "tempers", "stand_ins"}
+    those that describe them, and of a part all its names: "horns or antlers". Elsewhere a word inside a longer id does not: a head like a wide hammer is no hammer, and a tail like a fan no fan."""
+    whole = "worn garments parts colours".split(); skip = {"names", "habitats", "dances", "tempers", "stand_ins", "things"}          # a creature can be a guitar, and still nobody can hold one
     return frozenset(w for file, rows in load().items() if file not in skip for k, e in rows.items() if isinstance(e, dict)
-                     for w in re.findall(r"[a-z]+", " ".join([k if file in whole or "_" not in k else "", e.get("name") or "", e.get("looks") or "" if file == "garments" else ""]).lower()))
+                     for w in re.findall(r"[a-z]+", " ".join([k if file in whole or "_" not in k else "", e.get("name") or "", e.get("looks") or "" if file == "garments" else " ".join(w for w in re.split(", | or ", e["looks"]) if " " not in w) if file == "parts" else ""]).lower()))

@@ -25,9 +25,9 @@ def alone(text: str) -> dict: return creature(judged(text, Reading(text).reply))
     ("a polar bear without ears", ["polar_bear"], {"ears"}, {}),
     ("a wolf that flies", ["grey_wolf"], set(), {}),
     ("Monday morning, but it has legs", [], {"legs"}, {}),
-    ("a big red dragon with bat wings", [], {"wings", "coat"}, {}),
+    ("a big red dragon with bat wings", ["dragon", "large_flying_fox"], {"wings", "coat"}, {"wings": "large_flying_fox"}),
     ("the last bouncer at the end of the universe", ["human"], set(), {}),
-    ("a toad with the wings of a duck", ["common_frog", "mallard"], {"wings"}, {"wings": "mallard"}),
+    ("a toad with the wings of a duck", ["common_toad", "mallard"], {"wings"}, {"wings": "mallard"}),
 ])
 def test_what_code_alone_reads(text, animals, parts, owner):
     r = Reading(text); assert (r.animals, set(r.parts), r.owner) == (animals, parts, owner)
@@ -62,14 +62,14 @@ def test_a_stone_with_a_name_is_a_material_and_a_colour():
 
 
 def test_no_call_is_made_and_a_choice_by_hand_is_taken_back(jev):
-    wolf = forged("a grey wolf", kind="real", meant=.95, group_1="dogs", animal_1="grey_wolf"); calls = len(Jev.calls); got = versus(wolf["genome"]["judged"])
+    wolf = forged("a grey wolf", kind="animal", group_1="dogs", animal_1="grey_wolf"); calls = len(Jev.calls); got = versus(wolf["genome"]["judged"])
     assert len(Jev.calls) == calls and got["prompt"] == "a grey wolf" and got["found"] and body(got["with"]) == body(wolf["phenotype"])
     assert body(versus({**wolf["genome"]["judged"], "instead": {"animal_1": "red_fox"}})["with"]) == body(wolf["phenotype"])
 
 
 def test_alike_is_said_only_when_the_two_look_the_same(jev):
-    same = versus(forged("a grey wolf", kind="real", meant=.95, group_1="dogs", animal_1="grey_wolf", habitat="forest", age="grown")["genome"]["judged"])
-    other = versus(forged("a grey wolf", kind="real", meant=.95, group_1="bears", animal_1="polar_bear")["genome"]["judged"])
+    same = versus(forged("a grey wolf", kind="animal", group_1="dogs", animal_1="grey_wolf", habitat="forest", age="grown")["genome"]["judged"])
+    other = versus(forged("a grey wolf", kind="animal", group_1="bears", animal_1="polar_bear")["genome"]["judged"])
     assert same["alike"] and not other["alike"]
     assert alike({"a": [1.0, "x"]}, {"a": [1.02, "x"]}) and not alike({"a": [1.0]}, {"a": [1.4]}) and not alike({"a": 1}, {"b": 1}) and not alike([1], [1, 1])
 
@@ -77,7 +77,7 @@ def test_alike_is_said_only_when_the_two_look_the_same(jev):
 def test_it_is_only_shown_from_saved_answers(jev):
     from fastapi.testclient import TestClient
     from backend.app import app
-    made = forged("a small grey thing", kind="being"); page = TestClient(app, base_url="http://127.0.0.1", headers={"x-creature-forge": "1"}); calls = len(Jev.calls)
+    made = forged("a small grey thing", kind="unknown"); page = TestClient(app, base_url="http://127.0.0.1", headers={"x-creature-forge": "1"}); calls = len(Jev.calls)
     got = page.post("/api/versus", json={"genome": made["genome"]}); assert got.status_code == 200 and got.json()["with"]["plan"] and got.json()["alone"]["plan"] and len(Jev.calls) == calls
     assert page.post("/api/versus", json={"genome": {k: v for k, v in made["genome"].items() if k != "judged"}}).status_code == 409
 

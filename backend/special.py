@@ -5,12 +5,13 @@ builder needs into the plan. A part belongs to the head or the back that carries
 every animal has to be recognised: when none of its own marks shows, the most likely one, by Jev's odds for that place, is added."""
 from __future__ import annotations
 
-from . import revise as R
+from . import people, revise as R
 from .crosses import EARS, HUMAN, SPECIAL, extras, family
 from .revise import OWN, RHINO, Cannot, a, called, dress, need, there
-from .species import families, having, library
+from .species import families, having, library, measures
 
 # Which animal carries what stands in its own row (tools/species/rows.txt), not here.
+from .bodies_air import HEAD_SIZE as SCULPTED
 NOSES, TUSKS, BACKS = having("nose"), having("tusks"), having("load")
 HUMPS = {k: int(v) for k, v in having("humps").items()}
 WORDS = {"trunk": "a trunk", "snout": "a long snout", "bill": "a flat bill", "shell": "a shell", "snail": "a spiral shell", "hump": "a hump", "quills": "quills", "plates": "plates"}
@@ -44,6 +45,7 @@ def put(part: str, lenders: dict, plain: str, colour: str | None):
             if part == "shell" and plan["trunk"]["part"] == "trunk_turtle":
                 plan["trunk"] = {"part": "trunk_bear", "length": .8, "width": 1.0, "depth": .8, "chest": 1.0, "hips": 1.0, "arch": 0.0, "pitch": 0.0, "neck": {"length": 1.0, "girth": .8, "pitch": 0.0}, **({"owner": plan["trunk"]["owner"]} if "owner" in plan["trunk"] else {})}; return "No shell", "It was built into its shell, so I gave it a soft plain body in the same colours."
             gone = parts.pop(part, None); ph["why"].pop(part, None)
+            if gone and gone["kind"] == "bill": parts.pop("beak", None)
             if own: plan[OWN[part]] = 0
             return f"No {named(part, gone['kind'] if gone else OWN_KIND[part], bare=True)}", None
         note = f"{a(called(source)).capitalize()} has no {part}, so I made a plain one." if source and source not in lenders and part != "tusks" else f"{a(called(source)).capitalize()} has no tusks, so I made plain ones." if source and source not in lenders else None
@@ -52,6 +54,7 @@ def put(part: str, lenders: dict, plain: str, colour: str | None):
             if plan.get(OWN[part]) != 0: raise Cannot(f"It already has {name if kind in {'trunk', 'elephant'} or part == 'tusks' else 'a trunk'}.")
             plan.pop(OWN[part]); ph["why"][part] = []; return name.capitalize(), None
         if old and old["kind"] == kind and not source and int(o.get("n") or old.get("count") or 1) == (old.get("count") or 1): raise Cannot(f"It already has {name}.")
+        if part == "tusks" and old and not source and not o.get("kind") and R.SCULPTED.get(): raise Cannot("It already has tusks.")          # those of a walrus stay those of a walrus
         trunk = plan["trunk"]["part"]
         if part == "shell" and trunk == "trunk_turtle" and kind == "shell": raise Cannot("It already lives in a shell.")
         if part == "shell" and trunk == "trunk_turtle": R.DO["shell"](ph, {"on": False})
@@ -61,6 +64,9 @@ def put(part: str, lenders: dict, plain: str, colour: str | None):
         if colour and kind != "hump":                                 # a trunk and a hump are skin and wear the coat around them; ivory and shell have a colour of their own
             from .phenotype import coat_of, linear
             main = coat_of(source)["saddle"]["main"] if source in library() and part == "shell" else linear(colour); row.update(main=[round(x, 5) for x in main], tip=[round(x * (.9 if part == "tusks" else .5), 5) for x in main], gloss=.4)
+        if part == "trunk" and R.SCULPTED.get():
+            parts.pop("beak", None); horn = ((measures("birds").get(source) or {}).get("skin") or {}).get("nose")
+            if kind == "bill" and horn: from .phenotype import linear; main = [round(x, 5) for x in linear(horn)]; parts["beak"] = {"kind": "beak", "scale": 1.0, "main": main, "tip": [round(x * .5, 5) for x in main]}          # in the colour of that bird
         parts[part] = dress(ph, row); ph["why"][part] = []
         return (name.capitalize() if part != "shell" or row.get("count") != 2 else "Two humps") + (f" of {a(called(source))}" if source in lenders and kind != "narwhal" else ""), note
     return do
@@ -90,7 +96,7 @@ R.DO.update(trunk=put("trunk", NOSES, "trunk", None), tusks=put("tusks", TUSKS, 
 def wear_marks(ph: dict, head: str | None, back: str | None) -> None:
     """The marks that belong to the head and to the back of these animals, put on."""
     for part, source, table in (("trunk", head, NOSES), ("tusks", head, TUSKS), ("shell", back, BACKS)):
-        if source not in table or there(ph, part): continue
+        if source not in table or there(ph, part) or part == "trunk" and ph["plan"]["heads"] and ph["plan"]["heads"][0]["part"] in SCULPTED: continue          # a duck's own head has its bill already
         try: text, _ = R.DO[part](ph, {"do": part, "from": source}); ph["why"].setdefault(part, []).append({"text": text, "kind": "code", "gene": None})
         except Cannot: pass
     if head in RHINO and not ph["parts"].get("horns"): R.DO["horns"](ph, {"do": "horns", "from": head}); ph["why"].setdefault("horns", []).append({"text": "Two horns on the nose, the front one long", "kind": "code", "gene": None})
@@ -144,8 +150,8 @@ def both_show(ph: dict, genome: dict, decisions: list[dict] | None, answers) -> 
 def can_lend(source: str) -> set[str]:
     """The parts of this animal the builder can put on another body. A fact about the library, not a judgment."""
     from .crosses import EARS, HUMAN, body, extras, family
+    if people.kin(source): return {"head", "arms", "legs", "body"}
     kind = family(source); has = {"head", "eyes", "legs", "coat", "body"}
-    if source in {HUMAN, "woman"}: return {"head", "arms", "legs", "body"}
     if source in NOSES: has.add("trunk")
     if source in TUSKS: has.add("tusks")
     if source in BACKS: has.add("shell")
@@ -158,4 +164,4 @@ def can_lend(source: str) -> set[str]:
         if library()[source]["coat"].get("pattern") in {"mane", "mane_horse"} or kind == "equine": has.add("mane")
         if kind in {"crustacean", "arachnid", "ape"}: has.add("arms")
         if extras(source): has.add(extras(source))
-    return has | ({"horns"} if having("horns").get(source) else set())
+    return has | ({"horns"} if having("horns").get(source) or kind == "insect" else set()) | ({"fin"} if kind in {"cetacean", "fish"} or source.endswith("sea_turtle") else set())

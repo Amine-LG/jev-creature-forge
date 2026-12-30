@@ -49,7 +49,7 @@ def test_a_role_puts_on_what_tells_it_and_nothing_else_changes():
     before, got = made("wolf", **said)
     assert [w["id"] for w in got["phenotype"]["worn"]] == ["tricorn", "eye_patch"] and got["phenotype"]["coat"] == before["coat"]
     asked = later_questions(answers(**said), before)
-    assert "role_head" in asked and "role_hand" in asked and "role_back" not in asked and not [k for k in asked if k.startswith("shape_")]          # a wolf holds a thing in its mouth, and a backpack needs a body that stands upright
+    assert "role_head" in asked and "role_hand" in asked and "role_back" in asked and not [k for k in asked if k.startswith("shape_")]          # a wolf holds a thing in its mouth, and a backpack lies on its back
     assert all("moustache" not in q.get("criteria", {}) for k, q in asked.items() if k.startswith("role_"))
 
 
