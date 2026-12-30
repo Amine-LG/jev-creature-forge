@@ -57,7 +57,7 @@ def test_an_animal_on_its_own_body_has_the_sizes_of_its_row():
 
 def test_every_animal_that_can_be_chosen_is_described():
     species, groups = (json.loads((GALLERY.parents[1] / p).read_text()) for p in ("backend/species.json", "library/groups.json"))
-    assert not [m for g in groups for m in g["members"] if stand_in(m) not in species and m not in {"human", "woman", "mermaid", "minotaur", "ghost"} and not g.get("wears")]          # the peoples of legend are people, measured in figures_people.json
+    assert not [m for g in groups for m in g["members"] if stand_in(m) not in species and m not in {"human", "woman", "mermaid", "minotaur", "gorgon", "ghost"} and not g.get("wears")]          # the peoples of legend are people, measured in figures_people.json
 
 
 def test_every_dog_is_a_dog_of_its_own():

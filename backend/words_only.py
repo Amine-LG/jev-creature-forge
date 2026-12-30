@@ -196,7 +196,7 @@ class Reading:
         if key == "kind":
             alone = Q.PERSON if self.animals and self.lib["groups"][self._group(self.animals[0])].get("wears") else Q.ANIMAL
             return Q.UNKNOWN if not self.animals else alone if len(self.animals) == 1 else Q.MIXTURE
-        if key == "tells":
+        if key in {"tells", "riddle"}:
             return Q.NO
         if head == "group":
             return self._group(self.animals[nth]) if nth is not None and nth < len(self.animals) else Q.NONE

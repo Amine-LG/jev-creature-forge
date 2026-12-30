@@ -1,5 +1,22 @@
 # Changes
 
+## 2.2.0 (30 December 2026)
+
+**Better**
+
+- The world stands still and the creature goes through it. It walks, swims or flies a wide round past plants, stones and trees that keep their place, and the camera follows softly.
+- Richer places: more kinds of grass, flowers, bushes, stones, corals and dunes, in every quality. The studio stays plain.
+- Riddles are solved first: a sentence that only tells a story, a saying or a famous event gives the animal or being it is about. When several could be meant, Jev chooses once more among the likeliest, knowing what each is known for.
+- Gorgons such as Medusa, with living snakes for hair. The snakes can also be chosen as hair for anybody.
+
+**Fixed**
+
+- *Walk* and *Dance* also work after the creature has stood still for a while.
+
+**Changed**
+
+- *Change it* with the word kraken now takes the octopus. A new creature can still be a kraken.
+
 ## 2.1.1 (30 December 2026)
 
 **Better**

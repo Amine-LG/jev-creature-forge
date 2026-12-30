@@ -91,7 +91,7 @@ def test_the_same_answers_lead_to_the_same_questions():
 def test_every_question_can_be_sent(says):
     for level, (state, asked) in told("a creature", **says)[1].items():
         size = len(json.dumps([state, Q.wire(asked)])) // 4; assert size < 16_000, (level, size)
-        for k, row in Q.wire(asked).items(): assert "?" in row["instructions"] and row["instructions"][-1] in "?." and (row["type"] == "noul" or 1 < len(row["criteria"]) <= 60), k
+        for k, row in Q.wire(asked).items(): assert "?" in row["instructions"] and row["instructions"][-1] in "?." and (row["type"] == "noul" or 1 < len(row["criteria"]) <= (255 if k.startswith("who") else 60)), k
 
 
 def test_a_question_with_one_answer_is_written_down_and_not_asked():
@@ -396,3 +396,18 @@ def test_a_feeling_is_asked_for_as_the_thing_it_is_shown_as():
 def test_a_thing_that_tells_a_story_says_what_it_stands_for():
     clue = told("a lamp that is afraid of the dark", kind="thing", tells="yes", thing=next(b for b in L.load()["bodies"] if b.startswith("alive_")), upto=3)[1][3][1]["clue"]
     assert all(", ".join(L.load()["worn"][k]["suggests"]) in t for k, t in clue["options"].items() if k != Q.NOTHING and k in L.load()["worn"])
+
+
+def test_a_riddle_is_solved_before_anything_is_drawn():
+    """The one with the red nose who leads the sleigh: a reindeer, though the words name no animal."""
+    nose = dict(kind="animal", riddle="yes", who="reindeer", group_1="birds"); judged, rounds = told("the one with the red nose who leads the sleigh", **nose)
+    assert Q.kind_of(judged) == Q.REAL and Q.solved(judged) == ["reindeer"] and compile(judged)["genome"]["sources"] == ["reindeer"] and "colour_coat" in rounds[3][1] and "reindeer" in rounds[3][0]["it_is"].lower()
+    torn = dict(kind="animal", riddle="yes", who={"mole": .4, "pig": .35, "a_person": .25}); judged, rounds = told("the one who finds truffles under the oaks", **torn, animal_1="domestic_pig"); asked = rounds[2][1]["animal_1"]
+    assert {"european_mole", "domestic_pig"} <= set(asked["options"]) and "human" not in asked["options"] and "truffles" in asked["about"]["domestic_pig"] and compile(judged)["genome"]["sources"] == ["domestic_pig"]          # asked once more among the likeliest, with what each is known for
+    assert Q.solved(told("a duck with a law degree", kind="animal", riddle="no", who="duck", group_1="birds")[0]) == [] == Q.solved(told("the first man on the moon", kind="somebody", riddle="yes", who="a_person", group_1="people")[0])
+    assert Q.solved(told("what people count to fall asleep", kind="thing", riddle="no", who="sheep", group_1="people")[0]) == [] != Q.solved(told("what people count to fall asleep", kind={"animal": .4, "thing": .35, "idea": .25}, riddle="no", who="sheep", group_1="people")[0])
+
+
+def test_everything_that_can_be_meant_can_be_drawn():
+    lib = L.load(); members = {m for g in lib["groups"].values() for m in g["members"]}; rows = lib["meant"].values()
+    assert all(r["is"] and set(r["is"]) <= members for r in rows) and len(rows) < 250 and not [r["id"] for r in rows if len(r.get("known_for", "")) > 420]

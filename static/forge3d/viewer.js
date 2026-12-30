@@ -9,11 +9,14 @@ import { feather, mix } from './morph.js';
 import { tread, trodden } from './floor.js';
 import { Motion, mannerOf } from './motion.js';
 import { inherit } from './dance.js';
+import { placeAt, toOwn } from './path.js';
 import { Follow, HOME, TAN, area, axes, corners, frame, need, posed } from './frame.js';
 const nap = ms => new Promise(r => setTimeout(r, ms)), PLAIN = { high: [.16, .15, .13], low: [.34, .31, .27], ground: [.38, .34, .28] };          // for the blink of an eye before the first scenery is there
 const V3 = (a, k) => a.map(v => v * k), add = (a, b) => a.map((v, i) => v + b[i]), sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => V3(a, 1 / (Math.hypot(...a) || 1)), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // Where a part would grow that the creature does not have yet: that is what glows while it is being made.
 const HOST = { horns: 'head', ears: 'head', tusks: 'head', trunk: 'head', beak: 'head', mane: 'neck', wings: 'back', fin: 'back', shell: 'back', arms: 'body', tail: 'body' };
+const ROUND = 1 / placeAt(1, 1).yaw, BACK = 1.45;      // how much further away the camera stands for a walk
+const still = p => ({ x: p.x, z: p.z, x1: p.x, z1: p.z, wish: 0, loose: 0, steady: true });      // the camera, looking straight at the creature
 const IDLE = 16;      // seconds of breathing after the last touch; a walk or a dance goes on until somebody ends it (a hidden tab rests)
 
 // One triangle into a sheet of pixels, row by row; a sliver still leaves its nearest pixels.
@@ -26,7 +29,7 @@ export class Viewer {
   constructor(canvas, { onPart = null } = {}) {
     this.canvas = canvas; this.onPart = onPart; this.view = { ...HOME, shift: [0, 0] }; this.stats = { fps: 0, ms: 0, sharp: 0, scale: 1 }; this.level = null; this.costs = new Map(); this.ears = new Map(); this.back = 'full'; this.follow = new Follow(); this.goal = null; this.off = []; this.times = []; this.air = PLAIN; this.job = 0; this.playing = 'rest'; this.turnedAt = -1e9; this.touchedAt = 0; this.last = 0; this.calm = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     this.ctx = canvas.getContext('2d'); if (!this.ctx) throw new Error('This browser cannot draw pictures. Please try another one.');
-    this.actor = new Actor(new Soft()); this.other = new Actor(new Soft()); this.listen(); this.draw(); this.stand('studio');
+    this.enter(); this.actor = new Actor(new Soft()); this.other = new Actor(new Soft()); this.listen(); this.draw(); this.stand('studio');
   }
   get model() { return this.actor.model; }
   get motion() { return this.actor.motion; }
@@ -38,7 +41,7 @@ export class Viewer {
   begin(motion) { const now = () => performance.now(); motion?.play(this.playing, { style: this.style, now }); if (this.playing !== 'dance' && motion === this.motion) this.tell('move', { playing: this.playing }); }
   // --- What the page calls ----------------------------------------------------------------------------------------
   // A brand new creature.
-  show(model) { this.settle(); this.glowing = null; sighted(this.actor.load(model)); this.hear(); this.begin(this.motion); this.floor = shadowOf(this.actor); this.stand(model.habitat ?? this.habitat); this.goal = this.glide = null; this.view = { ...HOME, shift: [0, 0] }; this.follow.clear(); this.fit(); this.touch(); if (this.calm) this.motion.settle = true; this.wake(); this.tell('grown'); this.waiting = this.worn = null; if (this.high) this.cover(false); this.refine(); }
+  show(model) { this.settle(); this.glowing = null; sighted(this.actor.load(model)); this.hear(); this.begin(this.motion); this.enter(); this.grounded(); this.stand(model.habitat ?? this.habitat); this.goal = this.glide = null; this.view = { ...HOME, shift: [0, 0] }; this.follow.clear(); this.fit(); this.touch(); if (this.calm) this.motion.settle = true; this.wake(); this.tell('grown'); this.waiting = this.worn = null; if (this.high) this.cover(false); this.refine(); }
   // An edit: the creature stays, colours cross over and a new shape grows out of the old one.
   update(model) {
     if (this.high?.on && this.model && (model !== this.model || this.waiting)) return this.exchange(model);
@@ -52,7 +55,7 @@ export class Viewer {
   }
   // A soft light on these parts while the answer to an edit is awaited.
   glow(parts) { if (!this.model) return; if (!parts || !parts.length) { if (!this.glowing) return; this.high?.glow(null); this.actor.dim(); this.glowing = null; this.touch(); this.wake(); return; } this.settle(); this.actor.light([].concat(parts)); if (!this.actor.lit?.length) this.actor.light([].concat(parts).map(p => HOST[p] || p)); this.glowing = { from: performance.now(), parts: [].concat(parts) }; this.touch(); this.wake(); }
-  play(mode, { style } = {}) { this.playing = ['walk', 'dance'].includes(mode) ? mode : 'rest'; this.style = style; this.begin(this.motion); if (this.change) this.begin(this.other.motion); this.touch(); this.wake(); }
+  play(mode, { style } = {}) { const was = this.playing; this.playing = ['walk', 'dance'].includes(mode) ? mode : 'rest'; this.style = style; this.begin(this.motion); if (this.change) this.begin(this.other.motion); if (was === 'walk' && this.playing !== 'walk') this.front(); this.touch(); this.wake(); }
   // How finely everything is made and drawn. The creature is built again from the same description, never judged again. The old picture
   // lives on until the new one is ready, then they change places. Resolves when it is on screen. A newer choice drops the one that is
   // still being made: its promise is rejected with { cancelled: true }. onquality hears of all of it.
@@ -108,7 +111,7 @@ export class Viewer {
     if (this.model !== twin) { const from = this.framing(), new_ = this.model?.phenotype !== m.phenotype; this.adopt(twin); if (new_) { this.fit(); if (h.on) { this.glide = { from, to: this.framing(), at: performance.now() }; this.frameFrom(from); } } } if (h.on && h.old) this.cross(h.old); h.old = null; use('high'); this.fresh(); h.on = true; this.worn = twin; this.touch(); this.draw(); this.cover(true); this.wake();
   }
   // The finer model takes the place of the one on stage without a visible change: the same pose, the same moment.
-  adopt(model) { this.settle(); const was = this.actor, same = was.model?.phenotype === model.phenotype && was.model.bones.length === model.bones.length, next = this.other.load(model, same ? was.motion : null); if (same) next.sight = was.sight; else { sighted(next); this.carry(was.motion, next.motion); } [this.actor, this.other] = [next, this.actor]; this.other.drop(); this.hear(); this.floor = shadowOf(this.actor); this.widest = null; }
+  adopt(model) { this.settle(); const was = this.actor, same = was.model?.phenotype === model.phenotype && was.model.bones.length === model.bones.length, next = this.other.load(model, same ? was.motion : null); if (same) next.sight = was.sight; else { sighted(next); this.carry(was.motion, next.motion); } [this.actor, this.other] = [next, this.actor]; this.other.drop(); this.hear(); this.grounded(); this.widest = null; }
   carry(a, b) { if (!a) return; for (const k of ['t', 'phase', 'travel', 'beat', 'air', 'mode', 'settle', 'blinkAt', 'flickAt', 'wavelet', 'last', 'speed', 'wary', 'poise', 'soar', 'sail', 'flaps']) if (k in a) b[k] = a[k]; Object.assign(b.w, a.w); Object.assign(b.look, a.look); b.glance = a.glance; inherit(a, b); }          // a dance goes on in the new body, from the same beat
   // An edit in High: the new creature is made ready behind the old one, then the two cross over.
   exchange(model) { this.waiting = model === this.model ? null : model; this.stand(model.habitat ?? this.habitat); this.touch(); this.wake(); this.refine(); }
@@ -117,10 +120,10 @@ export class Viewer {
   cross(still, o = this.high.canvas) { const c = this.canvas; still.setAttribute('aria-hidden', 'true'); still.style.cssText = `position:absolute;pointer-events:none;left:${c.offsetLeft}px;top:${c.offsetTop}px;width:${c.clientWidth}px;height:${c.clientHeight}px;opacity:1;transition:opacity .6s;`; o.after(still); requestAnimationFrame(() => requestAnimationFrame(() => { still.style.opacity = 0; })); setTimeout(() => still.remove(), 900); }
   cover(on) { const h = this.high; if (!h) return; h.on = on; h.canvas.style.opacity = on ? 1 : 0; clearTimeout(this.veiled); if (on) this.veiled = setTimeout(() => { if (this.high?.on) this.canvas.style.opacity = 0; }, 500); else this.canvas.style.opacity = ''; }
   lay() { const c = this.canvas, h = this.high?.canvas; if (!h) return; Object.assign(h.style, { left: c.offsetLeft + 'px', top: c.offsetTop + 'px', width: c.clientWidth + 'px', height: c.clientHeight + 'px' }); }
-  ground() { const late = this.waiting; this.waiting = this.worn = null; if (late) queueMicrotask(() => this.update(late)); const h = this.high; this.canvas.style.opacity = ''; clearTimeout(this.veiled); if (!h) return; this.high = null; h.on = false; h.canvas.style.opacity = 0; if (this.model) { this.actor.pose(0); shadowOf(this.actor, this.floor); } setTimeout(() => { h.canvas.remove(); h.dispose(); }, 480); }
+  ground() { const late = this.waiting; this.waiting = this.worn = null; if (late) queueMicrotask(() => this.update(late)); const h = this.high; this.canvas.style.opacity = ''; clearTimeout(this.veiled); if (!h) return; this.high = null; h.on = false; h.canvas.style.opacity = 0; if (this.model) { this.actor.pose(0); shadowOf(this.actor, this.floor, this.spot); } setTimeout(() => { h.canvas.remove(); h.dispose(); }, 480); }
   // How finely the card draws: as fine as the screen, and one step coarser when the pictures come too slowly.
   grain() { const list = LEVELS.high.scales.filter(k => k <= this.dpr() + .01), top = list.length ? list : [1]; const n = this.times.length; if (n > 12 && performance.now() - (this.grainAt || 0) > 1500) { const ms = this.times.reduce((a, b) => a + b) / n; if (ms > 30 && this.fine < top.length + 1) { this.fine++; this.grainAt = performance.now(); this.times.length = 0; } } return [...top, .8, .64][Math.min(this.fine || 0, top.length + 1)]; }
-  drawHigh(k = this.grain()) { const h = this.high, c = this.canvas, m = this.motion, W = (c.clientWidth || 1) * k, H = (c.clientHeight || 1) * k, t = performance.now(); h.size_(W, H); h.pose(m.M, { look: m.look, lids: m.lids, travel: m.travel, tread: tread(m) }); h.frame(this.lens(h.canvas.width, h.canvas.height), t / 1000); this.stats.ms = performance.now() - t; this.stats.scale = k; this.stats.over = 1; this.stats.calls = h.stats.calls; this.stats.triangles = h.stats.triangles; }
+  drawHigh(k = this.grain()) { const h = this.high, c = this.canvas, m = this.motion, W = (c.clientWidth || 1) * k, H = (c.clientHeight || 1) * k, t = performance.now(); h.size_(W, H); h.pose(m.M, { look: m.look, lids: m.lids, travel: m.travel, place: this.spot, span: this.span, tread: tread(m) }); h.frame(this.lens(h.canvas.width, h.canvas.height), t / 1000); this.stats.ms = performance.now() - t; this.stats.scale = k; this.stats.over = 1; this.stats.calls = h.stats.calls; this.stats.triangles = h.stats.triangles; }
   newest() { return this.waiting || (this.change ? this.other.model : this.model); }
   // full: the living place. simple: a clean studio. off: the creature alone; a saved picture is then see-through.
   background(mode) { this.back = mode === 'simple' || mode === 'off' ? mode : 'full'; for (const a of [this.actor, this.other]) a.soft.background(this.back); this.stand(this.habitat); this.job++; if (this.high) { this.high.background(this.back).then(() => { this.touch(); this.wake(); }); } if (this.model) { this.touch(); this.wake(); } else this.draw(); }
@@ -129,7 +132,7 @@ export class Viewer {
   // The controls or the size of the page changed: the first view is worked out again, and the picture glides there.
   refit(slow = false) { if (!this.model) { if (!this.ticket) this.draw(); return; } const from = this.framing(), c = this.change; if (c) c.cam = [this.fit(this.actor), this.fit(this.other)]; else this.fit(); if (slow && !c && this.drawn && !this.calm) { this.glide = { from, to: this.framing(), at: performance.now() }; this.frameFrom(from); } this.touch(); this.wake(); }
   // Nobody here yet: only a calm place with its ground. show() brings a creature in.
-  clear(place = 'forest') { this.leave(); this.ground(); this.goal = this.glide = this.floor = null; this.view = { ...HOME, shift: [0, 0] }; this.follow.clear(); this.base = null; this.stand(place); this.draw(); }
+  clear(place = 'forest') { this.leave(); this.ground(); this.goal = this.glide = this.floor = null; this.enter(); this.view = { ...HOME, shift: [0, 0] }; this.follow.clear(); this.base = null; this.stand(place); this.draw(); }
   // The creature's own colours for the page: the brightest and most typical first, as shares of red, green and blue on screen.
   palette() { return this.model ? this.model.palette ||= coloursOf(this.model) : []; }
   // Another place to stand in. The creature is not built again.
@@ -137,14 +140,14 @@ export class Viewer {
   // The scenery is made in small slices; until it is there the old place stays.
   stand(habitat) { const h = this.habitat = known(habitat) ? habitat : 'studio', light = () => { for (const a of [this.actor, this.other]) a.soft.place(h); }; light(); if (this.high && this.high.habitat !== h) this.high.place(h).then(() => { this.touch(); this.wake(); }); this.actor.soft.place(h).then(() => { if (this.habitat !== h || this.air === h) return; light(); this.air = h; this.job++; this.model ? this.wake() : this.draw(); }); }
   leave() { this.cover(false); this.waiting = this.worn = this.glide = null; this.settle(); this.actor.drop(); this.other.drop(); this.glowing = null; this.stop(); this.draw(); }
-  reset() { this.view.yaw -= Math.round((this.view.yaw - HOME.yaw) / 6.283185) * 6.283185; this.goal = { ...HOME, shift: [0, 0], slow: true }; if (this.calm) this.arrive(1); this.still(); }
+  reset() { const yaw = HOME.yaw + this.spot.yaw; this.byHand = false; this.view.yaw -= Math.round((this.view.yaw - yaw) / 6.283185) * 6.283185; this.goal = { ...HOME, yaw, shift: [0, 0], slow: true }; if (this.calm) this.arrive(1); this.still(); }
   // A picture to keep, drawn beside the screen: as it is seen now, or framed for another size. Without a background it is see-through.
   // raw: the drawing itself instead of a file.
   // The creature as it is now: a change that is still growing is finished, and in High the new body is waited for.
   // Resolves when the newest body is the one on screen: the old shape has become the new one, and in High the finished picture has taken its place.
   async arrived(signal) {
     const end = performance.now() + 120000;
-    while (this.waiting || this.change) { signal?.throwIfAborted(); if (document.hidden && this.change) { this.settle(); this.actor.pose(0); this.floor = shadowOf(this.actor); } if (performance.now() > end) throw new Error('The new body took too long to appear.'); await nap(40); }
+    while (this.waiting || this.change) { signal?.throwIfAborted(); if (document.hidden && this.change) { this.settle(); this.actor.pose(0); this.grounded(); } if (performance.now() > end) throw new Error('The new body took too long to appear.'); await nap(40); }
     signal?.throwIfAborted(); if (document.hidden) this.draw();
   }
   async present() { this.settle(); const end = performance.now() + 20000; while (this.high?.on && this.worn !== this.newest() && this.choice && performance.now() < end) await Promise.race([this.choice.done.catch(() => {}), nap(1000)]); this.settle(); }
@@ -152,13 +155,13 @@ export class Viewer {
   // Browsers turn a drawing into a file only while the page does nothing else. A creature that goes on moving kept them waiting for seconds.
   hold() { this.holds = (this.holds || 0) + 1; this.stop(); let once = false; return () => { if (once) return; once = true; if (!--this.holds && this.model) this.wake(); }; }
   pictured(width, height) {
-    const c = this.canvas, own = document.createElement('canvas'), keep = this.framing(), view = this.view, sway = this.follow; if (!width) { const k = this.dpr(); own.width = Math.max(1, Math.round(c.clientWidth * k)); own.height = Math.max(1, Math.round(c.clientHeight * k)); } else { own.width = width; own.height = height ||= width; this.view = { ...HOME, shift: [0, 0] }; this.follow = new Follow(); const a = this.actor.sight; this.base = frame(posed(a, this.motion.M), HOME, area(width, height), .88); }
-    if (this.high?.on) return this.portrait(own, () => { this.frameFrom(keep); this.view = view; this.follow = sway; });
-    const all = [this.actor.soft, this.other.soft]; for (const s of all) s.solid = true; try { this.paint(2, own.getContext('2d')); } finally { for (const s of all) s.solid = false; this.frameFrom(keep); this.view = view; this.follow = sway; }
+    const c = this.canvas, own = document.createElement('canvas'), keep = this.framing(), view = this.view, sway = this.follow, op = this.op; if (!width) { const k = this.dpr(); own.width = Math.max(1, Math.round(c.clientWidth * k)); own.height = Math.max(1, Math.round(c.clientHeight * k)); } else { own.width = width; own.height = height ||= width; this.view = { ...HOME, yaw: HOME.yaw + this.spot.yaw, shift: [0, 0] }; this.follow = new Follow(); this.op = still(this.spot); const a = this.actor.sight; this.base = frame(posed(a, this.motion.M), HOME, area(width, height), .88); }
+    if (this.high?.on) return this.portrait(own, () => { this.frameFrom(keep); this.view = view; this.follow = sway; this.op = op; });
+    const all = [this.actor.soft, this.other.soft]; for (const s of all) s.solid = true; try { this.paint(2, own.getContext('2d')); } finally { for (const s of all) s.solid = false; this.frameFrom(keep); this.view = view; this.follow = sway; this.op = op; }
     return own;
   }
   // The same picture from the graphics card; in Simple a plain studio stands behind it, in Off nothing does.
-  portrait(own, after) { const m = this.motion, h = this.high, ctx = own.getContext('2d'), cam = this.lens(own.width, own.height); try { h.pose(m.M, { look: m.look, lids: m.lids, travel: m.travel, tread: tread(m) }); if (this.back === 'simple') { const s = this.actor.soft; s.backdrop(s.back, { ...cam, lift: cam.lift || 0 }, PLAIN, { ...this.floor, data: new Float32Array(this.floor.data.length) }); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(s.back, 0, 0, own.width, own.height); } ctx.drawImage(h.picture({ width: own.width, height: own.height, transparent: this.back !== 'full', cam, time: performance.now() / 1000 }), 0, 0); } finally { after(); } return own; }
+  portrait(own, after) { const m = this.motion, h = this.high, ctx = own.getContext('2d'), cam = this.lens(own.width, own.height); try { h.pose(m.M, { look: m.look, lids: m.lids, travel: m.travel, place: this.spot, span: this.span, tread: tread(m) }); if (this.back === 'simple') { const s = this.actor.soft; s.backdrop(s.back, { ...cam, lift: cam.lift || 0 }, PLAIN, { ...this.floor, data: new Float32Array(this.floor.data.length) }); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(s.back, 0, 0, own.width, own.height); } ctx.drawImage(h.picture({ width: own.width, height: own.height, transparent: this.back !== 'full', cam, time: performance.now() / 1000 }), 0, 0); } finally { after(); } return own; }
   // Where the ground meets the feet: 0 at the top of the picture, 1 at the bottom.
   horizon() { const c = this.camera(), H = this.canvas.clientHeight || 1, f = this.floor, p = sub([f?.x ?? 0, f?.y ?? 0, f?.z ?? 0], c.eye), w = -dot(p, c.Z); return w < .01 ? 1 : clamp(.5 - c.lift / 2 - dot(p, c.Y) / w / TAN / 2, 0, 1); }
   dispose() { this.off.forEach(f => f()); this.stop(); this.drop(); clearTimeout(this.sparing); this.high?.dispose(); this.high?.canvas.remove(); this.high = null; this.matcher?.terminate(); this.actor.drop(); this.other.drop(); }
@@ -172,10 +175,36 @@ export class Viewer {
   frameFrom(a, b = a, k = 0) { const m = (p, q) => p.map((v, i) => v + (q[i] - v) * k); this.base = { centre: m(a.centre, b.centre), dist: a.dist + (b.dist - a.dist) * k, at: m(a.at, b.at), size: m(a.size, b.size) }; this.widest = null; }
   // The middle of the body stays where it is on screen while one turns round it. From the side a long creature needs more room than
   // in the first view, so the camera steps back as it turns; nothing is ever cut off unless somebody comes closer by hand.
+  // It stands in the world, and what it sees is told in the creature's own space, where the body is posed and drawn.
   camera() {
-    const { yaw, pitch, zoom, shift } = this.view, b = this.base || this.framing(), f = this.follow, ax = axes(this.view), { X, Y, Z } = ax, s = this.actor.sight; if (s && this.widest?.of !== yaw + pitch * 97) this.widest = { of: yaw + pitch * 97, d: yaw === HOME.yaw && pitch === HOME.pitch ? 0 : need(s.rest, b.centre, ax, b.at, this.room()) };
-    const d = Math.max(b.dist * f.k, s ? this.widest.d : 0) / zoom, eye = add(add(b.centre, V3(Z, d)), add(V3(X, shift[0] - (b.at[0] + f.x) * d), V3(Y, shift[1]))); return { X, Y, Z, eye, d, lift: (b.at[1] + f.y) / TAN };
+    const { zoom, shift } = this.view, at = this.spotted(), f = this.follow, ax = this.seenFrom(), { X, Y, Z } = ax, d = this.far() * f.k / zoom, eye = add(add(this.aim(), V3(Z, d)), add(V3(X, shift[0] - (at[0] + f.x) * d), V3(Y, shift[1]))); return { X, Y, Z, eye, d, lift: (at[1] + f.y) / TAN };
   }
+  // Where in the picture the middle of the body belongs. For a walk that is the middle of the free part, with the same room on both sides.
+  spotted() { const b = this.base || this.framing(), k = this.op.loose; if (!k) return b.at; const A = this.room(); return [b.at[0] + ((A.l + A.r) / 2 - b.at[0]) * k, b.at[1]]; }
+  seenFrom() { return axes({ yaw: this.view.yaw - this.spot.yaw, pitch: this.view.pitch }); }
+  // The point it looks at: the middle of the body, or where that was a moment ago while the creature walks ahead.
+  aim() { const p = this.spot, { x, z } = this.op, b = this.base || this.framing(); return x === p.x && z === p.z ? b.centre : sub(b.centre, toOwn(p, [p.x - x, 0, p.z - z], 0)); }
+  // How far away it stands. For a walk it steps back once, far enough for every side the creature will show and for the way it goes across the picture.
+  far() {
+    const b = this.base || this.framing(), s = this.actor.sight, { pitch } = this.view, yaw = this.view.yaw - this.spot.yaw, of = yaw + pitch * 97, { loose } = this.op; if (!s) return b.dist; let w = this.widest; const A = this.room(), least = (yaw, at = b.at) => need(s.rest, b.centre, axes({ yaw, pitch }), at, A);
+    if (w?.of !== of) w = this.widest = { of, pitch, d: Math.abs(yaw - HOME.yaw) < 1e-9 && pitch === HOME.pitch ? 0 : least(yaw), all: w?.pitch === pitch ? w.all : 0 }; const d = Math.max(b.dist, w.d); if (!loose) return d; w.all ||= Math.max(b.dist, ...Array.from({ length: 12 }, (_, i) => least(i * Math.PI / 6, [(A.l + A.r) / 2, b.at[1]]))); return d + (Math.min(w.all * (A.r - A.l > A.t - A.b ? BACK : 1.3), b.dist * 2) - d) * loose;
+  }
+  // --- The way through the world --------------------------------------------------------------------------------------
+  // A new creature begins where every round begins. An edited one goes on from where it is, in a world of the same size.
+  enter() { this.walked = 0; this.pacer = null; this.spot = placeAt(0, 1); this.op = still(this.spot); this.span = 1; this.byHand = false; }
+  grounded() { this.floor = shadowOf(this.actor, null, this.spot); if (!this.walked) this.span = this.floor.reach / 1.1; }
+  // How far it has come is counted here, so another body with another step does not jump to another place.
+  stride() { const m = this.motion; if (!m) return; if (this.pacer === m) this.walked += m.travel - this.paced; this.pacer = m; this.paced = m.travel; this.spot = placeAt(this.walked, this.span); }
+  // The camera is a calm person with a tripod. While the creature walks its round they look somewhere between it and the middle of the round,
+  // and turn after it late and softly, so it crosses the picture. As soon as it stops they come to rest on it.
+  operate(dt) {
+    const o = this.op, p = this.spot, R = ROUND * this.span, b = this.base, walk = this.playing === 'walk' ? 1 : 0, slow = 1 - Math.exp(-dt * 2.4), q = 1 - Math.exp(-dt * 5); if (!b || o.steady && !walk && o.x === p.x && o.z === p.z) return;
+    o.wish += (walk - o.wish) * slow; o.loose += (o.wish - o.loose) * slow; const A = this.room(), wide = (A.r - A.l) / 2 * this.far() - .75 * Math.hypot(b.size[0], b.size[2]), share = clamp(wide / R, .14, .62) * o.loose / Math.max(1, this.view.zoom), x = p.x - share * (p.x - R), z = p.z - share * p.z;
+    o.x1 += (x - o.x1) * q; o.z1 += (z - o.z1) * q; o.x += (o.x1 - o.x) * q; o.z += (o.z1 - o.z) * q; const ahead = Math.hypot(p.x - o.x, p.z - o.z), most = Math.max(.12 * this.span, wide * 1.1 / Math.max(1, this.view.zoom)); if (ahead > most) { const k = 1 - most / ahead; for (const [a, v] of [['x', p.x], ['x1', p.x], ['z', p.z], ['z1', p.z]]) o[a] += (v - o[a]) * k; }          // a fast one never gets out of sight
+    o.steady = !walk && o.loose < .001 && Math.hypot(o.x - p.x, o.z - p.z) < 4e-4 * this.span; if (o.steady) this.op = still(p);
+  }
+  // After a walk it may stand there with its back to us: the camera goes round to its face, unless somebody chose their own side.
+  front() { if (this.byHand || this.goal) return; const to = HOME.yaw + this.spot.yaw, off = Math.atan2(Math.sin(to - this.view.yaw), Math.cos(to - this.view.yaw)); if (Math.abs(off) > .5) this.goal = { ...this.view, shift: [...this.view.shift], yaw: this.view.yaw + off, slow: true, stroll: 0, from: this.view.yaw }; if (this.calm) this.arrive(1); }
   // Closer or further, towards the point under the cursor: that point stays where it is. Coming back to the first size, the
   // creature comes back to its place.
   zoom(k, cx, cy) {
@@ -185,14 +214,14 @@ export class Viewer {
   // The middle of the picture never leaves the creature, so it cannot get lost.
   held([x, y]) { const s = this.framing().size, w = Math.hypot(s[0], s[2]), h = Math.hypot(s[1], w * .3); return [clamp(x, -w, w), clamp(y, -h, h)]; }
   pan(dx, dy) { const k = 2 * TAN * this.camera().d / (this.canvas.clientHeight || 1), v = this.goal || this.view, s = this.held([v.shift[0] - dx * k, v.shift[1] + dy * k]); if (this.goal) this.goal.shift = s; else this.view.shift = s; this.still(); }
-  turn(dx, dy) { const v = this.view, g = this.goal, f = this.floor, b = this.base, low = this.back === 'off' || !f || !b ? -1.2 : -Math.asin(clamp((b.centre[1] - f.y) * .92 / b.dist, .02, 1)), at = clamp((g?.slow ? v : g || v).pitch + dy, low, 1.45); v.yaw += dx; v.pitch = at; if (g?.slow) this.goal = null; else if (g) { g.yaw = v.yaw; g.pitch = at; } this.still(); }
+  turn(dx, dy) { const v = this.view, g = this.goal, f = this.floor, b = this.base, low = this.back === 'off' || !f || !b ? -1.2 : -Math.asin(clamp((b.centre[1] - f.y) * .92 / b.dist, .02, 1)), at = clamp((g?.slow ? v : g || v).pitch + dy, low, 1.45); this.byHand = true; v.yaw += dx; v.pitch = at; if (g?.slow) this.goal = null; else if (g) { g.yaw = v.yaw; g.pitch = at; } this.still(); }
   // One step of the camera on its way to where it was sent.
   arrive(q) { const v = this.view, g = this.goal; if (!g) return; const a = 1 / v.zoom, b = 1 / g.zoom, near = Math.abs(a - b) < .002 * b && Math.hypot(v.shift[0] - g.shift[0], v.shift[1] - g.shift[1]) < .001 && Math.abs(v.yaw - g.yaw) + Math.abs(v.pitch - g.pitch) < .002; if (q >= 1 || near) { Object.assign(v, { yaw: g.yaw, pitch: g.pitch, zoom: g.zoom, shift: [...g.shift] }); this.goal = null; return; } v.zoom = 1 / (a + (b - a) * q); v.shift = v.shift.map((s, i) => s + (g.shift[i] - s) * q); v.yaw += (g.yaw - v.yaw) * q; v.pitch += (g.pitch - v.pitch) * q; }
   // Every picture: the camera moves on, and while the creature walks or dances it keeps all of it in view.
   travel(dt) {
-    if (this.goal) { this.arrive(1 - Math.exp(-dt * (this.goal.slow ? 7 : 13))); this.turnedAt = performance.now(); } const g = this.glide; if (g) { const q = Math.min(1, (performance.now() - g.at) / 600); this.frameFrom(g.from, g.to, q * q * (3 - 2 * q)); if (q >= 1) this.glide = null; }
-    const a = this.change?.at > .5 ? this.other : this.actor, b = this.base, A = this.room(); if (!a.sight || !b) return; const all = area(this.canvas.clientWidth || 1, this.canvas.clientHeight || 1), ax = axes(this.view), dance = this.playing === 'dance'; if (this.playing === 'rest') { if (!this.follow.still) this.follow.step(dt, null, b, ax, A, all); return; }
-    this.follow.step(dt, posed(a.sight, a.motion.M), b, ax, A, all, dance);
+    const go = this.goal; if (go?.stroll >= 0) { const q = go.stroll = Math.min(1, go.stroll + dt / 3); this.view.yaw = go.from + (go.yaw - go.from) * q * q * (3 - 2 * q); if (q >= 1) this.arrive(1); } else if (go) { this.arrive(1 - Math.exp(-dt * (go.slow ? 7 : 13))); this.turnedAt = performance.now(); } this.operate(dt); const g = this.glide; if (g) { const q = Math.min(1, (performance.now() - g.at) / 600); this.frameFrom(g.from, g.to, q * q * (3 - 2 * q)); if (q >= 1) this.glide = null; }
+    const a = this.change?.at > .5 ? this.other : this.actor, b = this.base, A = this.room(); if (!a.sight || !b) return; const all = area(this.canvas.clientWidth || 1, this.canvas.clientHeight || 1), ax = this.seenFrom(), from = { ...b, centre: this.aim(), at: this.spotted(), dist: this.far() }, dance = this.playing === 'dance'; if (this.playing === 'rest') { if (!this.follow.still) this.follow.step(dt, null, from, ax, A, all); return; }
+    this.follow.step(dt, posed(a.sight, a.motion.M), from, ax, A, all, dance);
   }
   // --- Drawing ----------------------------------------------------------------------------------------------------
   dpr() { return Math.min(2, Math.max(1, devicePixelRatio || 1)); }
@@ -201,7 +230,7 @@ export class Viewer {
   paint(over, ctx = this.ctx) {
     const c = ctx.canvas, W = c.width * over, H = c.height * over, cam = this.lens(W, H), s = this.actor.soft; s.size(W, H); for (const _ of s.frame(cam)); const q = this.change; if (q && q.start) { const o = this.other.soft; o.size(W, H); for (const _ of o.frame(cam)); mix(o.rgba, s.rgba, W * H, q.colour); if (over < 2) feather(o.rgba, W, H); this.shown(ctx, cam, over > 1, o); } else { if (over < 2 && s.skin) feather(s.rgba, W, H); this.shown(ctx, cam, over > 1, s); }
   }
-  shown(ctx, cam, half, soft = this.actor.soft) { if (this.floor) this.floor.travel = this.motion?.travel || 0; soft.present(ctx, cam, this.air, this.floor, half, performance.now() / 1000); if (this.glowing) this.halo(ctx, cam); }
+  shown(ctx, cam, half, soft = this.actor.soft) { if (this.floor) Object.assign(this.floor, { place: this.spot, unit: this.span }); soft.present(ctx, cam, this.air, this.floor, half, performance.now() / 1000); if (this.glowing) this.halo(ctx, cam); }
   draw(k = this.dpr(), over = 1) { this.drawn = !!this.model; if (this.high?.on && this.model) { this.drawHigh(); return this.ring(); } const t = performance.now(); this.size(k); this.paint(over); this.stats.ms = performance.now() - t; this.stats.scale = k; this.stats.over = over; this.ring(); }
   // How finely to draw. Every fineness remembers what it cost lately; the best one that fits the time is taken.
   // At rest that is the full picture with smooth edges, a dozen times a second; in a turn or a dance it is as fine as speed allows.
@@ -239,12 +268,12 @@ export class Viewer {
   still() { this.turnedAt = performance.now(); this.touch(); this.wake(); }
   wake() { this.job++; clearTimeout(this.rest); if (!this.ticket && !document.hidden && !this.holds) { this.last = 0; this.ticket = requestAnimationFrame(t => this.tick(t)); } }
   // A change that is still under way jumps to its end.
-  settle() { const c = this.change; if (!c) return; this.change = null; if (this.glowing && !c.start) { this.actor.dim(); this.glowing = null; } c.end(); [this.actor, this.other] = [this.other, this.actor]; this.other.drop(); this.frameFrom(c.cam[1]); this.floor = shadowOf(this.actor); }
+  settle() { const c = this.change; if (!c) return; this.change = null; if (this.glowing && !c.start) { this.actor.dim(); this.glowing = null; } c.end(); [this.actor, this.other] = [this.other, this.actor]; this.other.drop(); this.frameFrom(c.cam[1]); this.grounded(); }
   tick(now) {
     this.ticket = 0; const a = this.actor; if (!a.model) { this.draw(); return; } const turning = performance.now() - this.turnedAt < 170, idle = (performance.now() - this.touchedAt) / 1000, m = this.motion; if (idle > IDLE && this.playing === 'rest' && !this.glowing) m.settle = true; if (this.calm && this.playing === 'rest') m.settle = true;
-    const alive = this.change || this.glide || this.goal || this.glowing || m.busy || !this.follow.still; if (!alive && !turning) { if (performance.now() - this.turnedAt < 200) { this.next(); return; } this.rested(); return; }
+    const alive = this.change || this.glide || this.goal || this.glowing || m.busy || !this.follow.still || !this.op.steady; if (!alive && !turning) { if (performance.now() - this.turnedAt < 200) { this.next(); return; } this.rested(); return; }
     // Breathing needs few pictures but fine ones; steps, dances and a changing shape need about thirty; a turn as many as there can be.
-    const brisk = this.change?.start || this.playing !== 'rest' || m.brisk, frozen = turning && !brisk && !this.high?.on, every = this.high?.on ? turning || brisk ? 0 : 30 : turning ? 0 : brisk ? 27 : 75; if (this.last && now - this.last < every) { this.next(); return; }
+    const brisk = this.change?.start || this.playing !== 'rest' || m.brisk || !this.op.steady || this.goal?.stroll >= 0, frozen = turning && !brisk && !this.high?.on, every = this.high?.on ? turning || brisk ? 0 : 30 : turning ? 0 : brisk ? 27 : 75; if (this.last && now - this.last < every) { this.next(); return; }
     const gap = this.last ? now - this.last : 33, t0 = performance.now(), l = this.level = turning ? this.choose(17) : brisk ? this.choose(28, .75) : this.choose(72, 1); if (this.last && gap < 400) { this.times.push(gap); if (this.times.length > 14) this.times.shift(); this.stats.fps = 1000 / (this.times.reduce((a, b) => a + b) / this.times.length); }
     this.last = now; if (alive || turning) this.travel(Math.min(.12, gap / 1000)); if (alive && !frozen) this.live(Math.min(.12, gap / 1000)); this.stats.pose = performance.now() - t0; this.draw(...l); if (!this.change) this.spent(l, performance.now() - t0); this.next();
   }
@@ -252,7 +281,7 @@ export class Viewer {
   live(dt) {
     const a = this.actor, c = this.change; const card = this.high?.on; if (card) a.motion.update(dt); else a.pose(dt); if (this.glowing) { const t = (performance.now() - this.glowing.from) / 1000; this.pulse = Math.min(1, t * 2.5) * (.62 + .38 * Math.sin(t * 3.6 - 1.2)); if (card) this.high.glow(this.glowing.parts, this.pulse); else a.pulse(this.pulse); }
     if (c) { if (!c.ready && c.steps) { const t = performance.now(); while (!c.steps.next().done && performance.now() - t < 20); } if (!c.ready) { /* not yet */ } else if (!c.start) { c.start = performance.now(); this.actor.dim(); this.glowing = null; this.other.pose(0); c.shape(); } else { this.other.pose(dt); c.at = Math.min(1, (performance.now() - c.start) / 1000 / (this.calm ? .3 : c.time)); c.shape(); const k = c.at * c.at * (3 - 2 * c.at); this.frameFrom(c.cam[0], c.cam[1], k); if (c.at >= 1) this.settle(); } }
-    if (this.model && !this.high?.on) shadowOf(this.change?.at > .5 ? this.other : this.actor, this.floor);
+    this.stride(); if (this.model && !this.high?.on) shadowOf(this.change?.at > .5 ? this.other : this.actor, this.floor, this.spot);
   }
   // Everything has come to rest: one clean picture at once, then the same one with smooth edges, made in short slices so the page never freezes.
   rested() {
@@ -277,7 +306,7 @@ export class Viewer {
     on(document, 'visibilitychange', () => { if (document.hidden) this.stop(); else if (this.model) { this.touch(); this.wake(); } });
     if (window.ResizeObserver) { const o = new ResizeObserver(() => { this.lay(); this.refit(); if (this.model) this.still(); }); o.observe(c); this.off.push(() => o.disconnect()); }
   }
-  poke(cx, part = null) { this.tell('poke', { part, strength: 1 }); if (this.calm || !this.model) return; const r = this.canvas.getBoundingClientRect(), s = (cx - r.left) / r.width * 2 - 1 - 0, m = this.motion; m.poke(s * Math.cos(this.view.yaw) >= 0 ? 1 : -1); this.touch(); this.wake(); }
+  poke(cx, part = null) { this.tell('poke', { part, strength: 1 }); if (this.calm || !this.model) return; const r = this.canvas.getBoundingClientRect(), s = (cx - r.left) / r.width * 2 - 1 - 0, m = this.motion; m.poke(s * Math.cos(this.view.yaw - this.spot.yaw) >= 0 ? 1 : -1); this.touch(); this.wake(); }
   ray(cx, cy) { const r = this.canvas.getBoundingClientRect(), { X, Y, Z, eye, lift } = this.camera(), a = r.width / r.height, x = ((cx - r.left) / r.width * 2 - 1) * TAN * a, y = (1 - (cy - r.top) / r.height * 2) * TAN - TAN * lift; return { eye, D: unit(add(add(V3(X, x), V3(Y, y)), V3(Z, -1))) }; }
   // Which part of the creature is under this point of the screen.
   partAt(cx, cy) {
@@ -294,11 +323,11 @@ function sighted(actor) {
   const m = actor.model, c = actor.sight = m.corners ? { ...m.corners } : corners(m); c.rest = Float32Array.from(posed(c, actor.motion.M)); if (actor.motion.flies) c.rest = beats(m, c); return actor;
 }
 // The creature's shadow on the ground, drawn into a tiny soft picture; again for every step it takes.
-function shadowOf(actor, f = null) {
+function shadowOf(actor, f = null, spot = null) {
   const size = f?.size || LEVELS[drawn()].shadow.size, fine = size / 96, S = [.45, .30], sets = actor.meshes.filter(m => m.kind !== 'hair').map(m => m.e.pos); let n = 0; for (const p of sets) n += p.length / 3; const step = 3 * (f ? Math.max(1, Math.round(n / 9000 / fine / fine)) : 1);
-  if (!f) { const y = actor.motion?.ground ?? Math.min(0, actor.model.box?.min?.[1] ?? 0); let x0 = 9e9, x1 = -9e9, z0 = 9e9, z1 = -9e9; for (const p of sets) for (let i = 0; i < p.length; i += 9) { const h = p[i + 1] - y, x = p[i] - h * S[0], z = p[i + 2] - h * S[1]; x0 = Math.min(x0, x, p[i]); x1 = Math.max(x1, x, p[i]); z0 = Math.min(z0, z, p[i + 2]); z1 = Math.max(z1, z, p[i + 2]); } f = { size, data: new Float32Array(size * size), a: new Float32Array(size * size), b: new Float32Array(size * size), far: LEVELS[drawn()].shadow.soft ? new Float32Array(size * size) : null, top: actor.model.box?.max?.[1] || 1, x: (x0 + x1) / 2, z: (z0 + z1) / 2, y, reach: Math.max(x1 - x0, z1 - z0) / 2 * 1.35 || 1, travel: 0 }; }
-  const { a, b, far, x, z, y, reach } = f, high = (f.top - y) * .42, k = size / 4 / reach, put = (t, px, pz, w) => { const u = ((px - x) * k + size / 2) | 0, v = ((pz - z) * k + size / 2) | 0; if (u >= 0 && v >= 0 && u < size && v < size) t[v * size + u] += w; }; a.fill(0); b.fill(0); far?.fill(0);
-  for (const p of sets) for (let i = 0; i < p.length; i += step) { const h = p[i + 1] - y; put(far && h > high ? far : a, p[i] - h * S[0], p[i + 2] - h * S[1], 1); if (h < .16) put(b, p[i], p[i + 2], (1 - h / .16) * 1.2); }
+  if (!f) { const y = actor.motion?.ground ?? Math.min(0, actor.model.box?.min?.[1] ?? 0); let x0 = 9e9, x1 = -9e9, z0 = 9e9, z1 = -9e9; for (const p of sets) for (let i = 0; i < p.length; i += 9) { const h = p[i + 1] - y, x = p[i] - h * S[0], z = p[i + 2] - h * S[1]; x0 = Math.min(x0, x, p[i]); x1 = Math.max(x1, x, p[i]); z0 = Math.min(z0, z, p[i + 2]); z1 = Math.max(z1, z, p[i + 2]); } f = { size, data: new Float32Array(size * size), a: new Float32Array(size * size), b: new Float32Array(size * size), far: LEVELS[drawn()].shadow.soft ? new Float32Array(size * size) : null, top: actor.model.box?.max?.[1] || 1, x: (x0 + x1) / 2, z: (z0 + z1) / 2, y, reach: Math.max(x1 - x0, z1 - z0) / 2 * 1.35 || 1 }; }
+  const sun = spot ? toOwn(spot, [S[0], 0, S[1]], 0) : [S[0], 0, S[1]], { a, b, far, x, z, y, reach } = f, high = (f.top - y) * .42, k = size / 4 / reach, put = (t, px, pz, w) => { const u = ((px - x) * k + size / 2) | 0, v = ((pz - z) * k + size / 2) | 0; if (u >= 0 && v >= 0 && u < size && v < size) t[v * size + u] += w; }; a.fill(0); b.fill(0); far?.fill(0);
+  for (const p of sets) for (let i = 0; i < p.length; i += step) { const h = p[i + 1] - y; put(far && h > high ? far : a, p[i] - h * sun[0], p[i + 2] - h * sun[2], 1); if (h < .16) put(b, p[i], p[i + 2], (1 - h / .16) * 1.2); }
   const under = trodden(tread(actor.motion), f.under ||= new Float32Array(size * size), size, x, z, reach * 4); for (const [t, r, n] of [[a, Math.round(2 * fine), 3], [b, Math.round(fine), 3], ...(far ? [[far, Math.round(4.5 * fine), 3]] : [])]) { for (let i = 0; i < t.length; i++) if (t[i] > 1) t[i] = 1; for (let q = 0; q < n; q++) blur(t, size, r); } for (let i = 0; i < a.length; i++) f.data[i] = Math.min(1, (far ? Math.min(1, a[i] + far[i]) : a[i]) * .62 + b[i] * .85 + under[i] * .9); return f;
 }
 const LINE = new Float32Array(256);

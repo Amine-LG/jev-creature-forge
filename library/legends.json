@@ -588,5 +588,41 @@
     "value": "white"
    }
   ]
+ },
+ {
+  "id": "gorgon",
+  "looks": "A gorgon such as Medusa: a woman with greenish skin and living snakes instead of hair",
+  "near": "woman",
+  "build": [
+   {
+    "do": "whole",
+    "from": "woman"
+   },
+   {
+    "do": "paint",
+    "part": "coat",
+    "value": "mint"
+   },
+   {
+    "do": "paint",
+    "part": "coat",
+    "value": "darker"
+   },
+   {
+    "do": "hair",
+    "value": "snakes",
+    "color": "emerald"
+   },
+   {
+    "do": "dress",
+    "part": "clothes",
+    "value": "robe"
+   },
+   {
+    "do": "paint",
+    "part": "clothes",
+    "value": "violet"
+   }
+  ]
  }
 ]

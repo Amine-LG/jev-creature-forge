@@ -71,3 +71,11 @@ def test_a_unicorn_with_the_tail_of_another_stays_white():
 
 def test_a_mermaid_is_a_woman_with_one_tail_and_no_fin_through_her_shirt():
     _, done = made("mermaid"); ph = build(done["genome"], done["decisions"]); assert done["genome"]["folk"]["value"] == "woman" and ph.get("hair") and not ph["plan"].get("fins") and not any(o["do"] == "fin" for o in done["genome"].get("built") or [])
+
+
+def test_a_gorgon_keeps_her_snakes_and_nobody_else_gets_them_by_chance():
+    from backend.people import drawn
+    from test_questions import told
+    said = lambda **hair: (lambda d: build(d["genome"], d["decisions"])["hair"])(compile(told("Medusa", kind="legend", group_1="legend_beasts", animal_1="gorgon", animal_1_same="yes", hair_colour="dark_brown", **hair)[0]))
+    assert {(h["style"], h["colour"]) for h in (said(hair="snakes"), said(hair={"long_hair": .6, "snakes": .4}))} == {("snakes", "emerald")}
+    assert {drawn({"value": "woman", "to": {}, "n": n}, "hair", {"bob": .55, "snakes": .45}) for n in range(40)} == {"bob"}

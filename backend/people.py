@@ -298,6 +298,7 @@ def drawn(o: dict, id: str, odds: dict[str, float]) -> str | None:
     top = max(odds, key=odds.get, default=None)
     if "skin" in o["to"]: return top          # somebody people know by sight has one hair and one way to dress
     if id == "hair" and odds.get("none", 0) < .5: odds = {k: p for k, p in odds.items() if k != "none"}; top = max(odds, key=odds.get, default=None)          # a bald head only where Jev means one
+    if id == "hair" and odds.get("snakes", 0) < .5: odds = {k: p for k, p in odds.items() if k != "snakes"} or odds; top = max(odds, key=odds.get, default=None)          # nobody gets snakes on the head by chance
     if id == "hair" and o["to"].get("years") in YOUNG: odds = {k: p for k, p in odds.items() if k != "ring"}; top = max(odds, key=odds.get, default=None)          # nobody goes bald at nine
     if id == "hair" and odds.get("ring", 0) < .5 and measured(o)["sex"] > 0: odds = {k: p for k, p in odds.items() if k != "ring"} or odds; top = max(odds, key=odds.get, default=None)          # a grandmother loses her hair only where Jev means it
     if id == "hair_colour" and (grey := {"gray", "white"} & set(odds)) and sum(odds[k] for k in grey) < .3: odds = {k: p for k, p in odds.items() if k not in grey}; top = max(odds, key=odds.get, default=None)          # grey hair where the words speak of years, not by chance

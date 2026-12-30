@@ -276,7 +276,7 @@ export const SHADOW = /* glsl */`
   float getShadow( sampler2DShadow shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
     shadowCoord.xyz /= shadowCoord.w; shadowCoord.z += shadowBias; if (shadowCoord.x < 0. || shadowCoord.x > 1. || shadowCoord.y < 0. || shadowCoord.y > 1. || shadowCoord.z > 1.) return 1.;
     vec2 texel = 1. / shadowMapSize; float phi = interleavedGradientNoise(gl_FragCoord.xy) * PI2, far = 0.; for (int k = 0; k < 3; k++) { float off = .012 + .055 * float(k * k); for (int j = 0; j < 4; j++) far += 1. - texture(shadowMap, vec3(shadowCoord.xy + vogelDiskSample(j, 4, phi) * texel * shadowRadius * 2.2, shadowCoord.z - off)); }
-    float r = shadowRadius * mix(.35, 3.2, clamp(far / 12., 0., 1.)), s = 0.; for (int j = 0; j < 14; j++) s += texture(shadowMap, vec3(shadowCoord.xy + vogelDiskSample(j, 14, phi) * texel * r, shadowCoord.z)); return mix(1., s / 14., shadowIntensity);
+    float r = shadowRadius * mix(.35, 3.2, clamp(far / 12., 0., 1.)), s = 0.; for (int j = 0; j < 14; j++) s += texture(shadowMap, vec3(shadowCoord.xy + vogelDiskSample(j, 14, phi) * texel * r, shadowCoord.z)); vec2 rim = abs(shadowCoord.xy - .5); return mix(1., s / 14., shadowIntensity * (1. - smoothstep(.44, .5, max(rim.x, rim.y))));      // shadows run out softly where the map ends
   }
 `;
 const pars = THREE.ShaderChunk.shadowmap_pars_fragment, from = pars.indexOf('float getShadow('), to = pars.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )'); const SOFT = from > 0 && to > from ? pars.slice(0, from) + SHADOW + pars.slice(to) : pars;

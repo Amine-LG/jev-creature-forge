@@ -27,6 +27,20 @@ Options: "An animal of a kind people know, also when somebody's grandmother, bos
 
 Options: "Yes: it tells such a thing" / "No: it only says what it is, what it looks like or where it is".
 
+**`riddle`** · 1 wording
+
+> Does one have to know a story, an event, a famous name, a book, a saying or a symbol to tell which animal, person or being `description` speaks of?
+
+Options: "Yes: it is a certain one that people know, and the words do not say which kind of animal or person it is" / "No: the words say which kind of animal, person or thing it is, or they mean no certain one".
+
+**`who`** · 2 wordings
+
+> `description` is a riddle about one creature that people know from history, science, a fable, a film, a book, a saying or a symbol. Who is it? Not somebody it beats, meets, serves, frightens or belongs to.
+>
+> *also:* Remember who did or suffered what `description` tells, or what people call by that name. Words such as mother, hero, passenger, messenger, companion or celebrity may well mean an animal. Which animal, person or being is the answer?
+
+Options: "Nobody that people know, or no creature at all" / entries of `library/meant.json` and the names in `library/groups.json`
+
 **`group_1`** · 1 wording
 
 > To which kind belongs the first animal or person that `description` names? A trunk, a beak or a shell names none. Only when no animal and no person is named, as in a riddle: which kind is meant?
@@ -420,10 +434,16 @@ Options: entries of what `library/bodies.json` says in `stands`
 
 Options: "`description` does not say what it looks like, or it is none of these" / the shapes of this part that can sit on the body (the `library/*.json` of the part).
 
+**`animal_1`** · 1 wording
+
+> Think of the story, the event, the experiment, the saying or the symbol that `description` speaks of. Which of these is it about?
+
+Options: The members of the group that won, with a close second group (`library/groups.json`).
+
 
 ## Round 3: Its body, and what each part is for
 
-Jev reads: `description`, `creature.it_is_there_to`, `creature.people_should_feel`, `creature.nobody_should_forget`, `creature.people_must_believe`, `creature.how_it_stands`, `creature.how_it_moves`, `creature.how_it_notices_the_world`, `creature.how_big_it_is`, `creature.how_heavily_it_is_built`, `creature.it_is_made_from`.
+Jev reads: `description`, `creature.it_is_there_to`, `creature.people_should_feel`, `creature.nobody_should_forget`, `creature.people_must_believe`, `creature.how_it_stands`, `creature.how_it_moves`, `creature.how_it_notices_the_world`, `creature.how_big_it_is`, `creature.how_heavily_it_is_built`, `creature.it_is_made_from`, `it_is`.
 
 **`body`** · 3 wordings
 
@@ -754,6 +774,12 @@ Options: entries of `library/patterns.json`
 > *also:* Which of these does the body of `creature` need, so that a stranger does not miss something about it?
 
 Options: entries of `library/growths.json`
+
+**`colour_coat`** · 1 wording
+
+> Which colour does everybody know the one in `description` for, or does its name tell, though others of its kind have another? `it_is` says which kind it is, and what such ones are known for in stories.
+
+Options: "None: it looks like the others of its kind, or nobody knows its colour" / entries of `library/colours.json`
 
 
 ## Round 4: Shapes, surface and character
@@ -1127,13 +1153,13 @@ Options: "No: `request` is about a part, a colour, a material, a size, a feeling
 
 > Which animal or person does `request` name first? When it is not in the list, which one has the body most like it?
 
-Options: "`request` names no animal or person" / "A dwarf" / "A gnome" / "An elf" / "A giant" / "An ogre" / "A troll" / "A goblin" / "A fairy" / "A ghost or a spirit" / entries of the measured animals (`backend/species.json`) and the names in `library/groups.json`
+Options: "`request` names no animal or person" / "A dwarf" / "A gnome" / "An elf" / "A giant" / "An ogre" / "A troll" / "A goblin" / "A fairy" / "A ghost or a spirit" / "A gorgon such as Medusa" / entries of the measured animals (`backend/species.json`) and the names in `library/groups.json`
 
 **`second`** · 1 wording
 
 > Which animal or person does `request` name second? When it is not in the list, which one has the body most like it?
 
-Options: "`request` names no second animal or person" / "A dwarf" / "A gnome" / "An elf" / "A giant" / "An ogre" / "A troll" / "A goblin" / "A fairy" / "A ghost or a spirit" / entries of the measured animals (`backend/species.json`) and the names in `library/groups.json`
+Options: "`request` names no second animal or person" / "A dwarf" / "A gnome" / "An elf" / "A giant" / "An ogre" / "A troll" / "A goblin" / "A fairy" / "A ghost or a spirit" / "A gorgon such as Medusa" / entries of the measured animals (`backend/species.json`) and the names in `library/groups.json`
 
 **`remake`** · 1 wording
 
@@ -1527,7 +1553,7 @@ Asked only when a part comes from a third animal.
 
 > Which animal or person should the creature's *part* come from after `request`? When it is not in the list, which one has the body most like it?
 
-Options: "A dwarf" / "A gnome" / "An elf" / "A giant" / "An ogre" / "A troll" / "A goblin" / "A fairy" / "A ghost or a spirit" / entries of the measured animals (`backend/species.json`) and the names in `library/groups.json`
+Options: "A dwarf" / "A gnome" / "An elf" / "A giant" / "An ogre" / "A troll" / "A goblin" / "A fairy" / "A ghost or a spirit" / "A gorgon such as Medusa" / entries of the measured animals (`backend/species.json`) and the names in `library/groups.json`
 
 
 ### What people would see

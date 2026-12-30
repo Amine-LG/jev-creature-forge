@@ -45,15 +45,15 @@ export function tresses(body, ph, others, make) {
   if (hair) {
     const style = hair.style, c = hair.color, m = make(), ring = style === 'ring';
     const field = q => Math.min(q.y - line(q.z, own ? NAPE : LINE) + (own ? .05 * Math.sin(q.x * 5.3 + 2 * Math.sin(q.z * 6)) + .035 * Math.sin(q.x * 13 - q.z * 11) + .02 * Math.sin(q.x * 29 + q.z * 23) : .03 * Math.sin(q.x * 11 + q.z * 7)), ring ? Math.min(.95 - .12 * ramp(1.2, 2.4, q.z) - q.y, q.z - .75) : 9);
-    const deep = { short: .085, side_parting: .13, long_hair: .14, bun: .09, curly: .13, ring: .09, bob: .15, afro: .16, spiky: .07, mohawk: .018, ponytail: .07, braids: .08 }[style] * (own && /^(long_hair|bob|short|side_parting)$/.test(style) ? 1.4 : 1) || .09;
+    const deep = { short: .085, side_parting: .13, long_hair: .14, bun: .09, curly: .13, ring: .09, bob: .15, afro: .16, spiky: .07, mohawk: .018, ponytail: .07, braids: .08, snakes: .05 }[style] * (own && /^(long_hair|bob|short|side_parting)$/.test(style) ? 1.4 : 1) || .09;
     let thick = (q, inside) => {
       let d = deep * ramp(0, .28, inside);
       if (style === 'side_parting') { const part = .42, sweep = ramp(part + .05, part - .5, q.x) * ramp(1.7, .2, q.z) * ramp(.9, 1.5, q.y); d = d * (1 - .7 * Math.exp(-(((q.x - part) / .07) ** 2)) * ramp(1, 1.4, q.y)) + .2 * sweep * ramp(0, .1, inside); }
       return hat && q.y > .45 ? Math.min(d, .03) : d;
     };
     if (ph.fine && style === 'braids') { const flat = thick; thick = (q, inside) => flat(q, inside) * (hat && q.y > .45 ? 1 : 1.9 - 1.5 * Math.exp(-((q.x / .06) ** 2)) * ramp(.6, 1.2, q.y)); }          // full hair, parted in the middle
-    const cap = layer(m, c, field, thick, style === 'side_parting' ? 2 : 3);
-    if (own && cap && !ring && style !== 'mohawk') strands(m, c, hat ? q => q.y > .45 ? -1 : field(q) : field, { lean: q => q.z < .75 && q.y > .7 ? [.15 * Math.sign(q.x), .15, -1] : [0, -1, q.z > 1.4 ? .1 : -.25] });
+    const cap = layer(m, style === 'snakes' ? c.map(v => v * .4) : c, field, thick, style === 'side_parting' ? 2 : 3);
+    if (own && cap && !ring && style !== 'mohawk' && style !== 'snakes') strands(m, c, hat ? q => q.y > .45 ? -1 : field(q) : field, { lean: q => q.z < .75 && q.y > .7 ? [.15 * Math.sign(q.x), .15, -1] : [0, -1, q.z > 1.4 ? .1 : -.25] });
     if (style === 'curly' && cap) { const done = []; for (let i = 0; i < cap.pos.length / 3; i++) { const p = [cap.pos[i * 3], cap.pos[i * 3 + 1], cap.pos[i * 3 + 2]], q = of(p); if (field(q) < .08 || hat && q.y > .5 || done.some(o => Math.hypot(o[0] - p[0], o[1] - p[1], o[2] - p[2]) < .23 * W)) continue; done.push(p); ball(m, add(p, [rand(i) - .5, rand(i + 1) - .3, rand(i + 2) - .5], .06 * W), W * (.15 + .07 * rand(i + 3)), shade(c, p).map(v => v * (.8 + .5 * rand(i + 4)))); } }
     if (style === 'afro' && cap) { const done = []; for (let i = 0; i < cap.pos.length / 3; i++) { const p = [cap.pos[i * 3], cap.pos[i * 3 + 1], cap.pos[i * 3 + 2]], q = of(p), f = field(q), room = Math.min(1, f / .5); if (f < .1 || hat && q.y > .5 || done.some(o => Math.hypot(o[0] - p[0], o[1] - p[1], o[2] - p[2]) < .17 * W)) continue; done.push(p); const o = [q.x, q.y + .1, q.z - 1.15], l = Math.hypot(...o) || 1, far = .34 * room; ball(m, put(q.x + o[0] / l * far, q.y + o[1] / l * far, q.z + o[2] / l * far), W * (.17 + .14 * room + .03 * rand(i)), shade(c, p).map(v => v * (.85 + .35 * rand(i + 4)))); } }          // a round cloud of small curls
     if (style === 'bun') { const p = put(0, hat ? .15 : 1.38, hat ? 2.9 : 2.5); ball(m, p, .72 * W, shade(c, p), .88, 20);
@@ -66,6 +66,26 @@ export function tresses(body, ph, others, make) {
     const tail = (path, wide, plait) => { const n = path.length - 1; m.sweep(path, t => { const r = wide * W * (plait ? 1 - .35 * t + .16 * Math.sin(t * n * 1.9) : Math.sin(Math.PI * Math.min(1, .18 + t * .86)) ** .7 + .02); return [r, r * .85]; }, (t, a) => shade(c, add(path[Math.round(t * n)], X, .1 * W * Math.cos(a))).map(v => v * (.85 + .3 * rand(Math.round(a * 9)))), { sides: 14, up: X, relief: (t, a) => 1 + (plait ? .10 * Math.sin(a * 2 + t * n * 1.9) : .07 * Math.sin(a * 7 + t * 5)) }); };
     if (style === 'ponytail') { const from = hat ? [0, .1, 2.35] : [0, 1.15, 2.35]; tail(Array.from({ length: 22 }, (_, i) => { const t = i / 21; return M.clear(put(.10 * Math.sin(t * 5), from[1] + .22 * Math.sin(t * 3.1) - 3.1 * t ** 1.35, from[2] + .55 * Math.sin(Math.min(1, t * 2.2) * 1.57)), .3 * W); }), .36, false); const p = put(...from); ball(m, p, .22 * W, c.map(v => v * .4), .8, 12); }
     if (style === 'braids') for (const s of [-1, 1]) tail(Array.from({ length: 40 }, (_, i) => { const t = i / 39; return M.clear(put(s * (1.02 + .14 * Math.sin(t * 2.6)), -.35 - 3.0 * t, 1.62 - 1.0 * ramp(.15, .7, t)), .22 * W); }), ph.fine ? .29 : .19, true);
+    // Living snakes all over the scalp. Each leaves it straight out, bends away in an S and lifts its head, which is flat, wider than its neck and has two eyes.
+    if (style === 'snakes') {
+      const roots = [], all = M.skull.map(i => ({ p: at(i), q: of(at(i)) })).filter(o => field(o.q) > .10 && (!hat || o.q.y < .45)), O = put(0, .25, 1.15);
+      // The roots stand as far from each other as they can, the first one above the forehead: no side of the head is bare.
+      const gap = o => roots.reduce((n, r) => Math.min(n, Math.hypot(o.p[0] - r.p[0], o.p[1] - r.p[1], o.p[2] - r.p[2])), 9e9); if (all.length) roots.push(all.reduce((a, o) => Math.abs(o.q.x) + Math.abs(o.q.z - .5) < Math.abs(a.q.x) + Math.abs(a.q.z - .5) ? o : a)); while (all.length && roots.length < 18) roots.push(all.reduce((a, o) => gap(o) > gap(a) ? o : a));
+      const unit = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      roots.forEach(({ p, q }, k) => {
+        const r = n => rand(k * 7 + n), out = unit(add(add(p, O, -1), UP, .25 * W)), side = unit(cross(out, Math.abs(out[1]) > .85 ? F : UP)), over = unit(cross(side, out)).map((v, i, a) => a[1] * (out[1] > .6 ? -1 : 1) < 0 ? -v : v), s = r(1) < .5 ? -1 : 1, low = ramp(.85, .1, q.y), long = (1.95 + .75 * r(2)) * (1 - .22 * low) * W, bend = (.30 + .12 * r(3)) * W, N = 40;
+        const path = Array.from({ length: N }, (_, i) => { const t = i / (N - 1), wave = Math.sin(t * Math.PI * 2.1 + .3) * ramp(0, .25, t), c = add(add(p, out, long * t * (1 - .12 * t) - .10 * W), side, s * bend * wave); return M.clear(add(add(c, over, bend * .55 * Math.sin(t * 4.2 + r(4) * 6) * ramp(.05, .4, t)), UP, (.34 * ramp(.55, 1, t) - low * (1.5 * t * t - .55 * ramp(.6, 1, t))) * W), .24 * W); });          // those low on the head hang beside the neck
+        const tone = [[1, 1, 1], [1.7, 1.15, .55], [.75, .8, .8], [1.35, 1.35, .9]][k % 4], thick = (.205 + .04 * r(5)) * W, neck = .80, green = c.map((v, i) => v * tone[i]);
+        // Scales light and dark by turns, dark bands across the back, a pale belly. The back is the side that is seen: outwards on the upright ones, upwards on the others.
+        const paint = (t, a, n, j) => { const w = a * Math.PI * 2, row = (n + j) % 2 ? 1 : -1, back = Math.max(0, Math.cos(w)), under = .8 * ramp(-.72, -.98, Math.cos(w)), band = ramp(.1, .6, Math.sin(t * 38 + k)) * back; return green.map((v, i) => (v * (1.1 + .34 * row) * (1 - .6 * band)) * (1 - under) + [.40, .42, .16][i] * under); };
+        const body_ = t => { const head = Math.exp(-(((t - .915) / .052) ** 2)), slim = 1 - .42 * ramp(0, neck, t), end = Math.sqrt(Math.max(0, 1 - ramp(.95, 1, t) * .96)); return [thick * (slim * (.92 + .42 * head)) * end, thick * (slim * (.92 + 1.25 * head)) * end]; };
+        m.sweep(path, body_, paint, { sides: 12, up: over });
+        // The eyes sit on the head as the body has turned by then; a red forked tongue comes out in front.
+        let a = over; const along = i => unit(add(path[Math.min(N - 1, i + 1)], path[Math.max(0, i - 1)], -1)); for (let i = 0; i < N; i++) { const T = along(i); a = unit(add(a, T, -(a[0] * T[0] + a[1] * T[1] + a[2] * T[2]))); }
+        const e = Math.round(.93 * (N - 1)), T = along(N - 1), b = cross(T, a), R = body_(e / (N - 1)), tip = path[N - 1];
+        for (const u of [-1, 1]) { ball(m, add(add(path[e], b, u * R[1] * .72), a, R[0] * .62), thick * .25, [.85, .62, .04], 1, 7); m.sweep([0, .5, 1].map(t => add(add(tip, T, (.30 * t - .03) * W), b, u * .07 * W * t * t)), t => [.018 * W * (1 - .6 * t), .018 * W * (1 - .6 * t)], () => [.45, .01, .02], { sides: 5, up: a }); }
+      });
+    }
     if (style === 'long_hair' || style === 'bob') {
       // A curtain from the sides and the back of the head down over the neck and shoulders, outside whatever it meets.
       const N = 44, R = 18, axis = { z: 1.15 }, heads = M.skull.map(i => of(at(i))), high = heads.reduce((t, q) => Math.max(t, q.y), 0), pts = [...heads, ...(own ? M.ears.map(i => of(at(i))).filter(q => q.y < high) : [])], crown = pts.reduce((t, q) => Math.max(t, q.y), 0), from = .44 * Math.PI, rows = [];          // hair that hangs covers the ears
@@ -77,7 +97,7 @@ export function tresses(body, ph, others, make) {
       for (let i = 0; i <= R; i++) rows.push(columns.map(col => col[i]));
       const s = m.count, n = N + 1; rows.forEach(row => row.forEach((p, j) => m.vert(p, shade(c, p).map(v => v * (.78 + .44 * rand(j * 3)))))); for (let i = 1; i <= R; i++) for (let j = 0; j < N; j++) { const a = s + (i - 1) * n + j, b = s + i * n + j; if (own) m.i.push(a, b, a + 1, a + 1, b, b + 1); else m.i.push(a, a + 1, b, a + 1, b + 1, b); }          // turned outwards, so that the light falls on it
     }
-    finish(m, 'hair');
+    finish(m, 'hair', style === 'snakes' ? .36 : .22);          // scales shine a little
   }
   if (beard) {
     const c = beard.color, m = make(), long = beard.style === 'long_beard';

@@ -95,7 +95,8 @@ export class Motion {
   play(mode, to) { if (mode === 'dance' || this.mode === 'dance') cue(this, mode, to); if (mode === 'walk' && this.mode !== 'walk' && !this.w.walk && !this.steady && this.legs.length) this.phase = Math.floor(this.phase) + first(this); this.mode = mode; }
   gaze(x, y, hold = 2.5) { this.look.gx = clamp(x, -1.15, 1.15); this.look.gy = clamp(y, -.6, .6); this.look.until = this.t + hold; }
   poke(side = 0) { const m = this.m, kind = [['hop', m.play * 1.1 + m.energy * .3], ['flinch', m.nerves * 1.5], ['lunge', m.menace * 1.35], ['huff', m.pride * 1.2], ['lean', m.weight * .8 + m.grace * .2]].sort((a, b) => b[1] - a[1])[0][0]; this.poked = { at: this.t, kind, side: Math.sign(side) || 1 }; return kind; }
-  get busy() { return !!this.poked || this.w.walk > 0 || this.w.dance > 0 || this.w.calm > 0 || Math.abs(this.look.x - this.look.tx) + Math.abs(this.look.y - this.look.ty) > .004 || this.legs.some(g => g.step); }
+  // Also when it only just has to begin: whoever has fallen asleep still gets up for a walk.
+  get busy() { return !!this.poked || this.mode !== 'rest' || !this.settle || this.w.walk > 0 || this.w.dance > 0 || this.w.calm > 0 || Math.abs(this.look.x - this.look.tx) + Math.abs(this.look.y - this.look.ty) > .004 || this.legs.some(g => g.step); }
   // Moving fast enough to need many pictures a second: after a poke, on the way in or out of a walk, following the cursor.
   get brisk() { const L = this.look; return !!this.poked || this.w.walk > 0 || this.w.dance > 0 || this.soar > 0 && this.w.calm > 0 || this.legs.some(g => g.step) || this.t < L.until && Math.abs(L.x - L.tx) + Math.abs(L.y - L.ty) > .05; }
   // Speeds that close a six second loop, and the clock of slow waves: free on the page, tied to the step or the beat in a loop.

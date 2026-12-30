@@ -27,12 +27,13 @@ THING = next(b for b, row in lib["bodies"].items() if row.get("thing"))
 WORDS = "a thing with two heads and 3 tails"
 # The made-up answers that open each branch. A name that ends in "_" stands for every question that begins so.
 BRANCHES = [
-    {"kind": "person", "tells": "yes", "group_1": WEARERS[0], "group_2": "none", "animal_1_same": "no", "speaks_": "yes"},
-    {"kind": "animal", "tells": "no", "group_1": OTHERS[0], "group_2": "none", "animal_1_same": "no", "speaks_": "yes"},
-    {"kind": "mixture", "tells": "yes", "group_1": OTHERS[0], "group_2": WEARERS[0], "group_3": "none", "speaks_head": "yes", "speaks_tail": "yes", "speaks_": "unsaid", "rest": "none"},
-    {"kind": "thing", "tells": "yes", "group_": "none", "speaks_": "unsaid", "thing": THING},
-    {"kind": "idea", "tells": "yes", "group_": "none", "speaks_": "unsaid", "thing": "living", "body": BODIES, "against_one": 1},
-    {"kind": "unknown", "tells": "no", "group_": "none", "speaks_": "yes", "body": BODIES},
+    {"kind": "person", "tells": "yes", "riddle": "no", "who": "none", "group_1": WEARERS[0], "group_2": "none", "animal_1_same": "no", "speaks_": "yes"},
+    {"kind": "animal", "tells": "no", "riddle": "no", "who": "none", "group_1": OTHERS[0], "group_2": "none", "animal_1_same": "no", "speaks_": "yes"},
+    {"kind": "mixture", "tells": "yes", "riddle": "no", "who": "none", "group_1": OTHERS[0], "group_2": WEARERS[0], "group_3": "none", "speaks_head": "yes", "speaks_tail": "yes", "speaks_": "unsaid", "rest": "none"},
+    {"kind": "thing", "tells": "yes", "riddle": "no", "who": "none", "group_": "none", "speaks_": "unsaid", "thing": THING},
+    {"kind": "idea", "tells": "yes", "riddle": "no", "who": "none", "group_": "none", "speaks_": "unsaid", "thing": "living", "body": BODIES, "against_one": 1},
+    {"kind": "unknown", "tells": "no", "riddle": "no", "who": "none", "group_": "none", "speaks_": "yes", "body": BODIES},
+    {"kind": "animal", "tells": "no", "riddle": "yes", "who": "reindeer", "group_": "none", "animal_1_same": "yes", "speaks_": "unsaid"},
 ]
 
 

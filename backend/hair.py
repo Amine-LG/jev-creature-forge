@@ -21,6 +21,7 @@ def styles(which: str, lib: dict | None = None) -> dict[str, str]:
 
 def grow(ph: dict, o: dict) -> tuple[str, str | None]:
     """Another style, another colour, or none. One colour is for both: a new beard takes the colour of the hair."""
+    from .library import load
     from .phenotype import COLORS, linear
     from .revise import Cannot
     which, style, colour = o["do"], o.get("value"), o.get("color")
@@ -30,7 +31,9 @@ def grow(ph: dict, o: dict) -> tuple[str, str | None]:
         ph.pop(which); return "No beard" if which == "beard" else "No hair", None
     if not human_head(ph): raise Cannot("Only a human head grows that kind of hair.")
     style = style or (had or {}).get("style") or ("short" if which == "hair" else "short_beard")
-    colour = colour or (had or other or {}).get("colour") or USUAL
+    own = lambda s: (load()["hair"].get(s) or {}).get("colour")          # snakes are green, whatever the hair before them was; and hair after snakes is no longer green
+    had_own = had and had["style"] != style and own(had["style"]) == had["colour"]; colour = colour or own(style) if not (had and had["style"] == style) else colour
+    colour = colour or (None if had_own else (had or {}).get("colour")) or (other or {}).get("colour") or USUAL
     if had and had["style"] == style and had["colour"] == colour: raise Cannot(f"Its {which} is like that already.")
     ph[which] = {"style": style, "colour": colour, "color": [round(x, 5) for x in linear(SHADES.get(colour) or COLORS[colour])]}
     looks = styles(which)[style]

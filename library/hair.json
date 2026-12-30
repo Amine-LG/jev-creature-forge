@@ -10,6 +10,7 @@
  {"id": "spiky", "at": "head", "looks": "Hair that stands up in spikes"},
  {"id": "mohawk", "at": "head", "looks": "A mohawk: shaved sides and a high crest of hair"},
  {"id": "curly", "at": "head", "looks": "A head of curly hair"},
+ {"id": "snakes", "at": "head", "looks": "Living snakes instead of hair", "colour": "emerald"},
  {"id": "ring", "at": "head", "looks": "Bald on top, with a ring of hair round the sides"},
  {"id": "short_beard", "at": "chin", "looks": "A short full beard"},
  {"id": "long_beard", "at": "chin", "looks": "A long beard down to the chest"}

@@ -50,7 +50,7 @@ PARTS = {
     "fin": ("fins, flippers or a sail on its back", "big", 0), "coat": ("fur, feathers or skin all over, or the creature as a whole", "long", 0),
 }
 MOST = 255                                                                   # Jev takes no question with more options than this
-RARE = {"wyvern", "sea_serpent", "hippogriff", "chimera", "jackalope", "owlbear"}          # not in the one long list of an edit, which would be too long for Jev: the closest one is taken, a dragon for a wyvern
+RARE = {"wyvern", "sea_serpent", "hippogriff", "chimera", "jackalope", "owlbear", "kraken"}          # not in the one long list of an edit, which would be too long for Jev: the closest one is taken, a dragon for a wyvern, an octopus for a kraken
 ALWAYS = {"neck", "body", "belly", "muzzle", "coat"}                          # nobody is without these, so nobody is asked whether it should have one
 NUMBERS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
 NOT, KEEP = "not_mentioned", "Leave it as it is"

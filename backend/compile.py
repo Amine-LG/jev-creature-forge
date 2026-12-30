@@ -25,7 +25,7 @@ from .crosses import HUMAN
 from .errors import InvalidOperation
 from .revise import COUNTS, PARTS, SCALES, paddles, SCULPTED, WHOSE, a as an, called, donor, facts, hard, person, really, revise, takes_off, there, valid
 from .tales import beast, made_of, part_of, signs, stand_in
-from .questions import ANIMALS, BY_NAME, LEGEND, LIVING, REAL, ROLE, THING, UNKNOWN, SHAPES, chosen, clash, design_of, drawn, has, kind_of, near, the, thing_of, weighed, whole
+from .questions import ANIMALS, BY_NAME, LEGEND, LIVING, REAL, ROLE, THING, UNKNOWN, SHAPES, chosen, clash, design_of, drawn, has, kind_of, near, solved, the, thing_of, weighed, whole
 from .rules import HALF, LEAD, RULES, acts, policy
 from .species import library as animals
 
@@ -47,6 +47,7 @@ DISTINCT = .38                                              # two colours closer
 DID = {"purpose": "Every later question was asked with this in mind.", "job": "Then Jev was asked which shape does this best.", "stands": "Only bodies that stand like this were offered.", "moves": "The body was chosen with this in mind.", "senses": "The body was chosen with this in mind.",
        "temper": "It moves and looks at you like this.", "voice": "This is how it sounds.", "movement": "This is how it walks.", "dance": "This is how it dances.", "habitat": "This is where it stands.", "age": "Its skin and its shape show this.", "size": "It stands this tall.", "weight": "Its body is this heavy.",
        "skin": "This covers its body.", "colour": "This is its main colour.", "second_colour": "This is the colour below.", "pattern": "This runs over its body.", "growth": "This grows on it."}
+DID |= {"riddle": "So Jev was asked who is meant before anything was drawn.", "who": "When several could be meant, Jev chose among them once more, knowing what each is known for."}
 DID |= dict.fromkeys(("feeling", "feature", "believable"), DID["purpose"])
 
 
@@ -548,6 +549,7 @@ def words(j: Judged, site: Site) -> None:
                 if j.pick("body") or "colour" in j.all or own_colour(j): j.did[id] = ["So it keeps the colour this animal has."]; continue
                 shade = j.pick("named_colour"); site.do("named_colour", lib["colours"][shade]["build"], "words"); j.rule[id] = ("other_animal", key, shade); j.did[id] = []; continue
             if not key or not build: continue
+            if id == "colour_coat" and not site.edited and not said("coat") and solved(j.judged) and j.all[id].get(key, 0) < ALIKE and not j.policy(id).get("tapped"): j.did[id] = ["Not surely another colour than its kind has."]; continue          # a famous one may be white; else it looks like the others of its kind
             if id == "colour_coat" and SCULPTED.get() and not site.edited and both_worn(j, site.ph, id, key): j.did[id] = ["It has both of these colours already."]; continue          # "black and white, eats bamboo all day" was a panda, painted black
             if id == "colour_body" and SCULPTED.get() and not site.edited and key == j.pick("colour_coat") and other_colour(j, "colour_coat", key): j.did[id] = ["The whole coat has this colour."]; continue
             made = f"made_{x}"
@@ -610,6 +612,8 @@ def locks(j: Judged, site: Site) -> None:
         style = pick(which)
         if not human_head(site.ph): j.did[which] = ["Only a human head grows it, and this head is another kind."]; continue
         if not style or style == "none": j.did[which] = ["None."]; continue
+        tale = in_its_own(j) and next((o for o in beast(j.pick("animal_1"))["build"] if o["do"] == which), None)          # a gorgon keeps her snakes, unless the words clearly speak of other hair
+        if tale and (style == tale["value"] or j.all[which].get(style, 0) < .9) or style == "snakes": style, colour = (tale or {}).get("value") or style, j.pick("colour_mane")          # and a likely colour of hair is none for snakes
         site.do(which, [{"do": which, "value": style, **({"color": colour} if colour else {})}], did=f"So it has {hair_styles(which)[style][0].lower()}{hair_styles(which)[style][1:]}.")
     if "hair_colour" in j.all: j.did["hair_colour"] = ["The colour of its hair." if site.ph.get("hair") or site.ph.get("beard") else "No hair to colour."]
 
@@ -691,7 +695,7 @@ def rows(judged: dict, level: int | None = None, lib: dict | None = None, j: Jud
     if "meant" in j.all and "kind" not in j.instead and (kind := kind_of(judged)) != (was := j.policy("kind")["winner"]) and (kind != REAL or was == ROLE): j.rule["kind"] = ("meant" if kind != REAL else "still_animal", j.policy("kind")["winner"], kind); j.did["kind"] = []
     if drawn(judged) in {THING, UNKNOWN} and kind_of(judged) == REAL: j.rule["kind"] = ("made_of", drawn(judged), "animal"); j.did["kind"] = []
     for id, q in j.asked.items():
-        if id not in j.all or level is not None and q.get("level") != level: continue
+        if id not in j.all or level is not None and q.get("level") != level or id in {"riddle", "who"} and not solved(judged): continue
         p = j.policy(id); stem, _, x = id.partition("_"); written = q["words"] if "words" in q else stem in {"kind", "group", "animal", "speaks", "number"} or stem in DETAIL and x and not (stem == "whose" and q.get("level") == 3 and "joined" in j.all)               # whose part a mixture has is judged, not written
         if p["winner"] in QUIET and written and id not in {"kind", "group_1", "animal_1"}: continue                  # what the words do not mention is no decision
         texts = q.get("options") or {}; top = sorted(j.all[id].items(), key=lambda kv: (-kv[1], kv[0])); shown = [kv for kv in top[:6] if kv[1] >= .01 or kv[0] == p["winner"]]
