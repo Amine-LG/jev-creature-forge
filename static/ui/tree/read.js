@@ -15,21 +15,22 @@ export const unquoted = t => t.replace(/`(?:description|edit_request|request)` d
 export const short = (t, most = 34) => { t = clean(t).replace(/^something halfway between them$/i, 'Halfway between them'); if (t.length <= most) return upper(t); const first = t.split(/[:;(]|,\s|\.\s/)[0].trim(); return cut(upper(first.length > 1 ? first : t), most); };
 const ITS = /\bthe ([\w ]+?) of (?:this creature|`creature`)/gi;
 export function plainly(ask) {
-  let t = String(ask || '').replace(ITS, (m, part) => /\bits\b/.test(part) ? `the ${part}` : `its ${part}`).replace(/\bthis creature(?!'s)\b/gi, 'it').replace(/`creature`'s/g, 'its').replace(/`creature`/g, 'it')
+  let t = String(ask || '').replace(/\bthe machine in `description`/gi, 'this machine').replace(/`description` itself\b/g, '`description`').replace(ITS, (m, part) => /\bits\b/.test(part) ? `the ${part}` : `its ${part}`).replace(/\bthis creature(?!'s)\b/gi, 'it').replace(/`creature`'s/g, 'its').replace(/`creature`/g, 'it')
     .replace(/\bthe creature(?:'s| in `?\w+`? has)?/gi, m => /'s/.test(m) ? 'its' : 'it').replace(/\bit in `?\w+`?/gi, 'it').replace(/`(?:description|edit_request|request)`/g, 'your words').replace(/\bdoes your words\b/gi, m => m[0] === 'D' ? 'Do your words' : 'do your words').replace(/`/g, '').replace(/\s+/g, ' ').trim();
   if (t.length > 130) { const main = t.split(/[:;]|,\s(?!and\b)/)[0]; if (main.length > 24 && /^(wh|how|is|do|if)/i.test(main)) t = main.replace(/[?.]*$/, '?'); } return upper(t);      // a question that goes on to list or explain its options: they are shown anyway
 }
 
 // A long question is told by the sentence that asks, and by its main part: "Whose chest does it have, directly below the neck?"
 // The tree has room for two short lines. "The head of `creature` should above all watch in darkness. Which of these does that best and suits it?" is one question here.
-const SAID = { meant: 'Do your words name a creature that exists?', tells: 'Is there more to it than one can see?', thing: 'Which thing could it be?', design: 'Which of the whole designs fits best?', surprise: 'Which of them would surprise you most?', against_one: 'Does a part of the first design not fit?', against_two: 'Does a part of the second design not fit?', against_three: 'Does a part of the third design not fit?' };
+const SAID = { meant: 'Do your words name a creature that exists?', tells: 'Is there more to it than one can see?', thing: 'Which thing could it be?', design: 'Which of the whole designs fits best?', surprise: 'Which of them would surprise you most?', against_one: 'Does a part of the first design not fit?', against_two: 'Does a part of the second design not fit?', against_three: 'Does a part of the third design not fit?', beyond: 'Do your words ask for something that cannot be made?', closest: 'Which thing comes closest to that?', on_it: 'Do your words put an object on it?', made_coat: 'What do your words say it is made of?', group_1: 'Which kind of animal or person comes first?', group_2: 'And which kind comes second?', group_3: 'And which kind comes third?' };
+const LOOSE = /(?:\s+(?:in|on|at|its|the|an?|of|your|or|and|that|to|from|with))+$/i, whole = t => t.length <= 60 ? t : cut(t, 60).replace(/…$/, '').replace(LOOSE, '');          // cut short, a question does not end in "on its?"
 const WHOLE = { one: 'The first design', two: 'The second design', three: 'The third design' };
 function asking(t, id = '') {
   if (/^animal_\d$/.test(id)) return id === 'animal_1' ? 'Which animal or person is it?' : 'And which is the other one?'; t = String(t || '');
-  if (SAID[id]) return SAID[id];
+  if (SAID[id]) return SAID[id]; if (id === 'second_colour' && /^The machine in/.test(t)) return 'Which second colour stands out on it?';
   const worn = t.match(/\bwhat would (?:it|`creature`) ((?:wear|carry) (?:on|at|in|over|round|around) (?:its|the) [\w ]+)/i), again = t.match(/\bdid not go with the rest: (its [\w ]+?)\./i); if (worn) return `What would it ${worn[1]}?`; if (again) return `What goes better with the rest, for ${again[1]}?`; const job = t.match(/^(?:This creature's|The) ([\w ]+?)(?: of `?creature`?)? (?:is there to|are there to|should above all) (.+?)\. Which of these/i), change = t.match(/^If (?:its|the) ([\w ]+?)(?: of `?creature`?)? had to change/i);
   if (job) return cut(`Which ${job[1]} ${/s$/.test(job[1]) ? 'are' : 'is'} best to ${job[2]}`, 60).replace(/…?$/, m => m + '?'); if (change) return `Which other ${change[1]} would suit it better?`;
-  t = plainly((t.split(/(?<=[.?!])\s+/).find(x => x.includes('?')) || t).replace(/\ba creature that is there to .+? (?=(?:hold|move|get|notice|sense|stand|walk)\b)/i, 'it ').replace(/, above all\?/, '?')); if (t.length <= 60) return t; const main = t.split(/[,:;]/)[0]; return main.length > 13 && /^(wh|how|is|does|do|in wh|on wh)/i.test(main) ? cut(main, 60).replace(/[?…]*$/, '?') : cut(t, 60);
+  t = plainly((t.split(/(?<=[.?!])\s+/).find(x => x.includes('?')) || t).replace(/\ba creature that is there to .+? (?=(?:hold|move|get|notice|sense|stand|walk)\b)/i, 'it ').replace(/, above all\?/, '?')); if (t.length <= 60) return t; const main = t.split(/[,:;]/)[0]; return main.length > 13 && /^(wh|how|is|does|do|in wh|on wh)/i.test(main) ? whole(main).replace(/[?…]*$/, '?') : cut(t, 60);
 }
 const bare = t => upper(t.replace(/^(?:an?|the)\s+(?=\S)/i, ''));
 

@@ -295,7 +295,7 @@ $('card').addEventListener('click', () => keepFile($('card'), async () => {
   made = new File([blob], fileName(title()) + '-card.png', { type: 'image/png' }); $('card-share').hidden = !navigator.canShare?.({ files: [made] }); $('card-dialog').showModal(); $('card-save').focus();
 }));
 $('card-save').addEventListener('click', () => save(made.name, made)); $('card-share').addEventListener('click', () => navigator.share({ files: [made], title: title() }).catch(e => { if (e.name !== 'AbortError') save(made.name, made); }));
-$('catalogue-save').addEventListener('click', () => keepFile($('catalogue-save'), () => library.forCatalogue({ prompt: state.prompt, name: title(), genome: state.genome, decisions: state.decisions, landed: state.landed, picture: small })));
+$('catalogue-save').addEventListener('click', () => keepFile($('catalogue-save'), () => library.forCatalogue({ prompt: state.prompt, name: title(), genome: state.genome, decisions: state.decisions, landed: state.landed, tree: state.tree, change: state.change, facts: state.facts, picture: small })));
 
 // Developer only (?dev=1): real timings, and the creature drawn with a neutral default in place of each of Jev's answers.
 function report() {

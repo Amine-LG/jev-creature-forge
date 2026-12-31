@@ -1,5 +1,29 @@
 # Changes
 
+## 2.3.0 (31 December 2026)
+
+**New**
+
+- Robots. A description that asks for a machine that thinks, walks or works by itself gets a body of hard parts: a dark window with two lights for a face, ball joints, hands with fingers. Jev chooses its build, head, lights, aerial, hands, finish and a coat of paint that suits its story.
+- Every piece of a robot can be changed by hand or in words afterwards, and it can wear hats, scarves and bags. It walks, runs, dances and downloads like the others.
+- A word in quotation marks is a robot's name: "a small robot called "BOLT"" has BOLT on its chest and its back. Letters A to Z, digits, a dash and a dot, ten at most. No question to Jev.
+- Robots can be told apart from far away: a sign on the forehead, a sunburst, a star, tall ears, a chimney or a jet of water on the head, horns or fins at the sides, a rocket, a cape or a woolly collar on the back, a tail, a long neck, and a body from tiny to very tall.
+- A robot can roll on one big wheel or float above a glowing ring instead of walking.
+- Seven ready-made robots on a shelf of their own, *Definitely Not Robots*.
+- What a robot is called says nothing about its looks, an animal that only describes a part of it does not take over its body, and a piece of its own is not put on a second time as a hat or a bag.
+
+**Fixed**
+
+- No more white sparks on hair and fur in *High*: a single point may no longer be far brighter than what surrounds it.
+- A colour named for one part, as in "orange boots", stays on that part.
+- *Save for the catalogue* keeps Jev's answers and the price with the creature.
+- *How Jev made it*: long questions are no longer cut off in the middle ("something to wear on its?").
+- A steam engine no longer says that it cannot have its own chimney.
+
+**Good to know**
+
+- A robot has two arms, one head, and two legs, a wheel or a ring to float on. If you ask for more, the page says so. A robot dog or cat is still an animal, made of metal.
+
 ## 2.2.0 (30 December 2026)
 
 **Better**

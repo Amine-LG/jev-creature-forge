@@ -22,7 +22,7 @@ export function measure(body, others = []) {
   const eyes = (body.eyes || []).filter(e => e.bone === head), seeing = eyes.length ? eyes : body.eyes || [];
   let c = [0, 0, 0]; for (const i of skull) c = add(c, at(i)); c = mul(c, 1 / skull.length);
   let F = [0, 0, 1]; if (seeing.length) { const m = mul(seeing.reduce((s, e) => add(s, e.at), [0, 0, 0]), 1 / seeing.length), d = sub(m, body.bones[head].head); d[1] = 0; if (len(d) > .02 * body.height) F = unit([d[0] * .5, 0, d[2] * .5 + Math.abs(d[2])]); }
-  const X = unit(cross(UP, F)), ys = skull.map(i => P[i * 3 + 1]), top = pct(ys, .997), W = Math.max(.02 * body.height, pct(skull.map(i => Math.abs(dot(sub(at(i), c), X))), body.lentEars ? .75 : .93));          // where a person's own ears were taken off the side of the skull has many corners
+  const X = unit(cross(UP, F)), ys = skull.map(i => P[i * 3 + 1]), top = pct(ys, .997), W = body.wide || Math.max(.02 * body.height, pct(skull.map(i => Math.abs(dot(sub(at(i), c), X))), body.lentEars ? .75 : .93));          // where a person's own ears were taken off the side of the skull has many corners
   const eyeY = seeing.length ? seeing.reduce((s, e) => s + e.at[1], 0) / seeing.length : top - W, eyeR = seeing.length ? Math.max(...seeing.map(e => e.r)) : .1 * W;
   // Everything a thing must stay outside of: the skin, the other parts that have grown on it, and the eyes.
   const sets = [{ pos: P, normal: Nn, count: n }, ...others.filter(e => e.pos?.length).map(e => ({ pos: e.pos, normal: e.normal, joints: e.joints, weights: e.weights, count: e.pos.length / 3, cloth: /^clothes_/.test(e.name || '') }))];
@@ -75,7 +75,7 @@ const curve = (pts, n = 24) => each(n + 1, i => { const f = i / n * (pts.length 
 // it is as wide on a long eared head as on a round one. Horns narrow it a little; eyes on top of the head make it smaller and push it back.
 function seat(M, k, { sink = .4, min = .84 } = {}) {
   // A box or a pot is all head: a hat as wide as that would be larger than its body. It wears one of an ordinary size, on top.
-  const { W, F, X, at, skull, top } = M, perch = M.body.thing === 2 ? .155 * M.body.height : 1e9; let mid = [0, 0, 0], n = 0; for (const i of skull) { const p = at(i); if (p[1] > top - .45 * W) { mid = add(mid, p); n++; } } mid = n ? mul(mid, 1 / n) : [M.c[0], top, M.c[2]];
+  const { W, F, X, at, skull, top } = M, perch = M.body.perch || (M.body.thing === 2 ? .155 * M.body.height : 1e9); let mid = [0, 0, 0], n = 0; for (const i of skull) { const p = at(i); if (p[1] > top - .45 * W) { mid = add(mid, p); n++; } } mid = n ? mul(mid, 1 / n) : [M.c[0], top, M.c[2]];
   // Eyes on top of the head (a frog's): the hat goes behind them.
   const high = M.eyes.filter(e => e.at[1] + e.r > top - .35 * W); if (high.length) mid = add(mid, F, Math.min(0, Math.min(...high.map(e => dot(sub(e.at, mid), F) - e.r)) - .72 * Math.min(k, 1) * W));
   // The middle and the two half widths of the head at the height the hat is pulled down to.

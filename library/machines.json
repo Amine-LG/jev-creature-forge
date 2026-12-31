@@ -1,0 +1,98 @@
+[
+ {"id": "stature", "part": "body", "title": "Build", "looks": "How it is built", "ask": "How is the machine in `description` built?", "did": "So it has these proportions.", "options": {
+  "toy": {"looks": "Small and stocky like a toy, with a big head and short legs", "set": {"head": 1.06, "body": 1.0, "girth": 1.0, "arms": 1.0, "legs": 1.0, "limb": 1.0, "hands": 1.0, "feet": 1.12}},
+  "slender": {"looks": "Tall and thin, with long arms and legs and a small head", "set": {"head": 0.74, "body": 1.14, "girth": 0.9, "arms": 1.42, "legs": 1.66, "limb": 0.8, "hands": 0.95, "feet": 0.96}},
+  "heavy": {"looks": "Broad and heavy like a digger, with thick arms and legs and a small head", "set": {"head": 0.72, "body": 1.12, "girth": 1.34, "arms": 1.05, "legs": 1.06, "limb": 1.5, "hands": 1.36, "feet": 1.36}},
+  "grown": {"looks": "Built like a grown-up person", "set": {"head": 0.8, "body": 1.2, "girth": 1.02, "arms": 1.22, "legs": 1.42, "limb": 1.05, "hands": 1.02, "feet": 1.02}},
+  "tiny": {"looks": "Very small and square, a short box on short legs", "set": {"head": 1.12, "body": 0.84, "girth": 1.12, "arms": 0.84, "legs": 0.62, "limb": 1.08, "hands": 1.0, "feet": 1.12}},
+  "lanky": {"looks": "Very tall and very thin, like a lamp post, with endless arms and legs", "set": {"head": 0.68, "body": 1.22, "girth": 0.84, "arms": 1.62, "legs": 2.1, "limb": 0.72, "hands": 0.92, "feet": 0.94}}}},
+ {"id": "skull", "part": "head", "title": "Shape", "looks": "The shape of its head", "ask": "Which head suits the machine in `description` best?", "did": "So this is the shape of its head.", "options": {
+  "rounded_box": {"looks": "A wide box with round corners, like an old television set", "set": {"skull": {"wide": 0.17, "top": 0.152, "low": 0.124, "n": 2.35, "m": 3.9}}},
+  "ball": {"looks": "Round as a ball, like the helmet of a diver", "set": {"skull": {"wide": 0.15, "top": 0.15, "low": 0.138, "n": 2.0, "m": 2.15}}},
+  "block": {"looks": "A square block with hard corners, like a crate or a tin can", "set": {"skull": {"wide": 0.148, "top": 0.138, "low": 0.126, "n": 6.5, "m": 6.5}}},
+  "dome": {"looks": "Tall with a round top, like a bell jar or a bullet", "set": {"skull": {"wide": 0.132, "top": 0.182, "low": 0.122, "n": 2.1, "m": 4.2}}},
+  "scanner": {"looks": "Low and very wide, like the front of a car", "set": {"skull": {"wide": 0.192, "top": 0.108, "low": 0.1, "n": 3.0, "m": 3.4}}}}},
+ {"id": "neck", "part": "neck", "title": "Length", "looks": "How long its neck is", "ask": "How long is the neck of the machine in `description`?", "did": "So this is its neck.", "options": {
+  "usual": {"looks": "A short neck: its head sits right on its shoulders", "set": {"neck": 1.0}},
+  "long": {"looks": "A long neck, like a goose", "set": {"neck": 3.2}},
+  "very_long": {"looks": "A very long neck, like a llama or a giraffe", "set": {"neck": 5.4}}}},
+ {"id": "lights", "part": "eyes", "title": "Shape", "looks": "The lights that are its eyes", "ask": "The face of the machine in `description` is a dark window with lights in it that show what it feels. Which lights suit it best?", "did": "So these are its eyes.", "options": {
+  "two_round": {"looks": "Two large round eyes, open and friendly", "set": {"eyes": {"n": 2, "wide": 1.0, "high": 1.0, "round": 1.0}}},
+  "two_square": {"looks": "Two square eyes, like those of an old computer game", "set": {"eyes": {"n": 2, "wide": 1.12, "high": 0.72, "round": 0.0}}},
+  "one_big": {"looks": "One single big round eye in the middle, like a camera", "set": {"eyes": {"n": 1, "wide": 1.62, "high": 1.0, "round": 1.0}}},
+  "visor": {"looks": "One long bar of light from side to side, like the visor of a knight", "set": {"eyes": {"n": 1, "wide": 2.7, "high": 0.4, "round": 1.0}}},
+  "two_small": {"looks": "Two very small round eyes, like dots", "set": {"eyes": {"n": 2, "wide": 0.62, "high": 0.4, "round": 1.0}}}}},
+ {"id": "glow", "part": "eyes", "title": "Light", "looks": "The colour of its light", "ask": "Which colour has the light in the eyes of the machine in `description`?", "did": "So its lights have this colour.", "options": {
+  "amber": {"looks": "Warm amber, like an old lamp", "paint": {"glow": [1.0, 0.56, 0.16]}},
+  "ice": {"looks": "Cool pale blue", "paint": {"glow": [0.3, 0.78, 1.0]}},
+  "green": {"looks": "Green, like the letters of an old computer", "paint": {"glow": [0.26, 1.0, 0.3]}},
+  "red": {"looks": "Red, like a warning", "paint": {"glow": [1.0, 0.09, 0.05]}},
+  "white": {"looks": "Clear white", "paint": {"glow": [1.0, 0.94, 0.84]}},
+  "pink": {"looks": "Pink", "paint": {"glow": [1.0, 0.24, 0.52]}}}},
+ {"id": "crown", "part": "horns", "title": "On its head", "looks": "What stands on its head", "ask": "What stands on top of the head of the machine in `description`?", "did": "So this stands on its head.", "options": {
+  "wire": {"looks": "One springy wire with a small lamp at its tip", "set": {"antenna": 1.0, "wires": 1, "beacon": 0, "dish": 0, "nose": 0, "burst": 0, "star": 0, "tall_ears": 0, "spout": 0, "chimney": 0}},
+  "two_wires": {"looks": "Two springy wires with small lamps, like the feelers of an insect", "set": {"antenna": 1.0, "wires": 2, "beacon": 0, "dish": 0, "nose": 0, "burst": 0, "star": 0, "tall_ears": 0, "spout": 0, "chimney": 0}},
+  "beacon": {"looks": "A warning light in a cage, as on an ambulance or a crane", "set": {"antenna": 0, "wires": 1, "beacon": 1.0, "dish": 0, "nose": 0, "burst": 0, "star": 0, "tall_ears": 0, "spout": 0, "chimney": 0}},
+  "dish": {"looks": "A small dish that listens to the sky", "set": {"antenna": 0, "wires": 1, "beacon": 0, "dish": 1.0, "nose": 0, "burst": 0, "star": 0, "tall_ears": 0, "spout": 0, "chimney": 0}},
+  "rocket_nose": {"looks": "The tall pointed tip of a rocket", "set": {"antenna": 0, "wires": 1, "beacon": 0, "dish": 0, "nose": 1.0, "burst": 0, "star": 0, "tall_ears": 0, "spout": 0, "chimney": 0}},
+  "sunburst": {"looks": "A big sun with many rays of different length, standing up like a crown", "set": {"antenna": 0, "wires": 1, "beacon": 0, "dish": 0, "nose": 0, "burst": 1.0, "star": 0, "tall_ears": 0, "spout": 0, "chimney": 0}},
+  "star_on_stalk": {"looks": "One shining star with four points that floats on a thin stalk", "set": {"antenna": 0, "wires": 1, "beacon": 0, "dish": 0, "nose": 0, "burst": 0, "star": 1.0, "tall_ears": 0, "spout": 0, "chimney": 0}},
+  "animal_ears": {"looks": "Two tall upright ears, like those of a llama, a donkey or a rabbit", "set": {"antenna": 0, "wires": 1, "beacon": 0, "dish": 0, "nose": 0, "burst": 0, "star": 0, "tall_ears": 1.0, "spout": 0, "chimney": 0}},
+  "water_spout": {"looks": "A jet of water that shoots up and falls back on all sides, like the breath of a whale", "set": {"antenna": 0, "wires": 1, "beacon": 0, "dish": 0, "nose": 0, "burst": 0, "star": 0, "tall_ears": 0, "spout": 1.0, "chimney": 0}},
+  "chimney": {"looks": "A tall round chimney, like a top hat", "set": {"antenna": 0, "wires": 1, "beacon": 0, "dish": 0, "nose": 0, "burst": 0, "star": 0, "tall_ears": 0, "spout": 0, "chimney": 1.0}},
+  "bald": {"looks": "Nothing: a bare smooth head", "bare": true, "set": {"antenna": 0, "wires": 1, "beacon": 0, "dish": 0, "nose": 0, "burst": 0, "star": 0, "tall_ears": 0, "spout": 0, "chimney": 0}}}},
+ {"id": "sides", "part": "ears", "title": "At the sides of its head", "looks": "What sits where ears would be", "ask": "What sits at the sides of the head of the machine in `description`, where others have ears?", "did": "So this sits at the sides of its head.", "options": {
+  "hubs": {"looks": "Round steel hubs with bolts", "set": {"hubs": 1, "phones": 0, "flag": 0, "slot": 0, "horned": 0, "fins": 0}},
+  "phones": {"looks": "Big soft round ears, like headphones", "set": {"hubs": 0, "phones": 1.0, "flag": 0, "slot": 0, "horned": 0, "fins": 0}},
+  "flag": {"looks": "The little flag of a letter box, and a slot for letters at the back", "set": {"hubs": 1, "phones": 0, "flag": 1, "slot": 1, "horned": 0, "fins": 0}},
+  "small_horns": {"looks": "Two small bent horns, like those of a little devil or a young bull", "set": {"hubs": 0, "phones": 0, "flag": 0, "slot": 0, "horned": 1.0, "fins": 0}},
+  "fins": {"looks": "Two fins that point outwards and back, like those of a fish or an old car", "set": {"hubs": 0, "phones": 0, "flag": 0, "slot": 0, "horned": 0, "fins": 1.0}},
+  "smooth": {"looks": "Nothing: smooth sides", "bare": true, "set": {"hubs": 0, "phones": 0, "flag": 0, "slot": 0, "horned": 0, "fins": 0}}}},
+ {"id": "sign", "part": "head", "title": "Sign", "looks": "The sign on its forehead", "ask": "Which raised sign does the machine in `description` wear on its forehead, if its words speak of one or clearly mean one?", "did": "So this is the sign on its forehead.", "options": {
+  "no_sign": {"looks": "No sign: a plain forehead", "set": {"sign": null}},
+  "sunburst": {"looks": "A sun of many rays, some longer and some shorter", "set": {"sign": {"lines": [[0, 0.1, 0, 1]], "turn": 12, "uneven": 0.24, "wide": 0.17}}},
+  "four_point_star": {"looks": "A shining star with four points and hollow sides", "set": {"sign": {"star": {"points": 4, "waist": 0.28, "hollow": 1.8}}}},
+  "rosette": {"looks": "A rosette of loops that are woven into one another, like a knot or a flower", "set": {"sign": {"lines": [[0.0, 0.94, 0.25, 0.81, 0.36, 0.5, 0.25, 0.19, 0.0, 0.06, -0.25, 0.19, -0.36, 0.5, -0.25, 0.81, 0.0, 0.94]], "turn": 6, "wide": 0.12, "smooth": true}}},
+  "whale": {"looks": "A whale with its tail in the air", "set": {"sign": {"fills": [[-0.98, -0.02, -0.9, 0.34, -0.52, 0.52, -0.05, 0.46, 0.34, 0.2, 0.6, 0.12, 0.72, 0.36, 0.6, 0.7, 0.8, 0.6, 0.98, 0.78, 1.0, 0.46, 0.9, 0.18, 0.8, -0.12, 0.52, -0.42, 0.1, -0.58, -0.4, -0.58, -0.8, -0.42, -0.98, -0.02]], "smooth": true}}},
+  "slashed_ring": {"looks": "A ring with a slanted line through it", "set": {"sign": {"lines": [[0.0, 0.7, 0.35, 0.61, 0.61, 0.35, 0.7, 0.0, 0.61, -0.35, 0.35, -0.61, 0.0, -0.7, -0.35, -0.61, -0.61, -0.35, -0.7, 0.0, -0.61, 0.35, -0.35, 0.61, 0.0, 0.7], [-0.72, -0.86, 0.72, 0.86]], "wide": 0.21, "smooth": true}}},
+  "endless_loop": {"looks": "An eight lying on its side: a loop without an end", "set": {"sign": {"lines": [[0, 0, 0.3, 0.34, 0.68, 0.42, 0.9, 0, 0.68, -0.42, 0.3, -0.34, 0, 0, -0.3, 0.34, -0.68, 0.42, -0.9, 0, -0.68, -0.42, -0.3, -0.34, 0, 0]], "wide": 0.22, "smooth": true}}},
+  "stairs": {"looks": "Square blocks piled up like stairs", "set": {"sign": {"fills": [[-0.84, -0.8, -0.34, -0.8, -0.34, -0.3, -0.84, -0.3, -0.84, -0.8], [-0.27, -0.8, 0.23, -0.8, 0.23, -0.3, -0.27, -0.3, -0.27, -0.8], [0.3, -0.8, 0.8, -0.8, 0.8, -0.3, 0.3, -0.3, 0.3, -0.8], [-0.27, -0.23, 0.23, -0.23, 0.23, 0.27, -0.27, 0.27, -0.27, -0.23], [0.3, -0.23, 0.8, -0.23, 0.8, 0.27, 0.3, 0.27, 0.3, -0.23], [0.3, 0.34, 0.8, 0.34, 0.8, 0.84, 0.3, 0.84, 0.3, 0.34]]}}},
+  "lightning": {"looks": "A flash of lightning", "set": {"sign": {"fills": [[0.22, 1, -0.56, -0.12, -0.06, -0.12, -0.26, -1, 0.56, 0.22, 0.06, 0.22, 0.22, 1]]}}}}},
+ {"id": "chest", "part": "body", "title": "Chest", "looks": "The shape of its body", "ask": "Which body suits the machine in `description` best?", "did": "So this is the shape of its body.", "options": {
+  "soft_box": {"looks": "A box with round corners", "set": {"chest": {"wide": 0.098, "top": 0.08, "low": 0.083, "n": 2.35}}},
+  "barrel": {"looks": "A round barrel or a boiler", "set": {"chest": {"wide": 0.106, "top": 0.102, "low": 0.096, "n": 2.0}}},
+  "cabinet": {"looks": "A square cabinet with hard edges", "set": {"chest": {"wide": 0.102, "top": 0.078, "low": 0.08, "n": 6.0}}},
+  "slim": {"looks": "A slim smooth trunk", "set": {"chest": {"wide": 0.08, "top": 0.064, "low": 0.068, "n": 2.2}}}}},
+ {"id": "gauge", "part": "belly", "title": "On its chest", "looks": "What is on its chest", "ask": "What is on the chest of the machine in `description`?", "did": "So this is on its chest.", "options": {
+  "dial": {"looks": "A round dial with a needle that shows how fast it works", "set": {"dial": 1, "lamps": 0, "grille": 0}},
+  "lamps": {"looks": "Three signal lamps in a row", "set": {"dial": 0, "lamps": 1.0, "grille": 0}},
+  "speaker": {"looks": "A loudspeaker behind bars, as on an old radio", "set": {"dial": 0, "lamps": 0, "grille": 1.0}},
+  "plain": {"looks": "Nothing: a plain smooth front", "bare": true, "set": {"dial": 0, "lamps": 0, "grille": 0}}}},
+ {"id": "pack", "part": "back", "title": "On its back", "looks": "What is on its back", "ask": "What is on the back of the machine in `description`?", "did": "So this is on its back.", "options": {
+  "key": {"looks": "A big key to wind it up, like a clockwork toy", "set": {"key": 1.18, "jets": 0, "rocket": 0, "cape": 0, "wool": 0}},
+  "jets": {"looks": "Two rocket tubes", "set": {"key": 0, "jets": 1.0, "rocket": 0, "cape": 0, "wool": 0}},
+  "one_rocket": {"looks": "One huge rocket, as tall as the machine itself", "set": {"key": 0, "jets": 0, "rocket": 1.0, "cape": 0, "wool": 0}},
+  "cape": {"looks": "A cape of thin plates that lie over one another", "set": {"key": 0, "jets": 0, "rocket": 0, "cape": 1.0, "wool": 0}},
+  "woolly_collar": {"looks": "A thick woolly collar round its neck, made of foam balls", "set": {"key": 0, "jets": 0, "rocket": 0, "cape": 0, "wool": 1.0}},
+  "nothing_there": {"looks": "Nothing: a smooth back", "bare": true, "set": {"key": 0, "jets": 0, "rocket": 0, "cape": 0, "wool": 0}}}},
+ {"id": "tail", "part": "tail", "title": "Shape", "looks": "Its tail", "ask": "Which tail does the machine in `description` have?", "did": "So this is its tail.", "options": {
+  "no_tail": {"looks": "No tail", "bare": true, "set": {"fluke": 0, "plug": 0, "brush": 0}},
+  "whale_fluke": {"looks": "A thick tail of rings that ends in the two broad lobes of a whale", "set": {"fluke": 1.0, "plug": 0, "brush": 0}},
+  "plug_on_a_cable": {"looks": "A cable with a plug at its end", "set": {"fluke": 0, "plug": 1.0, "brush": 0}},
+  "brush": {"looks": "A brush with soft bristles", "set": {"fluke": 0, "plug": 0, "brush": 1.0}}}},
+ {"id": "ride", "part": "legs", "title": "What it moves on", "looks": "What it moves on", "ask": "What does the machine in `description` move on?", "did": "So this is what carries it.", "options": {
+  "legs": {"looks": "Two legs with feet: it walks and runs", "set": {"wheel": 0, "floats": 0}},
+  "one_wheel": {"looks": "One big wheel: it rolls and keeps its balance", "set": {"wheel": 1, "floats": 0}},
+  "floating": {"looks": "Nothing: it floats in the air above a glowing ring", "set": {"wheel": 0, "floats": 1}}}},
+ {"id": "fingers", "part": "arms", "title": "Hands", "looks": "Its hands", "ask": "Which hands does the machine in `description` need for what it does?", "did": "So these are its hands.", "options": {
+  "tongs": {"looks": "Two thick fingers and a thumb, like tongs, for holding and lifting", "set": {"fingers": 2}},
+  "mitten": {"looks": "Three round fingers and a thumb, like a cartoon hand", "set": {"fingers": 3}},
+  "nimble": {"looks": "Four thin fingers and a thumb, for fine work", "set": {"fingers": 4}}}},
+ {"id": "finish", "part": "coat", "title": "Finish", "looks": "Its surface", "ask": "What does the surface of the machine in `description` look like?", "did": "So this is its surface.", "options": {
+  "lacquer": {"looks": "Smooth shiny paint, only a little worn at the edges", "paint": {"finish": null, "wear": 0.5, "rust": 0}},
+  "matt": {"looks": "Soft matt plastic without a scratch, new and clean", "cover": ["skin"], "paint": {"finish": {"shell": [0.62, 0, 0.05, 0], "accent": [0.6, 0, 0.05, 0]}, "wear": 0, "rust": 0}},
+  "worn": {"looks": "Old paint with bare metal showing at every edge, after years of work", "paint": {"finish": {"shell": [0.5, 0, 0.3, 1], "accent": [0.48, 0, 0.3, 1]}, "wear": 1.0, "rust": 0.35}},
+  "rusty": {"looks": "Rust all over it, left out in the rain and forgotten", "paint": {"finish": {"shell": [0.66, 0, 0.12, 1], "accent": [0.62, 0, 0.12, 1]}, "wear": 1.0, "rust": 1.0}},
+  "steel": {"looks": "Bare brushed steel or another plain metal without paint", "cover": ["metal"], "colour": "silver", "paint": {"finish": {"shell": [0.34, 1, 0, 0]}, "wear": 0.4, "rust": 0}},
+  "brass": {"looks": "Polished brass, copper or gold, like an old clock", "cover": ["gold"], "colour": "gold", "paint": {"finish": {"shell": [0.24, 1, 0, 0], "joint": [0.4, 0.8, 0, 0]}, "wear": 0.4, "rust": 0}}}}
+]

@@ -22,7 +22,7 @@ FORMATS, KEYS = {"creature-forge-catalogue", "jev-creature-forge"}, re.compile(r
 KINDS = {b"\xff\xd8\xff": "jpg", b"\x89PNG": "png", b"RIFF": "webp"}
 
 
-SHELVES = ("Stars of the Film", "Terrible Employees", "Very Big Egos", "Assembly Errors", "Suspicious Characters", "Having a Rough Day", "Dressed for the Occasion", "Please Do Not Drop")
+SHELVES = ("Stars of the Film", "Terrible Employees", "Very Big Egos", "Assembly Errors", "Suspicious Characters", "Having a Rough Day", "Dressed for the Occasion", "Please Do Not Drop", "Definitely Not Robots")
 
 
 class Refused(Exception):

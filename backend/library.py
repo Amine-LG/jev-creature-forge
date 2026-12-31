@@ -32,6 +32,7 @@ def load(folder: Path = FOLDER) -> dict[str, dict[str, dict]]:
 
 def living(thing: dict, life: dict) -> dict:
     """The body of a thing that came to life: its own shape with a face, arms and legs (library/living.json). Offered whatever way of standing was chosen."""
+    if "machine" in thing: life = {**life, "looks": thing["life"], "has": ["window"], "own": {}}          # its parts are chosen from library/machines.json
     own = {**life["own"], **thing.get("own", {})}; return {**life, "own": own, "id": f"{life['id']}_{thing['id']}", "thing": thing["id"], "looks": f"{thing['looks']}, {life['looks']}", "build": [*life["build"], {"do": "thing", "value": thing["id"]}, *thing.get("given", [])]}
 
 

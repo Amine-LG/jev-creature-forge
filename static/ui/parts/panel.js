@@ -39,10 +39,10 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
 
   // ---- doing it ----
   async function apply(edits, text, { back = false, note = '' } = {}) {
-    if (busy) return; busy = true; box.setAttribute('aria-busy', 'true'); const was = creature.genome.edits || [];
+    if (busy) return; busy = true; box.setAttribute('aria-busy', 'true'); const was = creature.genome.edits || [], name = data?.name || part;          // another part can be opened before this is done
     try {
       const now = back && onUndo ? await onUndo() : await onApply?.({ part, edits, text }); if (!now?.genome) { said.textContent = 'That did not work. Nothing was changed.'; return; }
-      if (back) before.pop(); else before.push(was); creature = { genome: now.genome, decisions: now.decisions || creature.decisions }; last = text; said.textContent = back ? 'Taken back.' : note || `${text.length > 32 ? `New ${data.name}` : text}. You chose this.`; await load(true);
+      if (back) before.pop(); else before.push(was); creature = { genome: now.genome, decisions: now.decisions || creature.decisions }; last = text; said.textContent = back ? 'Taken back.' : note || `${text.length > 32 ? `New ${name}` : text}. You chose this.`; await load(true);
     } catch (e) { if (e.name !== 'AbortError') said.textContent = e.message || 'That did not work. Nothing was changed.'; } finally { busy = false; box.removeAttribute('aria-busy'); }
   }
   const edits = () => creature.genome.edits || [], choose = (order, text, note) => apply(withOrder(edits(), order), text, { note });
@@ -51,7 +51,7 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
 
   // ---- the pieces ----
   // A shape the library describes: its picture and what it looks like.
-  const line = row => { const b = el('button', { type: 'button' }, look(row), el('span', {}, row.looks, share(row) && el('small', { textContent: share(row) }))); b.dataset.id = row.id; b.setAttribute('aria-pressed', String(!!row.now)); b.addEventListener('click', () => { from = row.id; if (part !== 'back') apply(withShape(edits(), row.orders, data.shapes.find(r => r.now && r.orders)?.orders), row.looks); else apply(withBack(edits(), row.off || row.orders), row.off ? `Taken off: ${row.name}` : row.looks); }); return b; };
+  const line = row => { const b = el('button', { type: 'button' }, look(row), el('span', {}, row.looks, share(row) && el('small', { textContent: share(row) }))); b.dataset.id = row.id; b.setAttribute('aria-pressed', String(!!row.now)); b.addEventListener('click', () => { from = row.id; if (data.places && row.orders.length === 1) choose(row.orders[0], row.looks); else if (part !== 'back') apply(withShape(edits(), row.orders, data.shapes.find(r => r.now && r.orders)?.orders), row.looks); else apply(withBack(edits(), row.off || row.orders), row.off ? `Taken off: ${row.name}` : row.looks); }); return b; };
   const press = (row, text, order, ...kids) => { const b = el('button', { type: 'button' }, ...kids); b.dataset.id = row.id; b.setAttribute('aria-pressed', String(!!row.now)); b.addEventListener('click', () => { from = row.id; choose(order, text, row.note); }); return b; };
   const tile = row => press(row, nameOf(row), orderOf(row), look(row), el('span', { textContent: cap(row.name) }), (share(row) || nearest(row)) && el('small', { textContent: [share(row), nearest(row)].filter(Boolean).join(', ') }));
   const dot = row => { const s = el('span', { className: `pp-dot ${row.hex ? '' : row.id}` }); if (row.hex) s.style.setProperty('--dot', row.hex); return press(row, `${cap(data.name)}: ${row.name.toLowerCase()}`, row.order, s, el('span', { textContent: row.name }), row.sure ? el('small', { textContent: share(row) }) : null); };
@@ -71,7 +71,7 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
 
   const kinds = (title, list) => { const told = list.filter(r => r.looks), rest = list.filter(r => !r.looks); return [group(title, 'lines', told, line), group(told.length ? '' : title, 'tiles', rest, tile)]; };
   function shapes() {
-    if (part === 'back') return onBack();
+    if (part === 'back' || data.places) return onBack();
     const best = data.shapes.filter(r => 'sure' in r), told = data.shapes.filter(r => !('sure' in r) && r.looks), rest = data.shapes.filter(r => !('sure' in r) && !r.like && !r.looks && (!r.lent || r.now)), open = [...rest.filter(r => r.now), ...rest.filter(r => !r.now)], out = kinds(best.some(r => r.sure) ? "Jev's best matches" : 'From this creature', best);
     if (!data.shapes.length) out.push(nothing(data.there ? `There is no other shape for this ${data.name} yet. Size, colour and material can change.` : `This body cannot carry a ${data.name} yet.`));
     out.push(group(best.length ? 'Other shapes' : '', 'lines', told, line)); const title = told.length || best.length ? 'From an animal' : '';
@@ -79,9 +79,10 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
     else for (const g of new Set(open.map(r => r.group))) out.push(group(g, 'tiles', open.filter(r => r.group === g), tile));
     return out;
   }
-  // The back: everything that can stand on it at once, then the backs of animals. What is pressed is there; press it again to take it off.
+  // The back, and every place of a machine: everything that can stand on it at once, then the backs of animals. What is pressed is there; press it again to take it off.
   function onBack() {
     const told = data.shapes.filter(r => r.orders), out = [...new Set(told.map(r => r.kind))].map(k => group(k, 'lines', told.filter(r => r.kind === k), line));
+    if (!data.shapes.length) out.push(nothing(`There is no other shape for this ${data.name} yet. Its size and its colour can change.`));
     const animals = data.shapes.filter(r => !r.orders && !r.like), open = [...animals.filter(r => 'sure' in r || r.now), ...animals.filter(r => !('sure' in r || r.now))];
     if (all) for (const g of new Set(open.map(r => r.group))) out.push(group(g, 'tiles', open.filter(r => r.group === g), tile));
     else { out.push(group('From an animal', 'tiles', open.slice(0, FIRST), tile)); if (open.length > FIRST) out.push(more(open)); }
@@ -106,7 +107,7 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
     body.replaceChildren(...parts.filter(Boolean)); body.scrollTop = at; if (from) { const b = body.querySelector(`[data-id="${CSS.escape(from)}"]`); (b?.disabled ? b.parentElement.querySelector('button:not(:disabled)') : b)?.focus({ preventScroll: true }); b?.scrollIntoView({ block: 'nearest' }); from = null; }
     const act = (k, label, on, run) => { const b = el('button', { type: 'button', disabled: !on, title: label }, icon(k), el('span', { textContent: label })); b.addEventListener('click', run); return b; };
     const ask = el('button', { type: 'button', className: 'pp-ask' }, icon('words'), el('span', {}, el('b', { textContent: 'Or say it ' }), 'in your own words')); ask.addEventListener('click', () => { const p = part; shutIt(); onAsk?.(p); });
-    foot.replaceChildren(el('div', { className: 'pp-acts' }, act('undo', 'Undo', before.length > 0, () => apply(before.at(-1), last, { back: true })), act('reset', 'As it was born', data.reset.length > 0, () => apply(withoutPart(edits(), data.reset), `${cap(data.name)} as it was born`)), act('remove', 'Remove', !!data.remove, () => part === 'back' ? apply(withBack(edits(), data.remove), 'A bare back') : choose(data.remove[0], `No ${data.name}`))), ask);
+    foot.replaceChildren(el('div', { className: 'pp-acts' }, act('undo', 'Undo', before.length > 0, () => apply(before.at(-1), last, { back: true })), act('reset', 'As it was born', data.reset.length > 0, () => apply(withoutPart(edits(), data.reset), `${cap(data.name)} as it was born`)), act('remove', 'Remove', !!data.remove, () => part === 'back' && !data.places ? apply(withBack(edits(), data.remove), 'A bare back') : choose(data.remove[0], `No ${data.name}`))), ask);
   }
   async function load(quiet = false) {
     stop?.abort(); stop = new AbortController(); const { signal } = stop; if (!quiet) { data = null; body.replaceChildren(el('div', { className: 'pp-wait' }, ...Array.from({ length: 9 }, () => el('i')))); foot.replaceChildren(); tabs.replaceChildren(); }

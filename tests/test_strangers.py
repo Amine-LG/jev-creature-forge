@@ -36,7 +36,7 @@ def answered() -> dict:
     """A creature with all its answers, as the page keeps them and sends them back for "ask again from here"."""
     judged = Q.begin("a lonely lighthouse that sings")
     for level in Q.ROUNDS:
-        state, asked = Q.ask(level, judged); judged = Q.settle(level, judged); quiet = lambda q: next((k for k in QUIET if k in q["criteria"]), next(iter(q["criteria"])))
+        state, asked = Q.ask(level, judged); judged = Q.settle(level, judged); quiet = lambda q: next((k for k in QUIET if k in q["criteria"]), next(k for k in q["criteria"] if not k.endswith("robot")))          # a living one: a machine has no skin to ask about
         if asked: judged = Q.add(judged, asked, {k: {"noul": .1} if q["type"] == "noul" else {"choice": quiet(q), "probabilities": {quiet(q): 1.0}} for k, q in Q.wire(asked).items()})
     return judged
 

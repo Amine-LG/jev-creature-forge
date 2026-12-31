@@ -39,6 +39,9 @@ varying vec3 vBall, vToEye, vSunL; uniform vec3 sunDir;
 #ifndef EYE
 varying vec3 vRest, vFlow;
 #endif
+#ifdef HULL
+attribute vec4 hull; varying vec4 vHull;
+#endif
 attribute float piece; uniform float glowOf[24]; varying float vGlow;
 vec3 shut(vec3 p, vec2 l, vec4 at, vec4 ax, float k) { vec3 o = p - at.xyz, a = ax.xyz; float t = l.y * k * ax.w, c = cos(t), s = sin(t); vec3 q = o * c + cross(a, o) * s + a * dot(a, o) * (1. - c); return at.xyz + q * max(1., at.w / max(length(q), 1e-6)); }
 `;
@@ -51,6 +54,9 @@ vGlow = glowOf[int(piece + .5)];
 #endif
 #ifndef EYE
 vRest = position;
+#endif
+#ifdef HULL
+vHull = hull;
 #endif
 #ifdef EYE
 vBall = position; { mat4 back = inverse(modelMatrix); vToEye = (back * vec4(cameraPosition, 1.)).xyz - position; vSunL = normalize((back * vec4(sunDir, 0.)).xyz); }
@@ -79,6 +85,16 @@ varying vec4 vWear; varying float vShelter;
 #endif
 #ifdef SKIN
 varying float vFur; uniform float unit; uniform sampler2D tKind; int stuff = 0;
+#endif
+#ifdef HULL
+// Paint on a machine: worn off along the edges, a few scratches, dust that gathers low down. Everything fades out before it would flicker.
+varying vec4 vHull; uniform float unit; uniform vec3 lampColour; uniform float rust; vec4 rub = vec4(0.); float lampOn = 0., rusty = 0.;
+void rubbed() {
+  vec3 p = vRest / unit; float px = length(fwidth(p)), close = 1. - smoothstep(.0012, .0050, px); float big = vn(p * 46.) * .6 + vn(p * 118.) * .4, fine_ = vn(p * 420.);
+  lampOn = step(1.5, vHull.w); float edge = vHull.w * (1. - lampOn); rub.x = smoothstep(.40, .56, edge * (.35 + .9 * big) + .20 * (fine_ - .5) * close) * step(.04, edge);          // bare metal shows
+  vec3 q = p * vec3(150., 900., 150.); q.xz += p.y * 60.; float line = smoothstep(.90, .985, vn(q)) * smoothstep(.55, .75, vn(p * 30. + 4.)); rub.y = line * close * (1. - lampOn); rub.z = (vn(p * 22.) - .5) + .5 * (vn(p * 240.) - .5) * close; rub.w = smoothstep(.10, .0, p.y) * (.35 + .65 * vn(p * 60.));
+  if (rust > 0. && vHull.z + vHull.y > .02) rusty = rust * (1. - lampOn) * smoothstep(.62 - .22 * rust, .74 - .20 * rust, vn(p * 9.) * .55 + vn(p * 27.) * .28 + vn(p * 90.) * .17 + edge * .25);          // what was left out in the rain
+}
 #endif
 #ifdef HIDE
 // Small scales between the painted ones, drawn at whatever size the eye comes close to. They fade out before they would flicker.
@@ -139,6 +155,10 @@ vec3 deep = diffuseColor.rgb; diffuseColor.rgb = mix(vec3(1.), pow(max(deep, 1e-
 #ifdef EYE
 diffuseColor.rgb = eyeColour();
 #endif
+#ifdef HULL
+rubbed(); if (vHull.y < .5) { diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.30, .29, .28), rub.x * .85); diffuseColor.rgb *= 1. + .05 * rub.z; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * .55, rub.y * .5); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.20, .15, .10), rub.w * .22); }
+if (rusty > 0.) { vec3 p = vRest / unit; diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.13, .042, .016), vec3(.40, .15, .045), vn(p * 60.) * .6 + vn(p * 210.) * .4) / max(vColor.rgb, vec3(.004)), rusty); }          // the paint is multiplied in later, and rust has none
+#endif
 #ifdef FILM
 { float vein = 1. - smoothstep(.10, .42, dot(diffuseColor.rgb, vec3(.3333))); diffuseColor.a = mix(.26, .96, vein); }      // an insect's wing: clear film between dark veins
 #endif
@@ -169,6 +189,9 @@ if (stuff == 1) roughnessFactor = .46; if (stuff == 2) roughnessFactor = .19; if
 roughnessFactor = roughness;
 #endif
 #endif
+#ifdef HULL
+roughnessFactor = clamp(vHull.x + .10 * rub.z + .25 * rub.y + .22 * rub.w - (vHull.y < .5 ? .10 * rub.x : 0.), .08, 1.); roughnessFactor = mix(roughnessFactor, .92, rusty);
+#endif
 `;
 const METAL = /* glsl */`
 #include <metalnessmap_fragment>
@@ -176,6 +199,9 @@ const METAL = /* glsl */`
 if (stuff == 1 || stuff == 2) metalnessFactor = stuff == 2 ? 1. : .55;      // worn metal also scatters light: in a bare place a mirror would only be dark
 if (stuff == 7) { float hot = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)); float pale = 1. - smoothstep(.12, .45, (hot - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b))) / max(hot, 1e-3));          // a white ghost only shimmers: as bright as lava it would have no face
   totalEmissiveRadiance += diffuseColor.rgb * diffuseColor.rgb * mix(2.2 + 9. * hot * hot, .30, pale) * (.88 + .12 * sin(time * 1.9 + vRest.y * 9.)); diffuseColor.rgb *= mix(.05, .62, pale); }
+#endif
+#ifdef HULL
+metalnessFactor = (vHull.y < .5 ? mix(vHull.y, .85, rub.x) : 1.) * (1. - rusty); totalEmissiveRadiance += lampOn * lampColour * 1.1;
 #endif
 #ifdef FIRE
 totalEmissiveRadiance += diffuseColor.rgb * diffuseColor.rgb * 7.; diffuseColor.rgb *= .05;
@@ -186,6 +212,9 @@ totalEmissiveRadiance += diffuseColor.rgb * .38 + inner;
 `;
 const PHYSICAL = /* glsl */`
 #include <lights_physical_fragment>
+#if defined(HULL) && defined(USE_CLEARCOAT)
+material.clearcoat = vHull.z * (1. - rub.x) * (1. - .6 * rub.w) * (1. - rusty); material.clearcoatRoughness = .07 + .10 * (rub.z + .5) + .3 * rub.y;
+#endif
 #if defined(SKIN) && defined(USE_CLEARCOAT)
 #ifndef SEE
 material.clearcoat = stuff > 0 ? (stuff == 7 ? 0. : .5) : vWear.y; material.clearcoatRoughness = mix(.34, .12, vWear.y);
@@ -211,6 +240,13 @@ const FINISH = /* glsl */`
   vec3 L = directionalLights[0].direction, Vv = geometryViewDir; float nl = dot(geometryNormal, L), nv = clamp(dot(geometryNormal, Vv), 0., 1.); vec3 sunC = directionalLights[0].color;
 #if defined(SKIN) || defined(FURRY)
   float sh = mix(.42, 1., vShelter); reflectedLight.indirectDiffuse *= sh; reflectedLight.indirectSpecular *= sh * sh * (vShelter < .5 ? vShelter * 2. : 1.);
+#endif
+#if defined(HULL) || defined(WINDOW)
+  // Lacquer and polished steel glint without turning into lamps.
+  reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(.2));
+#ifdef USE_CLEARCOAT
+  clearcoatSpecularDirect = min(clearcoatSpecularDirect, vec3(.2));
+#endif
 #endif
 #if defined(SKIN) && !defined(SEE)
   // A wet back glints; it does not turn into a lamp.

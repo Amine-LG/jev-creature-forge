@@ -119,6 +119,7 @@ def owned(genome: dict, decisions: list[dict] | None, ph: dict) -> list[tuple[st
 
 def explain(genome: dict, decisions: list[dict] | None, ph: dict, build) -> list[dict]:
     """One reason or more for every part the creature has. First what the visitor asked for, then Jev, then code."""
+    from . import machines
     from .bodyplan import library
     from .revise import PARTS, there
     last = {d["gene"]: d for d in decisions or [] if d.get("gene")}; seen, runners = {}, {}
@@ -138,6 +139,7 @@ def explain(genome: dict, decisions: list[dict] | None, ph: dict, build) -> list
                 moved = any(o.get("do") == "place" for o in genome.get("edits") or []); rows = [{"text": SAYS["home"].get(ph.get("habitat"), ("It stands in a plain studio", ""))[0], "kind": "words" if moved else "jev", "gene": None if moved else "home"}]
             if part == "muzzle" and not rows: rows = [r for r in (ph.get("why") or {}).get("head") or [] if r.get("gene") == "mouth"]
             if not rows and part in NEAR: rows = [r for r in (ph.get("why") or {}).get(NEAR[part]) or [] if r["kind"] != "code" and r.get("gene")][:1]
+            if not rows and "machine" in ph["plan"]: rows = machines.reasons(ph, part, (genome.get("judged") or {}).get("answers") or {})
             if not rows and part != "place":
                 verb = "are" if part in {"eyes", "ears", "legs", "feet", "arms", "wings", "horns"} else "is"
                 rows = [{"text": f"The {'fins' if part == 'fin' else part} {verb if part != 'fin' else 'are'} measured from a real {animal}" if animal else f"Code shaped the {'fins' if part == 'fin' else 'mouth' if part == 'muzzle' and ph['plan'].get('thing') else part} to fit the rest of the body", "kind": "code", "gene": None}]

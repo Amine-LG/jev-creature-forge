@@ -20,9 +20,9 @@ from copy import deepcopy
 
 from jev_lab.core import JevRequestError, SemanticEngine, utc_now
 from .hair import WORDS as HAIR_WORDS, human_head, styles as hair_styles
-from . import library as shelf, people, questions, roles, tales
+from . import library as shelf, machines, people, questions, roles, tales
 from .asked import have, many, word
-from .compile import HOLDS, Judged, Site, animal, genes as set_genes, places, rows as told_rows, words as spoken_words
+from .compile import HOLDS, Judged, Site, animal, fitted, genes as set_genes, own_piece, places, rows as told_rows, words as spoken_words
 from .config import MODEL
 from .line import line
 from .crosses import HUMAN, animals, body as anatomy
@@ -139,7 +139,7 @@ def now(ph: dict, genome: dict) -> list[str]:
     whose = [("a person" if s == HUMAN else a(called(s))) for s in genome.get("sources") or [] if s == HUMAN or s in library()]
     from .revise import substance
     worn = ["It wears or holds: " + ", ".join(shelf.load()["worn"][w["id"]]["looks"].lower() + " in " + w["colour"].replace("_", " ") for w in ph["worn"]) + "."] if ph.get("worn") else []
-    return ["It has " + ", ".join(out) + ".", *(["It is flying, up in the air."] if ph.get("flies") else []), *worn, *(["It has no " + ", no ".join(none) + "."] if none else []), f"It is made of {substance(ph)}." if substance(ph) else f"It is covered in {'skin' if ph['cover'] == 'wet' else ph['cover']}.", *([f"It is made from {' and '.join(whose)}."] if whose else []), f"It wears {an(outfit_name(ph['clothes']))} of {ph['clothes'].get('material', 'cloth')}." if ph.get("clothes") else "It wears no clothes."]
+    return [*([machines.now(ph)] if "machine" in ph["plan"] else []), "It has " + ", ".join(out) + ".", *(["It is flying, up in the air."] if ph.get("flies") else []), *worn, *(["It has no " + ", no ".join(none) + "."] if none else []), f"It is made of {substance(ph)}." if substance(ph) else f"It is covered in {'skin' if ph['cover'] == 'wet' else ph['cover']}.", *([f"It is made from {' and '.join(whose)}."] if whose else []), f"It wears {an(outfit_name(ph['clothes']))} of {ph['clothes'].get('material', 'cloth')}." if ph.get("clothes") else "It wears no clothes."]
 
 
 def made_for(genome: dict, lib: dict) -> dict:
@@ -153,7 +153,7 @@ def state_of(instruction: str, ph: dict, genome: dict, part: str | None, answers
     lib = shelf.load(); was = made_for(genome, lib)
     become = {k: " ".join(lib[file][best]["looks"].split()) for id, file, k in (("purpose", "purposes", "it_is_there_to"), ("feeling", "feelings", "people_should_feel"), ("feature", "features", "nobody_should_forget"), ("believable", "beliefs", "people_must_believe")) if (best := leading(answers, id, "")) in lib[file]} if answers and felt(answers) else {}
     if become and (too := leading(answers, "feeling_too")) and too != leading(answers, "feeling", ""): become["people_should_feel"] += ". And at the same time: " + " ".join(lib["feelings"][too]["looks"].split())
-    return {"request": instruction, "creature_now": now(ph, genome), **({"what_it_was_made_for": was} if was else {}), **({"what_it_should_become": become} if become else {}),
+    return {"request": machines.unnamed(instruction, "machine" in ph["plan"]), "creature_now": now(ph, genome), **({"what_it_was_made_for": was} if was else {}), **({"what_it_should_become": become} if become else {}),
             **({"tapped_part": f"Before writing `request` the visitor touched the creature's {ends(part)}. \"It\" or \"this\" in `request` can mean that part."} if part in PARTS and part != "coat" else {})}
 
 
@@ -178,6 +178,7 @@ def first_questions() -> dict: return {k: q for k, q in end_questions().items() 
 
 def carrier(ph: dict) -> dict:
     """This creature as the library describes a body: what it has, so that only what can sit on it is offered."""
+    if "machine" in ph["plan"]: return {"has": [], "own": {}}
     plan = ph["plan"]; has = {p for p in ("arms", "legs", "neck") if there(ph, p)} | {"back", "tail"} | ({"head", "crown", "eyes"} if plan["heads"] else set()) | ({"limbs"} if plan.get("limbs") else set()) | ({"water"} if plan.get("swims") else set())
     return {"has": sorted(has), "own": {}}
 
@@ -216,6 +217,7 @@ def later_questions(answers: dict, ph: dict) -> dict:
         elif ph.get("clothes") and cloth_shows(ph): ask["cloth"] = choice(express("the colour of its clothes"), own=KEEP, **shelf.texts("colours"))
     if (felt(answers) or leading(answers, "temper") or into_a_thing(answers)) and there(ph, "eyes"): ask["expression"] = choice("Once `request` is true of the creature, or has been done to it: which face does it make?", **shelf.texts("expressions"), own=KEEP)
     if felt(answers) and ph.get("clothes") and leading(answers, "wears_kind", NOT) == NOT: ask["garments"] = choice(express("the kind of clothes it wears"), own=KEEP, **shelf.texts("garments"))
+    if "machine" in ph["plan"] and not into_a_thing(answers): ask |= machines.changes(choice, NOT)
     if roles.role(answers): ask |= roles.questions(ph)
     if into_a_thing(answers):
         ask["into"] = choice("`request` turns the creature into something. Which of these shapes is most like it, so that people see at once what it is?", living="None of these: `request` turns it into an animal, a person or another living being", **{k: b["looks"] for k, b in lib["bodies"].items() if b.get("thing")})
@@ -286,6 +288,7 @@ def asked_as(key: str) -> str:
     if key.startswith("keeps_"): return f"Does it keep its {shelf.load()['worn'][key.removeprefix('keeps_')].get('name') or key.removeprefix('keeps_').replace('_', ' ')}?"
     kind, _, part = key.partition("_"); name = SAY.get(part, part); are = part in PLURALS; region = shelf.load()["regions"].get(part, {}).get("called", part); the = f"the {region}" if " of its " in region else f"its {region}"
     if key in SHORT: return SHORT[key]
+    if kind == "machine": return f"{machines.slots()[part]['looks']}?"
     if kind == "has": return f"Is this about its {name}?" if part in ALWAYS else f"Should it have {name if are or part == 'mane' else a(name)}?"
     if kind == "shape": return f"Should {the} show it?"
     if kind == "kind": return f"What should {the} look like?"
@@ -462,6 +465,14 @@ def natural(genome: dict, one: dict) -> dict:
 def home_of(genome: dict) -> str | None: return next((s for s in [*(genome.get("sources") or []), genome.get("species_like")] if s == HUMAN or s in library()), None)
 
 
+def refitted(j: Judged, site: Edited) -> None:
+    """Another piece for a machine: a rounder head, two aerials, rust (library/machines.json)."""
+    if "machine" not in site.ph["plan"]: return
+    for k, row in machines.slots(j.lib).items():
+        if (option := j.pick(f"machine_{k}")) in row["options"] and not machines.is_there(site.ph, k, option): site.do(f"machine_{k}", [{"do": "machine", "part": k, "value": option}], "words")
+    if name := machines.quoted(j.judged.get("description")): site.do("machine_name", [{"do": "machine", "part": machines.NAME, "value": name}], "words")
+
+
 def attire(j: Judged, site: Edited) -> None:
     """The kind of clothes and the stuff the words name. After the words that dress it: there is nothing to refit before that."""
     kind, stuff = j.pick("wears_kind"), j.pick("wears_stuff")
@@ -489,7 +500,9 @@ def things(j: Judged, site: Edited) -> None:
     wearing = j.pick("wearing")
     lost = wearing != "yes" and wearing != "no" and j.pick("worn_off") in {*(w["id"] for w in site.ph.get("worn") or []), *(["tie"] if own_tie(site.ph) else [])} and not j.pick("worn_tint")         # "put the balloon down"
     what = None if lost else j.pick("worn_add") if wearing == "yes" or wearing != "no" and j.pick("thing") == "nothing_like_it" else None
-    if what:
+    heard_ = j.all.get("worn_add") or j.all.get("thing") or {}
+    if what in j.lib["worn"] and own_piece(j, site, what, heard_.get(what, 0)): j.did["worn_add"] = ["That is a part of the machine itself, so it wears none."]
+    elif what:
         tint = j.pick("worn_tint")
         order = lambda k: {"do": "don", "value": k, **({"color": tint} if tint in j.lib["colours"] else {})}
         site.do("worn_add", [order(what)], "words")
@@ -507,6 +520,7 @@ def stand_in(j: Judged, site: Edited) -> None:
     if (j.pick("worn_add") or "worn_off" in j.did) and j.pick("thing") == "nothing_like_it" or j.pick("wearing") == "no" and j.pick("thing") not in j.lib["stand_ins"]: return                             # the thing asked for is one it can wear, hold or lose
     if j.pick("thing") and (j.all["thing"].get(j.pick("thing"), 0) <= j.all["thing"].get("unsaid", 0)) and "thing" not in j.instead: j.did["thing"] = ["Your words probably ask for no thing."]; return
     if j.pick("thing") and j.pick("thing") == j.pick("worn") and j.pick("thing") in j.lib["worn"]: j.did["thing"] = ["It holds or wears that."]; return          # flowers in the hand, not flowers all over
+    if fitted(j, site) and j.pick("thing"): j.did["thing"] = ["That is a part of the machine itself."]; return          # a chimney, a key or a wheel is one of its pieces
     if entry := j.lib["stand_ins"].get(j.pick("thing")):
         build_ = entry["build"]; at = [p for p in PARTS if p not in {"body", "coat"} and j.pick(f"made_{p}") == j.pick("thing")]          # "a tiny flower on its head" says where: not all over
         if SCULPTED.get() and at and all(o["do"] == "over" for o in build_):
@@ -526,7 +540,7 @@ def all_over(j: Judged, site: Edited) -> None:
     if build_ := j.pick("build"): site.do("build", [{"do": "scale", "part": "muscle", "by": 1.3} if build_ == "stronger" else {"do": "scale", "part": "weight", "by": {"thinner": .76, "much_thinner": .6, "heavier": 1.32, "much_heavier": 1.7}[build_]}], "words")
     if (entry := lib["patterns"].get(j.pick("pattern"))) and j.asked["pattern"]["words"]: ink = j.pick("pattern_colour"); site.do("pattern", [{**o, **({"color": ink} if ink and o["do"] == "pattern" and o["value"] != "none" else {})} for o in entry["build"]], "words")
     if state := j.pick("skin_state"): site.do("skin_state", [{"do": "scars"} if state == "scars" else {"do": "wet", "on": state == "wet"}], "words")
-    if flies := j.pick("flies"): site.do("flies", takes_off(site.ph) if flies == "yes" else [{"do": "fly", "on": False}], "words")
+    if flies := j.pick("flies"): site.do("flies", takes_off(site.ph) if flies == "yes" else machines.lifts(site.ph, False) if "machine" in site.ph["plan"] else [{"do": "fly", "on": False}], "words")
     if place := lib["habitats"].get(j.pick("place")): site.do("place", [{"do": "place", "value": place["build"]["habitat"]}], "words")
     for id in ("age", "temper"): become(j, site, id, id, j.pick(id))
 
@@ -708,7 +722,7 @@ def carried(genome: dict, judged: dict, history: list[dict], *, about: str | Non
         if whole := bodies(j, site): site.do("whole", whole, "words"); site.whole = "mixture" if whole[0].get("with") else whole[0]["from"]
         elif made := remake(j, site): thing = made == "outline"; site.whole = animal(j, "first") if made == "body" else None if thing else j.pick("other")
         else: thing = become_a_thing(j, site)
-        locks(j, site); things(j, site); thing or stand_in(j, site); spoken_words(j, site); attire(j, site); all_over(j, site)
+        locks(j, site); things(j, site); thing or stand_in(j, site); refitted(j, site); spoken_words(j, site); attire(j, site); all_over(j, site)
         if not thing: expressed(j, site); shown(j, site)          # those were chosen for the body it had
         faced(j, site); roles.carry_out(j, site, become)
         for id, text in [("open", "So I asked which of its parts should show it.")] + [(id, "So I asked how it should be.") for id in j.all if id.startswith("speaks_")]:

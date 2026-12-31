@@ -44,6 +44,7 @@ Files of shapes, one for each region (`regions.json` names them): `heads`, `neck
 | Clothes | `garments.json`, four stuffs | `skin/garments.js`: a layer of its own over the skin, never paint on it | Where a person's skin or figure would show, there are clothes (`decent`) |
 | Worn and held things | `worn.json` | `skin/wear.js`: a mesh for each, fitted by what is measured on this body | One thing at each place, four at most: whatever Jev found surer than nothing |
 | Hair and beard | `hair.json` | `skin/tresses.js`: grown over the measured skull | Only on a human head |
+| Machines | `machines.json`: a body of `things.json` with the field `machine` is put together from it, place by place (build, head, lights, aerial, hands, finish …). `set` holds numbers for the builder, `paint` colours and wear | `machine/robot.js` builds hard pieces, each on one bone of the skeleton of a person; `machine/plate.js` paints them; the lights of its face are `machine/face.js` (High) and `machine/lights.js` | Nothing grows on it. An order for something it cannot have ends with one sentence (`backend/machines.py`) |
 | Faces of their own | `forms.json` | `assembly/forms.js` pushes a sculpted head into another shape | |
 
 ## The levels

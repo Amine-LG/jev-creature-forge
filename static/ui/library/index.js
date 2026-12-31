@@ -72,7 +72,7 @@ export async function loadReady(c) { const r = await fetch(ours(`gallery/${c.fil
 export function save(name, blob) { const url = URL.createObjectURL(blob), a = Object.assign(document.createElement('a'), { href: url, download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(url), 20000); }
 const file = t => String(t || 'creature').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'creature';
 export async function forCatalogue(c) {
-  const small = await thumb(c.picture).catch(() => ''); save(`${file(c.name || c.prompt)}.catalogue.json`, new Blob([JSON.stringify({ format: CATALOGUE, version: 1, prompt: c.prompt, name: c.name || '', genome: plain(c.genome), decisions: plain(c.decisions || []), landed: c.landed || [], tree: safeTree(c.tree), facts: safeFacts(c.facts), picture: small })], { type: 'application/json' }));
+  const small = await thumb(c.picture).catch(() => ''); save(`${file(c.name || c.prompt)}.catalogue.json`, new Blob([JSON.stringify({ format: CATALOGUE, version: 1, prompt: c.prompt, name: c.name || '', genome: plain(c.genome), decisions: plain(c.decisions || []), landed: c.landed || [], tree: safeTree(c.tree), change: safeChange(c.change), facts: safeFacts(c.facts), picture: small })], { type: 'application/json' }));
 }
 // All of it in one file, written creature by creature so that a large collection does not fill the memory twice.
 export async function pack() {

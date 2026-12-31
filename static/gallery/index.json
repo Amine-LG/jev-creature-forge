@@ -54,5 +54,12 @@
  {"id": "ready-spark-quillbottom", "file": "spark-quillbottom.json", "shelf": "Please Do Not Drop", "prompt": "a hedgehog at a balloon party", "name": "Spark Quillbottom", "picture": "/static/gallery/spark-quillbottom-small.webp"},
  {"id": "ready-tideclaw", "file": "tideclaw.json", "shelf": "Please Do Not Drop", "prompt": "a jellyfish made of lightning", "name": "Tideclaw", "picture": "/static/gallery/tideclaw-small.webp"},
  {"id": "ready-tumblebelly", "file": "tumblebelly.json", "shelf": "Please Do Not Drop", "prompt": "a snowman on holiday", "name": "Tumblebelly", "picture": "/static/gallery/tumblebelly-small.webp"},
- {"id": "ready-driftclaw", "file": "driftclaw.json", "shelf": "Please Do Not Drop", "prompt": "a ghost cat", "name": "Driftclaw", "picture": "/static/gallery/driftclaw-small.webp"}
+ {"id": "ready-driftclaw", "file": "driftclaw.json", "shelf": "Please Do Not Drop", "prompt": "a ghost cat", "name": "Driftclaw", "picture": "/static/gallery/driftclaw-small.webp"},
+ {"id": "ready-rivetpuff", "file": "rivetpuff.json", "shelf": "Definitely Not Robots", "prompt": "a robot who fails every \"I am not a robot\" test", "name": "Rivetpuff", "picture": "/static/gallery/rivetpuff-small.webp"},
+ {"id": "ready-gizmowhisker", "file": "gizmowhisker.json", "shelf": "Definitely Not Robots", "prompt": "a cleaning robot who is afraid of dust", "name": "Gizmowhisker", "picture": "/static/gallery/gizmowhisker-small.webp"},
+ {"id": "ready-rust-quillbottom", "file": "rust-quillbottom.json", "shelf": "Definitely Not Robots", "prompt": "an old rusty robot who says everything was better before", "name": "Rust Quillbottom", "picture": "/static/gallery/rust-quillbottom-small.webp"},
+ {"id": "ready-old-cog", "file": "old-cog.json", "shelf": "Definitely Not Robots", "prompt": "a robot bodyguard who cries at weddings", "name": "Old Cog", "picture": "/static/gallery/old-cog-small.webp"},
+ {"id": "ready-sparkby", "file": "sparkby.json", "shelf": "Definitely Not Robots", "prompt": "a tiny robot who thinks it is enormous", "name": "Sparkby", "picture": "/static/gallery/sparkby-small.webp"},
+ {"id": "ready-gizmosnout", "file": "gizmosnout.json", "shelf": "Definitely Not Robots", "prompt": "a robot who is afraid of rain", "name": "Gizmosnout", "picture": "/static/gallery/gizmosnout-small.webp"},
+ {"id": "ready-professor-drift", "file": "professor-drift.json", "shelf": "Definitely Not Robots", "prompt": "a robot who needs eight more minutes of sleep", "name": "Professor Drift", "picture": "/static/gallery/professor-drift-small.webp"}
 ]

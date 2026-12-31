@@ -1,6 +1,6 @@
 # The ready-made creatures
 
-Fifty-six creatures ship with the app, on eight shelves of seven: **Stars of the Film**, **Terrible Employees**, **Very Big Egos**, **Assembly Errors**, **Suspicious Characters**, **Having a Rough Day**, **Dressed for the Occasion** and **Please Do Not Drop**. Nearly all of them played in the film of version 2.1.0. They live in `static/gallery` and open without a key.
+Sixty-three creatures ship with the app, on nine shelves of seven: **Stars of the Film**, **Terrible Employees**, **Very Big Egos**, **Assembly Errors**, **Suspicious Characters**, **Having a Rough Day**, **Dressed for the Occasion**, **Please Do Not Drop** and **Definitely Not Robots**. Nearly all of the first eight shelves played in the film of version 2.1.0; the robots came with version 2.3.0. They live in `static/gallery` and open without a key.
 
 The twenty of version 2.0.0 are no longer on the shelves, except Professor Blaze. Their files stay where they were, so an address somebody kept still answers with the whole creature and its picture.
 

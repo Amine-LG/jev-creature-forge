@@ -16,7 +16,7 @@ const rng = seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967
 const curve = pts => t => { const n = pts.length - 1, f = clamp(t) * n, k = Math.min(n - 1, Math.floor(f)), u = f - k, p = i => pts[clamp(i, 0, n)], a = p(k - 1), b = p(k), c = p(k + 1), d = p(k + 2); return b.map((_, i) => .5 * (2 * b[i] + (c[i] - a[i]) * u + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * u * u + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * u * u * u)); };
 const table = rows => t => { let k = 0; while (k < rows.length - 2 && t > rows[k + 1][0]) k++; const [a, ...p] = rows[k], [b, ...q] = rows[k + 1], u = smooth(a, b, t); return p.map((v, i) => v + (q[i] - v) * u); };
 
-class Mesh {
+export class Mesh {
   constructor() { this.p = []; this.c = []; this.i = []; }
   get count() { return this.p.length / 3; }
   vert(q, c) { this.p.push(q[0], q[1], q[2]); this.c.push(c[0], c[1], c[2]); return this.count - 1; }

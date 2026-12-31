@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from backend import compile, edits as E, library as L, looks, phenotype, questions as Q  # noqa: E402
+from backend import compile, edits as E, library as L, looks, machines, phenotype, questions as Q, revise  # noqa: E402
 from backend.asked import many  # noqa: E402
 from backend.clothes import PLACES, TINTED  # noqa: E402
 from backend.crosses import animals  # noqa: E402
@@ -23,6 +23,7 @@ lib = L.load()
 WEARERS = [g for g, row in lib["groups"].items() if row.get("wears")]
 OTHERS = [g for g in lib["groups"] if g not in WEARERS]
 BODIES = [b for b, row in lib["bodies"].items() if row.get("wears")][:1] + [b for b, row in lib["bodies"].items() if not row.get("wears")][:1]
+MACHINE = next(b for b in lib["bodies"] if machines.of(b, lib))
 THING = next(b for b, row in lib["bodies"].items() if row.get("thing"))
 WORDS = "a thing with two heads and 3 tails"
 # The made-up answers that open each branch. A name that ends in "_" stands for every question that begins so.
@@ -31,6 +32,7 @@ BRANCHES = [
     {"kind": "animal", "tells": "no", "riddle": "no", "who": "none", "group_1": OTHERS[0], "group_2": "none", "animal_1_same": "no", "speaks_": "yes"},
     {"kind": "mixture", "tells": "yes", "riddle": "no", "who": "none", "group_1": OTHERS[0], "group_2": WEARERS[0], "group_3": "none", "speaks_head": "yes", "speaks_tail": "yes", "speaks_": "unsaid", "rest": "none"},
     {"kind": "thing", "tells": "yes", "riddle": "no", "who": "none", "group_": "none", "speaks_": "unsaid", "thing": THING},
+    {"kind": "thing", "tells": "yes", "riddle": "no", "who": "none", "group_": "none", "speaks_": "unsaid", "thing": MACHINE},
     {"kind": "idea", "tells": "yes", "riddle": "no", "who": "none", "group_": "none", "speaks_": "unsaid", "thing": "living", "body": BODIES, "against_one": 1},
     {"kind": "unknown", "tells": "no", "riddle": "no", "who": "none", "group_": "none", "speaks_": "yes", "body": BODIES},
     {"kind": "animal", "tells": "no", "riddle": "yes", "who": "reindeer", "group_": "none", "animal_1_same": "yes", "speaks_": "unsaid"},
@@ -79,6 +81,7 @@ def found(text: str) -> str | None:
 
 def options(key: str, rows: dict) -> str:
     """The fixed options written out; the ones from the library by the file they come from."""
+    if key.startswith("machine_"): return (f"\"{rows['not_mentioned']}\" / " if "not_mentioned" in rows else "") + "the options of this place in `library/machines.json`."
     if key == "name": return "16 names that code draws from `library/names.json` (`backend/card.py`), the same ones for the same words."
     if key.startswith(("design", "surprise")): return "The up to three complete designs, each told in words from the library."
     if key.startswith("against_"): return f"\"{rows['none']}\" / \"Yes, *part*: *what it is*\", one for each part of that design."
@@ -103,6 +106,7 @@ def options(key: str, rows: dict) -> str:
 def said(key: str) -> list[tuple[str, str]]:
     """[(words in the sentence, what stands there)] for the part, region or place the id ends with."""
     _, _, end = key.partition("_"); out = []
+    if key.startswith("machine_"): return [(lib["machines"][end]["looks"], "*what is in this place*")]
     if row := lib["parts"].get(end): out += [(row.get("mentions"), "*part*"), (row["looks"], "*part*"), (row.get("measure") and f"How {row['measure']}", "How *big/long*")]
     if row := lib["regions"].get(end): out += [(row["looks"], "*part*"), (row["called"], "*part*")]
     if end in E.PARTS: out += [(E.PARTS[end][0], "*part*"), (many(end, 2), "*parts*")]
@@ -166,6 +170,7 @@ def edit_questions() -> tuple[dict, dict]:
     stages = {"wish": {k: q for k, q in every.items() if E.level_of(k, {}) == 1}, "express": {k: q for k, q in every.items() if E.level_of(k, {}) == 2}}
     for felt, extra in ((0, {}), (1, {"open": {"noul": 1.0}, "reach": {"probabilities": {"several": 1.0}}}), (1, {"open": {"noul": 1.0}, "wears": {"probabilities": {"nothing": 1.0}}, "wearing": {"probabilities": {"no": 1.0}}}), (0, {"turns": {"probabilities": {"role": 1.0}}})):
         for k, q in E.later_questions({**said_, **extra}, ph).items(): stages["express"].setdefault(k, q)
+    for k, q in E.later_questions({}, revise.revise(ph, [{"do": "thing", "value": lib["bodies"][MACHINE]["thing"]}])).items(): stages["express"].setdefault(k, q)
     stages["lender"] = E.last_questions({"has_head": yes, "whose_head": {"probabilities": {"another": 1.0}}, "has_tail": yes, "whose_tail": {"probabilities": {"another": 1.0}}})
     reads = list(E.state_of("", ph, genome | {"judged": {"answers": {"purpose": {"guard": 1.0}}, "asked": {"purpose": {"options": {"guard": "g"}}}}}, "head", {"open": {"noul": 1.0}, "purpose": {"probabilities": {next(iter(lib["purposes"])): 1.0}}}))
     return stages, reads

@@ -29,6 +29,9 @@ self.onmessage = async ({ data: { id, ph, size, detail, hairs, deep, warm } }) =
   if (warm) { try { await Promise.all(warm.map(n => loadPart(n).catch(() => null))); if (!bodies.size) { const ph = await (await fetch(new URL('./warmup.json', import.meta.url))).json(); await new Promise(r => setTimeout(r, 0)); if (!waiting) { const { body } = await bodyOf(ph.plan); await new Promise(r => setTimeout(r, 0)); if (!waiting) bake(body, ph, extras(body, ph), { size: 512 }); } } } catch (e) { console.warn(e); } return self.postMessage({ warm: true }); }
   waiting++;
   try {
+    if (ph.plan?.machine) {          // a machine is put together from hard pieces, not grown: it has a builder of its own
+      const t0 = performance.now(), { machine } = await import('./machine/plate.js'); self.postMessage({ id, stage: 'skin' }); const model = machine(ph, { detail: detail > .5 ? Math.max(.75, detail) : .4 }); joint(model); if (!deep) { model.ink = inked(model); model.corners = corners(model); } model.stats = { ms: { body: Math.round(performance.now() - t0), skin: 0 }, kept: false, verts: model.skin.pos.length / 3 }; return self.postMessage({ id, model }, [...buffers(model)]);
+    }
     const t0 = performance.now(), { body: open, kept } = await bodyOf(ph.plan, detail), body = gripped(open, ph), t1 = performance.now(); self.postMessage({ id, stage: 'skin' });
     const more = extras(body, ph), baked = bake(body, ph, more, { size, hairs, deep, sheets: await sheetsOf(body, deep) }), t2 = performance.now(); if (baked.hairMap) baked.hairMap = { ...baked.hairMap, data: baked.hairMap.data.slice() };      // the picture of a hair is shared by all creatures
     const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const p of [baked.skin.pos, ...(baked.extras || []).map(e => e.pos)]) for (let i = 0; i < p.length; i++) { const k = i % 3; if (p[i] < lo[k]) lo[k] = p[i]; if (p[i] > hi[k]) hi[k] = p[i]; }

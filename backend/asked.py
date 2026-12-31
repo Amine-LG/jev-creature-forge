@@ -16,8 +16,10 @@ def many(part: str, n: int) -> str:
 
 def have(ph: dict, part: str) -> int:
     """How many of this part the creature really has."""
+    from . import machines
     from .revise import person, there
     plan, parts = ph["plan"], ph["parts"]; ring = (plan.get("ring") or {}).get("count", 0)
+    if "machine" in plan: return {"eyes": plan["eyes"]["count"], "head": 1, "legs": 0 if machines.rides(ph) else 2, "arms": 2, "tail": int(machines.there(ph, "tail"))}.get(part, 0)
     if part == "eyes": return plan["eyes"]["count"]
     if part == "head": return len(plan["heads"])
     if part == "tail": return (1 if there(ph, "tail") else 0) + len(plan.get("tails") or [])

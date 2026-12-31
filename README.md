@@ -39,7 +39,7 @@ Press **Dance**. Jev picks the dance that suits it, and you can choose another:
 
 ![A creature dances in the app](docs/pictures/dancing.webp)
 
-Open one of 56 ready-made creatures. They are free, and you see how each was decided:
+Open one of 63 ready-made creatures. They are free, and you see how each was decided:
 
 ![A ready-made creature is opened: first its decisions, then its body](docs/pictures/gallery.webp)
 
@@ -59,7 +59,7 @@ With Docker: `docker compose up`, then open <http://127.0.0.1:8050>. More about 
 
 ## For the curious
 
-Version 2.2.0, by [Amine-LG](https://github.com/Amine-LG). An independent project, not affiliated with TypeSafe. The original version was featured on their [Idea Fuel](https://typesafe.ai/idea-fuel) page.
+Version 2.3.0, by [Amine-LG](https://github.com/Amine-LG). An independent project, not affiliated with TypeSafe. The original version was featured on their [Idea Fuel](https://typesafe.ai/idea-fuel) page.
 
 **Who pays?** On [forge.aminelg.com](https://forge.aminelg.com) new creatures are paid by the author, so they have a daily limit. Ready-made creatures, dances, changes by hand and downloads are free. With your own key on your own computer there is no daily limit. The app keeps the key in its memory only and sends it to nobody but TypeSafe.
 

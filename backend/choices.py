@@ -18,7 +18,7 @@ from threading import Lock, local
 
 from .clothes import what_it_is
 from .hair import SHADES, human_head, styles as hair_styles
-from . import bodies_land, library as L, revise as R
+from . import bodies_land, library as L, machines, revise as R
 from .crosses import HUMAN
 from .clothes import STUFFS
 from .phenotype import COLORS, build, linear
@@ -91,9 +91,10 @@ def word(key: str) -> str:
     row = L.load().get("words", {}).get(key); return row["looks"] if row else key.replace("_", " ").capitalize()
 
 
-def title(ph: dict, part: str) -> str: return "mouth" if part == "muzzle" and ph["plan"].get("thing") else part if part != "coat" else ph["cover"] if ph["cover"] in {"fur", "feathers", "scales"} else "skin"
+def title(ph: dict, part: str) -> str: return MACHINE[part] if "machine" in ph["plan"] and part in MACHINE else "mouth" if part == "muzzle" and ph["plan"].get("thing") else part if part != "coat" else ph["cover"] if ph["cover"] in {"fur", "feathers", "scales"} else "skin"
 
 
+MACHINE = {"tail": "tail", "coat": "surface", "back": "back", "horns": "aerial", "ears": "sides of its head", "belly": "chest"}          # what these places are called on a machine
 _now = local()                                                  # the creatures already packed for the panel this thread is working on
 
 
@@ -246,9 +247,19 @@ def forms(ph: dict, lib: dict | None = None) -> list[dict]:
     return sorted(rows, key=lambda r: "sure" not in r)
 
 
+def pieces(part: str, genome: dict, ph: dict) -> list[dict]:
+    """What can stand in this place of a machine (library/machines.json), group by group, with what Jev thought of it when the machine was made."""
+    told = answers(genome); rows = []
+    for slot, key, e, now in machines.options(part, ph):
+        order = {"do": "machine", "part": slot, "value": key}; p = told.get(f"machine_{slot}", {}).get(key, 0)
+        rows.append({"id": key, "name": key.replace("_", " "), "looks": e["looks"], "for": [], "words": [], "group": "library", "kind": machines.slots()[slot]["title"], "orders": [marked(order)], "pic": None, **({"now": True} if now else {}), **({"sure": round(p, 2)} if p >= .05 else {})})
+    return rows + [{**r, "kind": "Another thing altogether"} for r in forms(ph) if part == "body" and not r.get("now")]
+
+
 def shapes(part: str, genome: dict, decisions: list[dict], ph: dict, lib: dict | None = None) -> list[dict]:
     """Every shape this part can have: Jev's likely ones first, then what the library describes, then all animals by group, the creature's own group first."""
     if part not in R.DO: return []
+    if "machine" in ph["plan"]: return pieces(part, genome, ph)
     if part == "body" and ph["plan"].get("thing"): return forms(ph, lib)
     made = entries(part, genome, ph, lib); last = next((o for o in reversed(genome.get("edits") or []) if o["do"] == part), {}); sources = [s for s in genome.get("sources") or [] if s in library() or s == HUMAN]
     born = shape(ph, part); likely = odds(part, genome, decisions, set(everybody()), R.there(ph, "arms") and not ph["plan"].get("ring")); own = {group_of(s) for s in sources}; order_of = {g: i for i, g in enumerate(dict.fromkeys(groups().values()))}; rows = []
@@ -429,9 +440,10 @@ def panel(part: str, genome: dict, decisions: list[dict] | None, phenotype: dict
     """All a visitor can do to this part without asking anybody. `reset` names the edits to leave out."""
     decisions = decisions or []; ph = phenotype or build(genome, decisions); gone = {"do": part, "on": False}; made, grows = stuffs(part, genome, decisions, ph)
     mark = {k: v for k, v in marked({"do": "tail"}).items() if k != "do"}
-    here = lambda p: p == "back" or R.there(ph, p)                     # every body has a back
-    off = bare_back(ph) if part == "back" else [marked(gone)] if R.there(ph, part) and part in R.DO and attempt(ph, gone)[0] else []
-    return {"part": part, "name": title(ph, part), "mark": mark, "there": here(part), "parts": [{"part": p, "name": title(ph, p), "there": here(p)} for p in R.PARTS],
+    here = lambda p: p == "back" and "machine" not in ph["plan"] or R.there(ph, p)                     # every body has a back
+    made, grows = ([], []) if "machine" in ph["plan"] else (made, grows)          # what a machine is made of is its finish, among the shapes of its surface
+    off = bare_back(ph) if part == "back" and "machine" not in ph["plan"] else [marked(gone)] if R.there(ph, part) and part in R.DO and attempt(ph, gone)[0] else []
+    return {"part": part, "name": title(ph, part), "mark": mark, "there": here(part), "parts": [{"part": p, "name": title(ph, p), "there": here(p)} for p in R.PARTS if "machine" not in ph["plan"] or here(p) or p in MACHINE], **({"places": True} if "machine" in ph["plan"] else {}),
             "shapes": shapes(part, genome, decisions, ph, lib), "sizes": sizes(part, genome, decisions, None if phenotype else ph) if R.there(ph, part) else [], "colours": colours(part, genome, decisions, ph), "materials": made, "coverings": grows, "count": counts(part, ph),
             "remove": off or None, "reset": orders_of(genome, part), **things(part, ph, lib)}
 

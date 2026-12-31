@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { FUR, HAIR, NOISE, dressed } from './glsl.js';
 import { PART_NAMES } from '../skin/coat.js';
+import { drawFace, mood } from '../machine/face.js';
 const V = THREE.Vector3, SEE = new Set([3, 4, 5, 6, 8]), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 // How each covering answers to light: roughness, lacquer on top, depth of the relief, light that goes through the skin.
 const WEAR = { 0: [.92, 0, .5, .15], 1: [.52, .06, 1, .9], 2: [.30, .55, 1, .8], 3: [.36, .45, 1.5, .25], 4: [.93, 0, 2.2, 0], 5: [.26, .95, 1.1, .15], 7: [.95, 0, 2.2, 0], 8: [.62, .05, .7, .35], 9: [.3, 0, 1, 0] };
@@ -27,12 +28,28 @@ export class Creature {
   constructor(model, ph, air, { shells = 24 } = {}) {
     Object.assign(this, { model, ph, air }); this.group = new THREE.Group(); this.group.matrixAutoUpdate = false; this.pose = new Pose(model.bones.length); this.trash = []; const U = this.unit = model.unit || 1, box = model.box; this.middle = new V(...box.min.map((v, k) => (v + box.max[k]) / 2)); this.reach = Math.hypot(...box.min.map((v, k) => box.max[k] - v)) / 2;
     this.mine = { lag: { value: new V() }, shown: { value: 1 }, blink: { value: 0 }, lidAt: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, lidAxis: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, unit: { value: U }, shells: { value: shells } };
+    if (model.skin.hull) { this.plates(model); return; }
     this.hide = ph.state?.scales > 80 ? ph.state.scales : ph.state?.hide || 0; const thick = !!ph.state?.hide; const s = model.skin, D = s.deep, n = s.pos.length / 3, map = model.map, size = map.size; this.map = image(new Uint8Array(map.color.buffer, map.color.byteOffset, map.color.length), size, size, THREE.RGBAFormat, true); this.kind = map.kind ? image(map.kind, size, size, THREE.RedFormat, false, true) : null; this.relief = map.relief ? image(map.relief, size, size, THREE.RedFormat, false) : null; this.trash.push(this.map, this.kind, this.relief);
     const g = this.skinGeometry = geometry(s), wear = new Float32Array(n * 4), sheltered = new Float32Array(n), wet = ph.state?.wet || 0; for (let i = 0; i < n; i++) { const c = D?.cover[i] ?? 1, w = (c === 3 || c === 1 && thick) && this.hide ? HIDE : WEAR[c] || WEAR[1], m = Math.max(clamp((D?.moist[i] || 0) * 1.2), wet * .8), cl = D?.claw[i] || 0, inner = cl < -.1 && cl > -.6 ? smooth(.1, .24, -cl) : 0, claw = inner ? 0 : clamp(Math.abs(cl) * 1.6), nail = c === 4 || c === 7 ? 0 : claw; wear[i * 4] = mix(mix(w[0], .20, m), .34, nail); wear[i * 4 + 1] = Math.max(mix(w[1], .9, m), nail * .6); wear[i * 4 + 2] = w[2] * (1 - .8 * nail); wear[i * 4 + 3] = w[3] * (1 - nail); if (inner) { wear[i * 4] = mix(wear[i * 4], .34, inner); wear[i * 4 + 1] = mix(wear[i * 4 + 1], .55, inner); wear[i * 4 + 3] = mix(wear[i * 4 + 3], .6, inner); } sheltered[i] = clamp(D?.ao[i] ?? 1); }
     g.setAttribute('wear', attr(wear, 4)); g.setAttribute('shelter', attr(sheltered, 1)); g.setAttribute('lid', attr(this.lids(s), 2)); g.setAttribute('piece', attr(Float32Array.from(s.part || new Uint8Array(n)), 1)); g.setAttribute('groom', attr(D?.groom || new Float32Array(n * 4), 4));
     // The skin is drawn once for what is solid and once for what you can see through.
     const [solid, clear] = this.sorted(s, map), bump = this.relief ? map.rise * U : 0; if (solid.length) this.skin = this.add(this.part(g, solid), this.skinMaterial(bump, false), { shadow: true }); if (clear.length) this.glass = this.add(this.part(g, clear), this.skinMaterial(bump, true, this.clearKind(map)), { shadow: true, see: true });
     if (D) this.fur(g, s, D, shells); if (model.hair) this.hair(model.hair, model.hairMap); for (const e of model.extras || []) if (e.tri.length) this.extra(e); this.eyes = (model.eyes || []).map((e, i) => this.eye(e, i)); this.stats = { corners: n };
+  }
+  // --- machines -------------------------------------------------------------------------------------------------------------
+  // Hard pieces with a paint of their own: how rough, how much metal and how much lacquer is written on every corner. The face is a small picture behind glass.
+  plates(model) {
+    const s = model.skin, n = s.pos.length / 3, g = this.skinGeometry = geometry(s); g.setAttribute('color', attr(s.color, 3)); g.setAttribute('hull', attr(s.hull, 4)); g.setAttribute('piece', attr(Float32Array.from(s.part), 1)); this.lamp = { value: new THREE.Color(...(model.machine?.glow || [1, .62, .22])) };
+    this.skin = this.add(g, dressed(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .5, metalness: 0, clearcoat: 1, clearcoatRoughness: .10, side: THREE.FrontSide, envMapIntensity: 1.15 }), { name: 'hull', uniforms: this.uniforms({ lampColour: this.lamp, rust: { value: model.machine?.rust || 0 } }), defines: { HULL: 1 } }), { shadow: true }); this.eyes = [];
+    for (const e of model.extras || []) if (e.tri.length) { if (e.name === 'screen') this.window(e); else if (!e.live) this.extra(e); } this.stats = { corners: n };
+  }
+  window(e) {
+    const c = document.createElement('canvas'); c.height = 598; c.width = Math.round(598 * (this.model.machine?.ratio || 768 / 598)); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const g = geometry({ ...e, color: null }); g.setAttribute('piece', attr(new Float32Array(e.pos.length / 3).fill(2), 1));
+    const mesh = this.add(g, dressed(new THREE.MeshPhysicalMaterial({ color: 0x020203, roughness: .30, metalness: 0, specularIntensity: .5, clearcoat: .55, clearcoatRoughness: .04, envMapIntensity: .45, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 2 }), { name: 'window', uniforms: this.uniforms(), defines: { WINDOW: 1 } }), { shadow: true }); this.trash.push(t); this.screen = { c, g: c.getContext('2d'), t, mesh, was: '' };
+  }
+  // face: the name of an expression, { from, to, k } between two of them, the numbers of one (machine/face.js), or { draw(ctx, w, h) } for any picture. doing: { walk, run, dance }, for when nobody says.
+  show({ look, lids, face, doing }) {
+    const S = this.screen, time = this.air.time.value, f = face ?? this.model.machine?.face ?? mood(this.model.manner || this.ph.manner, doing), key = f?.draw ? '' : JSON.stringify([f, look && [look.x, look.y, look.tx, look.ty].map(v => Math.round((v || 0) * 250)), Math.round((lids || 0) * 40)]) + (/calculating|panic|sleep|battery/.test(JSON.stringify(f)) || f?.work || f?.shake || f?.sleep ? Math.round(time * 60) : ''); if (key && key === S.was) return; S.was = key; drawFace(S.g, S.c.width, S.c.height, f, { look, lids, time, colour: this.model.machine?.glow, form: this.model.machine?.form }); S.t.needsUpdate = true;
   }
   part(g, index) { const q = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) q.setAttribute(k, a); q.setIndex(attr(index, 1)); return q; }
   add(g, material, { shadow = false, see = false } = {}) { const m = new THREE.SkinnedMesh(g, material); m.bindMode = THREE.DetachedBindMode; m.bind(this.pose, new THREE.Matrix4()); m.boundingSphere = new THREE.Sphere(this.middle.clone(), this.reach * 1.6); m.frustumCulled = false; m.castShadow = shadow; m.receiveShadow = !see; m.matrixAutoUpdate = false; this.group.add(m); this.trash.push(g, material); return m; }
@@ -76,8 +93,8 @@ export class Creature {
   }
   // --- every frame --------------------------------------------------------------------------------------------------------------
   // M: twelve numbers per bone, from the movement. look and lids: where it looks and how far its eyes are shut.
-  move(M, { look = null, lids = 0 } = {}) {
-    this.pose.set(M); this.mine.blink.value = lids > .01 ? lids : 0; const L = look || { x: 0, y: 0, tx: 0, ty: 0 }, gx = clamp((L.tx - L.x) * .5 + L.x * .12, -.45, .45), gy = clamp((L.ty - L.y) * .5 + L.y * .12, -.3, .3);
+  move(M, { look = null, lids = 0, face, doing } = {}) {
+    this.pose.set(M); if (this.screen) this.show({ look, lids, face, doing }); this.mine.blink.value = lids > .01 ? lids : 0; const L = look || { x: 0, y: 0, tx: 0, ty: 0 }, gx = clamp((L.tx - L.x) * .5 + L.x * .12, -.45, .45), gy = clamp((L.ty - L.y) * .5 + L.y * .12, -.3, .3);
     for (const { mesh, e, X, Y, Z } of this.eyes) { const o = e.bone * 12, R = v => new V(M[o] * v[0] + M[o + 1] * v[1] + M[o + 2] * v[2], M[o + 4] * v[0] + M[o + 5] * v[1] + M[o + 6] * v[2], M[o + 8] * v[0] + M[o + 9] * v[1] + M[o + 10] * v[2]), at = R(e.at).add(new V(M[o + 3], M[o + 7], M[o + 11])), x = R(X), y = R(Y), z = R(Z), size = x.length() || 1; z.addScaledVector(x, gx).addScaledVector(y, gy).normalize(); x.addScaledVector(z, -x.dot(z)).normalize(); y.crossVectors(z, x); mesh.matrix.makeBasis(x, y, z).scale(new V(1, 1, 1).multiplyScalar(e.r * size)).setPosition(at); mesh.matrixWorldNeedsUpdate = true; }
   }
   dispose() { for (const t of this.trash) t?.dispose?.(); this.ball?.dispose(); this.pose.boneTexture.dispose(); this.group.removeFromParent(); }

@@ -775,6 +775,120 @@ Options: entries of `library/patterns.json`
 
 Options: entries of `library/growths.json`
 
+**`machine_stature`** · 1 wording
+
+> How is the machine in `description` built?
+
+Options: the options of this place in `library/machines.json`.
+
+**`machine_skull`** · 1 wording
+
+> Which head suits the machine in `description` best?
+
+Options: the options of this place in `library/machines.json`.
+
+**`machine_neck`** · 1 wording
+
+> How long is the neck of the machine in `description`?
+
+Options: the options of this place in `library/machines.json`.
+
+**`machine_lights`** · 1 wording
+
+> The face of the machine in `description` is a dark window with lights in it that show what it feels. Which lights suit it best?
+
+Options: the options of this place in `library/machines.json`.
+
+**`machine_glow`** · 1 wording
+
+> Which colour has the light in the eyes of the machine in `description`?
+
+Options: the options of this place in `library/machines.json`.
+
+**`machine_crown`** · 1 wording
+
+> What stands on top of the head of the machine in `description`?
+
+Options: the options of this place in `library/machines.json`.
+
+**`machine_sides`** · 1 wording
+
+> What sits at the sides of the head of the machine in `description`, where others have ears?
+
+Options: the options of this place in `library/machines.json`.
+
+**`machine_sign`** · 1 wording
+
+> Which raised sign does the machine in `description` wear on its forehead, if its words speak of one or clearly mean one?
+
+Options: the options of this place in `library/machines.json`.
+
+**`machine_chest`** · 1 wording
+
+> Which body suits the machine in `description` best?
+
+Options: the options of this place in `library/machines.json`.
+
+**`machine_gauge`** · 1 wording
+
+> What is on the chest of the machine in `description`?
+
+Options: the options of this place in `library/machines.json`.
+
+**`machine_pack`** · 1 wording
+
+> What is on the back of the machine in `description`?
+
+Options: the options of this place in `library/machines.json`.
+
+**`machine_tail`** · 1 wording
+
+> Which tail does the machine in `description` have?
+
+Options: the options of this place in `library/machines.json`.
+
+**`machine_ride`** · 1 wording
+
+> What does the machine in `description` move on?
+
+Options: the options of this place in `library/machines.json`.
+
+**`machine_fingers`** · 1 wording
+
+> Which hands does the machine in `description` need for what it does?
+
+Options: the options of this place in `library/machines.json`.
+
+**`machine_finish`** · 1 wording
+
+> What does the surface of the machine in `description` look like?
+
+Options: the options of this place in `library/machines.json`.
+
+**`colour`** · 1 wording
+
+> The machine in `description` gets a coat of paint. Which colour suits its character, its work or its story best, so that people remember it? The gray of bare metal only if `description` speaks of bare metal.
+
+Options: entries of `library/colours.json`
+
+**`second_colour`** · 1 wording
+
+> The machine in `description` is painted in one colour. Which second colour do its boots, its belt and its small parts get, one that stands out and suits its character?
+
+Options: entries of `library/colours.json`
+
+**`worn_head` … one each for: head, face, neck, body, hand** · 1 wording
+
+> What does `creature` *do*? What `description` names counts first. Otherwise, is there something that those like it really use nearly every day for what `description` says they are or do, and that is hardly ever seen on others? What is built into the machine itself, such as an aerial, horns, a key, a rocket or a sign, is not worn.
+
+Options: "Nothing: `description` names nothing of this kind, and those like it have nothing there or something else each time" / "A knight's steel helmet with a red plume, to protect its head in a fight" / "A tall black top hat, to look important at a great occasion" / "A round black bowler hat, to look proper and respectable" / "A soft flat cap with a short peak, to keep off the weather at work" / "A golden crown set with jewels, to show that it rules" / "A striped paper party hat with a tuft on top, to celebrate" / "A tall pointed wizard's hat with a wide brim and little stars, to work magic" / "A gnome's soft pointed felt cap with a rolled rim, its tip hanging down, to keep its ears warm at home" / "A tall white chef's hat with a puffed top, to cook" / "A yellow plastic hard hat, to protect its head at work" / "Big headphones over the head, to listen to music" / "A three-cornered hat with a gold edge, to command at sea" / "A cloth tied tight over the head, to keep hair and sweat out of the eyes" / "A soft flat beret, worn to one side, to look like an artist" / "A headset with a little microphone before the mouth, to talk and listen while the hands work" / "A round glass space helmet on a white collar, to breathe where there is no air" / "A white wig with rows of rolled curls, to look like the law itself".
+
+**`beyond`** · 1 wording
+
+> The creature in `description` can get all parts of animals and people, any colour and material, clothes, plants, ice, fire, light, and: knight's helmet, top hat, bowler, flat cap, crown, party hat, wizard's hat, pointed cap, chef's hat, hard hat, headphones, dark glasses, round glasses, monocle, moustache, bow tie, tie, scarf, medal, walking stick, wrench, fishing rod, rolled fire hose, umbrella, lantern, briefcase, eye patch, three-cornered hat, bandana, beret, headset, space helmet, judge's wig, stethoscope, sash, sword, cape, backpack, magnifying glass, bucket, book, alarm clock, phone, cup, letter, balloon, bunch of flowers. Which word of `description` names an object that an artist would have to draw on the creature or in its hands, and that is not among these? It is a machine. These can be built into it, and are then neither worn nor missing: one springy wire with a small lamp at its tip; two springy wires with small lamps; a warning light in a cage; a small dish that listens to the sky; the tall pointed tip of a rocket; a big sun with many rays of different length, standing up; one shining star with four points that floats on a thin stalk; two tall upright ears; a jet of water that shoots up and falls back on all sides; a tall round chimney; big soft round ears; the little flag of a letter box, and a slot for letters at the back; two small bent horns; two fins that point outwards and back; a sun of many rays, some longer and some shorter; a shining star with four points and hollow sides; a rosette of loops that are woven into one another; a whale with its tail in the air; a ring with a slanted line through it; an eight lying on its side; square blocks piled up; a flash of lightning; a round dial with a needle that shows how fast it works; three signal lamps in a row; a loudspeaker behind bars; a big key to wind it up; two rocket tubes; one huge rocket; a cape of thin plates that lie over one another; a thick woolly collar round its neck, made of foam balls; a thick tail of rings that ends in the two broad lobes of a whale; a cable with a plug at its end; a brush with soft bristles; one big wheel; it floats in the air above a glowing ring.
+
+Options: "None: everything it should have can be made, or the words only tell what it is, does, feels, likes or where it lives" / ""thing"" / ""two"".
+
 **`colour_coat`** · 1 wording
 
 > Which colour does everybody know the one in `description` for, or does its name tell, though others of its kind have another? `it_is` says which kind it is, and what such ones are known for in stories.
@@ -1537,6 +1651,12 @@ Options: "It keeps its own temper" / entries of `library/tempers.json`
 > `request` gives the creature in `creature_now` a role. It keeps its body and face. Does everybody with that role live or work in one of these places, so that it would look wrong anywhere else?
 
 Options: "No: people with that role are met in many places, or in none of these" / "It has to be there: green standing water with lily pads, reeds and dead trees in the mist, and small lights that float in the air" / "It has to be there: pale sand in long waves, a few cactuses and rocks, a wide blue sky and dust in the wind" / "It has to be there: tall tree trunks, ferns and fallen leaves in soft green light" / "It has to be there: white ground, dark fir trees and mountain peaks, with snow falling quietly" / "It has to be deep under the water, at the bottom of the sea in blue light, with corals, waving weed and rising bubbles. Only for those who live and breathe down there, not for those who sail on it, fish in it or swim for a while" / "It has to be there: a dark cave with pointed stones that grow from the floor, and crystals that glow a little" / "It has to be there: broken stone columns and old paving with grass between the stones, in warm light" / "It has to be there: black rock with glowing lava between the plates, a burning mountain behind it and sparks in the air".
+
+**`machine_stature` … one each for: stature, skull, neck, lights, glow, crown, sides, sign, chest, gauge, pack, tail, ride, fingers, finish** · 1 wording
+
+> *what is in this place*: which of these should the creature have after `request`?
+
+Options: "`request` says nothing about that" / the options of this place in `library/machines.json`.
 
 **`keeps_helmet`** · 1 wording
 

@@ -74,7 +74,7 @@ def don(ph: dict, o: dict) -> tuple[str, str | None]:
     mouth = at == "hand" and not there(ph, "arms")                                     # no hands: it carries things as a dog does
     if mouth and not there(ph, "muzzle"): raise Cannot(f"It has no hand to hold {an(name(what))}.")
     if at in UPRIGHT and not upright(ph) and not pack: raise Cannot(f"Only a body that stands upright can wear {an(name(what))}.")
-    if row["at"] != "hand" and not ph["plan"]["heads"] and not (ph["plan"].get("thing") and row["at"] in {"head", "eyes"}): raise Cannot(f"It has no head to carry {an(name(what))}.")
+    if row["at"] != "hand" and not ph["plan"]["heads"] and "machine" not in ph["plan"] and not (ph["plan"].get("thing") and row["at"] in {"head", "eyes"}): raise Cannot(f"It has no head to carry {an(name(what))}.")
     if row["at"] == "eyes" and not ph["plan"]["eyes"]["count"]: raise Cannot(f"It has no eyes, so {an(name(what))} would hang on nothing.")
     had = next((w for w in worn if w["id"] == what), None)
     if had and (not colour or had["colour"] == colour): raise Cannot(f"It already has {an(name(what))}.")
@@ -148,7 +148,7 @@ def stand_out(ph: dict, said: set[str], was: dict | None = None) -> dict:
         under += [ph[k]["color"] for k in ("beard",) if at in {"neck", "lip"} and ph.get(k)]
         shade, way = distinct(w["color"], under, was.get(w["id"]), .6 * NEAR if at == "hand" else NEAR)          # in the hand it is seen mostly against the open
         chosen[w["id"]] = (w["color"], shade, way)
-        if way: worn[i] = {**w, "color": shade}; name = what_it_is(w["id"], load()["worn"]); tell("head", f"Its {name} {'are' if name.endswith('s') else 'is'} {way} than {w['colour'].replace('_', ' ')}, so that {'they show' if name.endswith('s') else 'it shows'} against what is behind")
+        if way: worn[i] = {**w, "color": shade}; name = what_it_is(w["id"], load()["worn"]); tell("head", f"Its {name} {'are' if many(name) else 'is'} {way} than {w['colour'].replace('_', ' ')}, so that {'they show' if many(name) else 'it shows'} against what is behind")
     return chosen
 
 
@@ -156,8 +156,11 @@ def what_it_is(key: str, things: dict) -> str:
     return things[key].get("name") or key.replace("_", " ")
 
 
+def many(name: str) -> bool: first = name.split(" of ")[0]; return first.endswith("s") and not first.endswith("ss") and " and " not in name          # glasses, but a bunch of flowers
+
+
 def an(name: str) -> str:
-    return name if name.endswith("s") and not name.endswith("ss") and " and " not in name else f"{'an' if name[0] in 'aeiou' else 'a'} {name}"
+    return name if many(name) else f"{'an' if name[0] in 'aeiou' else 'a'} {name}"
 
 
 # Where a thing sits, as the questions put it: the places of the entries, and the words for them.

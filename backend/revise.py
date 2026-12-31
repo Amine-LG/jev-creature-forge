@@ -19,7 +19,7 @@ from marshal import dumps, loads
 from .figures import HEADS, HOME, act, pupil
 from .hair import NONE, grow, styles as hair_styles
 from .crosses import EARS, FLIERS, HUMAN, LEATHER, body as anatomy, family
-from . import library as shelf, people, tales
+from . import library as shelf, machines, people, tales
 from .bodies_land import ALIENS
 from .clothes import STUFFS, an, don, outfit_name
 from .quiet import places
@@ -105,7 +105,7 @@ def valid(orders) -> bool:
         if do == "mouth" and o.get("value") in shelf.load()["mouths"]: continue
         if do == "look" and o.get("value") in shelf.load()["expressions"] and o.get("large") in {None, True}: continue
         if do == "thing" and o.get("value") in shelf.load()["things"]: continue
-        if do == "fly": continue
+        if do == "fly" or do == "machine" and machines.valid(o): continue
         if do == "form" and isinstance(o.get("value"), str) and o["value"] in form_names(): continue
         return False
     return True
@@ -310,6 +310,7 @@ def feelers(ph: dict) -> list:
 def there(ph: dict, part: str) -> bool:
     """Whether the creature has this part at all."""
     plan = ph["plan"]; h = (plan.get("heads") or [{}])[0]; limbs = plan.get("limbs") or []
+    if "machine" in plan: return machines.there(ph, part)
     if part == "eyes": return bool(plan["eyes"]["count"])
     if part == "head": return bool(plan.get("heads"))
     if part == "clothes": return bool(ph.get("clothes"))
@@ -453,7 +454,7 @@ def shape(ph: dict, o: dict) -> tuple[str, str | None]:
 
 def thing(ph: dict, o: dict) -> tuple[str, str | None]:
     """The body takes the shape of a thing (library/things.json) and looks out of its front. It keeps its arms and what it stands on."""
-    row = shelf.load()["things"][o["value"]]; plan = ph["plan"]
+    row = shelf.load()["things"][o["value"]]; plan = ph["plan"]; machines.end(ph)
     if plan.get("heads"): head(ph, {"on": False})
     for r in trimmed(ph):                                            # what was a flower has green legs: as a box they are the colour of the box
         for rows in skins(ph): rows[r] = [*rows["flank"]]
@@ -464,6 +465,7 @@ def thing(ph: dict, o: dict) -> tuple[str, str | None]:
         for r, name in trim.items():
             c = [round(x, 5) for x in linear(COLORS[name])]
             for rows in skins(ph): rows[r] = [*c, 0, *c, 0, *c, 0]
+    if "machine" in row: machines.begin(ph, row)
     return row["looks"].split(",")[0], None
 
 
@@ -767,6 +769,7 @@ def wings(ph: dict, o: dict) -> tuple[str, str | None]:
 FLY = [{"do": "fly"}]
 def takes_off(ph: dict) -> list[dict]:
     """The orders that bring this creature into the air: wings first, when it has none. They are an order of their own, so that it keeps them when it lands."""
+    if "machine" in ph["plan"]: return machines.lifts(ph)
     return FLY if there(ph, "wings") else [{"do": "wings"}, *FLY]
 
 
@@ -1530,7 +1533,7 @@ def really(part: str, source: str) -> str:
     return "tusks" if part == "horns" and TUSKS.get(source) == "narwhal" else part
 
 
-def belongs(o: dict) -> str: return BELONGS.get(o["do"]) or PLACES.get(o.get("part") or ("coat" if o["do"] in {"cover", "over"} else o["do"]), "body")
+def belongs(o: dict) -> str: return machines.belongs(o) if o["do"] == "machine" else BELONGS.get(o["do"]) or PLACES.get(o.get("part") or ("coat" if o["do"] in {"cover", "over"} else o["do"]), "body")
 
 
 def say(ph: dict, part: str, text: str, who: str | None = None, id: str | None = None) -> None:
@@ -1547,10 +1550,11 @@ def revise(ph: dict, orders: list[dict] | None, report: list | None = None, save
         if o.get("part") == "shell" and ph["plan"]["trunk"]["part"] == "trunk_turtle": o = {**o, "part": "back"}                      # the shell of a turtle is its back
         tips = o.get("part") == "feet" and ph["plan"].get("ring"); back_on = not ph["plan"]["heads"] and o["do"] != "head" and (o.get("part") in ON_HEAD or o["do"] in ON_HEAD) and o.get("on") is not False and not trial["plan"].get("thing")          # a thing looks out of its own front: no order for a face gives it a head
         if back_on: with_head(trial)
-        if not trial["plan"]["heads"] and o["do"] in ON_HEAD - {"head"}:
+        made = "machine" in trial["plan"]
+        if not made and not trial["plan"]["heads"] and o["do"] in ON_HEAD - {"head"}:
             if report is not None: report.append({"order": o, "done": False, "note": "It has no head, so that is gone already."})
             continue
-        try: text, note = DO[o["do"]](trial, {**o, "part": "arms"} if tips else o); follow(trial); note = "It stands on the tips of its arms, so I changed the arms." if tips and not note else note
+        try: text, note = machines.carry_out(trial, o) if made or o["do"] == "machine" else DO[o["do"]](trial, {**o, "part": "arms"} if tips else o); made or follow(trial); note = "It stands on the tips of its arms, so I changed the arms." if tips and not note else note
         except Cannot as no:
             if report is not None: report.append({"order": o, "done": False, "note": str(no)})
             continue

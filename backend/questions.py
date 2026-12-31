@@ -16,7 +16,7 @@ import re
 
 from .hair import WORDS as HAIR_WORDS, styles as hair_styles
 from .clothes import NOTHING, PLACES, STUFFS, TINTED, choices, shelf_of_things, stands_for, things as everything_worn
-from . import library as L, people as folk
+from . import library as L, machines, people as folk
 from .rules import HALF, policy
 from .tales import beast, stand_in, tales
 
@@ -59,6 +59,7 @@ WAYS = {"kind": ("Going by what somebody would draw after reading `description`,
         # Asked what grows on a creature, Jev named moss again and again. So growth is asked by what would be missed, in both orders of the options.
         "growth": ("Which of these does the body of `creature` need, so that a stranger does not miss something about it?",),
         "surprise": ("Which of these creatures would nobody have expected, although it says very well what `description` is about?",)}
+ROBOT_KIN = .4          # a robot with a whale on its forehead and the tail of a whale is a robot; a robot dog, which Jev finds nearly as much a dog, is one
 SURE_KIN, NEAR_KIN = .65, .2          # so sure a kind of animal must be to count although a thing was seen; and to count at all beside a person who was not meant
 SOLVED, NEARLY, MAYBE = .75, .4, 14       # so sure Jev must be of the answer to a riddle; and else so many of the likeliest ones are asked about once more
 STORY = .15                 # so sure Jev must be at least that it is a character with a story
@@ -175,7 +176,7 @@ def pictured(judged: dict) -> str:
     """The way through the questions, from what the drawing has to show and from which animals there are."""
     shows = drawn(judged); rows = groups_of(judged); wears = {g for g, row in L.load()["groups"].items() if row.get("wears")}; p = judged["answers"]["kind"]
     beast = max((v for g, v in (judged["answers"].get("group_1") or {}).items() if g not in {*wears, NONE}), default=0)
-    if shows in {THING, UNKNOWN} and "kind" not in (judged.get("instead") or {}) and beast >= SURE_KIN and p.get(ANIMAL, 0) >= SECOND: return REAL                 # a wooden owl, a fish of lava, a rabbit in a wagon: it is that animal. But a car that wants to be a horse is a car, and a bus full of penguins a bus
+    if shows in {THING, UNKNOWN} and "kind" not in (judged.get("instead") or {}) and beast >= SURE_KIN and p.get(ANIMAL, 0) >= (ROBOT_KIN if machines.MACHINES.search(judged["description"]) else SECOND): return REAL                 # a wooden owl, a fish of lava, a rabbit in a wagon: it is that animal. But a car that wants to be a horse is a car, and a bus full of penguins a bus
     if shows in {THING, IDEA}: return IDEA
     if shows == UNKNOWN or not rows: return BEING
     if shows == PERSON and p.get(UNKNOWN, 0) >= .25: return BEING                 # "a hunter from a distant planet": somebody, but perhaps nobody of this world. Then it may surprise
@@ -284,7 +285,7 @@ def makes_a_face(level: int, lib: dict, animal: bool = False) -> dict: return {"
 
 def numbers(description: str) -> list[tuple[str, int]]:
     """The numbers in the words. What they count is for Jev to say."""
-    found = [(w, int(w) if w.isdigit() else NUMBERS[w]) for w in re.findall(r"\d+|[a-z]+", description.lower()) if w.isdigit() and int(w) <= 100 or w in NUMBERS]
+    description = machines.unnamed(description); found = [(w, int(w) if w.isdigit() else NUMBERS[w]) for w in re.findall(r"\d+|[a-z]+", description.lower()) if w.isdigit() and int(w) <= 100 or w in NUMBERS]
     return list(dict.fromkeys(found))[:4]
 
 
@@ -437,8 +438,9 @@ def lively(judged: dict, lib: dict, thing: str) -> dict:
     """A thing that came to life is known by its shape and by what it is made of. It keeps its own plain limbs: a wing or a shell on it says nothing, and hides what it is.
     What makes people smile is its face, what it carries, and the one thing that gives its story away."""
     looks = SHOWN_AS if drawn(judged) == IDEA else THING_LOOKS
-    said = {"colour": won(judged, "colour_coat"), "skin": won(judged, "made_coat"), "pattern": won(judged, "pattern_coat")}; ask = {"body": q(3, "Which body does it have?", {thing: lib["bodies"][thing]["looks"]})}
-    return {**ask, **{k: {**row, "ask": looks[k].format(looks=lib["bodies"][thing]["looks"]), "ways": []} if k in THING_LOOKS else row for k, row in listed(3, SURFACE, lib).items() if said.get(k) in {None, UNSAID, BY_NAME} and k not in judged["answers"]}}
+    said = {"colour": won(judged, "colour_coat"), "skin": won(judged, "made_coat"), "pattern": won(judged, "pattern_coat")}; ask = {"body": q(3, "Which body does it have?", {thing: lib["bodies"][thing]["looks"]})}; plain = machines.of(thing, lib)
+    if plain: ask |= machines.questions(3, q, lib)          # what covers it, how it is built and what grows on it: for a machine these are questions of its own
+    return {**ask, **{k: {**row, "ask": (machines.PAINT.get(k) if plain else None) or looks[k].format(looks=lib["bodies"][thing]["looks"]), "ways": []} if k in THING_LOOKS else row for k, row in listed(3, SURFACE, lib).items() if said.get(k) in {None, UNSAID, BY_NAME} and k not in judged["answers"] and not (plain and k in {"skin", "pattern", "growth", "weight"})}}
 
 
 def ranked(judged: dict, key: str) -> list[str]:
@@ -478,6 +480,7 @@ def fourth(judged: dict, lib: dict) -> tuple[dict, dict]:
     said = {"colour": won(judged, "colour_coat"), "skin": won(judged, "made_coat")}
     ask |= {k: v for k, v in listed(4, (*SURFACE, *CHARACTER), lib).items() if said.get(k) in {None, UNSAID, BY_NAME} and k not in judged["answers"]}
     if won(judged, "pattern_coat") not in {None, UNSAID}: ask.pop("pattern", None)
+    if any(machines.of(b, lib) for b in bodies): ask |= machines.questions(4, q, lib)
     if kind_of(judged) == ROLE and won(judged, "speaks_clothes") in {None, UNSAID}: ask["dressed"] = yes_no(4, "How would an artist draw `creature`, so that people see at once who it is?", "Dressed, the way one expects of somebody in its role", "Without clothes: only its own skin, fur or shell")
     return {"creature": creature(judged, lib)}, {**ask, **makes_a_face(4, lib), **garment(4, kind_of(judged) == ROLE or any(lib["bodies"][b].get("wears") for b in bodies), judged, lib), **card(judged, things=False)}
 
@@ -623,16 +626,16 @@ def can_be_made(word: str) -> bool:
 
 def worn(level: int, judged: dict) -> dict:
     """Whether a thing worn or held tells who this is, which, and in which colour. Each place is judged by itself, and whatever beats "nothing" is put on."""
-    out = {}
+    out, description, machine = {}, machines.unnamed(judged["description"]), machines.of(thing_of(judged)); built = f" It is a machine. These can be built into it, and are then neither worn nor missing: {machines.built_in()}." if machine else ""
     for place, (_, do) in PLACES.items():
-        out[f"worn_{place}"] = q(level, f"What does `creature` {do}? What `description` names counts first. Otherwise, is there something that those like it really use nearly every day for what `description` says they are or do, and that is hardly ever seen on others?",
+        out[f"worn_{place}"] = q(level, f"What does `creature` {do}? What `description` names counts first. Otherwise, is there something that those like it really use nearly every day for what `description` says they are or do, and that is hardly ever seen on others?{' What is built into the machine itself, such as an aerial, horns, a key, a rocket or a sign, is not worn.' if machine else ''}",
                                  {NOTHING: "Nothing: `description` names nothing of this kind, and those like it have nothing there or something else each time", **choices(place)})
         out[f"names_{place}"] = yes_no(level, f"Does `description` itself say that the creature has something to {do}?", f"Yes: `description` names such a thing, whatever kind it is", "No: `description` names nothing of the kind")
     itself = str(L.load()["bodies"][thing]["thing"]).split("_") if (thing := thing_of(judged)) else []          # what it is, it does not carry
-    words = list(dict.fromkeys(w for w in re.findall(r"[^\W\d_][\w'’-]*", str(judged["description"]).lower()) if 2 < len(w) <= 40 and not can_be_made(w) and w not in itself))[:24]          # longer ones are no names of things: whole sentences in Chinese or Japanese, which have no spaces, or a key held down
-    carried = {w for k, name in everything_worn().items() for w in re.findall(r"[a-z]+", f"{k} {name}".lower())} & set(re.findall(r"[a-z]{3,}", str(judged["description"]).lower()))
+    words = list(dict.fromkeys(w for w in re.findall(r"[^\W\d_][\w'’-]*", description.lower()) if 2 < len(w) <= 40 and not can_be_made(w) and w not in itself))[:24]          # longer ones are no names of things: whole sentences in Chinese or Japanese, which have no spaces, or a key held down
+    carried = {w for k, name in everything_worn().items() for w in re.findall(r"[a-z]+", f"{k} {name}".lower())} & set(re.findall(r"[a-z]{3,}", description.lower()))
     if words or carried and any(won(judged, f"speaks_{p}") in {YES, NO} for p in L.load()["parts"]):             # what the words ask for and nobody here can build is said, not passed over
-        out["beyond"] = q(level, f"The creature in `description` can get all parts of animals and people, any colour and material, clothes, plants, ice, fire, light, and: {shelf_of_things()}. Which word of `description` names an object that an artist would have to draw on the creature or in its hands, and that is not among these?",
+        out["beyond"] = q(level, f"The creature in `description` can get all parts of animals and people, any colour and material, clothes, plants, ice, fire, light, and: {shelf_of_things()}. Which word of `description` names an object that an artist would have to draw on the creature or in its hands, and that is not among these?{built}",
                           {NOTHING: "None: everything it should have can be made, or the words only tell what it is, does, feels, likes or where it lives", **{w: f'"{w}"' for w in words}})
         out["on_it"] = yes_no(level, "Does `description` itself say that an object is on the creature: that it wears it, holds it, carries it, plays or uses it, rides on it, or has it in place of a part of its body?",
                               "Yes: the object is on the creature, as in a robe, a lamp in its hand, or keys for teeth", "No: `description` names no object, or only one that it wants, waits for, makes, takes, guards, sees, uses at its work, or is")
@@ -651,7 +654,7 @@ def worn(level: int, judged: dict) -> dict:
 def ask(level: int, judged: dict, lib: dict | None = None) -> tuple[dict, dict]:
     """The state and the questions of one round. A question with a single possible answer is not among them: see settle()."""
     state, asked = ROUNDS[level](judged, lib or L.load())
-    return {"description": judged["description"], **{k: v for k, v in state.items() if v}}, {k: row for k, row in asked.items() if len(row["options"]) > 1}
+    return {"description": machines.unnamed(judged["description"]), **{k: v for k, v in state.items() if v}}, {k: row for k, row in asked.items() if len(row["options"]) > 1}
 
 
 def settle(level: int, judged: dict, lib: dict | None = None) -> dict:

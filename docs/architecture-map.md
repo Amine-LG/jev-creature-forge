@@ -35,13 +35,14 @@ If Jev does not answer, the app says so. It never puts default answers in Jev's 
 | `backend/questions.py`, `card.py` | What Jev is asked about a new creature; its name and ratings |
 | `backend/compile.py` | Answers to building orders, and what became of each decision |
 | `backend/edits.py` | The same for a change in your words |
-| `backend/revise.py`, `phenotype.py`, `bodyplan.py`, `schemes.py`, `special.py`, `clothes.py`, `hair.py`, `forms.py` | Orders to the plan of one body |
+| `backend/revise.py`, `phenotype.py`, `bodyplan.py`, `schemes.py`, `special.py`, `clothes.py`, `hair.py`, `forms.py`, `machines.py` | Orders to the plan of one body |
 | `backend/choices.py` | The panel where a part is changed by hand, without Jev |
 | `backend/library.py`, `library/` | Everything that can be chosen, described by itself |
 | `backend/hosted.py`, `money.py`, `door.py`, `saved.py`, `polite.py`, `runs.py` | A site open to everybody, off by default: its settings, the money ledger, who is asking, answers given before, the runs that are kept for some days, sentences we do not make |
 | `backend/words_only.py` | "Why Jev?": what code alone finds in the words, for the comparison only |
 | `static/app.js`, `static/ui/` | The page |
 | `static/forge3d/assembly/`, `skin/`, `maker.js` | The builder |
+| `static/forge3d/machine/` | The builder of machines: hard pieces on the skeleton of a person (`robot.js`, `trim.js`, `ride.js`), the letters of its name, their paint, the lights of the face |
 | `static/forge3d/glb.js` | The download as `.glb` |
 
 ## Changing a creature
