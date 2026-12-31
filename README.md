@@ -31,6 +31,8 @@ Code alone finds the word "landlord" and builds a person. Jev judges what the wh
 
 ## What you can do
 
+Mix animals and robots in either direction. Try "a robot with an elephant trunk" or "a cat with robot legs". A robot has 180 choices in 16 places. Tap its head to change its shape, face or sign.
+
 Press **Change it** and say it in your own words. "Make it fly", and it flies. This one was "give it butterfly wings":
 
 ![A sentence changes the creature: the old body stays until the new one is ready](docs/pictures/change.webp)
@@ -59,7 +61,7 @@ With Docker: `docker compose up`, then open <http://127.0.0.1:8050>. More about 
 
 ## For the curious
 
-Version 2.3.0, by [Amine-LG](https://github.com/Amine-LG). An independent project, not affiliated with TypeSafe. The original version was featured on their [Idea Fuel](https://typesafe.ai/idea-fuel) page.
+Version 2.4.0, by [Amine-LG](https://github.com/Amine-LG). An independent project, not affiliated with TypeSafe. The original version was featured on their [Idea Fuel](https://typesafe.ai/idea-fuel) page.
 
 **Who pays?** On [forge.aminelg.com](https://forge.aminelg.com) new creatures are paid by the author, so they have a daily limit. Ready-made creatures, dances, changes by hand and downloads are free. With your own key on your own computer there is no daily limit. The app keeps the key in its memory only and sends it to nobody but TypeSafe.
 
@@ -73,7 +75,7 @@ Version 2.3.0, by [Amine-LG](https://github.com/Amine-LG). An independent projec
 - Capes stay stiff while a creature dances, and hands can pass through them.
 - A new shape, skin, voice or walk is only data. A new dance or a new kind of place still needs code.
 - Jev can misread a request. Say it differently, try *What if?*, or change the part. "Asleep", "running" or "with one leg" are understood but not shown.
-- Some things it cannot hold yet, such as an ice cream, a kite or boxing gloves.
+- Some things it cannot hold yet, such as an ice cream or a kite.
 - Feelers, beaks and long hair can dip into the ground or the body for a moment in the wildest dance moves.
 
 ## Whose work is in it

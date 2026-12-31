@@ -90,7 +90,7 @@ function turnTo(mo, root, dt, aim) {
 // be, and the walk passes over into it bit by bit, so nobody changes step in the middle of one.
 const RUN = { duty: .36, cycle: .60, stride: .92, high: 3.1, crouch: .085 };
 export function faster(mo, dt) {
-  if (mo.rows !== 1 || !mo.pace || mo.pace.name !== 'walk2' && !mo.walks || mo.legs.some(g => g.stiff)) { mo.running = mo.run; return; } const base = mo.walks ||= mo.pace, d = mo.run - mo.running; mo.running = dt <= 0 || mo.steady || Math.abs(d) < .004 || mo.w.walk < .02 ? mo.run : mo.running + d * (1 - Math.exp(-dt * 4.5)); const r = smooth(mo.running); if (r <= 0) { mo.pace = base; return; }
+  if (mo.rows !== 1 || !mo.pace || mo.pace.name !== 'walk2' && !mo.walks || mo.legs.some(g => g.stiff)) { mo.running = mo.rows > 1 ? 0 : mo.run; return; } const base = mo.walks ||= mo.pace, d = mo.run - mo.running; mo.running = dt <= 0 || mo.steady || Math.abs(d) < .004 || mo.w.walk < .02 ? mo.run : mo.running + d * (1 - Math.exp(-dt * 4.5)); const r = smooth(mo.running); if (r <= 0) { mo.pace = base; return; }
   const duty = mixed(base.duty, RUN.duty, r), at = (g, f) => wrap(f + g.wait), legs = mo.legs, half = duty / 2, load = (g, f) => { const p = at(g, f); return p < duty ? smooth(p / .12) * smooth((duty - p) / .12) : 0; }, side = f => legs.reduce((a, g) => a + load(g, f) * Math.sign(g.home[0]), 0); void half;
   mo.pace = { ...base, duty, cycle: base.cycle * mixed(1, RUN.cycle, r), stride: base.stride * mixed(1, RUN.stride, r), high: base.high * mixed(1, RUN.high, r), crouch: mixed(base.crouch, RUN.crouch * mo.hip + base.crouch, r), hipHeave: f => mixed(base.hipHeave(f), -Math.cos((f + (legs[0]?.wait || 0) - duty / 2) * 2 * TAU), r), hipLoad: f => mixed(base.hipLoad(f), side(f) * .8, r) };
 }

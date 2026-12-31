@@ -94,7 +94,7 @@ def word(key: str) -> str:
 def title(ph: dict, part: str) -> str: return MACHINE[part] if "machine" in ph["plan"] and part in MACHINE else "mouth" if part == "muzzle" and ph["plan"].get("thing") else part if part != "coat" else ph["cover"] if ph["cover"] in {"fur", "feathers", "scales"} else "skin"
 
 
-MACHINE = {"tail": "tail", "coat": "surface", "back": "back", "horns": "aerial", "ears": "sides of its head", "belly": "chest"}          # what these places are called on a machine
+MACHINE = {"tail": "tail", "coat": "surface", "back": "back", "horns": "top of its head", "muzzle": "face", "ears": "sides of its head", "belly": "chest"}          # what these places are called on a machine
 _now = local()                                                  # the creatures already packed for the panel this thread is working on
 
 
@@ -309,6 +309,9 @@ def stuffs(part: str, genome: dict, decisions: list[dict], ph: dict) -> tuple[li
 
 
 def amount(ph: dict, part: str) -> int:
+    if "machine" in ph["plan"]:
+        from .asked import have
+        return have(ph, part)
     plan = ph["plan"]; limbs = plan.get("limbs") or []
     if part == "eyes": return plan["eyes"]["count"]
     if part == "head": return len(plan.get("heads") or [])
@@ -346,7 +349,7 @@ def sizes(part: str, genome: dict, decisions: list[dict], ph: dict | None = None
             steps.append({"by": by, "words": words, "order": marked(order) if by != 1 else None})
         if len(steps) < 2: continue
         now = 1.0
-        for o in edits: now *= o["by"] if o["do"] == "scale" and o.get("part") == key else 1
+        for o in edits: now *= o.get("by", o.get("to", 1)) if o["do"] == "scale" and o.get("part") == key else 1
         out.append({"part": key, "title": title, "steps": steps, "now": min(range(len(steps)), key=lambda i: abs(steps[i]["by"] - now))})
     return out
 

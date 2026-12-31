@@ -23,9 +23,13 @@ Each round sees only the earlier answers it needs. A real animal or an ordinary 
 
 **The library describes itself.** Every head, leg, skin, voice and place is one entry in [`library/`](../library) that says what it looks like, what it is good for and where it can attach. The questions are made from these entries. Add a part as data and Jev can choose it at once, without new code.
 
-**A few choices go a long way.** For an invented creature Jev makes at most ten picks for the body: one of 47 bodies and then, where that body has room for them, a head, eyes, a mouth, a neck, horns or ears, arms, legs, a tail and something for the back. That makes an estimated 2 million clearly different bodies. The count takes shapes that look alike as one and leaves out necks, eyes, mouths, arms, colours, skins and clothes. Most of them would suit nobody's sentence, which is why the choosing matters more than the number.
+**A few choices go a long way.** For an invented creature Jev makes at most ten picks for the body: one of 47 bodies and then, where that body has room for them, a head, eyes, a mouth, a neck, horns or ears, arms, legs, a tail and something for the back. Multiplying the choices that fit each body and adding across all 47 gives about 27.6 billion combinations. Different choices can look alike, and a particular sentence narrows the list.
 
-**Things come to life.** When a sentence is about a thing or a feeling, Jev may choose one of 49 things, such as a teapot, a suitcase or a lighthouse, and give it a face, a mouth, eyes, arms and legs of its own. A face can wear 15 expressions, from beaming to heartbroken.
+**Robots and animals can trade parts.** A robot can have an elephant's trunk, and a cat can have robot legs. The [robot library](../library/machines.json) offers 180 choices in 16 places, including 19 tops for the head, 18 signs and 14 ways to move. Tap the head to see its shape, face and sign in separate groups. The current piece comes first in each group.
+
+Run `python tools/count.py` for the counts and how they are calculated. Add `--json` for the figures by body and by place.
+
+**Things come to life.** When a sentence is about a thing or a feeling, Jev may choose one of 49 things besides the robot, such as a teapot, a suitcase or a lighthouse, and give it a face, a mouth, eyes, arms and legs of its own. A face can wear 15 expressions, from beaming to heartbroken.
 
 **Same answers, same creature.** Jev's answers are saved with the creature. That is why *What if?* can show you the runner-up without asking again.
 

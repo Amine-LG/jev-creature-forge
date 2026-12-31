@@ -3,24 +3,30 @@
 import { Bench, TAU, add, arch, ball, clamp, cross, hose, mix, rounded, smooth, sub, swept, turned, unit } from './solids.js';
 import { badge, burdens, crowns, nameplate, sideways, tail } from './trim.js';
 import { lowest, ride } from './ride.js';
+import { mitt, seat, spine, stand, upright, wings } from './beast.js';
+import { PLACES, backs, besides, faces, fronts, tops } from './more.js';
 export const SHELL = 0, ACCENT = 1, JOINT = 2, RUBBER = 3, STEEL = 4, DIAL = 5, INK = 6, RED = 7, LAMP = 8, PLATE = 9, MARK = 10, GROUND = 11, RELIEF = 12, WATER = 13, WOOL = 14;
-const M = { SHELL, ACCENT, JOINT, RUBBER, STEEL, INK, LAMP, PLATE, MARK, GROUND, RELIEF, WATER, WOOL };
+const M = { SHELL, ACCENT, JOINT, RUBBER, STEEL, DIAL, INK, RED, LAMP, PLATE, MARK, GROUND, RELIEF, WATER, WOOL };
 const HEAD = 0, EYES = 2, EARS = 3, NECK = 4, BODY = 5, LEGS = 6, FEET = 7, HORNS = 11, ARMS = 12, BACK = 14;          // the parts one can name or tap (coat.js)
 // What a machine is made up of. A phenotype says in plan.machine what is different; library/machines.json holds what there is to choose from, in these same numbers.
 // skull, chest: half widths and heights of the outline, and how square it is. limb: how thick arms and legs are. eyes: how many, and their form (face.js). The rest is there or not, 1 being its usual size.
-// neck: how long. sign: what stands on its forehead, as lines and outlines (trim.js). name: up to ten letters for its chest and its back. wheel, floats: what carries it when it has no legs (ride.js).
+// neck: how long. sign: what stands on its forehead, as lines and outlines (trim.js). name: up to ten letters for its chest and its back. wheel, floats: what carries it when it has no legs (ride.js). stands: how many legs it has when they are more than two, and what is at their ends; grip: a hoof, a paw or pincers instead of fingers (beast.js).
 const BUILD = { head: 1.06, body: 1, girth: 1, arms: 1, legs: 1, limb: 1, hands: 1, feet: 1.12, fingers: 3, antenna: 1, wires: 1, beacon: 0, hubs: 1, flag: 1, dish: 0, phones: 0, slot: 1, key: 1.18, jets: 0, dial: 1, lamps: 0, grille: 0,
-  neck: 1, nose: 0, burst: 0, star: 0, tall_ears: 0, spout: 0, chimney: 0, horned: 0, fins: 0, rocket: 0, cape: 0, wool: 0, fluke: 0, plug: 0, brush: 0, wheel: 0, floats: 0, sign: null, name: null,
-  skull: { wide: .170, top: .152, low: .124, n: 2.35, m: 3.9 }, chest: { wide: .098, top: .080, low: .083, n: 2.35 } };
-const THROAT = .036, tallness = o => lowest(o) + .240 * o.body + THROAT * (o.neck - 1) + (.010 + o.skull.low + o.skull.top) * o.head;
+  neck: 1, nose: 0, burst: 0, star: 0, tall_ears: 0, spout: 0, chimney: 0, horned: 0, fins: 0, rocket: 0, cape: 0, wool: 0, fluke: 0, plug: 0, brush: 0, sting: 0, strands: 0, curl: 0, ridge: 0, wings: 0, wheel: 0, floats: 0, treads: 0, cart: 0, stands: null, grip: null, sign: null, name: null,
+  skull: { wide: .170, top: .152, low: .124, n: 2.35, m: 3.9 }, chest: { wide: .098, top: .080, low: .083, n: 2.35 },
+  beak: 0, bill: 0, snout: 0, trunk: 0, disc: 0, whiskers: 0, jaw: 0, round_nose: 0, bristles: 0, antlers: 0, spire: 0, rotor: 0, halo: 0, bulb: 0, comb: 0, domes: 0, horn: 0, round_ears: 0, sails: 0,
+  floppy: 0, mane: 0, cords: 0, bolts: 0, heart: 0, clock: 0, porthole: 0, vents: 0, wave: 0, buttons: 0, panels: 0, shell: 0, bat: 0, gauze: 0, spiral: 0, painted: 0, quills: 0, tanks: 0, fan: 0,
+  fin: 0, screw: 0, club: 0, tuft: 0, plume: 0 };
+const THROAT = .036, hipsOf = o => o.stands ? seat(o) : lowest(o), tallness = o => hipsOf(o) + .240 * o.body + THROAT * (o.neck - 1) + (.010 + o.skull.low + o.skull.top) * o.head;
 
 export function robot(plan, detail = 1) {
   const o = settled({ ...BUILD, ...plan.machine }), k = plan.unit / .75 * (tallness(BUILD) / tallness(o)), G = o.limb, S = n => Math.max(8, Math.round(n * (.35 + .65 * detail)) & ~1), fine = detail, b = new Bench(), glass = new Bench(), bones = [], bone = (name, parent, head, tail) => bones.push({ name, parent, head, tail }) - 1;
   // --- the skeleton: a person's, with a child's proportions ---------------------------------------------------------------------
-  const leg = lowest(o), rides = !!(o.wheel || o.floats), foot = o.feet, low = v => v * foot, hips = leg, up = y => hips + (y - .222) * o.body, neckY = up(.462) + THROAT * (o.neck - 1), mid = o.neck === 1 ? up(.446) : up(.432) + (neckY - up(.432)) * .47, hs = o.head, HX = y => neckY + (y - .466) * hs;
-  const pelvis = bone('pelvis', -1, [0, up(.236), 0], [0, up(.292), 0]), s1 = bone('spine1', pelvis, [0, up(.292), 0], [0, up(.314), 0]), s2 = bone('spine2', s1, [0, up(.314), 0], [0, up(.336), 0]), chest = bone('chest', s2, [0, up(.336), 0], [0, up(.430), 0]), n1 = bone('neck1', chest, [0, up(.432), 0], [0, mid, 0]), n2 = bone('neck2', n1, [0, mid, 0], [0, neckY, 0]);
-  const K = { ...o.chest, wide: o.chest.wide * o.girth, top: o.chest.top * o.girth, low: o.chest.low * o.girth }, wider = K.wide - .098, front = K.top - .080, behind = K.low - .083, sc = [1, -1].map(s => bone(s > 0 ? 'scapula.L' : 'scapula.R', chest, [s * .02, up(.402), 0], [s * (.110 + wider), up(.402), 0])), head = bone('head', n2, [0, neckY, 0], [0, neckY, .13 * hs]), rise = o.skull.low - .124, at = (x, y, z) => [x * hs, HX(y + rise), z * hs], legs = [], arms = [], fingers = {}, gear = { fingers, antenna: [] };
-  const shop = { o, b, up, at, HX, hs, q0: o.skull, K, wider, front, behind, S, fine, M, bone, gear, head, chest, spine: s1, pelvis, leg, tailed: o.fluke || o.plug || o.brush, neckAt: { y: neckY, on: y => o.neck > 1.2 && y > mid ? n2 : o.neck > 1.2 && y > up(.452) ? n1 : chest } };
+  const leg = hipsOf(o), rides = !!(o.wheel || o.floats || o.treads || o.cart), foot = o.feet, low = v => v * foot, hips = leg, up = y => hips + (y - .222) * o.body, neckY = up(.462) + THROAT * (o.neck - 1), mid = o.neck === 1 ? up(.446) : up(.432) + (neckY - up(.432)) * .47, hs = o.head, HX = y => neckY + (y - .466) * hs;
+  const under = o.stands?.legs > 2 ? spine(o, bone) : null, U = under ? '.up' : '';          // a long body has a spine of its own, and this one stands on its front end
+  const pelvis = bone('pelvis' + U, under ? under.chest : -1, [0, up(.236), 0], [0, up(.292), 0]), s1 = bone('spine1' + U, pelvis, [0, up(.292), 0], [0, up(.314), 0]), s2 = bone('spine2' + U, s1, [0, up(.314), 0], [0, up(.336), 0]), chest = bone('chest' + U, s2, [0, up(.336), 0], [0, up(.430), 0]), n1 = bone('neck1' + U, chest, [0, up(.432), 0], [0, mid, 0]), n2 = bone('neck2' + U, n1, [0, mid, 0], [0, neckY, 0]);
+  const K = { ...o.chest, wide: o.chest.wide * o.girth, top: o.chest.top * o.girth, low: o.chest.low * o.girth }, wider = K.wide - .098, front = K.top - .080, behind = K.low - .083, sc = [1, -1].map(s => bone((s > 0 ? 'scapula.L' : 'scapula.R') + U, chest, [s * .02, up(.402), 0], [s * (.110 + wider), up(.402), 0])), head = bone('head', n2, [0, neckY, 0], [0, neckY, .13 * hs]), rise = o.skull.low - .124, at = (x, y, z) => [x * hs, HX(y + rise), z * hs], legs = [], arms = [], fingers = {}, gear = { fingers, antenna: [] };
+  const shop = { o, b, up, at, HX, hs, q0: o.skull, K, wider, front, behind, S, fine, M, bone, gear, head, chest, spine: s1, pelvis, leg, rear: under && { at: [0, under.a + .030, -under.L - .078], bone: under.pelvis }, tailed: !under && PLACES.tail.some(k => o[k]), neckAt: { y: neckY, on: y => o.neck > 1.2 && y > mid ? n2 : o.neck > 1.2 && y > up(.452) ? n1 : chest } };
 
   // --- the head: a rounded letter box with a dark window ------------------------------------------------------------------------
   const q0 = o.skull, C = at(0, .600, 0), side = q0.wide - .170, roof = q0.top - .152, loaf = arch(q0), flat = Math.max(0, Math.min(1, (q0.n - 2.6) / 2)), oval = t => [Math.cos(t * TAU) * q0.wide, Math.sin(t * TAU) * (Math.sin(t * TAU) > 0 ? q0.top : q0.low)], calm = { to: oval, by: flat }, lay = { at: C, size: hs, bone: head, part: HEAD }, big = { sides: S(120) };
@@ -55,7 +61,7 @@ export function robot(plan, detail = 1) {
   if (o.phones) for (const s of [1, -1]) {          // broad round ears, like headphones
     const q = o.phones, X = { at: at(s * (.160 + side), .596, -.012), z: [s, 0, 0], bone: head, part: EARS, size: hs * q }; b.put(turned(rounded([[0, 0], [.066, 0], [.066, .014, .006], [.058, .018, .004], [0, .018]], fine), { sides: S(60) }), { ...X, mat: RUBBER }); b.put(turned(rounded([[.056, .012], [.056, .034, .010], [.040, .041, .006], [.036, .037, .002], [0, .037]], fine), { sides: S(60) }), { ...X, mat: ACCENT }); b.put(turned(rounded([[.016, .034], [.016, .042, .003], [0, .043]], fine), { sides: S(28) }), { ...X, mat: LAMP });
   }
-  let above = crowns(shop); sideways(shop); if (o.sign) badge(shop);
+  let above = Math.max(crowns(shop), tops(shop)); sideways(shop); besides(shop); faces(shop); if (o.sign) badge(shop);
   // --- the flag of a letter box, on its left side -----------------------------------------------------------------------------------
   if (o.flag) {
     const p = at(.190 + side, .596, -.012), id = gear.flag = bone('flag', head, p, at(.205 + side, .715, -.012)), on = { bone: id, part: HORNS }, F = { ...on, at: p, size: hs }; b.put(swept(arch({ wide: .0055, top: .0026, n: 5 }), rounded([[-.012, .001], [.128, .001]], fine), { sides: S(20) }), { ...F, z: [.09, 1, 0], y: [0, 0, 1], mat: STEEL }); b.put(turned(rounded([[0, -.006], [.013, -.006, .002], [.013, .006, .003], [0, .007]], fine), { sides: S(28) }), { ...F, z: [1, 0, 0], mat: ACCENT });
@@ -99,9 +105,9 @@ export function robot(plan, detail = 1) {
     for (const s of [1, -1]) { const J = { at: [s * .036 * w * q, y, z - .038 * q], z: [0, -1, 0], bone: chest, part: BACK, size: q }; b.put(turned(rounded([[0, -.060], [.012, -.056, .008], [.0255, -.030, .012], [.0260, .030, .003], [.021, .036, .002], [0, .036]], fine), { sides: S(44) }), { ...J, mat: ACCENT }); b.put(turned(rounded([[.0135, .030], [.0150, .040, .004], [.0235, .066, .002], [.0215, .066, .001], [.0135, .044], [0, .042]], fine), { sides: S(44) }), { ...J, mat: STEEL }); b.put(turned(rounded([[.0262, -.006], [.0275, -.006, .001], [.0275, .006, .001], [.0262, .006]], fine), { sides: S(44), first: false, last: false }), { ...J, mat: STEEL }); }
   }
 
-  burdens(shop); const tails = tail(shop); if (o.name) nameplate(shop); if (rides) gear.ride = ride(shop);
+  burdens(shop); if (o.wings) wings(shop); backs(shop); fronts(shop); const tails = tail(shop); if (o.name) nameplate(shop); if (rides) gear.ride = ride(shop); if (under) stand(shop, under, legs); else if (o.stands) upright(shop, legs);
   // --- legs and boots ------------------------------------------------------------------------------------------------------------------------
-  for (const s of [1, -1]) {
+  if (!o.stands) for (const s of [1, -1]) {
     const f = v => [v[0] * s, v[1], v[2]], side = s > 0 ? '.L' : '.R', m = s < 0, B = foot, wide = Math.max(0, wider * .5, .010 * (G - 1) / .5, .046 * (B - 1.12)), J = [[.052, leg, 0], [.060, .140 * o.legs, .012], [.066, .068 * B, -.012 * B], [.070, .026 * B, .056 * B], [.072, .016 * B, .110 * B]].map(p => [p[0] + wide, p[1], p[2]]);
     const ids = ['femur#0', 'tibia#0', 'metatarsus#0', 'hindpaw#0'].map((n, i) => i); ids.forEach((_, i) => { ids[i] = bone(['femur#0', 'tibia#0', 'metatarsus#0', 'hindpaw#0'][i] + side, i ? ids[i - 1] : pelvis, f(J[i]), f(J[i + 1])); }); legs.push({ bones: ids, parent: pelvis, front: false, side: s, pair: 0, at: 0 }); if (rides) continue;
     const lathe = (a, c, prof, on, mat, part = LEGS) => { const d = sub(c, a), L = Math.hypot(...d); b.put(turned(rounded(prof.map(([q, t, e]) => [q * G, t * L, e]), fine), { sides: S(40) }), { at: a, z: d, bone: on, part, mat, mirror: m }); };
@@ -130,6 +136,7 @@ export function robot(plan, detail = 1) {
     lathe(J[1], J[2], [[0, .05], [.0098, .05], [.0098, .98], [0, .98]], ids[1], JOINT); const off = [0, 0, -.0155 * G]; lathe(J[1], J[2], [[0, .10], [.0040, .10, .001], [.0040, .60], [0, .60]], ids[1], STEEL, off); lathe(J[1], J[2], [[0, .26], [.0066, .26, .001], [.0066, .60], [0, .60]], ids[1], JOINT, off);
     lathe(J[1], J[2], [[.011, .40], [.0195, .415, .004], [.0285, .86, .006], [.0265, .93, .003], [.014, .93]], ids[1], SHELL); lathe(J[1], J[2], [[.026, .765], [.02775, .77, .0006], [.0292, .84, .0006], [.027, .845]], ids[1], ACCENT);
     b.put(ball(.0165 * Math.max(G, h), S(24)), { at: J[2], bone: ids[2], part: ARMS, mat: RUBBER, mirror: m });
+    if (o.grip) { fingers[s > 0 ? 'L' : 'R'] = mitt(shop, o.grip, { J: J[2], D, F, N, q: h, ids, s, flip: v => f2(v, s) }); continue; }
     // The hand: a broad mitt of a palm, thick fingers with a joint in the middle, and a thumb that looks ahead.
     const H = p => add(add(add(J[2], D, p[0] * h), F, p[1] * h), N, p[2] * h);
     b.put(swept(arch({ wide: .0190, top: .0325, n: 2.7 }), rounded([[.004, .013], [.008, .004, .005], [.026, 0, .015], [.052, .0010, .009], [.0575, .009]], fine), { sides: S(48) }), { at: J[2], bone: ids[2], part: ARMS, mirror: m, size: h, z: D, y: F, mat: SHELL }); b.put(swept(arch({ wide: .017, top: .0205, n: 4 }), rounded([[-.002, .001], [.0022, .001, .002], [.0022, .012]], fine), { sides: S(36) }), { at: H([.034, -.001, .0150]), z: N, y: F, bone: ids[2], part: ARMS, mirror: m, size: h, mat: RUBBER }); b.put(swept(arch({ wide: .010, top: .0215, n: 3 }), rounded([[-.004, .001], [.0035, .001, .003], [.0035, .008]], fine), { sides: S(36) }), { at: H([.045, 0, -.0150]), z: N.map(v => -v), y: F, bone: ids[2], part: ARMS, mirror: m, size: h, mat: ACCENT });
@@ -138,9 +145,9 @@ export function robot(plan, detail = 1) {
     fingers[s > 0 ? 'L' : 'R'] = { fingers: list, thumb, axis: f2(cross(D, N), s), thumbAxis: f2(cross(unit(add(D.map(v => v * .62), F, .78)), N), s) };
   }
   for (const q of [b, glass]) for (let i = 0; i < q.pos.length; i++) q.pos[i] *= k; for (const q of bones) { q.head = q.head.map(v => v * k); q.tail = q.tail.map(v => v * k); } gear.head = head; gear.chest = chest; if (gear.ride) for (const [q, v] of Object.entries(gear.ride)) if (q === 'r' || q === 'half') gear.ride[q] = v * k; else if (Array.isArray(v)) gear.ride[q] = v.map(x => x * k);
-  return { solid: b, glass, bones, legs, arms, gear, tail: tails, above: above * hs, aside: o.horned ? .05 * hs : 0, ids: { pelvis, spine1: s1, spine2: s2, chest, neck1: n1, neck2: n2 }, height: plan.unit, unit: k };
+  return { solid: b, glass, bones, legs, arms, gear, tail: tails, sting: o.sting ? tails : null, upper: under && { ids: [pelvis, s1, s2, chest, n1, n2], scapulae: sc }, above: above * hs, aside: o.sails ? .13 * hs : o.horned || o.mane || o.bolts ? .06 * hs : 0, ids: { pelvis, spine1: s1, spine2: s2, chest, neck1: n1, neck2: n2 }, height: plan.unit, unit: k };
 }
 // Two things that want the same place: its name stands where a dial or lamps would be, and where the slot for letters is when its back is hidden.
-function settled(o) { return o.name ? { ...o, dial: 0, lamps: 0, grille: 0, slot: 0 } : o; }
+function settled(o) { return o.name ? { ...o, ...Object.fromEntries(PLACES.chest.map(k => [k, 0])), slot: 0 } : o; }
 // An axis to turn about has its mirror image the other way round.
 const f2 = (v, s) => s > 0 ? v : [v[0], -v[1], -v[2]];

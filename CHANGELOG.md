@@ -1,5 +1,24 @@
 # Changes
 
+## 2.4.0 (1 January 2027)
+
+**New**
+
+- Robots and animals can lend each other parts. Try "a robot with an elephant trunk", "half robot, half wolf" or "a cat with robot legs".
+- Robots have 180 choices in 16 places. Give one a beak, antlers, a glowing heart, dragon wings, boxing gloves, drills, a moustache, a snail's shell or a tail with a propeller. It can roll on four wheels, run on tracks or walk on tentacles.
+- Tap a part to see short names grouped by place. The piece in use comes first with a check mark.
+
+**Fixed**
+
+- A robot described with parts of one or two animals stays a robot, and gets the parts that were named, in the colour that was named for them.
+- "Put it on the body of a horse" changes what a robot stands on. It no longer turns the robot into a horse.
+- When a part of an animal cannot be built on a machine, the page says which one.
+- "A frog with big round eyes on top of its head" keeps its own head.
+
+**Good to know**
+
+- A robot has one head and two arms. It can walk on two, four, six or eight legs, ride on one wheel, four wheels or tracks, or float on a ring. If you ask for more, the page says so.
+
 ## 2.3.0 (31 December 2026)
 
 **New**

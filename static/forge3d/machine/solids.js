@@ -65,13 +65,40 @@ export function soft(points, steps = 5) { const ring = close_(points), p = ring 
 
 // --- the bench: pieces are put in place, creased and collected -----------------------------------------------------------------
 const CREASE = Math.cos(38 * Math.PI / 180);
+// When one piece changes, keep the creases of the pieces that stayed exactly the same.
+const saved = new Map();
+let corners = 0;
+function sameMesh(b, Q, I) {
+  for (let i = 0; i < Q.length; i++) for (let j = 0; j < 3; j++) if (!Object.is(Q[i][j], b.Q[3 * i + j])) return false;
+  for (let i = 0; i < I.length; i++) if (I[i] !== b.I[i]) return false;
+  return true;
+}
 export class Bench {
   constructor() { this.pos = []; this.normal = []; this.tri = []; this.bone = []; this.mat = []; this.part = []; this.edge = []; this.uv = []; }
   get count() { return this.bone.length; }
   // at: where its middle is. axes: [X, Y, Z] of the piece in the world (Z alone is enough). size: one number or three. mirror: the same piece on the other side of the body.
   put({ P, I }, { at = [0, 0, 0], z = null, y = null, size = 1, bone, mat = 0, part = 5, mirror = false, uv = null, crease = CREASE, flip = false } = {}) {
     const Z = unit(z || [0, 0, 1]), up = y || (Math.abs(Z[1]) > .9 ? [0, 0, -Math.sign(Z[1])] : [0, 1, 0]), Y = unit(add(up, Z, -dot(up, Z))), X = cross(Y, Z), k = Array.isArray(size) ? size : [size, size, size], s = mirror ? -1 : 1;
-    const Q = P.map(p => { const v = add(add(add(at, X, p[0] * k[0]), Y, p[1] * k[1]), Z, p[2] * k[2]); return [v[0] * s, v[1], v[2]]; }), ids = new Map(), same = Q.map(q => { const key = q.map(v => Math.round(v * 2e5)).join(); if (!ids.has(key)) ids.set(key, ids.size); return ids.get(key); }), T = [], F = [], at_ = Array.from({ length: ids.size }, () => []), turn = (k[0] * k[1] * k[2] < 0) !== mirror !== flip;
+    const Q = P.map(p => { const v = add(add(add(at, X, p[0] * k[0]), Y, p[1] * k[1]), Z, p[2] * k[2]); return [v[0] * s, v[1], v[2]]; }), turn = (k[0] * k[1] * k[2] < 0) !== mirror !== flip;
+    if (uv || !Q.length || Q.length > 4096) return this.crease(Q, I, turn, crease, bone, mat, part, uv);
+    const key = [Q.length, I.length, turn, crease, ...Q[0], ...Q[Q.length >> 1]].join();
+    let b = saved.get(key);
+    if (!b || !sameMesh(b, Q, I)) {
+      const piece = new Bench().crease(Q, I, turn, crease, bone, mat, part, uv), points = new Float64Array(3 * Q.length);
+      for (let i = 0; i < Q.length; i++) points.set(Q[i], 3 * i);
+      b = { Q: points, I: Uint32Array.from(I), pos: Float64Array.from(piece.pos), normal: Float64Array.from(piece.normal), edge: Float64Array.from(piece.edge), tri: Uint32Array.from(piece.tri) };
+      if (corners + Q.length > 96000) { saved.clear(); corners = 0; }
+      saved.set(key, b); corners += Q.length;
+    }
+    const start = this.count;
+    for (const t of b.tri) this.tri.push(t + start);
+    for (const v of b.pos) this.pos.push(v);
+    for (const v of b.normal) this.normal.push(v);
+    for (const e of b.edge) { this.bone.push(bone); this.mat.push(mat); this.part.push(part); this.edge.push(e); }
+    return this;
+  }
+  crease(Q, I, turn, crease, bone, mat, part, uv) {
+    const ids = new Map(), same = Q.map(q => { const key = q.map(v => Math.round(v * 2e5)).join(); if (!ids.has(key)) ids.set(key, ids.size); return ids.get(key); }), T = [], F = [], at_ = Array.from({ length: ids.size }, () => []);
     for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[turn ? t + 2 : t + 1], c = I[turn ? t + 1 : t + 2]; if (same[a] === same[b] || same[b] === same[c] || same[a] === same[c]) continue; const n = cross(sub(Q[b], Q[a]), sub(Q[c], Q[a])), l = Math.hypot(...n); if (l < 1e-13) continue; const f = F.push({ n: n.map(v => v / l), w: l }) - 1; T.push([a, b, c]); for (const v of [a, b, c]) at_[same[v]].push([f, v === a ? angle(Q, a, b, c) : v === b ? angle(Q, b, c, a) : angle(Q, c, a, b)]); }
     // How far a corner stands out against its neighbours: where paint wears off first.
     const out = new Float64Array(ids.size), many = new Uint16Array(ids.size), whole = at_.map(l => unit(l.reduce((s, [f, w]) => add(s, F[f].n, w), [0, 0, 0]))); for (const [a, b, c] of T) for (const [u, v] of [[a, b], [b, c], [c, a], [b, a], [c, b], [a, c]]) { const d = sub(Q[u], Q[v]), l = Math.hypot(...d) || 1; out[same[u]] += dot(whole[same[u]], d) / (l * l); many[same[u]]++; }

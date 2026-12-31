@@ -19,7 +19,11 @@ def have(ph: dict, part: str) -> int:
     from . import machines
     from .revise import person, there
     plan, parts = ph["plan"], ph["parts"]; ring = (plan.get("ring") or {}).get("count", 0)
-    if "machine" in plan: return {"eyes": plan["eyes"]["count"], "head": 1, "legs": 0 if machines.rides(ph) else 2, "arms": 2, "tail": int(machines.there(ph, "tail"))}.get(part, 0)
+    if "machine" in plan:
+        now = plan["machine"]
+        if part == "horns": return 2 if now.get("antlers") or now.get("horned") else 1 if now.get("spire") else now.get("wires", 1) if now.get("antenna") else 0
+        if part == "ears": return 2 if any(now.get(k) for k in ("round_ears", "sails", "floppy", "phones", "tall_ears")) else 0
+        return {"eyes": plan["eyes"]["count"], "head": 1, "legs": machines.legs(ph), "arms": 2, "wings": machines.wings(ph), "tusks": 2 * int(there(ph, part))}.get(part, int(there(ph, part)))
     if part == "eyes": return plan["eyes"]["count"]
     if part == "head": return len(plan["heads"])
     if part == "tail": return (1 if there(ph, "tail") else 0) + len(plan.get("tails") or [])
@@ -38,7 +42,7 @@ def number_notes(wanted: dict[str, int], ph: dict, only: str | None = None) -> l
     out = []
     for part, n in wanted.items():
         got = have(ph, part)
-        if part == "horns" and n and got and ph["parts"]["horns"]["kind"] == "crown" and only in {None, part}: out.append(f"{word(n).capitalize()} {many(part, n)} {'does' if n == 1 else 'do'} not fit here, so it has a crown of small spikes."); continue
+        if part == "horns" and n and got and (ph["parts"].get("horns") or {}).get("kind") == "crown" and only in {None, part}: out.append(f"{word(n).capitalize()} {many(part, n)} {'does' if n == 1 else 'do'} not fit here, so it has a crown of small spikes."); continue
         if got == n or only not in {None, part}: continue
         if part == "head" and n == 0 and ph["plan"]["heads"]: out.append("It needs a head to be a creature."); continue
         if n == 0: out.append(f"I could not take away its {many(part, got)}."); continue

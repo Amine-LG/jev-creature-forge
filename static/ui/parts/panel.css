@@ -15,6 +15,10 @@
 
 .pp-tiles, .pp-balls { display: grid; grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); gap: 12px 6px; } .pp-dots { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 12px 4px; }
 .pp-lines { display: grid; gap: 4px; margin: 0 -8px; } .pp-body .pp-lines button { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 12px; padding: 4px 12px 4px 8px; border-radius: 20px; text-align: left; font-size: 16px; line-height: 1.3; font-weight: 550; } .pp-lines small { display: block; margin-top: 3px; } section + section:not(:has(h3)) { margin-top: 8px; }
+.pp-body section:has(.pp-pieces) h3 { position: sticky; top: -4px; z-index: 1; background: var(--paper); padding: 4px 0; margin-bottom: 4px; }
+.pp-pieces { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr)); gap: 4px; margin: 0 -6px; }
+.pp-body .pp-pieces button { min-height: 44px; scroll-margin-top: 40px; padding: 5px 4px; border-radius: 16px; font-size: 15px; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+.pp-pieces small { display: block; } .pp-pieces [aria-pressed="true"] span::before { content: '✓ '; }
 .pp-words { display: grid; gap: 4px; margin: 0 -8px; } .pp-body .pp-words button { min-height: 44px; padding: 8px 12px; border-radius: 16px; text-align: left; font-size: 16px; line-height: 1.3; font-weight: 550; }
 .pp-body :is(.pp-tiles, .pp-balls, .pp-dots) button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 2px 6px; border-radius: 18px; font-size: 15px; line-height: 1.15; font-weight: 600; text-align: center; overflow-wrap: anywhere; } .pp-body button small { font-weight: 700; color: var(--quiet); }
 .pp-body [aria-pressed="true"] { background: var(--spark); color: var(--ink); } .pp-body [aria-pressed="true"] small { color: inherit; }
@@ -32,7 +36,7 @@
 .pp-said { min-height: 24px; margin: 8px 0 4px; font-size: 16px; font-weight: 650; } .pp-acts { display: flex; justify-content: space-between; margin: 0 -10px; border-top: 2px solid var(--sunk); padding-top: 4px; } .pp-acts button, .pp-ask { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 10px; border-radius: 14px; font-weight: 650; font-size: 16px; white-space: nowrap; } .pp-acts button:disabled { opacity: 1; color: var(--quiet); } .pp-acts button:disabled .i { opacity: .5; }
 .pp-ask b { font-weight: inherit; } .pp-ask span { white-space: pre; } .part-panel .pp-ask { width: 100%; min-height: 52px; margin-top: 4px; justify-content: center; border-radius: 19px; background: var(--ink); color: var(--spark); font-size: 17px; font-weight: 700; }
 .pp-wait { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; } .pp-wait i { aspect-ratio: 1; border-radius: 50%; background: var(--sunk); animation: pp-wait 1s ease-in-out infinite alternate; } @keyframes pp-wait { to { opacity: .4; } }
-@media (hover: hover) { .pp-body button:hover > :is(.pp-pic, .pp-dot, .pp-ball) { transform: scale(1.08); } .pp-bare:hover, .pp-acts button:not(:disabled):hover { background: var(--sunk); } .pp-more:hover { background: var(--rule); } }
+@media (hover: hover) { .pp-body button:hover > :is(.pp-pic, .pp-dot, .pp-ball) { transform: scale(1.08); } .pp-pieces button[aria-pressed="false"]:hover, .pp-bare:hover, .pp-acts button:not(:disabled):hover { background: var(--sunk); } .pp-more:hover { background: var(--rule); } }
 
 @media (max-width: 899px) and (not ((max-height: 520px) and (min-aspect-ratio: 7/5))) {
   .part-panel { left: 0; right: 0; top: auto; width: auto; height: 54dvh; border-radius: 30px 30px 0 0; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); display: grid; grid-template: auto auto auto minmax(0, 1fr) auto auto / auto minmax(0, 1fr) auto; column-gap: 10px; } @keyframes pp-in { from { transform: translateY(60px); opacity: 0; } } .part-panel > * { grid-column: 1 / -1; }

@@ -16,6 +16,7 @@ import { file, version } from '../files.js';
 import { stacked } from '../room.js';
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null && k !== false)); return e; }, HERE = file('parts/');
 const cap = s => s && s[0].toUpperCase() + s.slice(1), TABS = [['shape', 'Shape'], ['size', 'Size'], ['colour', 'Colour'], ['material', 'Material'], ['worn', 'Worn']], FIRST = 12;
+const PIECE = { grown: 'Grown-up', phones: 'Headphones', nimble: 'Fingers', star_on_stalk: 'Star on stem', four_point_star: '4-point star', crown_sign: 'Crown', crescent_moon: 'Crescent', plug_on_a_cable: 'Cable plug', scorpion_sting: 'Sting', fall_of_strands: 'Loose cords', fan_of_feathers: 'Feather fan', two_webbed_feet: 'Webbed feet', nothing_there: 'Bare back' };
 const ICON = { close: 'M6 6l12 12M18 6L6 18', undo: 'M9 5L4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3', reset: 'M4 12a8 8 0 1 0 3-6.200M4 4v5h5', remove: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', words: 'M4 6h16v11H9l-5 4z', search: 'M11 4a7 7 0 1 1 0 14a7 7 0 0 1 0-14M16.500 16.500L21 21' };
 const icon = k => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = `<path d="${ICON[k]}"/>`; return s; };
 async function possible(part, { genome, decisions }, signal) {
@@ -51,8 +52,15 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
 
   // ---- the pieces ----
   // A shape the library describes: its picture and what it looks like.
-  const line = row => { const b = el('button', { type: 'button' }, look(row), el('span', {}, row.looks, share(row) && el('small', { textContent: share(row) }))); b.dataset.id = row.id; b.setAttribute('aria-pressed', String(!!row.now)); b.addEventListener('click', () => { from = row.id; if (data.places && row.orders.length === 1) choose(row.orders[0], row.looks); else if (part !== 'back') apply(withShape(edits(), row.orders, data.shapes.find(r => r.now && r.orders)?.orders), row.looks); else apply(withBack(edits(), row.off || row.orders), row.off ? `Taken off: ${row.name}` : row.looks); }); return b; };
+  const line = row => { const b = el('button', { type: 'button' }, look(row), el('span', {}, row.looks, share(row) && el('small', { textContent: share(row) }))); b.dataset.id = row.id; b.setAttribute('aria-pressed', String(!!row.now)); b.addEventListener('click', () => { from = row.id; if (part !== 'back') apply(withShape(edits(), row.orders, data.shapes.find(r => r.now && r.orders)?.orders), row.looks); else apply(withBack(edits(), row.off || row.orders), row.off ? `Taken off: ${row.name}` : row.looks); }); return b; };
   const press = (row, text, order, ...kids) => { const b = el('button', { type: 'button' }, ...kids); b.dataset.id = row.id; b.setAttribute('aria-pressed', String(!!row.now)); b.addEventListener('click', () => { from = row.id; choose(order, text, row.note); }); return b; };
+  function pieces(rows) {
+    const make = row => {
+      const name = PIECE[row.id] || cap(row.name), b = press(row, name, row.orders[0], el('span', { textContent: name }), share(row) && el('small', { textContent: share(row) }));
+      b.title = row.looks; b.setAttribute('aria-description', row.looks); return b;
+    };
+    return [...new Set(rows.map(r => r.kind))].map(k => group(k, 'pieces', rows.filter(r => r.kind === k).sort((a, b) => !!b.now - !!a.now), make));
+  }
   const tile = row => press(row, nameOf(row), orderOf(row), look(row), el('span', { textContent: cap(row.name) }), (share(row) || nearest(row)) && el('small', { textContent: [share(row), nearest(row)].filter(Boolean).join(', ') }));
   const dot = row => { const s = el('span', { className: `pp-dot ${row.hex ? '' : row.id}` }); if (row.hex) s.style.setProperty('--dot', row.hex); return press(row, `${cap(data.name)}: ${row.name.toLowerCase()}`, row.order, s, el('span', { textContent: row.name }), row.sure ? el('small', { textContent: share(row) }) : null); };
   const round = row => { const b = el('span', { className: 'pp-ball' }, row.pic && look(row)); if (row.hex) b.style.backgroundColor = row.hex; if (!b.firstChild) b.classList.add(row.id); return b; };
@@ -69,9 +77,10 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
   }
   const nothing = text => el('p', { className: 'pp-none', textContent: text });
 
-  const kinds = (title, list) => { const told = list.filter(r => r.looks), rest = list.filter(r => !r.looks); return [group(title, 'lines', told, line), group(told.length ? '' : title, 'tiles', rest, tile)]; };
+  const kinds = (title, list) => { if (data.places) return pieces(list); const told = list.filter(r => r.looks), rest = list.filter(r => !r.looks); return [group(title, 'lines', told, line), group(told.length ? '' : title, 'tiles', rest, tile)]; };
   function shapes() {
-    if (part === 'back' || data.places) return onBack();
+    if (data.places && data.shapes.length) return pieces(data.shapes);
+    if (part === 'back') return onBack();
     const best = data.shapes.filter(r => 'sure' in r), told = data.shapes.filter(r => !('sure' in r) && r.looks), rest = data.shapes.filter(r => !('sure' in r) && !r.like && !r.looks && (!r.lent || r.now)), open = [...rest.filter(r => r.now), ...rest.filter(r => !r.now)], out = kinds(best.some(r => r.sure) ? "Jev's best matches" : 'From this creature', best);
     if (!data.shapes.length) out.push(nothing(data.there ? `There is no other shape for this ${data.name} yet. Size, colour and material can change.` : `This body cannot carry a ${data.name} yet.`));
     out.push(group(best.length ? 'Other shapes' : '', 'lines', told, line)); const title = told.length || best.length ? 'From an animal' : '';
@@ -79,7 +88,7 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
     else for (const g of new Set(open.map(r => r.group))) out.push(group(g, 'tiles', open.filter(r => r.group === g), tile));
     return out;
   }
-  // The back, and every place of a machine: everything that can stand on it at once, then the backs of animals. What is pressed is there; press it again to take it off.
+  // The back: everything that can stand on it at once, then the backs of animals. What is pressed is there; press it again to take it off.
   function onBack() {
     const told = data.shapes.filter(r => r.orders), out = [...new Set(told.map(r => r.kind))].map(k => group(k, 'lines', told.filter(r => r.kind === k), line));
     if (!data.shapes.length) out.push(nothing(`There is no other shape for this ${data.name} yet. Its size and its colour can change.`));
@@ -90,7 +99,7 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
   }
   function more(open) { const b = el('button', { type: 'button', className: 'pp-more', textContent: `Show all ${open.length}` }); b.addEventListener('click', () => { all = true; draw(); body.querySelector(`[data-id="${CSS.escape(open[FIRST].id)}"]`)?.focus({ preventScroll: true }); }); return b; }
   function found(q) {
-    const words = q.toLowerCase().split(/\s+/).filter(Boolean), hit = (...t) => words.every(w => t.some(x => x && x.toLowerCase().split(/[\s-]+/).some(y => y.startsWith(w)))), out = [group('Worn', 'tiles', [...(data.hair || []), ...(data.worn || [])].filter(r => hit(r.looks, r.id.replace('_', ' '))), thing), ...kinds('Shape', data.shapes.filter(r => hit(r.name, r.full, r.looks || r.group, ...(r.words || []), ...(r.for || []))).slice(0, 60)), group('Colour', 'dots', data.colours.filter(r => hit(r.name, r.id)), dot), group('Made of', 'balls', data.materials.filter(r => hit(r.name, r.id)), ball), group('Growing on it', 'balls', data.coverings.filter(r => hit(r.name, r.id)), ball)];
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean), hit = (...t) => words.every(w => t.some(x => x && x.toLowerCase().split(/[\s-]+/).some(y => y.startsWith(w)))), out = [group('Worn', 'tiles', [...(data.hair || []), ...(data.worn || [])].filter(r => hit(r.looks, r.id.replace('_', ' '))), thing), ...kinds('Shape', data.shapes.filter(r => hit(r.name, r.full, data.places && PIECE[r.id], data.places && r.kind, r.looks || r.group, ...(r.words || []), ...(r.for || []))).slice(0, 60)), group('Colour', 'dots', data.colours.filter(r => hit(r.name, r.id)), dot), group('Made of', 'balls', data.materials.filter(r => hit(r.name, r.id)), ball), group('Growing on it', 'balls', data.coverings.filter(r => hit(r.name, r.id)), ball)];
     const steps = data.sizes.flatMap(s => s.steps.map((x, i) => ({ s, x, i }))).filter(({ s, x, i }) => i !== s.now && x.by !== 1 && (hit(x.words, s.title) || words.some(w => (x.by > 1 ? ['long', 'big', 'large', 'tall', 'heavy', 'fat', 'thick'] : ['short', 'small', 'little', 'thin']).some(k => k.startsWith(w) && w.length > 2))));
     if (steps.length) out.push(el('section', {}, el('h3', { textContent: 'Size' }), el('div', { className: 'pp-steps' }, ...steps.map(({ s, x }) => { const b = el('button', { type: 'button', textContent: data.sizes.length > 1 ? `${s.title}: ${x.words}` : cap(x.words) }); b.addEventListener('click', () => apply(withSize(edits(), s.part, x.order), `${s.title}: ${x.words}`)); return b; }))));
     return out.some(Boolean) ? out : [nothing(`Nothing here is called "${q}". You can still say it in your own words.`)];
@@ -110,7 +119,7 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
     foot.replaceChildren(el('div', { className: 'pp-acts' }, act('undo', 'Undo', before.length > 0, () => apply(before.at(-1), last, { back: true })), act('reset', 'As it was born', data.reset.length > 0, () => apply(withoutPart(edits(), data.reset), `${cap(data.name)} as it was born`)), act('remove', 'Remove', !!data.remove, () => part === 'back' && !data.places ? apply(withBack(edits(), data.remove), 'A bare back') : choose(data.remove[0], `No ${data.name}`))), ask);
   }
   async function load(quiet = false) {
-    stop?.abort(); stop = new AbortController(); const { signal } = stop; if (!quiet) { data = null; body.replaceChildren(el('div', { className: 'pp-wait' }, ...Array.from({ length: 9 }, () => el('i')))); foot.replaceChildren(); tabs.replaceChildren(); }
+    stop?.abort(); stop = new AbortController(); const { signal } = stop; if (!quiet) { body.scrollTop = 0; data = null; body.replaceChildren(el('div', { className: 'pp-wait' }, ...Array.from({ length: 9 }, () => el('i')))); foot.replaceChildren(); tabs.replaceChildren(); }
     try { const d = await possible(part, creature, signal); if (signal.aborted) return; data = d; if (d.reset) d.reset = [...d.reset]; which.replaceChildren(el('optgroup', { label: 'It has' }, ...d.parts.filter(p => p.there).map(p => new Option(cap(p.name), p.part))), el('optgroup', { label: 'It could have' }, ...d.parts.filter(p => !p.there).map(p => new Option(cap(p.name), p.part)))); which.value = part; draw(); }
     catch (e) { if (e.name !== 'AbortError') body.replaceChildren(nothing(e.message)); }
   }
@@ -127,8 +136,8 @@ export function mountPartPanel(box, { onApply, onUndo, onAsk, onClose, onSpace }
   tabs.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const b = [...tabs.children]; b[(b.indexOf(document.activeElement) + d + b.length) % b.length]?.click(); });
   box.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (find.value) { find.value = ''; draw(); } else shutIt(); return; }
-    const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 0, ArrowUp: 0 }[e.key], grid = e.target.closest?.('.pp-lines, .pp-tiles, .pp-dots, .pp-balls'); if (d === undefined || !grid) return;
-    const b = [...body.querySelectorAll('.pp-lines button, .pp-tiles button, .pp-dots button, .pp-balls button')], i = b.indexOf(e.target), cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length; e.preventDefault(); b[i + (d || (e.key === 'ArrowDown' ? cols : -cols))]?.focus();
+    const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 0, ArrowUp: 0 }[e.key], grid = e.target.closest?.('.pp-lines, .pp-pieces, .pp-tiles, .pp-dots, .pp-balls'); if (d === undefined || !grid) return;
+    const b = [...body.querySelectorAll('.pp-lines button, .pp-pieces button, .pp-tiles button, .pp-dots button, .pp-balls button')], i = b.indexOf(e.target), cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length; e.preventDefault(); b[i + (d || (e.key === 'ArrowDown' ? cols : -cols))]?.focus();
   });
   addEventListener('resize', () => { if (!box.hidden) space(); });
   return {

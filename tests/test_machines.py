@@ -68,7 +68,7 @@ def test_the_usual_orders_work_on_paint_light_and_size():
 
 def test_what_a_machine_cannot_have_is_said_in_one_kind_sentence():
     base = robot(); told = []
-    after = R.revise(base, [{"do": "cover", "part": "coat", "value": "fur"}, {"do": "head", "from": "brown_bear"}, {"do": "wings", "on": True}, {"do": "hair", "value": "long"}, {"do": "pattern", "value": "stripes"}, {"do": "scale", "part": "tail", "by": 1.4}, {"do": "count", "part": "legs", "n": 6}, {"do": "paint", "part": "tail", "value": "white"}, {"do": "dress"}, {"do": "wet"}, {"do": "over", "part": "all", "value": "moss"}], told)
+    after = R.revise(base, [{"do": "cover", "part": "coat", "value": "fur"}, {"do": "head", "from": "brown_bear"}, {"do": "hair", "value": "long"}, {"do": "pattern", "value": "stripes"}, {"do": "scale", "part": "tail", "by": 1.4}, {"do": "count", "part": "legs", "n": 7}, {"do": "wings", "on": False}, {"do": "paint", "part": "tail", "value": "white"}, {"do": "dress"}, {"do": "wet"}, {"do": "over", "part": "all", "value": "moss"}], told)
     assert shown(after) == shown(base); assert all(not r["done"] and re.fullmatch(r"[A-Z][^.]+\.", r["note"]) for r in told), told
 
 
@@ -180,7 +180,7 @@ def test_a_piece_of_its_own_is_neither_worn_nor_missing(jev, words, slots, extra
 
 def test_the_question_for_what_is_missing_knows_the_pieces(jev):
     forged("a robot with a rosette and a trident", **{**THINKER, "machine_sign": "rosette"}); ask = next(call["questions"]["beyond"] for call in jev.calls if "beyond" in call["questions"]); text = json.dumps(ask)
-    assert "built into it" in text and "a rosette of loops" in text and "one huge rocket" in text and "trident" in ask["criteria"]; other = forged("a fox with a trident", kind="animal", group_1="dogs", animal_1="red_fox"); assert other["phenotype"]
+    assert "built into it" in text and "rosette of loops" in text and "one huge rocket" in text and "trident" in ask["criteria"]; other = forged("a fox with a trident", kind="animal", group_1="dogs", animal_1="red_fox"); assert other["phenotype"]
     assert "built into" not in json.dumps([call["questions"] for call in jev.calls[-3:]])
 
 
@@ -189,6 +189,19 @@ def test_an_edit_gives_a_machine_its_piece_and_no_thing_beside_it(jev, monkeypat
     monkeypatch.setattr(E, "SemanticEngine", Jev); monkeypatch.setattr(E, "open_ledger", Ledger); monkeypatch.setattr(E, "folder", lambda run: tmp_path / run); monkeypatch.setattr(E, "get_api_key", lambda: "test-only")
     made = forged("the first", **THINKER); Jev.says = {k: E.NOT for k in E.later_questions({}, made["phenotype"]) if k.startswith("machine_")} | {"machine_pack": "one_rocket", "wearing": "yes", "worn_add": "backpack", "thing": "none", "turns": E.NOT, "turns_again": E.NOT}
     done = collect(E.edit("the first", "give it one huge rocket", made["genome"], made["decisions"]))[-1]; assert done["phenotype"]["plan"]["machine"]["rocket"] and not done["phenotype"].get("worn") and "cannot" not in (done.get("note") or "")
+
+
+def test_a_machine_put_on_the_body_of_an_animal_stays_a_machine(jev, monkeypatch, tmp_path):
+    from jev_stub import Ledger
+    monkeypatch.setattr(E, "SemanticEngine", Jev); monkeypatch.setattr(E, "open_ledger", Ledger); monkeypatch.setattr(E, "folder", lambda run: tmp_path / run); monkeypatch.setattr(E, "get_api_key", lambda: "test-only")
+    made = forged("the first", **THINKER); quiet = {k: E.NOT for k in E.later_questions({}, made["phenotype"]) if k.startswith("machine_")} | {"thing": "none", "turns_again": E.NOT}
+    Jev.says = quiet | {"machine_ride": "four_paws", "speaks_body": "yes", "whole": "first", "group_1": "cats", "animal_1": "lion", "whose_body": "first", "turns": "kind", "remake": "body"}
+    done = collect(E.edit("the first", "put it on the body of a lion", made["genome"], made["decisions"]))[-1]; plan = done["phenotype"]["plan"]; assert plan["machine"]["stands"] == {"legs": 4, "foot": "paw"} and "living" not in (done.get("note") or "")
+
+
+def test_a_piece_of_an_animal_comes_only_where_the_words_name_that_part(jev):
+    said = dict(ROBOT, speaks_arms="yes", whose_arms="first", machine_fingers="hooves", machine_ride="eight_legs", **two("cattle")); m = forged("a robot with the hands of a cow", **said)["phenotype"]["plan"]["machine"]
+    assert m["grip"] == "hoof" and not m["stands"]; m = forged("a robot with the hands and the legs of a cow", **said | {"speaks_legs": "yes", "whose_legs": "first", "machine_ride": "four_hooves"})["phenotype"]["plan"]["machine"]; assert m["grip"] == "hoof" and m["stands"]["legs"] == 4
 
 
 @pytest.mark.parametrize("words,thing,animal,kind", [('A blue toy robot called "BO" with a whale on its forehead and the broad tail of a whale', .775, .21, Q.IDEA), ("a robot dog", .52, .47, Q.REAL), ("a wooden owl", .7, .28, Q.REAL)])
@@ -234,3 +247,54 @@ def test_nothing_is_not_a_reason():
 def test_a_bunch_of_flowers_is_one_thing():
     from backend.clothes import an
     assert [an(x) for x in ("bunch of flowers", "glasses", "magnifying glass", "umbrella")] == ["a bunch of flowers", "glasses", "a magnifying glass", "an umbrella"]
+
+
+# --- parts of animals ----------------------------------------------------------------------------------------------------------------------------------
+
+def test_every_animal_can_lend_a_machine_its_body_its_hands_or_its_tail():
+    """Four, six and eight legs, every kind of tail: a piece that is like it, or one sentence that there is none."""
+    for who in sorted(M.animals()):
+        plan = M.donor(who)["plan"]; rows = {l["at"] for l in plan.get("limbs") or [] if l.get("role") == "leg"}; found = machines.like("body", M.family(who, "body"))
+        if 2 <= len(rows) <= 4 and M.family(who, "body") not in ({"bird"}, {"penguin"}): assert len(found) == 1 and machines.slots()["ride"]["options"][found[0][1]]["set"]["stands"]["legs"] in {4, 6, 8}, who
+    for region, kinds in {"tail": "tails", "arms": "arms", "legs": "legs"}.items():
+        names = {x for r in SLOTS.values() for e in r["options"].values() for x in (e.get("like") or {}).get(region, ())}; assert names & set(L.load()[kinds]) and len([k for k in names if len(machines.like(region, {k})) != 1]) == 0, region
+
+
+PARTS_OF = [("tail", "emperor_scorpion", "sting", 1.0), ("tail", "horse", "strands", 1.0), ("tail", "nile_crocodile", "ridge", 1.0), ("tail", "domestic_cat", "curl", 1.0), ("arms", "edible_crab", "grip", "pincer"), ("arms", "brown_bear", "grip", "paw"), ("arms", "cattle", "grip", "hoof"),
+            ("body", "lion", "stands", {"legs": 4, "foot": "paw"}), ("body", "plains_zebra", "stands", {"legs": 4, "foot": "hoof"}), ("body", "goliath_birdeater", "stands", {"legs": 8, "foot": "point"}), ("legs", "red_deer", "stands", {"legs": 2, "foot": "hoof"}), ("wings", "golden_eagle", "wings", 1.0)]
+
+
+def two(animal: str) -> dict:
+    """The answers when the words name this animal and another one: only then Jev is asked whose a part is."""
+    group = next(g for g, row in L.load()["groups"].items() if animal in row["members"]); return dict(group_1=group, animal_1=animal, group_2="dogs", animal_2="red_fox")
+
+
+@pytest.mark.parametrize("part,animal,key,value", PARTS_OF)
+def test_a_part_of_an_animal_becomes_a_piece_of_the_machine(jev, part, animal, key, value):
+    done = forged(f"a robot with the {part} of an animal and the back of another one", **ROBOT, **{f"speaks_{part}": "yes", f"whose_{part}": "first"}, **two(animal)); m = done["phenotype"]["plan"]["machine"]
+    assert m[key] == value and "cannot" not in (done["note"] or ""), (m.get(key), done["note"])
+
+
+def test_one_animal_is_enough(jev):
+    done = forged("a robot with the tail of a donkey", **ROBOT, speaks_tail="yes", kind_tail="hanging_hair")["phenotype"]["plan"]["machine"]; assert done["strands"] and not done["fluke"]
+    assert forged("a robot with the body of a bull", **ROBOT, speaks_body="yes", machine_ride="four_hooves")["phenotype"]["plan"]["machine"]["stands"]["legs"] == 4
+    assert forged("a robot with a train of feathers", **ROBOT, speaks_tail="yes", kind_tail="feather_train")["phenotype"]["plan"]["machine"]["fan"]
+
+
+def test_a_part_that_cannot_be_built_is_told(jev):
+    done = forged("a robot with the arms of a mantis and the feet of a bird", **ROBOT, speaks_arms="yes", whose_arms="first", **two("praying_mantis")); assert re.search(r"I cannot build the hands of .+ on a machine yet", done["note"])
+
+
+def test_the_colour_of_a_tail_does_not_run_over_the_whole_machine(jev):
+    said = dict(ROBOT, speaks_tail="yes", colour_tail="crimson", kind_tail="raised_sting", colour={"crimson": .67, "deep_red": .18, "black": .1, "ember": .05}); plate = forged("a robot with a red sting", **said)["phenotype"]["plate"]
+    assert plate["parts"]["tail"][0] > .3 and max(plate["shell"]) < .05
+
+
+def test_wings_and_more_legs_come_in_words_afterwards():
+    base = robot(); up = R.revise(base, [{"do": "wings", "on": True}, {"do": "count", "part": "legs", "n": 8}]); assert up["plan"]["machine"]["wings"] and machines.legs(up) == 8
+    down = R.revise(up, [{"do": "wings", "on": False}, {"do": "count", "part": "legs", "n": 2}]); assert not down["plan"]["machine"]["wings"] and machines.legs(down) == 2 and shown(down) != shown(up)
+
+
+def test_a_robot_with_parts_of_two_animals_is_no_mixture_of_them(jev):
+    judged = deepcopy(forged("a robot with the paws of a bear and the tail of a cow", **THINKER)["genome"]["judged"]); judged["answers"] |= {"kind": {Q.MIXTURE: .6, Q.THING: .35}}
+    assert Q.kind_of(judged) == Q.IDEA; judged["description"] = "a bear with the tail of a cow"; assert Q.drawn(judged) == Q.MIXTURE

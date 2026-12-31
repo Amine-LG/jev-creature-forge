@@ -1569,7 +1569,7 @@ def revise(ph: dict, orders: list[dict] | None, report: list | None = None, save
             if report is not None: report.append({"order": o, "done": False, "note": "It already looks like that."})
             continue
         asked_for = o.get("part"); note = note or ("That needs a head, so it has its head back." if back_on else None)
-        if note is None and asked_for in PARTS and o["do"] not in {asked_for, "count"} and not there(ph, asked_for) and there(trial, asked_for): note = f"It had no {called_part(asked_for)}, so I gave it {'one' if asked_for in ONE else 'some'}."
+        if note is None and asked_for in PARTS and o["do"] not in {asked_for, "count", "machine"} and not there(ph, asked_for) and there(trial, asked_for): note = f"It had no {called_part(asked_for)}, so I gave it {'one' if asked_for in ONE else 'some'}."
         if part != "fin" and beside(ph) and not beside(trial) and there(trial, "legs"): note = f"{note} Its side fins made room for the legs." if note else "Its side fins made room for the legs."
         say(trial, part, text, o.get("who"), o.get("id")); ph = trial
         if report is not None: report.append({"order": o, "done": True, "part": part, "text": text, "note": note})

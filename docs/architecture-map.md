@@ -42,7 +42,7 @@ If Jev does not answer, the app says so. It never puts default answers in Jev's 
 | `backend/words_only.py` | "Why Jev?": what code alone finds in the words, for the comparison only |
 | `static/app.js`, `static/ui/` | The page |
 | `static/forge3d/assembly/`, `skin/`, `maker.js` | The builder |
-| `static/forge3d/machine/` | The builder of machines: hard pieces on the skeleton of a person (`robot.js`, `trim.js`, `ride.js`), the letters of its name, their paint, the lights of the face |
+| `static/forge3d/machine/` | The builder of machines: hard pieces on the skeleton of a person (`robot.js`, `beast.js`, `trim.js`, `ride.js`), the letters of its name, their paint, the lights of the face |
 | `static/forge3d/glb.js` | The download as `.glb` |
 
 ## Changing a creature
