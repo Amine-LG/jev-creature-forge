@@ -1,5 +1,23 @@
 # Changes
 
+## 2.4.1 (1 January 2027)
+
+**New**
+
+- Scroll or pinch on any part, such as the head, and the camera comes closer to it. From then on you turn round that part, so it stays in view from every side.
+- Let go while turning, and the creature turns on a little.
+
+**Fixed**
+
+- The creature no longer slips out of the picture when you come closer, turn, tilt or let it walk.
+- Very close up, the camera goes round the body and no longer through it.
+- The list of other versions stays open when a small picture arrives a moment later.
+
+**New in the README**
+
+- Robots and mixes in pictures, and how many creatures are possible.
+- The price of a new creature, about $0.001 since Jev's price changed on 1 January 2027.
+
 ## 2.4.0 (1 January 2027)
 
 **New**

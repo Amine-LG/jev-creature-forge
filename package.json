@@ -1,6 +1,6 @@
 {
   "name": "creature-forge",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "Describe a creature; Jev judges what it should be, code builds it in 3D.",
   "private": true,
   "type": "module",

@@ -8,15 +8,16 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), WAYS = []; for (const x 
 // The corners that reach furthest, for every bone and in every direction. A few hundred of them tell how far the whole
 // creature reaches, however it is bent, so its true size is known in every picture and in every quality.
 export function corners(model) {
-  const pos = [], joints = [], weights = [];
+  const pos = [], joints = [], weights = [], part = []; let nth = 0;
   for (const e of [model.skin, ...(model.extras || []), ...(model.hair ? [model.hair] : [])]) {
     const { pos: P, joints: J, weights: W } = e, n = P.length / 3, best = new Map(), step = Math.max(1, Math.floor(n / 9000)); for (let i = 0; i < n; i += step) {
       const o = i * 3, q = i * 4; let b = 0; if (W) { let w = -1; for (let k = 0; k < 4; k++) if (W[q + k] > w) { w = W[q + k]; b = J[q + k]; } } let far = best.get(b); if (!far) best.set(b, far = { s: new Float64Array(26).fill(-1e9), i: new Int32Array(26) });
       for (let w = 0, k = 0; w < 26; w++, k += 3) { const s = P[o] * WAYS[k] + P[o + 1] * WAYS[k + 1] + P[o + 2] * WAYS[k + 2]; if (s > far.s[w]) { far.s[w] = s; far.i[w] = i; } }
     }
-    for (const i of new Set([...best.values()].flatMap(f => [...f.i]))) { pos.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); for (let k = 0; k < 4; k++) { joints.push(W ? J[i * 4 + k] : 0); weights.push(W ? W[i * 4 + k] : k ? 0 : 1); } }
+    const whose = new Map(); for (const [b, f] of best) for (const i of f.i) whose.set(i, e === model.hair ? -1 : nth * 4096 + b); nth++;          // hair is no body
+    for (const i of new Set([...best.values()].flatMap(f => [...f.i]))) { pos.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); part.push(whose.get(i)); for (let k = 0; k < 4; k++) { joints.push(W ? J[i * 4 + k] : 0); weights.push(W ? W[i * 4 + k] : k ? 0 : 1); } }
   }
-  return { pos: new Float32Array(pos), joints: new Uint16Array(joints), weights: new Float32Array(weights), out: new Float32Array(pos.length) };
+  return { pos: new Float32Array(pos), joints: new Uint16Array(joints), weights: new Float32Array(weights), part: Int32Array.from(part), out: new Float32Array(pos.length) };
 }
 // The same corners as the creature stands now.
 export function posed(c, M, out = c.out) { pose(c, M, out); return out; }
@@ -39,6 +40,30 @@ export function frame(P, view, A, fill = FILL) {
 export function need(P, centre, { X, Y, Z }, at, A, edge = .03) {
   const m = edge * Math.min(A.r - A.l, A.t - A.b), R = Math.max(.01, A.r - m - at[0]), L = Math.max(.01, at[0] - A.l - m), T = Math.max(.01, A.t - m - at[1]), B = Math.max(.01, at[1] - A.b - m); let d = 0; const [cx, cy, cz] = centre;
   for (let i = 0; i < P.length; i += 3) { const x = P[i] - cx, y = P[i + 1] - cy, z = P[i + 2] - cz, u = x * X[0] + y * X[1] + z * X[2], v = x * Y[0] + y * Y[1] + z * Y[2], n = x * Z[0] + y * Z[1] + z * Z[2]; d = Math.max(d, n + (u > 0 ? u / R : -u / L), n + (v > 0 ? v / T : -v / B)); } return d;
+}
+// --- Where the camera may look and stand -----------------------------------------------------------------------------
+// How far the creature reaches from its middle in 26 directions: its outline, as a solid without hollows.
+export function hull(P, [cx, cy, cz], least = 0) {
+  const h = new Float64Array(26).fill(least); for (let i = 0; i < P.length; i += 3) { const x = P[i] - cx, y = P[i + 1] - cy, z = P[i + 2] - cz; for (let w = 0, k = 0; w < 26; w++, k += 3) { const s = x * WAYS[k] + y * WAYS[k + 1] + z * WAYS[k + 2]; if (s > h[w]) h[w] = s; } } return h;
+}
+// A point, pulled towards the middle until it is inside `k` times that outline. Inside already, it is given back as it is.
+export function within(q, h, k = 1) {
+  if (k <= 0) return q.some(Boolean) ? [0, 0, 0] : q; let most = 1; for (let w = 0, j = 0; w < 26; w++, j += 3) most = Math.max(most, (q[0] * WAYS[j] + q[1] * WAYS[j + 1] + q[2] * WAYS[j + 2]) / (h[w] * k)); return most > 1 ? q.map(v => v / most) : q;
+}
+// Every part of the body as a solid of its own, as its corners stand in `P`: the head, each piece of a leg, a wing.
+export function shells(c, P = c.rest) {
+  const by = new Map(); for (let n = 0, i = 0; n < (c.part?.length || 0); n++, i += 3) { const id = c.part[n]; if (id < 0) continue; let h = by.get(id); if (!h) by.set(id, h = new Float64Array(26).fill(-9e9)); for (let w = 0, k = 0; w < 26; w++, k += 3) { const s = P[i] * WAYS[k] + P[i + 1] * WAYS[k + 1] + P[i + 2] * WAYS[k + 2]; if (s > h[w]) h[w] = s; } } return [...by.values()];
+}
+// The camera stands `d` along `V` from the point it looks at. Were that inside a part, it has to stand back until it is out of all of
+// them, with `air` between it and the skin. Round a long body that distance changes smoothly; past a leg or an ear it changes at once,
+// so whoever uses it goes there in a few pictures instead of jumping.
+export function outside(parts, from, V, d, air) {
+  for (let go = 0; go < 5; go++) {
+    const x = from[0] + V[0] * d, y = from[1] + V[1] * d, z = from[2] + V[2] * d; let more = 0;
+    for (const h of parts) { let out = Infinity; for (let w = 0, k = 0; w < 26; w++, k += 3) { const left = h[w] + air - (x * WAYS[k] + y * WAYS[k + 1] + z * WAYS[k + 2]); if (left <= 0) { out = 0; break; } const n = V[0] * WAYS[k] + V[1] * WAYS[k + 1] + V[2] * WAYS[k + 2]; if (n > 1e-6 && left / n < out) out = left / n; } if (out < Infinity && out > more) more = out; }
+    if (!more) break; d += more + 1e-5;
+  }
+  return d;
 }
 // While it walks or dances, the camera keeps the last few seconds of movement in view: it steps back or aside only as far as
 // it must, stays there while the movement repeats, and comes back slowly. What a dance throws too high or too wide for that goes

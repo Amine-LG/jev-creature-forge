@@ -12,6 +12,20 @@
 | **“a hamster who runs a crime empire”** | **“a strawberry with very big opinions”** | **“a tiger with the wings of a swan”** |
 | ![A hamster who runs a crime empire](docs/pictures/six-hamster.jpg) | ![A strawberry with very big opinions](docs/pictures/six-strawberry.jpg) | ![A tiger with the wings of a swan](docs/pictures/six-tiger.jpg) |
 
+## Robots, and everything in between
+
+Ask for a robot and it gets a body of hard parts: a dark window with lights for a face, ball joints, and a finish from shiny to rusty. Robots and animals can lend each other parts, both ways:
+
+| “a miner robot with drills for hands” | “a grandfather robot with a big moustache” | “a unicorn robot with a rainbow mane” |
+|:---:|:---:|:---:|
+| ![A yellow robot with a helmet and two drills](docs/pictures/robot-miner.jpg) | ![A brown robot with a big black moustache](docs/pictures/robot-grandfather.jpg) | ![A purple robot with four legs, a horn and a mane in many colours](docs/pictures/robot-unicorn.jpg) |
+| **“half robot, half wolf”** | **“a cat with robot legs”** | **“ein Roboter mit Elefantenrüssel und großen Ohren”** |
+| ![A wolf whose body and legs are metal plates](docs/pictures/robot-wolf.jpg) | ![A striped cat on four metal legs](docs/pictures/robot-cat.jpg) | ![A robot with an elephant's trunk and big ears](docs/pictures/robot-trunk.jpg) |
+
+The last one is German for "a robot with an elephant's trunk and big ears". Jev reads other languages too.
+
+A robot has 180 choices in 16 places: beaks, antlers, propellers, dragon wings, boxing gloves, wheels, tracks, tentacles. Put a name in quotation marks, as in *a small robot called "BOLT"*, and it is painted on its chest. Tap any part to change it.
+
 ## How it works
 
 | 1. You type | 2. Jev decides | 3. Code builds |
@@ -19,7 +33,7 @@
 | ![A sentence in the box](docs/pictures/step-1.jpg) | ![Questions and Jev's answers, with how sure it was](docs/pictures/step-2.jpg) | ![The finished creature](docs/pictures/step-3.jpg) |
 | Any sentence. A joke is fine. | What is it? How does it stand? What does it feel? Jev picks one answer to each question. | Code joins the parts to one body, puts skin on it, and it moves. |
 
-Jev is a small, fast AI model by [TypeSafe](https://typesafe.ai). It writes no text and draws no pictures. It only judges. Press **How Jev made it** in the app to see each question, the answer Jev picked and how sure it was. One new creature costs about $0.0005: a twentieth of a cent.
+Jev is a small, fast AI model by [TypeSafe](https://typesafe.ai). It writes no text and draws no pictures. It only judges. Press **How Jev made it** in the app to see each question, the answer Jev picked and how sure it was. One new creature costs about $0.001: a tenth of a cent.
 
 ## Why Jev?
 
@@ -31,7 +45,7 @@ Code alone finds the word "landlord" and builds a person. Jev judges what the wh
 
 ## What you can do
 
-Mix animals and robots in either direction. Try "a robot with an elephant trunk" or "a cat with robot legs". A robot has 180 choices in 16 places. Tap its head to change its shape, face or sign.
+Drag to look at it from every side. Scroll or pinch on its head, a claw or a wheel to come closer, and you turn round that part.
 
 Press **Change it** and say it in your own words. "Make it fly", and it flies. This one was "give it butterfly wings":
 
@@ -41,11 +55,26 @@ Press **Dance**. Jev picks the dance that suits it, and you can choose another:
 
 ![A creature dances in the app](docs/pictures/dancing.webp)
 
-Open one of 63 ready-made creatures. They are free, and you see how each was decided:
+Open one of 63 ready-made creatures, seven of them robots. They are free, and you see how each was decided:
 
 ![A ready-made creature is opened: first its decisions, then its body](docs/pictures/gallery.webp)
 
 No idea? Press **Surprise me**. **Card** makes a picture to share. **Download** gives you the 3D file for Blender or a game; on a phone it is in **Settings**.
+
+## How many creatures are possible?
+
+| | Different shapes | How they are counted |
+|---|---:|---|
+| Robots | 219 trillion | one choice in each of 14 places, from the head to the wheels |
+| Invented creatures | 27.6 billion | 47 body shapes, each with the heads, arms, legs, tails and wings that fit it |
+| Mixes of three animals | 1.08 billion | any three of 230 animals, sharing six parts of the body |
+| Things that come to life | 302 million | 49 things, such as a teapot or a lighthouse, with a face, arms and legs |
+| Mixes of two animals | 1.63 million | any two of 230 animals |
+| By name | 261 | 230 animals, 21 legendary beasts, 10 people |
+
+That is before colour. Two of 27 colours, 10 finishes and 9 lights turn the robots alone into 14 quintillion, a 14 with 18 zeros. Then there are 47 things to wear, in 33,108 ways.
+
+These are the combinations the app can choose from. Nobody has seen them all, and some look alike. Count again with `python tools/count.py`, which also explains each number.
 
 ## Run it yourself
 
@@ -61,7 +90,7 @@ With Docker: `docker compose up`, then open <http://127.0.0.1:8050>. More about 
 
 ## For the curious
 
-Version 2.4.0, by [Amine-LG](https://github.com/Amine-LG). An independent project, not affiliated with TypeSafe. The original version was featured on their [Idea Fuel](https://typesafe.ai/idea-fuel) page.
+Version 2.4.1, by [Amine-LG](https://github.com/Amine-LG). An independent project, not affiliated with TypeSafe. The original version was featured on their [Idea Fuel](https://typesafe.ai/idea-fuel) page.
 
 **Who pays?** On [forge.aminelg.com](https://forge.aminelg.com) new creatures are paid by the author, so they have a daily limit. Ready-made creatures, dances, changes by hand and downloads are free. With your own key on your own computer there is no daily limit. The app keeps the key in its memory only and sends it to nobody but TypeSafe.
 
@@ -71,6 +100,7 @@ Version 2.4.0, by [Amine-LG](https://github.com/Amine-LG). An independent projec
 
 - It can only build from the parts in its library. If none truly fits, Jev takes the closest and the app says so.
 - It knows 230 animals and breeds by name. For any other the closest relative stands in, and the app says so. Giraffes, goats, sheep and deer still have the older bodies and look less like themselves.
+- A robot has one head and two arms. If you ask for more, the app says so.
 - Joins between very different animals sometimes show, and long fur can stretch when an animal lifts its arms high.
 - Capes stay stiff while a creature dances, and hands can pass through them.
 - A new shape, skin, voice or walk is only data. A new dance or a new kind of place still needs code.

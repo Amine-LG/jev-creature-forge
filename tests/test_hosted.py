@@ -16,6 +16,8 @@ from pathlib import Path
 import httpx
 import pytest
 
+from backend import config, price
+
 ROOT = Path(__file__).resolve().parents[1]
 KIND = {"x-creature-forge": "1"}
 SECRET_WORD = "xylophonist"
@@ -41,7 +43,7 @@ class Site:
     def rows(self, sql):
         with closing(sqlite3.connect(self.folder / "money.sqlite3", timeout=60)) as db: return db.execute(sql).fetchall()
     def written(self) -> int: return self.rows("SELECT coalesce(sum(coalesce(settled, reserved)), 0) FROM calls")[0][0]
-    def billed(self) -> int: return sum(int(x) for x in self.bills.read_text().split()) * 21 if self.bills.exists() else 0
+    def billed(self) -> int: return sum(int(x) for x in self.bills.read_text().split()) * round(price.per_million(config.MODEL) * 1000) if self.bills.exists() else 0
     def calls(self) -> int: return len(self.bills.read_text().split()) if self.bills.exists() else 0
 
 

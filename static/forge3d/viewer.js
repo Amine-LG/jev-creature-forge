@@ -10,13 +10,13 @@ import { tread, trodden } from './floor.js';
 import { Motion, mannerOf } from './motion.js';
 import { inherit } from './dance.js';
 import { placeAt, toOwn } from './path.js';
-import { Follow, HOME, TAN, area, axes, corners, frame, need, posed } from './frame.js';
+import { Follow, HOME, TAN, area, axes, corners, frame, hull, need, outside, posed, shells, within } from './frame.js';
 const nap = ms => new Promise(r => setTimeout(r, ms)), PLAIN = { high: [.16, .15, .13], low: [.34, .31, .27], ground: [.38, .34, .28] };          // for the blink of an eye before the first scenery is there
 const V3 = (a, k) => a.map(v => v * k), add = (a, b) => a.map((v, i) => v + b[i]), sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => V3(a, 1 / (Math.hypot(...a) || 1)), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // Where a part would grow that the creature does not have yet: that is what glows while it is being made.
 const HOST = { horns: 'head', ears: 'head', tusks: 'head', trunk: 'head', beak: 'head', mane: 'neck', wings: 'back', fin: 'back', shell: 'back', arms: 'body', tail: 'body' };
 const ROUND = 1 / placeAt(1, 1).yaw, BACK = 1.45;      // how much further away the camera stands for a walk
-const still = p => ({ x: p.x, z: p.z, x1: p.x, z1: p.z, wish: 0, loose: 0, steady: true });      // the camera, looking straight at the creature
+const still = p => ({ x: p.x, z: p.z, x1: p.x, z1: p.z, wish: 0, loose: 0, free: 1, steady: true });      // the camera, looking straight at the creature
 const doing = m => m.gear && { walk: m.w.walk, dance: m.w.dance, run: m.running };          // what a machine shows on its screen depends on it
 const IDLE = 16;      // seconds of breathing after the last touch; a walk or a dance goes on until somebody ends it (a hidden tab rests)
 
@@ -28,7 +28,7 @@ function stamp(bits, W, H, a, b, c, px) {
 const png = own => new Promise((yes, no) => own.toBlob(b => b ? yes(b) : no(new Error('The picture could not be saved.')), 'image/png'));
 export class Viewer {
   constructor(canvas, { onPart = null } = {}) {
-    this.canvas = canvas; this.onPart = onPart; this.view = { ...HOME, shift: [0, 0] }; this.stats = { fps: 0, ms: 0, sharp: 0, scale: 1 }; this.level = null; this.costs = new Map(); this.ears = new Map(); this.back = 'full'; this.follow = new Follow(); this.goal = null; this.off = []; this.times = []; this.air = PLAIN; this.job = 0; this.playing = 'rest'; this.turnedAt = -1e9; this.touchedAt = 0; this.last = 0; this.calm = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    this.canvas = canvas; this.onPart = onPart; this.view = { ...HOME, shift: [0, 0, 0] }; this.stats = { fps: 0, ms: 0, sharp: 0, scale: 1 }; this.level = null; this.costs = new Map(); this.ears = new Map(); this.back = 'full'; this.follow = new Follow(); this.goal = null; this.off = []; this.times = []; this.air = PLAIN; this.job = 0; this.playing = 'rest'; this.turnedAt = -1e9; this.touchedAt = 0; this.last = 0; this.calm = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     this.ctx = canvas.getContext('2d'); if (!this.ctx) throw new Error('This browser cannot draw pictures. Please try another one.');
     this.enter(); this.actor = new Actor(new Soft()); this.other = new Actor(new Soft()); this.listen(); this.draw(); this.stand('studio');
   }
@@ -42,7 +42,7 @@ export class Viewer {
   begin(motion) { const now = () => performance.now(); motion?.play(this.playing, { style: this.style, now }); if (this.playing !== 'dance' && motion === this.motion) this.tell('move', { playing: this.playing }); }
   // --- What the page calls ----------------------------------------------------------------------------------------
   // A brand new creature.
-  show(model) { this.settle(); this.glowing = null; sighted(this.actor.load(model)); this.hear(); this.begin(this.motion); this.enter(); this.grounded(); this.stand(model.habitat ?? this.habitat); this.goal = this.glide = null; this.view = { ...HOME, shift: [0, 0] }; this.follow.clear(); this.fit(); this.touch(); if (this.calm) this.motion.settle = true; this.wake(); this.tell('grown'); this.waiting = this.worn = null; if (this.high) this.cover(false); this.refine(); }
+  show(model) { this.settle(); this.glowing = null; sighted(this.actor.load(model)); this.hear(); this.begin(this.motion); this.enter(); this.grounded(); this.stand(model.habitat ?? this.habitat); this.goal = this.glide = null; this.view = { ...HOME, shift: [0, 0, 0] }; this.follow.clear(); this.fit(); this.touch(); if (this.calm) this.motion.settle = true; this.wake(); this.tell('grown'); this.waiting = this.worn = null; if (this.high) this.cover(false); this.refine(); }
   // An edit: the creature stays, colours cross over and a new shape grows out of the old one.
   update(model) {
     if (this.high?.on && this.model && (model !== this.model || this.waiting)) return this.exchange(model);
@@ -133,7 +133,7 @@ export class Viewer {
   // The controls or the size of the page changed: the first view is worked out again, and the picture glides there.
   refit(slow = false) { if (!this.model) { if (!this.ticket) this.draw(); return; } const from = this.framing(), c = this.change; if (c) c.cam = [this.fit(this.actor), this.fit(this.other)]; else this.fit(); if (slow && !c && this.drawn && !this.calm) { this.glide = { from, to: this.framing(), at: performance.now() }; this.frameFrom(from); } this.touch(); this.wake(); }
   // Nobody here yet: only a calm place with its ground. show() brings a creature in.
-  clear(place = 'forest') { this.leave(); this.ground(); this.goal = this.glide = this.floor = null; this.enter(); this.view = { ...HOME, shift: [0, 0] }; this.follow.clear(); this.base = null; this.stand(place); this.draw(); }
+  clear(place = 'forest') { this.leave(); this.ground(); this.goal = this.glide = this.floor = null; this.enter(); this.view = { ...HOME, shift: [0, 0, 0] }; this.follow.clear(); this.base = null; this.stand(place); this.draw(); }
   // The creature's own colours for the page: the brightest and most typical first, as shares of red, green and blue on screen.
   palette() { return this.model ? this.model.palette ||= coloursOf(this.model) : []; }
   // Another place to stand in. The creature is not built again.
@@ -141,7 +141,7 @@ export class Viewer {
   // The scenery is made in small slices; until it is there the old place stays.
   stand(habitat) { const h = this.habitat = known(habitat) ? habitat : 'studio', light = () => { for (const a of [this.actor, this.other]) a.soft.place(h); }; light(); if (this.high && this.high.habitat !== h) this.high.place(h).then(() => { this.touch(); this.wake(); }); this.actor.soft.place(h).then(() => { if (this.habitat !== h || this.air === h) return; light(); this.air = h; this.job++; this.model ? this.wake() : this.draw(); }); }
   leave() { this.cover(false); this.waiting = this.worn = this.glide = null; this.settle(); this.actor.drop(); this.other.drop(); this.glowing = null; this.stop(); this.draw(); }
-  reset() { const yaw = HOME.yaw + this.spot.yaw; this.byHand = false; this.view.yaw -= Math.round((this.view.yaw - yaw) / 6.283185) * 6.283185; this.goal = { ...HOME, yaw, shift: [0, 0], slow: true }; if (this.calm) this.arrive(1); this.still(); }
+  reset() { const yaw = HOME.yaw + this.spot.yaw; this.byHand = false; this.view.yaw -= Math.round((this.view.yaw - yaw) / 6.283185) * 6.283185; this.fling = null; this.goal = { ...HOME, yaw, shift: [0, 0, 0], slow: true }; if (this.calm) this.arrive(1); this.still(); }
   // A picture to keep, drawn beside the screen: as it is seen now, or framed for another size. Without a background it is see-through.
   // raw: the drawing itself instead of a file.
   // The creature as it is now: a change that is still growing is finished, and in High the new body is waited for.
@@ -156,9 +156,9 @@ export class Viewer {
   // Browsers turn a drawing into a file only while the page does nothing else. A creature that goes on moving kept them waiting for seconds.
   hold() { this.holds = (this.holds || 0) + 1; this.stop(); let once = false; return () => { if (once) return; once = true; if (!--this.holds && this.model) this.wake(); }; }
   pictured(width, height) {
-    const c = this.canvas, own = document.createElement('canvas'), keep = this.framing(), view = this.view, sway = this.follow, op = this.op; if (!width) { const k = this.dpr(); own.width = Math.max(1, Math.round(c.clientWidth * k)); own.height = Math.max(1, Math.round(c.clientHeight * k)); } else { own.width = width; own.height = height ||= width; this.view = { ...HOME, yaw: HOME.yaw + this.spot.yaw, shift: [0, 0] }; this.follow = new Follow(); this.op = still(this.spot); const a = this.actor.sight; this.base = frame(posed(a, this.motion.M), HOME, area(width, height), .88); }
-    if (this.high?.on) return this.portrait(own, () => { this.frameFrom(keep); this.view = view; this.follow = sway; this.op = op; });
-    const all = [this.actor.soft, this.other.soft]; for (const s of all) s.solid = true; try { this.paint(2, own.getContext('2d')); } finally { for (const s of all) s.solid = false; this.frameFrom(keep); this.view = view; this.follow = sway; this.op = op; }
+    const c = this.canvas, own = document.createElement('canvas'), keep = this.framing(), view = this.view, sway = this.follow, op = this.op, kept = this.kept; if (!width) { const k = this.dpr(); own.width = Math.max(1, Math.round(c.clientWidth * k)); own.height = Math.max(1, Math.round(c.clientHeight * k)); } else { own.width = width; own.height = height ||= width; this.view = { ...HOME, yaw: HOME.yaw + this.spot.yaw, shift: [0, 0, 0] }; this.follow = new Follow(); this.op = still(this.spot); this.kept = 0; const a = this.actor.sight; this.base = frame(posed(a, this.motion.M), HOME, area(width, height), .88); }
+    if (this.high?.on) return this.portrait(own, () => { this.frameFrom(keep); this.view = view; this.follow = sway; this.op = op; this.kept = kept; });
+    const all = [this.actor.soft, this.other.soft]; for (const s of all) s.solid = true; try { this.paint(2, own.getContext('2d')); } finally { for (const s of all) s.solid = false; this.frameFrom(keep); this.view = view; this.follow = sway; this.op = op; this.kept = kept; }
     return own;
   }
   // The same picture from the graphics card; in Simple a plain studio stands behind it, in Off nothing does.
@@ -174,11 +174,18 @@ export class Viewer {
   fit(actor = this.actor) { if (actor.sight) { this.base = frame(actor.sight.rest, HOME, this.room()); this.widest = null; } return this.framing(); }
   framing() { const b = this.base; return b ? { centre: [...b.centre], dist: b.dist, at: [...b.at], size: [...b.size] } : { centre: [0, .6, 0], dist: 4.6, at: [0, -.03], size: [.5, .5, .5] }; }
   frameFrom(a, b = a, k = 0) { const m = (p, q) => p.map((v, i) => v + (q[i] - v) * k); this.base = { centre: m(a.centre, b.centre), dist: a.dist + (b.dist - a.dist) * k, at: m(a.at, b.at), size: m(a.size, b.size) }; this.widest = null; }
-  // The middle of the body stays where it is on screen while one turns round it. From the side a long creature needs more room than
-  // in the first view, so the camera steps back as it turns; nothing is ever cut off unless somebody comes closer by hand.
+  // One turns round the point one looks at, and that stays where it is on screen: the middle of the body, or the place on it that one
+  // came closer to. From the side a long creature needs more room than in the first view, so the camera steps back as it turns;
+  // nothing is ever cut off unless somebody comes closer by hand. It never stands inside the body.
   // It stands in the world, and what it sees is told in the creature's own space, where the body is posed and drawn.
   camera() {
-    const { zoom, shift } = this.view, at = this.spotted(), f = this.follow, ax = this.seenFrom(), { X, Y, Z } = ax, d = this.far() * f.k / zoom, eye = add(add(this.aim(), V3(Z, d)), add(V3(X, shift[0] - (at[0] + f.x) * d), V3(Y, shift[1]))); return { X, Y, Z, eye, d, lift: (at[1] + f.y) / TAN };
+    const { zoom, shift } = this.view, at = this.spotted(), f = this.follow, { X, Y, Z } = this.seenFrom(), to = add(this.aim(), shift), V = add(Z, V3(X, -(at[0] + f.x))), d = this.far() * f.k / zoom + (this.kept || 0); return { X, Y, Z, to, V, eye: add(to, V3(V, d)), d, lift: (at[1] + f.y) / TAN };
+  }
+  // Only somebody who came closer can get into the body: then the camera stands back, quickly, and comes closer again at its leisure.
+  // The parts are taken as they stand at rest, with a little air for their breathing.
+  keepOut(dt) {
+    const s = this.actor.sight, b = this.base, was = this.kept || 0; let need = 0; if (s?.part && b && this.view.zoom > 1.2) { const { to, V, d } = this.camera(); need = outside(s.shells ||= shells(s), to, V, d - was, .025 * Math.hypot(...b.size)) - (d - was); }
+    this.kept = this.calm || Math.abs(need - was) < 1e-4 ? need : was + (need - was) * (1 - Math.exp(-dt * (need > was ? 18 : 5))); this.leaving = this.kept !== need;
   }
   // Where in the picture the middle of the body belongs. For a walk that is the middle of the free part, with the same room on both sides.
   spotted() { const b = this.base || this.framing(), k = this.op.loose; if (!k) return b.at; const A = this.room(); return [b.at[0] + ((A.l + A.r) / 2 - b.at[0]) * k, b.at[1]]; }
@@ -192,35 +199,55 @@ export class Viewer {
   }
   // --- The way through the world --------------------------------------------------------------------------------------
   // A new creature begins where every round begins. An edited one goes on from where it is, in a world of the same size.
-  enter() { this.walked = 0; this.pacer = null; this.spot = placeAt(0, 1); this.op = still(this.spot); this.span = 1; this.byHand = false; }
+  enter() { this.walked = 0; this.pacer = null; this.spot = placeAt(0, 1); this.op = still(this.spot); this.span = 1; this.byHand = false; this.fling = this.eyed = null; this.kept = 0; this.leaving = false; }
   grounded() { this.floor = shadowOf(this.actor, null, this.spot); if (!this.walked) this.span = this.floor.reach / 1.1; }
   // How far it has come is counted here, so another body with another step does not jump to another place.
   stride() { const m = this.motion; if (!m) return; if (this.pacer === m) this.walked += m.travel - this.paced; this.pacer = m; this.paced = m.travel; this.spot = placeAt(this.walked, this.span); }
   // The camera is a calm person with a tripod. While the creature walks its round they look somewhere between it and the middle of the round,
   // and turn after it late and softly, so it crosses the picture. As soon as it stops they come to rest on it.
   operate(dt) {
-    const o = this.op, p = this.spot, R = ROUND * this.span, b = this.base, walk = this.playing === 'walk' ? 1 : 0, slow = 1 - Math.exp(-dt * 2.4), q = 1 - Math.exp(-dt * 5); if (!b || o.steady && !walk && o.x === p.x && o.z === p.z) return;
-    o.wish += (walk - o.wish) * slow; o.loose += (o.wish - o.loose) * slow; const A = this.room(), wide = (A.r - A.l) / 2 * this.far() - .75 * Math.hypot(b.size[0], b.size[2]), share = clamp(wide / R, .14, .62) * o.loose / Math.max(1, this.view.zoom), x = p.x - share * (p.x - R), z = p.z - share * p.z;
+    const o = this.op, p = this.spot, R = ROUND * this.span, b = this.base, walk = this.playing === 'walk' ? 1 : 0, slow = 1 - Math.exp(-dt * 2.4), q = 1 - Math.exp(-dt * (this.byHand ? 16 : 5)); if (!b || o.steady && !walk && o.x === p.x && o.z === p.z) return;
+    o.free += ((this.byHand ? 0 : 1) - o.free) * q; o.wish += (walk - o.wish) * slow; o.loose += (o.wish - o.loose) * slow; const A = this.room(), wide = (A.r - A.l) / 2 * this.far() - .75 * Math.hypot(b.size[0], b.size[2]), share = clamp(wide / R, .14, .62) * o.loose / Math.max(1, this.view.zoom), x = p.x - share * (p.x - R) * o.free, z = p.z - share * p.z * o.free;
     o.x1 += (x - o.x1) * q; o.z1 += (z - o.z1) * q; o.x += (o.x1 - o.x) * q; o.z += (o.z1 - o.z) * q; const ahead = Math.hypot(p.x - o.x, p.z - o.z), most = Math.max(.12 * this.span, wide * 1.1 / Math.max(1, this.view.zoom)); if (ahead > most) { const k = 1 - most / ahead; for (const [a, v] of [['x', p.x], ['x1', p.x], ['z', p.z], ['z1', p.z]]) o[a] += (v - o[a]) * k; }          // a fast one never gets out of sight
     o.steady = !walk && o.loose < .001 && Math.hypot(o.x - p.x, o.z - p.z) < 4e-4 * this.span; if (o.steady) this.op = still(p);
   }
   // After a walk it may stand there with its back to us: the camera goes round to its face, unless somebody chose their own side.
   front() { if (this.byHand || this.goal) return; const to = HOME.yaw + this.spot.yaw, off = Math.atan2(Math.sin(to - this.view.yaw), Math.cos(to - this.view.yaw)); if (Math.abs(off) > .5) this.goal = { ...this.view, shift: [...this.view.shift], yaw: this.view.yaw + off, slow: true, stroll: 0, from: this.view.yaw }; if (this.calm) this.arrive(1); }
-  // Closer or further, towards the point under the cursor: that point stays where it is. Coming back to the first size, the
-  // creature comes back to its place.
+  // Closer or further. Coming closer on the creature, one comes closer to that place on it: it moves to the middle of the picture as it
+  // grows, and from then on one turns round it. Beside the creature one simply comes closer. Going back, the look goes back the same way
+  // to the middle of the body. One movement of the hand is one place: it is looked for once.
   zoom(k, cx, cy) {
-    if (!this.model) return; const g = this.goal || this.view, from = g.zoom, to = clamp(from * k, .6, 8), d = this.camera().d * this.view.zoom, r = this.canvas.getBoundingClientRect(), x = cx === undefined ? 0 : ((cx - r.left) / r.width * 2 - 1) * TAN * r.width / r.height - (this.base.at[0] + this.follow.x), y = cx === undefined ? 0 : (1 - (cy - r.top) / r.height * 2) * TAN - (this.base.at[1] + this.follow.y), step = d / from - d / to;
-    const back = to < from ? clamp((to - 1) / Math.max(.01, from - 1), 0, 1) : 1; this.goal = { yaw: g.yaw, pitch: g.pitch, zoom: to, shift: this.held(k > 1 ? [g.shift[0] + x * step, g.shift[1] + y * step] : from <= 1 ? g.shift : V3(g.shift, back)) }; if (this.calm) this.arrive(1); this.still();
+    if (!this.model) return; this.fling = null; if (!this.goal) this.view.zoom = Math.min(this.view.zoom, this.far() * this.follow.k / this.camera().d);          // kept out of the body, it goes on from where it really stands
+    const g = this.goal || this.view, from = g.zoom, to = clamp(from * k, .6, 8), now = performance.now(), share = z => Math.max(0, 1 - 1 / z / z); let shift = [...g.shift];
+    if (to > from) { const e = this.eyed, P = cx === undefined ? null : now - e?.at < 300 && Math.hypot(cx - e.x, cy - e.y) < 12 ? e.P : this.under(cx, cy); this.eyed = { at: now, x: cx, y: cy, P }; if (P) shift = add(P, V3(sub(shift, P), (from / to) ** 2)); } else if (from > 1) shift = V3(shift, share(to) / share(from));
+    this.goal = this.above({ yaw: g.yaw, pitch: g.pitch, zoom: to, shift }); if (this.calm) this.arrive(1); this.still();
   }
-  // The middle of the picture never leaves the creature, so it cannot get lost.
-  held([x, y]) { const s = this.framing().size, w = Math.hypot(s[0], s[2]), h = Math.hypot(s[1], w * .3); return [clamp(x, -w, w), clamp(y, -h, h)]; }
-  pan(dx, dy) { const k = 2 * TAN * this.camera().d / (this.canvas.clientHeight || 1), v = this.goal || this.view, s = this.held([v.shift[0] - dx * k, v.shift[1] + dy * k]); if (this.goal) this.goal.shift = s; else this.view.shift = s; this.still(); }
-  turn(dx, dy) { const v = this.view, g = this.goal, f = this.floor, b = this.base, low = this.back === 'off' || !f || !b ? -1.2 : -Math.asin(clamp((b.centre[1] - f.y) * .92 / b.dist, .02, 1)), at = clamp((g?.slow ? v : g || v).pitch + dy, low, 1.45); this.byHand = true; v.yaw += dx; v.pitch = at; if (g?.slow) this.goal = null; else if (g) { g.yaw = v.yaw; g.pitch = at; } this.still(); }
+  // The place on the creature under this point of the screen, told from the middle of its body: half way through what is met first,
+  // so that one can go round a head or a leg. Nothing when there is only air.
+  under(cx, cy) {
+    const b = this.base, met = []; if (!b) return null; if (this.high?.on) this.actor.pose(0); const { D, eye } = this.ray(cx, cy); for (const m of this.actor.meshes) if (m.kind !== 'hair') pierce(m.e.pos, m.e.tri, eye, D, (t, way) => met.push([t, way])); if (!met.length) return null;
+    met.sort((p, q) => p[0] - q[0]); let open = 0, out = met.at(-1)[0]; for (const [t, way] of met) { open += way; if (!open) { out = t; break; } } return sub(add(eye, V3(D, met[0][0] + Math.min((out - met[0][0]) / 2, b.size[0], b.size[2]))), b.centre);
+  }
+  // How far one may look away from the middle of the body: as far as the creature reaches, so it cannot get lost.
+  held(q, k = 1) { const b = this.base, P = this.actor.sight?.rest; if (!b || !P) return q; let o = this.outline; if (o?.P !== P || o.c.some((v, i) => Math.abs(v - b.centre[i]) > 1e-6)) o = this.outline = { P, c: [...b.centre], h: hull(P, b.centre, .05 * Math.hypot(...b.size)) }; return within(q, o.h, k); }
+  // The camera stays above the ground: the lower the point it looks at, the less it may look up from below.
+  low(v = this.view) { const f = this.floor, b = this.base; return this.back === 'off' || !f || !b ? -1.2 : -Math.asin(clamp((b.centre[1] + v.shift[1] - f.y) * .92 / (b.dist / Math.min(1, v.zoom)), .02, 1)); }
+  above(v) { v.pitch = Math.max(v.pitch, this.low(v)); return v; }
+  // By hand the look goes over the creature, and the point under the finger stays under it.
+  pan(dx, dy) { this.fling = null; const { X, Y, d } = this.camera(), k = 2 * TAN * d / (this.canvas.clientHeight || 1), v = this.goal || this.view; v.shift = this.held(add(v.shift, add(V3(X, -dx * k), V3(Y, dy * k)))); this.above(v); this.still(); }
+  // One turns round what one looks at. A look that was pushed off the creature by hand comes back to it on the way: at its first size to
+  // the middle of the body, closer up to the nearest place that coming closer could have led to.
+  turn(dx, dy) {
+    const v = this.view, g = this.goal, at = clamp((g?.slow ? v : g || v).pitch + dy, this.low(g && !g.slow ? g : v), 1.45); this.byHand = true; v.yaw += dx; v.pitch = at; if (g?.slow) this.goal = null; else if (g) { g.yaw = v.yaw; g.pitch = at; }
+    const w = this.goal || v, home = this.held(w.shift, 1 - 1 / w.zoom / w.zoom); if (home !== w.shift) { if (this.goal) this.goal.shift = home; else this.goal = { ...v, shift: home }; if (this.calm) this.arrive(1); } this.still();
+  }
+  // Let go while turning, and it turns on a little, like a globe. A hand that stops first leaves it where it is.
+  spin(fast) { if (this.calm || !this.model || Math.abs(fast) < 1.2) return; this.fling = clamp(fast, -5, 5); this.still(); }
   // One step of the camera on its way to where it was sent.
-  arrive(q) { const v = this.view, g = this.goal; if (!g) return; const a = 1 / v.zoom, b = 1 / g.zoom, near = Math.abs(a - b) < .002 * b && Math.hypot(v.shift[0] - g.shift[0], v.shift[1] - g.shift[1]) < .001 && Math.abs(v.yaw - g.yaw) + Math.abs(v.pitch - g.pitch) < .002; if (q >= 1 || near) { Object.assign(v, { yaw: g.yaw, pitch: g.pitch, zoom: g.zoom, shift: [...g.shift] }); this.goal = null; return; } v.zoom = 1 / (a + (b - a) * q); v.shift = v.shift.map((s, i) => s + (g.shift[i] - s) * q); v.yaw += (g.yaw - v.yaw) * q; v.pitch += (g.pitch - v.pitch) * q; }
+  arrive(q) { const v = this.view, g = this.goal; if (!g) return; const a = 1 / v.zoom, b = 1 / g.zoom, near = Math.abs(a - b) < .002 * b && Math.hypot(...v.shift.map((s, i) => s - g.shift[i])) < .001 && Math.abs(v.yaw - g.yaw) + Math.abs(v.pitch - g.pitch) < .002; if (q >= 1 || near) { Object.assign(v, { yaw: g.yaw, pitch: g.pitch, zoom: g.zoom, shift: [...g.shift] }); this.goal = null; return; } v.zoom = 1 / (a + (b - a) * q); v.shift = v.shift.map((s, i) => s + (g.shift[i] - s) * q); v.yaw += (g.yaw - v.yaw) * q; v.pitch += (g.pitch - v.pitch) * q; }
   // Every picture: the camera moves on, and while the creature walks or dances it keeps all of it in view.
   travel(dt) {
-    const go = this.goal; if (go?.stroll >= 0) { const q = go.stroll = Math.min(1, go.stroll + dt / 3); this.view.yaw = go.from + (go.yaw - go.from) * q * q * (3 - 2 * q); if (q >= 1) this.arrive(1); } else if (go) { this.arrive(1 - Math.exp(-dt * (go.slow ? 7 : 13))); this.turnedAt = performance.now(); } this.operate(dt); const g = this.glide; if (g) { const q = Math.min(1, (performance.now() - g.at) / 600); this.frameFrom(g.from, g.to, q * q * (3 - 2 * q)); if (q >= 1) this.glide = null; }
+    const go = this.goal; if (go?.stroll >= 0) { const q = go.stroll = Math.min(1, go.stroll + dt / 3); this.view.yaw = go.from + (go.yaw - go.from) * q * q * (3 - 2 * q); if (q >= 1) this.arrive(1); } else if (go) { this.arrive(1 - Math.exp(-dt * (go.slow ? 7 : 13))); this.turnedAt = performance.now(); } if (this.fling) { this.turn(this.fling * dt, 0); this.fling *= Math.exp(-dt * 4.5); if (Math.abs(this.fling) < .05) this.fling = null; } this.operate(dt); this.keepOut(dt); const g = this.glide; if (g) { const q = Math.min(1, (performance.now() - g.at) / 600); this.frameFrom(g.from, g.to, q * q * (3 - 2 * q)); if (q >= 1) this.glide = null; }
     const a = this.change?.at > .5 ? this.other : this.actor, b = this.base, A = this.room(); if (!a.sight || !b) return; const all = area(this.canvas.clientWidth || 1, this.canvas.clientHeight || 1), ax = this.seenFrom(), from = { ...b, centre: this.aim(), at: this.spotted(), dist: this.far() }, dance = this.playing === 'dance'; if (this.playing === 'rest') { if (!this.follow.still) this.follow.step(dt, null, from, ax, A, all); return; }
     this.follow.step(dt, posed(a.sight, a.motion.M), from, ax, A, all, dance);
   }
@@ -272,7 +299,7 @@ export class Viewer {
   settle() { const c = this.change; if (!c) return; this.change = null; if (this.glowing && !c.start) { this.actor.dim(); this.glowing = null; } c.end(); [this.actor, this.other] = [this.other, this.actor]; this.other.drop(); this.frameFrom(c.cam[1]); this.grounded(); }
   tick(now) {
     this.ticket = 0; const a = this.actor; if (!a.model) { this.draw(); return; } const turning = performance.now() - this.turnedAt < 170, idle = (performance.now() - this.touchedAt) / 1000, m = this.motion; if (idle > IDLE && this.playing === 'rest' && !this.glowing) m.settle = true; if (this.calm && this.playing === 'rest') m.settle = true;
-    const alive = this.change || this.glide || this.goal || this.glowing || m.busy || !this.follow.still || !this.op.steady; if (!alive && !turning) { if (performance.now() - this.turnedAt < 200) { this.next(); return; } this.rested(); return; }
+    const alive = this.change || this.glide || this.goal || this.glowing || m.busy || !this.follow.still || !this.op.steady || this.fling || this.leaving; if (!alive && !turning) { if (performance.now() - this.turnedAt < 200) { this.next(); return; } this.rested(); return; }
     // Breathing needs few pictures but fine ones; steps, dances and a changing shape need about thirty; a turn as many as there can be.
     const brisk = this.change?.start || this.playing !== 'rest' || m.brisk || !this.op.steady || this.goal?.stroll >= 0, frozen = turning && !brisk && !this.high?.on, every = this.high?.on ? turning || brisk ? 0 : 30 : turning ? 0 : brisk ? 27 : 75; if (this.last && now - this.last < every) { this.next(); return; }
     const gap = this.last ? now - this.last : 33, t0 = performance.now(), l = this.level = turning ? this.choose(17) : brisk ? this.choose(28, .75) : this.choose(72, 1); if (this.last && gap < 400) { this.times.push(gap); if (this.times.length > 14) this.times.shift(); this.stats.fps = 1000 / (this.times.reduce((a, b) => a + b) / this.times.length); }
@@ -296,11 +323,11 @@ export class Viewer {
     if (!this.model || this.calm) return; const m = this.motion, h = m.heads[0]; if (h === undefined) return; const { D, eye } = this.ray(cx, cy), at = add(eye, V3(D, this.camera().d * .62)), v = sub(at, m.P[h]), yaw = Math.atan2(v[0], v[2]), side = Math.abs(yaw), keen = side < 1.9 ? 1 : side < 2.6 ? (2.6 - side) / .7 : 0; this.touch(); m.gaze(clamp(yaw, -1.1, 1.1) * keen, Math.atan2(v[1], Math.hypot(v[0], v[2])) * keen); if (!this.ticket) this.wake();
   }
   listen() {
-    const c = this.canvas, on = (t, e, f, o) => { t.addEventListener(e, f, o); this.off.push(() => t.removeEventListener(e, f, o)); }, fingers = new Map(); let travel = 0, gap = 0; c.style.touchAction = 'none';
+    const c = this.canvas, on = (t, e, f, o) => { t.addEventListener(e, f, o); this.off.push(() => t.removeEventListener(e, f, o)); }, fingers = new Map(); let travel = 0, gap = 0, swing = null; c.style.touchAction = 'none';
     const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }, middle = () => { const [a, b] = [...fingers.values()]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
-    on(c, 'pointerdown', e => { c.setPointerCapture?.(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 1) travel = 0; else gap = spread(); });
-    on(c, 'pointermove', e => { const p = fingers.get(e.pointerId); if (!p) { if (e.pointerType === 'mouse') this.notice(e.clientX, e.clientY); return; } const dx = e.clientX - p[0], dy = e.clientY - p[1], was = fingers.size > 1 && middle(); fingers.set(e.pointerId, [e.clientX, e.clientY]); travel += Math.abs(dx) + Math.abs(dy); if (!this.model) return; if (fingers.size > 1) { const g = spread(), m = middle(); if (gap > 8 && g > 8) this.zoom(g / gap, ...m); this.pan(m[0] - was[0], m[1] - was[1]); gap = g; travel += 99; return; } if (travel < 4) return; if (e.shiftKey || e.buttons === 2 || e.buttons === 4) this.pan(dx, dy); else this.turn(-dx * .0085, dy * .0075); });
-    const up = e => { if (!fingers.delete(e.pointerId)) return; gap = 0; if (e.type === 'pointerup' && travel < 6 && !fingers.size && this.model) { if (this.high?.on) this.actor.pose(0); const part = this.partAt(e.clientX, e.clientY); if (!part) return; this.poke(e.clientX, part); this.onPart?.(part, { x: e.clientX, y: e.clientY, worn: this.onWorn }); } }; on(c, 'pointerup', up); on(c, 'pointercancel', up); on(c, 'contextmenu', e => e.preventDefault());
+    on(c, 'pointerdown', e => { c.setPointerCapture?.(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); this.fling = swing = null; if (fingers.size === 1) travel = 0; else gap = spread(); });
+    on(c, 'pointermove', e => { const p = fingers.get(e.pointerId); if (!p) { if (e.pointerType === 'mouse') this.notice(e.clientX, e.clientY); return; } const dx = e.clientX - p[0], dy = e.clientY - p[1], was = fingers.size > 1 && middle(); fingers.set(e.pointerId, [e.clientX, e.clientY]); travel += Math.abs(dx) + Math.abs(dy); if (!this.model) return; if (fingers.size > 1) { const g = spread(), m = middle(); if (gap > 8 && g > 8) this.zoom(g / gap, ...m); this.pan(m[0] - was[0], m[1] - was[1]); gap = g; travel += 99; swing = null; return; } if (travel < 4) return; if (e.shiftKey || e.buttons === 2 || e.buttons === 4) this.pan(dx, dy); else { this.turn(-dx * .0085, dy * .0075); const per = -dx * 8.5 / Math.max(4, e.timeStamp - (swing?.at ?? e.timeStamp - 16)); swing = { at: e.timeStamp, fast: swing ? (swing.fast + per) / 2 : per }; } });
+    const up = e => { if (!fingers.delete(e.pointerId)) return; gap = 0; if (e.type === 'pointerup' && travel >= 6 && !fingers.size && swing && e.timeStamp - swing.at < 80) this.spin(swing.fast); swing = null; if (e.type === 'pointerup' && travel < 6 && !fingers.size && this.model) { if (this.high?.on) this.actor.pose(0); const part = this.partAt(e.clientX, e.clientY); if (!part) return; this.poke(e.clientX, part); this.onPart?.(part, { x: e.clientX, y: e.clientY, worn: this.onWorn }); } }; on(c, 'pointerup', up); on(c, 'pointercancel', up); on(c, 'contextmenu', e => e.preventDefault());
     on(c, 'wheel', e => { e.preventDefault(); if (this.model) this.zoom(Math.exp(-clamp(e.deltaY * (e.deltaMode ? 30 : 1), -240, 240) * .0018), e.clientX, e.clientY); }, { passive: false }); on(c, 'dblclick', () => this.reset());
     on(c, 'keydown', e => { const k = { ArrowLeft: [-.16, 0], ArrowRight: [.16, 0], ArrowUp: [0, .12], ArrowDown: [0, -.12] }[e.key]; if (k) this.turn(...k); else if (e.key === '+' || e.key === '=') this.zoom(1.2); else if (e.key === '-') this.zoom(1 / 1.2); else if (e.key === '0') this.reset(); else return; e.preventDefault(); });
     on(c, 'contextrestored', () => { this.job++; this.model ? (this.touch(), this.wake()) : this.draw(); });
@@ -312,10 +339,13 @@ export class Viewer {
   // Which part of the creature is under this point of the screen.
   partAt(cx, cy) {
     const { D, eye } = this.ray(cx, cy); let best = Infinity, name = null; this.onWorn = false;      // whether the finger met something worn: clothes, a hat, a bag
-    const ray = (pos, tri, hit) => { for (let t = 0; t < tri.length; t += 3) { const i = tri[t] * 3, j = tri[t + 1] * 3, k = tri[t + 2] * 3, ax = pos[j] - pos[i], ay = pos[j + 1] - pos[i + 1], az = pos[j + 2] - pos[i + 2], bx = pos[k] - pos[i], by = pos[k + 1] - pos[i + 1], bz = pos[k + 2] - pos[i + 2], px = D[1] * bz - D[2] * by, py = D[2] * bx - D[0] * bz, pz = D[0] * by - D[1] * bx, det = ax * px + ay * py + az * pz; if (Math.abs(det) < 1e-12) continue; const tx = eye[0] - pos[i], ty = eye[1] - pos[i + 1], tz = eye[2] - pos[i + 2], u = (tx * px + ty * py + tz * pz) / det; if (u < 0 || u > 1) continue; const qx = ty * az - tz * ay, qy = tz * ax - tx * az, qz = tx * ay - ty * ax, v = (D[0] * qx + D[1] * qy + D[2] * qz) / det; if (v < 0 || u + v > 1) continue; const w = (bx * qx + by * qy + bz * qz) / det; if (w > 0 && w < best) { best = w; name = hit(tri[t]); } } };
-    for (const m of this.actor.meshes) if (m.kind !== 'hair') ray(m.e.pos, m.e.tri, i => { this.onWorn = /^(clothes|worn)_/.test(m.e.name || m.name || ''); return partOf(m.e, i); });
+    for (const m of this.actor.meshes) if (m.kind !== 'hair') pierce(m.e.pos, m.e.tri, eye, D, (w, _, i) => { if (w < best) { best = w; this.onWorn = /^(clothes|worn)_/.test(m.e.name || m.name || ''); name = partOf(m.e, i); } });
     for (const { e } of this.actor.eyes) { const o = sub(eye, e.at), b = dot(o, D), q = b * b - dot(o, o) + e.r * e.r * 1.6; if (q > 0 && -b - Math.sqrt(q) < best + e.r) { best = -b - Math.sqrt(q); name = 'eyes'; this.onWorn = false; } } return name;
   }
+}
+// Where a ray meets a mesh: how far along it, from which side (1 from the front of a triangle, -1 from its back), and the triangle's first corner.
+function pierce(pos, tri, eye, D, met) {
+  for (let t = 0; t < tri.length; t += 3) { const i = tri[t] * 3, j = tri[t + 1] * 3, k = tri[t + 2] * 3, ax = pos[j] - pos[i], ay = pos[j + 1] - pos[i + 1], az = pos[j + 2] - pos[i + 2], bx = pos[k] - pos[i], by = pos[k + 1] - pos[i + 1], bz = pos[k + 2] - pos[i + 2], px = D[1] * bz - D[2] * by, py = D[2] * bx - D[0] * bz, pz = D[0] * by - D[1] * bx, det = ax * px + ay * py + az * pz; if (Math.abs(det) < 1e-12) continue; const tx = eye[0] - pos[i], ty = eye[1] - pos[i + 1], tz = eye[2] - pos[i + 2], u = (tx * px + ty * py + tz * pz) / det; if (u < 0 || u > 1) continue; const qx = ty * az - tz * ay, qy = tz * ax - tx * az, qz = tx * ay - ty * ax, v = (D[0] * qx + D[1] * qy + D[2] * qz) / det; if (v < 0 || u + v > 1) continue; const w = (bx * qx + by * qy + bz * qz) / det; if (w > 0) met(w, det > 0 ? 1 : -1, tri[t]); }
 }
 // How far a creature reaches as it stands at rest, taken right after it is loaded, before it moves.
 // Somebody who flies needs room for the whole stroke of the wings, and the ground below stays in the picture.

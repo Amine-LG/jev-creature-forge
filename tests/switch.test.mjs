@@ -26,4 +26,21 @@ test('whatever changes its looks is built anew, its name or its walk is not', as
   await make({ ...all, name: 'Other', manner: { energy: .2 }, habitat: 'cave' }); assert.equal(asked.length, n, 'a name or a walk made the body again');
   for (const [k, other] of [['mouth', { lips: [1, 0, 0] }], ['look', { mouth: { curve: 1 } }], ['plan', { eyes: { count: 3 } }]]) { const before = asked.length; await make({ ...all, [k]: other }); assert.equal(asked.length, before + 1, `a new ${k} shows the old picture`); }
 });
+// A long body with a high head in front, as the camera measures it.
+const long = async n => { const { v } = await stage(n), P = []; for (const [z, lo, hi, w] of [[-.9, .4, .9, .2], [0, .4, .9, .15], [.5, .4, 1, .2], [.95, 1.1, 1.6, .15]]) for (const y of [lo, hi]) for (const x of [-w, w]) P.push(x, y, z); for (const z of [-.8, .6]) for (const x of [-.2, .2]) P.push(x, 0, z); v.actor.sight.rest = new Float32Array(P); v.actor.sight.part = null; v.fit(); v.span = 1; return v; };
+// Its head as a closed box, for the ray that finds what is under the cursor.
+const head = v => { const pos = [], tri = []; for (const x of [-.15, .15]) for (const y of [1.1, 1.6]) for (const z of [.8, 1.1]) pos.push(x, y, z); for (const [a, b, c, d] of [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]) tri.push(a, b, c, a, c, d); v.actor.meshes = [{ kind: 'extra', e: { pos: Float32Array.from(pos), tri: Uint32Array.from(tri) } }]; return [0, 1.35, .95]; };
+test('one turns round what one looks at: the body, or the head one came closer to', async () => {
+  const v = await long(6), there = () => v.arrive(1), H = head(v), far = () => Math.hypot(...v.view.shift); v.reset(); there();
+  const seen = p => { const { X, Y, Z, eye, lift } = v.camera(), d = p.map((n, i) => n - eye[i]), dot = q => d[0] * q[0] + d[1] * q[1] + d[2] * q[2], T = Math.tan(13 * Math.PI / 180); return [(dot(X) / -dot(Z) / (T * 80 / 60) + 1) * 40, (1 - (dot(Y) / -dot(Z) / T + lift)) * 30]; }, look = () => seen(v.base.centre.map((n, i) => n + v.view.shift[i])), apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const round = what => { const at = look(); for (const [x, y] of [[.9, .2], [1.3, -.5], [2.1, .8], [.4, .3]]) { v.turn(x, y); there(); assert.ok(apart(look(), at) < 1e-6, `${what}: the place one looks at moved`); } };
+  round('whole'); assert.equal(far(), 0); v.zoom(1.5, 2, 2); there(); assert.equal(far(), 0, 'closer beside it is simply closer');
+  v.reset(); there(); const mid = look(), was = apart(seen(H), mid); assert.ok(was > 6, 'the head is off the middle at first'); for (let i = 0; i < 5; i++) { v.zoom(1.4, ...seen(H)); there(); } assert.ok(v.view.zoom > 5 && apart(seen(H), mid) < 4, `closer to the head, and it is ${apart(seen(H), mid).toFixed(1)} from the middle`);
+  round('head'); assert.ok(apart(seen(H), look()) < 5, 'turned, and the head left'); const { eye } = v.camera(); assert.ok(eye[1] > v.floor.y, 'the camera went under the ground');
+  v.pan(30, 0); assert.ok(apart(look(), mid) < 1e-6 && far() <= Math.hypot(...v.base.size) + .1, 'pushed aside by hand, it stays near'); for (let i = 0; i < 9; i++) { v.zoom(1 / 1.4); there(); } assert.ok(far() < 1e-9, 'further away again, and it is back in the middle');
+  v.pan(25, 10); assert.ok(far() > .01, 'by hand it can be pushed aside'); v.turn(.5, .2); there(); assert.equal(far(), 0, 'and comes back when one turns it'); assert.equal(v.goal, null); v.dispose();
+});
+test('while it walks, the camera looks straight at it once somebody turns it', async () => {
+  const v = await long(7), R = 1 / 60, off = () => Math.hypot(v.op.x - v.spot.x, v.op.z - v.spot.z), walk = s => { for (let i = 0; i < s * 60; i++) { v.spot = { x: Math.sin(i * R * .1) * .4, z: i * R * .1, yaw: 0 }; v.operate(R); } }; v.playing = 'walk'; walk(6); const calm = off(); assert.ok(calm > .05, `it looks ${calm.toFixed(3)} beside it`); v.turn(.3, 0); walk(3); assert.ok(off() < .03, `still ${off().toFixed(3)} beside it`); v.dispose();
+});
 test.after(() => setTimeout(() => process.exit(), 50));

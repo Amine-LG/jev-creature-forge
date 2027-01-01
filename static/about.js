@@ -2,7 +2,7 @@
 // tests/test_release.py keeps package.json and pyproject.toml equal to it.
 export const about = {
   name: 'Creature Forge',
-  version: '2.4.0',
+  version: '2.4.1',
   author: 'Amine-LG',
   author_url: 'https://github.com/Amine-LG',
   repo: 'https://github.com/Amine-LG/jev-creature-forge',
